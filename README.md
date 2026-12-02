@@ -5,16 +5,23 @@
 
 Private, local-first Flutter app for collecting rituals, materials, folklore, recipes, projects and personal notes.
 
-## Initial foundation
-- Black, midnight-blue, muted dove-blue, antique-gold and warm-cream visual identity
-- Offline-first SQLite storage
-- Editable records for rituals, materials, oils/liquids, DIY projects and knowledge
-- Search, favorites and physical-grimoire transfer tracking
-- Original text/transcript import and private journal
-- No accounts, ads, embedded API keys or mandatory paid services
+## Implemented in the current foundation
+- Dark visual identity: black, midnight blue, muted dove blue, antique gold and warm cream
+- Offline-first SQLite archive with a database upgrade path
+- Editable records for rituals, materials, oils/liquids, DIY projects, knowledge, imports and journal entries
+- Structured fields for intention, materials/ingredients, instructions, tradition/origin, safety notes, personal notes and sources
+- Material group catalogue starter, including plants, minerals, insects/spider webs, animal remains, earth, water, wax, ash, objects and natural phenomena
+- Search across core entry text and source fields
+- Filters for favorites, owned items, wishlist and physical-grimoire transfer
+- Entry status tracking and physical book/page references
+- Original text/transcript import saved locally
 
-## Current status
-This is the initial source-code foundation, not a finished product or APK. Automated internet research, backup/export, images and advanced inventory features are not implemented yet. Future research must separate documented facts, folklore, modern interpretations and personal meaning, and retain source links.
+## Not implemented yet
+- Automated internet research and source extraction
+- Backup/export and restore
+- Photo attachments, custom categories and richer linked records
+- Full transcript-to-entry structuring and translation
+- Automated build verification
 
 ## Build
 Requires Flutter 3.x and Android tooling:
