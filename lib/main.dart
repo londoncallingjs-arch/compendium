@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:cross_file/cross_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as p;
@@ -159,7 +158,7 @@ class _CollectionPageState extends State<CollectionPage>{
           FilterChip(label:const Text('Wunschliste'),selected:wantedOnly,onSelected:(v)=>setState(()=>wantedOnly=v)),
           FilterChip(label:const Text('Im Grimoire'),selected:transferredOnly,onSelected:(v)=>setState(()=>transferredOnly=v)),
         ]),
-        const SizedBox(height:8),DropdownButtonFormField<String?>(value:kind,decoration:const InputDecoration(labelText:'Bereich'),
+        const SizedBox(height:8),DropdownButtonFormField<String?>(initialValue:kind,decoration:const InputDecoration(labelText:'Bereich'),
           items:[const DropdownMenuItem(value:null,child:Text('Alle Bereiche')),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
           onChanged:(v)=>setState(()=>kind=v))])),
       Expanded(child:FutureBuilder(future:ArchiveDb.instance.all(kind:kind,query:q.text),builder:(context,s){
@@ -209,10 +208,10 @@ class _EntryPageState extends State<EntryPage>{
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neuer Eintrag':'Eintrag bearbeiten')),
     body:ListView(padding:const EdgeInsets.all(16),children:[
-      DropdownButtonFormField<String>(value:kind,decoration:const InputDecoration(labelText:'Eintragstyp'),items:kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k))).toList(),onChanged:(v)=>setState(()=>kind=v??kind)),
+      DropdownButtonFormField<String>(initialValue:kind,decoration:const InputDecoration(labelText:'Eintragstyp'),items:kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k))).toList(),onChanged:(v)=>setState(()=>kind=v??kind)),
       field(title,'Titel *'),
       if(kind=='Material') ...[
-        DropdownButtonFormField<String>(value:materialGroups.contains(category.text)?category.text:null,
+        DropdownButtonFormField<String>(initialValue:materialGroups.contains(category.text)?category.text:null,
           decoration:const InputDecoration(labelText:'Materialgruppe'),
           items:materialGroups.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
           onChanged:(v)=>setState(()=>category.text=v??category.text)),
@@ -229,10 +228,10 @@ class _EntryPageState extends State<EntryPage>{
       field(related,'Verknüpfte Einträge (Titel oder Stichwörter)'),
       field(notes,'Eigene Notizen / persönliche Bedeutung',lines:4),
       field(tags,'Tags (mit Komma trennen)'),field(sources,'Quellen / Links',lines:3),
-      DropdownButtonFormField<String>(value:inventory,decoration:const InputDecoration(labelText:'Materialbestand'),
+      DropdownButtonFormField<String>(initialValue:inventory,decoration:const InputDecoration(labelText:'Materialbestand'),
         items:inventoryStates.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
         onChanged:(v)=>setState(()=>inventory=v??inventory)),
-      DropdownButtonFormField<String>(value:status,decoration:const InputDecoration(labelText:'Bearbeitungsstatus'),
+      DropdownButtonFormField<String>(initialValue:status,decoration:const InputDecoration(labelText:'Bearbeitungsstatus'),
         items:entryStatuses.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
         onChanged:(v)=>setState(()=>status=v??status)),
       SwitchListTile(title:const Text('Favorit'),value:favorite,onChanged:(v)=>setState(()=>favorite=v)),
