@@ -15,6 +15,8 @@ Private, local-first Flutter app for collecting rituals, materials, folklore, re
 - Filters for favorites, owned items, wishlist and physical-grimoire transfer
 - Entry status tracking and physical book/page references
 - Original text/transcript import saved locally
+- JSON backup export/share and restore from a selected backup file
+- Inventory quantity and storage-location fields
 
 ## Not implemented yet
 - Automated internet research and source extraction
