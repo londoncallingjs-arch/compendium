@@ -121,16 +121,16 @@ class EntryPage extends StatefulWidget{
   @override State<EntryPage> createState()=>_EntryPageState();
 }
 class _EntryPageState extends State<EntryPage>{
-  late final title=TextEditingController(text:widget.row?['title'] as String???'');
-  late final category=TextEditingController(text:widget.row?['category'] as String???'');
-  late final body=TextEditingController(text:widget.row?['body'] as String???'');
-  late final notes=TextEditingController(text:widget.row?['notes'] as String???'');
-  late final tags=TextEditingController(text:widget.row?['tags'] as String???'');
-  late final sources=TextEditingController(text:widget.row?['sources'] as String???'');
-  late final book=TextEditingController(text:widget.row?['book'] as String???'');
-  late final page=TextEditingController(text:widget.row?['page'] as String???'');
+  late final title=TextEditingController(text:widget.row?['title'] as String? ?? '');
+  late final category=TextEditingController(text:widget.row?['category'] as String? ?? '');
+  late final body=TextEditingController(text:widget.row?['body'] as String? ?? '');
+  late final notes=TextEditingController(text:widget.row?['notes'] as String? ?? '');
+  late final tags=TextEditingController(text:widget.row?['tags'] as String? ?? '');
+  late final sources=TextEditingController(text:widget.row?['sources'] as String? ?? '');
+  late final book=TextEditingController(text:widget.row?['book'] as String? ?? '');
+  late final page=TextEditingController(text:widget.row?['page'] as String? ?? '');
   late String kind=widget.row?['kind'] as String? ?? 'Wissen';
-  late bool favorite=(widget.row?['favorite'] as int???0)==1;
+  late bool favorite=(widget.row?['favorite'] as int? ?? 0)==1;
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
   @override void dispose(){for(final c in [title,category,body,notes,tags,sources,book,page]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
