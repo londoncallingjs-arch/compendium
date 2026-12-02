@@ -1,4 +1,9 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -14,19 +19,24 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 2, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 3, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
         sources TEXT, favorite INTEGER DEFAULT 0, transferred INTEGER DEFAULT 0,
         book TEXT, page TEXT, intention TEXT, materials TEXT, method TEXT,
         tradition TEXT, safety TEXT, inventory TEXT DEFAULT 'Unbekannt',
-        status TEXT DEFAULT 'Gesammelt', created TEXT, updated TEXT)''');
+        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, related TEXT, created TEXT, updated TEXT)''');
     }, onUpgrade: (db, oldVersion, newVersion) async {
       if (oldVersion < 2) {
         for (final column in ['intention TEXT','materials TEXT','method TEXT',
           'tradition TEXT','safety TEXT',"inventory TEXT DEFAULT 'Unbekannt'",
           "status TEXT DEFAULT 'Gesammelt'"]) {
+          await db.execute('ALTER TABLE entries ADD COLUMN $column');
+        }
+      }
+      if (oldVersion < 3) {
+        for (final column in ['quantity TEXT','storage_location TEXT','related TEXT']) {
           await db.execute('ALTER TABLE entries ADD COLUMN $column');
         }
       }
@@ -45,6 +55,34 @@ class ArchiveDb {
     else{await db.update('entries',m,where:'id=?',whereArgs:[id]);}
   }
   Future<void> delete(int id)=>db.delete('entries',where:'id=?',whereArgs:[id]);
+  Future<String> makeBackup() async {
+    final rows=await db.query('entries',orderBy:'id ASC');
+    return const JsonEncoder.withIndent('  ').convert({
+      'format':'COMPENDIUM_BACKUP','version':1,
+      'created':DateTime.now().toIso8601String(),'entries':rows
+    });
+  }
+  Future<int> restoreBackup(String raw) async {
+    final decoded=jsonDecode(raw);
+    if(decoded is! Map || decoded['format']!='COMPENDIUM_BACKUP' || decoded['entries'] is! List) {
+      throw const FormatException('Das ist keine COMPENDIUM-Sicherungsdatei.');
+    }
+    var count=0;
+    await db.transaction((txn) async {
+      for(final item in decoded['entries']) {
+        if(item is! Map || item['title'] is! String || item['kind'] is! String) continue;
+        final row=Map<String,Object?>.from(item);
+        final id=row.remove('id');
+        if(id is int) {
+          await txn.insert('entries',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
+        } else {
+          await txn.insert('entries',row,conflictAlgorithm:ConflictAlgorithm.replace);
+        }
+        count++;
+      }
+    });
+    return count;
+  }
 }
 
 class C {
@@ -156,6 +194,9 @@ class _EntryPageState extends State<EntryPage>{
   late final method=TextEditingController(text:widget.row?['method'] as String? ?? '');
   late final tradition=TextEditingController(text:widget.row?['tradition'] as String? ?? '');
   late final safety=TextEditingController(text:widget.row?['safety'] as String? ?? '');
+  late final quantity=TextEditingController(text:widget.row?['quantity'] as String? ?? '');
+  late final storageLocation=TextEditingController(text:widget.row?['storage_location'] as String? ?? '');
+  late final related=TextEditingController(text:widget.row?['related'] as String? ?? '');
   late String inventory=widget.row?['inventory'] as String? ?? 'Unbekannt';
   late String status=widget.row?['status'] as String? ?? 'Gesammelt';
   late final book=TextEditingController(text:widget.row?['book'] as String? ?? '');
@@ -163,7 +204,7 @@ class _EntryPageState extends State<EntryPage>{
   late String kind=widget.row?['kind'] as String? ?? widget.initialKind ?? 'Wissen';
   late bool favorite=(widget.row?['favorite'] as int? ?? 0)==1;
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
-  @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,book,page]){c.dispose();}super.dispose();}
+  @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,book,page]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neuer Eintrag':'Eintrag bearbeiten')),
     body:ListView(padding:const EdgeInsets.all(16),children:[
@@ -182,6 +223,9 @@ class _EntryPageState extends State<EntryPage>{
       field(method,'Anleitung / Herstellung / Ablauf',lines:5),
       field(tradition,'Herkunft / Tradition / historische Einordnung',lines:4),
       field(safety,'Hinweise zu Sicherheit / Rechtlichem',lines:3),
+      field(quantity,'Menge / Vorrat'),
+      field(storageLocation,'Aufbewahrungsort'),
+      field(related,'Verknüpfte Einträge (Titel oder Stichwörter)'),
       field(notes,'Eigene Notizen / persönliche Bedeutung',lines:4),
       field(tags,'Tags (mit Komma trennen)'),field(sources,'Quellen / Links',lines:3),
       DropdownButtonFormField<String>(value:inventory,decoration:const InputDecoration(labelText:'Materialbestand'),
@@ -196,7 +240,7 @@ class _EntryPageState extends State<EntryPage>{
       const SizedBox(height:16),FilledButton.icon(onPressed:_save,icon:const Icon(Icons.save),label:const Text('Speichern'))]));
   Future<void> _save()async{
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
-    await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
+    await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
     if(mounted)Navigator.pop(context);
   }
 }
@@ -246,12 +290,51 @@ class _JournalPageState extends State<JournalPage> {
   Future<void> _edit(Map<String,Object?> row)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));setState((){});}
 }
 
-class SettingsPage extends StatelessWidget{
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Einstellungen')),body:const ListView(padding:EdgeInsets.all(16),children:[
-    ListTile(leading:Icon(Icons.palette,color:C.gold),title:Text('COMPENDIUM Design'),subtitle:Text('Schwarz · Mitternachtsblau · Taubenblau · Antikgold · Creme')),
-    ListTile(leading:Icon(Icons.storage,color:C.gold),title:Text('Speicherung'),subtitle:Text('Lokal auf diesem Gerät · Offline nutzbar')),
-    ListTile(leading:Icon(Icons.backup,color:C.gold),title:Text('Backup'),subtitle:Text('Export und Wiederherstellung folgen später')),
-    ListTile(leading:Icon(Icons.travel_explore,color:C.gold),title:Text('Recherche'),subtitle:Text('Noch nicht implementiert; keine erfundenen Quellen.'))
-  ]));
+  @override State<SettingsPage> createState()=>_SettingsPageState();
+}
+class _SettingsPageState extends State<SettingsPage> {
+  bool busy=false;
+  String message='';
+  Future<void> backup() async {
+    setState(()=>busy=true);
+    try {
+      final dir=await getApplicationDocumentsDirectory();
+      final file=File('${dir.path}/COMPENDIUM_Backup_${DateTime.now().toIso8601String().substring(0,10)}.json');
+      await file.writeAsString(await ArchiveDb.instance.makeBackup());
+      await Share.shareXFiles([XFile(file.path)],text:'COMPENDIUM Datensicherung');
+      if(mounted)setState(()=>message='Sicherungsdatei wurde erstellt.');
+    } catch(e) { if(mounted)setState(()=>message='Sicherung fehlgeschlagen: $e'); }
+    finally { if(mounted)setState(()=>busy=false); }
+  }
+  Future<void> restore() async {
+    final result=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['json']);
+    if(result==null || result.files.single.path==null)return;
+    setState(()=>busy=true);
+    try {
+      final raw=await File(result.files.single.path!).readAsString();
+      final count=await ArchiveDb.instance.restoreBackup(raw);
+      if(mounted)setState(()=>message='$count Einträge wurden wiederhergestellt bzw. ergänzt.');
+    } catch(e) { if(mounted)setState(()=>message='Wiederherstellung fehlgeschlagen: $e'); }
+    finally { if(mounted)setState(()=>busy=false); }
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Einstellungen')),
+    body:ListView(padding:const EdgeInsets.all(16),children:[
+      const ListTile(leading:Icon(Icons.palette,color:C.gold),title:Text('COMPENDIUM Design'),subtitle:Text('Schwarz · Mitternachtsblau · Taubenblau · Antikgold · Creme')),
+      const ListTile(leading:Icon(Icons.storage,color:C.gold),title:Text('Speicherung'),subtitle:Text('Lokal auf diesem Gerät · Offline nutzbar')),
+      const Divider(),
+      const Text('DATENSICHERUNG',style:TextStyle(color:C.gold,letterSpacing:1.4)),
+      const SizedBox(height:8),
+      const Text('Exportiere deine Sammlung als JSON-Datei. Du kannst sie später auf diesem oder einem anderen Gerät wiederherstellen. Die Wiederherstellung ergänzt bzw. aktualisiert Einträge anhand ihrer IDs.'),
+      const SizedBox(height:12),
+      FilledButton.icon(onPressed:busy?null:backup,icon:const Icon(Icons.ios_share),label:const Text('Backup erstellen und teilen')),
+      OutlinedButton.icon(onPressed:busy?null:restore,icon:const Icon(Icons.settings_backup_restore),label:const Text('Backup wiederherstellen')),
+      if(busy)const Padding(padding:EdgeInsets.all(12),child:Center(child:CircularProgressIndicator())),
+      if(message.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(message,style:const TextStyle(color:C.blue))),
+      const Divider(),
+      const ListTile(leading:Icon(Icons.travel_explore,color:C.gold),title:Text('Recherche'),subtitle:Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.')),
+    ])
+  );
 }
