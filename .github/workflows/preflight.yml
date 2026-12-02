@@ -1,0 +1,53 @@
+name: COMPENDIUM Preflight (no APK build)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Flutter and configuration checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Check required project files
+        run: |
+          test -f pubspec.yaml
+          test -f lib/main.dart
+          test -f test/compendium_test.dart
+          test -f codemagic.yaml
+          echo "Required COMPENDIUM project files are present."
+
+      - name: Validate Codemagic YAML syntax
+        run: ruby -e "require 'yaml'; YAML.load_file('codemagic.yaml'); puts 'codemagic.yaml syntax is valid.'"
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze Dart code
+        run: flutter analyze --no-pub
+
+      - name: Run automated tests
+        run: flutter test --no-pub
+
+      - name: Report Android signing configuration
+        run: |
+          if grep -q 'compendium_keystore' codemagic.yaml; then
+            echo "::warning::codemagic.yaml references compendium_keystore. Codemagic must have a matching Android signing identity before this release workflow can run."
+          else
+            echo "No named compendium_keystore reference found."
+          fi
+
+      - name: Preflight summary
+        if: success()
+        run: echo "Preflight passed. No APK was built."
