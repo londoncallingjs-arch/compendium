@@ -141,7 +141,7 @@ class _CollectionPageState extends State<CollectionPage>{
 }
 
 class EntryPage extends StatefulWidget{
-  final Map<String,Object?>? row;const EntryPage({super.key,this.row});
+  final Map<String,Object?>? row; final String? initialKind; const EntryPage({super.key,this.row,this.initialKind});
   @override State<EntryPage> createState()=>_EntryPageState();
 }
 class _EntryPageState extends State<EntryPage>{
@@ -160,7 +160,7 @@ class _EntryPageState extends State<EntryPage>{
   late String status=widget.row?['status'] as String? ?? 'Gesammelt';
   late final book=TextEditingController(text:widget.row?['book'] as String? ?? '');
   late final page=TextEditingController(text:widget.row?['page'] as String? ?? '');
-  late String kind=widget.row?['kind'] as String? ?? 'Wissen';
+  late String kind=widget.row?['kind'] as String? ?? widget.initialKind ?? 'Wissen';
   late bool favorite=(widget.row?['favorite'] as int? ?? 0)==1;
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
   @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,book,page]){c.dispose();}super.dispose();}
@@ -213,15 +213,37 @@ class _ImportPageState extends State<ImportPage>{
     const SizedBox(height:14),FilledButton.icon(onPressed:()async{await ArchiveDb.instance.save({'title':title.text.trim().isEmpty?'Import':title.text.trim(),'kind':'Import','category':'','body':original.text,'notes':'','tags':'','sources':source.text,'favorite':0,'transferred':0,'book':'','page':''});title.clear();source.clear();original.clear();if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Import gespeichert.')));},icon:const Icon(Icons.save),label:const Text('Lokal speichern'))]));
 }
 
-class JournalPage extends StatefulWidget{const JournalPage({super.key});@override State<JournalPage> createState()=>_JournalPageState();}
-class _JournalPageState extends State<JournalPage>{
-  final title=TextEditingController(),body=TextEditingController();
-  @override void dispose(){title.dispose();body.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Journal')),body:ListView(padding:const EdgeInsets.all(16),children:[
-    const Text('Gedanken, Erfahrungen und Beobachtungen',style:TextStyle(color:C.blue)),
-    const SizedBox(height:12),TextField(controller:title,decoration:const InputDecoration(labelText:'Titel')),
-    const SizedBox(height:12),TextField(controller:body,minLines:10,maxLines:18,decoration:const InputDecoration(labelText:'Dein Eintrag')),
-    const SizedBox(height:14),FilledButton.icon(onPressed:()async{if(body.text.trim().isEmpty)return;await ArchiveDb.instance.save({'title':title.text.trim().isEmpty?'Journal':title.text.trim(),'kind':'Journal','category':'','body':body.text,'notes':'','tags':'','sources':'','favorite':0,'transferred':0,'book':'','page':''});title.clear();body.clear();if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Journal gespeichert.')));},icon:const Icon(Icons.save),label:const Text('Eintrag speichern'))]));
+class JournalPage extends StatefulWidget {
+  const JournalPage({super.key});
+  @override State<JournalPage> createState()=>_JournalPageState();
+}
+class _JournalPageState extends State<JournalPage> {
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Journal'),actions:[
+      IconButton(onPressed:_new,icon:const Icon(Icons.add))
+    ]),
+    body:FutureBuilder(future:ArchiveDb.instance.all(kind:'Journal'),builder:(context,s){
+      if(!s.hasData)return const Center(child:CircularProgressIndicator());
+      final rows=s.data!;
+      if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(28),
+        child:Column(mainAxisSize:MainAxisSize.min,children:[
+          const Icon(Icons.edit_note,color:C.gold,size:42),const SizedBox(height:12),
+          const Text('Dein Journal ist noch leer.'),
+          const SizedBox(height:12),FilledButton.icon(onPressed:_new,icon:const Icon(Icons.add),label:const Text('Ersten Eintrag schreiben'))
+        ])));
+      return ListView(padding:const EdgeInsets.all(12),children:rows.map((r)=>Card(child:ListTile(
+        leading:const Icon(Icons.bookmark_border,color:C.gold),
+        title:Text(r['title'] as String),
+        subtitle:Text((r['body'] as String? ?? '').replaceAll('\\n',' '),maxLines:2,overflow:TextOverflow.ellipsis),
+        onTap:()=>_edit(r),
+        trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{
+          await ArchiveDb.instance.delete(r['id'] as int);setState((){});
+        })
+      ))).toList());
+    })
+  );
+  Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage(initialKind:'Journal')));setState((){});}
+  Future<void> _edit(Map<String,Object?> row)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));setState((){});}
 }
 
 class SettingsPage extends StatelessWidget{
