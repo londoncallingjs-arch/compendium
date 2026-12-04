@@ -269,12 +269,21 @@ class _JournalPageState extends State<JournalPage> {
     body:FutureBuilder(future:ArchiveDb.instance.all(kind:'Journal'),builder:(context,s){
       if(!s.hasData)return const Center(child:CircularProgressIndicator());
       final rows=s.data!;
-      if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(28),
-        child:Column(mainAxisSize:MainAxisSize.min,children:[
-          const Icon(Icons.edit_note,color:C.gold,size:42),const SizedBox(height:12),
-          const Text('Dein Journal ist noch leer.'),
-          const SizedBox(height:12),FilledButton.icon(onPressed:_new,icon:const Icon(Icons.add),label:const Text('Ersten Eintrag schreiben'))
-        ])));
+      if (rows.isEmpty) {
+        return Center(child: Padding(padding: const EdgeInsets.all(28),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.edit_note, color: C.gold, size: 42),
+            const SizedBox(height: 12),
+            const Text('Dein Journal ist noch leer.'),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _new,
+              icon: const Icon(Icons.add),
+              label: const Text('Ersten Eintrag schreiben'),
+            ),
+          ]),
+        ));
+      }
       return ListView(padding:const EdgeInsets.all(12),children:rows.map((r)=>Card(child:ListTile(
         leading:const Icon(Icons.bookmark_border,color:C.gold),
         title:Text(r['title'] as String),
