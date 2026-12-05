@@ -14,6 +14,17 @@ workflows:
             # COMPENDIUM has its own test suite in test/compendium_test.dart.
             rm -f test/widget_test.dart
           fi
+      - name: Set Android compile SDK
+        script: |
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i.bak -E 's/^[[:space:]]*compileSdk[[:space:]]*=.*/    compileSdk = 36/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i.bak -E 's/^[[:space:]]*compileSdkVersion[[:space:]]+.*/    compileSdkVersion 36/; s/^[[:space:]]*compileSdk[[:space:]]+.*/    compileSdkVersion 36/' android/app/build.gradle
+          else
+            echo "Android app Gradle file not found."
+            exit 1
+          fi
+          grep -nE 'compileSdk(Version)?[[:space:]]*(=|[0-9])' android/app/build.gradle* || true
       - name: Resolve packages
         script: flutter pub get
       - name: Analyze
