@@ -31,16 +31,17 @@ workflows:
         script: |
           PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
           echo "Using Pub cache: $PUB_CACHE"
-          FILE_PICKER_GRADLE=$(find "$PUB_CACHE" -type f -path '*/file_picker-*/android/build.gradle*' -print -quit)
+          FILE_PICKER_GRADLE=$(find "$PUB_CACHE" -type f \( -path '*/file_picker-*/android/build.gradle' -o -path '*/file_picker-*/android/build.gradle.kts' \) -print -quit)
           if [ -z "$FILE_PICKER_GRADLE" ]; then
             echo "file_picker Android Gradle file was not found in the Pub cache."
             exit 1
           fi
-          find "$PUB_CACHE" -type f \\( -path '*/android/build.gradle' -o -path '*/android/build.gradle.kts' \\) -print0 | while IFS= read -r -d '' gradle_file; do
-            if grep -qE 'compileSdk(Version)?' "$gradle_file"; then
-              sed -i.bak -E 's/^[[:space:]]*compileSdkVersion[[:space:]]+.*/    compileSdkVersion 36/; s/^[[:space:]]*compileSdk[[:space:]]*=.*/    compileSdk = 36/; s/^[[:space:]]*compileSdk[[:space:]]+.*/    compileSdk 36/' "$gradle_file"
-            fi
-          done
+          echo "Patching: $FILE_PICKER_GRADLE"
+          sed -i.bak -E \
+            -e 's/^[[:space:]]*compileSdkVersion[[:space:]]+.*/    compileSdkVersion 36/' \
+            -e 's/^[[:space:]]*compileSdk[[:space:]]*=[[:space:]]*.*/    compileSdk = 36/' \
+            -e 's/^[[:space:]]*compileSdk[[:space:]]+.*/    compileSdk 36/' \
+            "$FILE_PICKER_GRADLE"
           echo "file_picker Gradle configuration after patch:"
           grep -nE 'compileSdk(Version)?' "$FILE_PICKER_GRADLE" || true
           if ! grep -qE 'compileSdkVersion 36|compileSdk 36|compileSdk = 36' "$FILE_PICKER_GRADLE"; then
