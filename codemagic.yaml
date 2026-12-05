@@ -29,7 +29,7 @@ workflows:
         script: flutter pub get
       - name: Set Android plugin compile SDK
         script: |
-          PUB_CACHE="\${PUB_CACHE:-$HOME/.pub-cache}"
+          PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
           find "$PUB_CACHE/hosted/pub.dev" -type f \( -path '*/android/build.gradle' -o -path '*/android/build.gradle.kts' \) -print0 | while IFS= read -r -d '' gradle_file; do
             if grep -qE 'compileSdk(Version)?' "$gradle_file"; then
               sed -i.bak -E 's/^[[:space:]]*compileSdkVersion[[:space:]]+.*$/    compileSdkVersion 36/; s/^[[:space:]]*compileSdk[[:space:]]*=[[:space:]]*.*/    compileSdk = 36/' "$gradle_file"
