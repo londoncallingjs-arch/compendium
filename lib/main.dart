@@ -450,38 +450,87 @@ class _EntryPageState extends State<EntryPage>{
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
   @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,book,page]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neuer Eintrag':'Eintrag bearbeiten')),
-    body:ListView(padding:const EdgeInsets.all(16),children:[
-      DropdownButtonFormField<String>(initialValue:kind,decoration:const InputDecoration(labelText:'Eintragstyp'),items:kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k))).toList(),onChanged:(v)=>setState(()=>kind=v??kind)),
-      field(title,'Titel *'),
-      if(kind=='Material') ...[
-        DropdownButtonFormField<String>(initialValue:materialGroups.contains(category.text)?category.text:null,
-          decoration:const InputDecoration(labelText:'Materialgruppe'),
-          items:materialGroups.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
-          onChanged:(v)=>setState(()=>category.text=v??category.text)),
-        field(category,'Eigene Kategorie / genauer Typ'),
-      ] else field(category,'Kategorie / Unterkategorie'),
-      field(intention,'Absicht / Thema'),
-      field(body,'Bedeutung / Beschreibung / Überlieferung',lines:5),
-      field(materials,'Materialien / Zutaten / Mengen',lines:4),
-      field(method,'Anleitung / Herstellung / Ablauf',lines:5),
-      field(tradition,'Herkunft / Tradition / historische Einordnung',lines:4),
-      field(safety,'Hinweise zu Sicherheit / Rechtlichem',lines:3),
-      field(quantity,'Menge / Vorrat'),
-      field(storageLocation,'Aufbewahrungsort'),
-      field(related,'Verknüpfte Einträge (Titel oder Stichwörter)'),
-      field(notes,'Eigene Notizen / persönliche Bedeutung',lines:4),
-      field(tags,'Tags (mit Komma trennen)'),field(sources,'Quellen / Links',lines:3),
-      DropdownButtonFormField<String>(initialValue:inventory,decoration:const InputDecoration(labelText:'Materialbestand'),
-        items:inventoryStates.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
-        onChanged:(v)=>setState(()=>inventory=v??inventory)),
-      DropdownButtonFormField<String>(initialValue:status,decoration:const InputDecoration(labelText:'Bearbeitungsstatus'),
-        items:entryStatuses.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
-        onChanged:(v)=>setState(()=>status=v??status)),
-      SwitchListTile(title:const Text('Favorit'),value:favorite,onChanged:(v)=>setState(()=>favorite=v)),
-      SwitchListTile(title:const Text('Ins physische Grimoire übertragen'),value:transferred,onChanged:(v)=>setState(()=>transferred=v)),
-      if(transferred)...[field(book,'Welches Buch?'),field(page,'Seite')],
-      const SizedBox(height:16),FilledButton.icon(onPressed:_save,icon:const Icon(Icons.save),label:const Text('Speichern'))]));
+  Widget section(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
+    margin:const EdgeInsets.only(bottom:14),
+    padding:const EdgeInsets.fromLTRB(14,13,14,15),
+    decoration:BoxDecoration(
+      borderRadius:BorderRadius.circular(17),
+      gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+        colors:[Color(0xFF17243A),Color(0xFF0B111D)]),
+      border:Border.all(color:C.gold.withValues(alpha:.5))),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Row(children:[
+        Icon(icon,color:C.paleGold,size:21),const SizedBox(width:9),
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(title,style:const TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:19)),
+          Text(subtitle,style:const TextStyle(color:C.blue,fontSize:11)),
+        ])),
+        const Text('✧',style:TextStyle(color:C.gold,fontSize:18)),
+      ]),
+      const SizedBox(height:8),
+      Divider(color:C.gold.withValues(alpha:.25),height:12),
+      ...children,
+    ]),
+  );
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:Text(widget.row==null?'Neuer Eintrag':'Eintrag bearbeiten')),
+    body:ListView(padding:const EdgeInsets.fromLTRB(15,14,15,28),children:[
+      Container(padding:const EdgeInsets.all(16),margin:const EdgeInsets.only(bottom:15),
+        decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
+          gradient:const LinearGradient(colors:[Color(0xFF1A2A43),Color(0xFF0A111E)]),
+          border:Border.all(color:C.gold.withValues(alpha:.7))),
+        child:const Row(children:[
+          Icon(Icons.menu_book,color:C.paleGold,size:30),SizedBox(width:12),
+          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text('Eintrag ins Grimoire',style:TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:21)),
+            Text('Sammle Wissen, halte Details fest und verbinde Zusammenhänge.',
+              style:TextStyle(color:C.blue,fontSize:12)),
+          ])),
+        ])),
+      section('Grunddaten','Was möchtest du archivieren?',Icons.auto_awesome,[
+        DropdownButtonFormField<String>(initialValue:kind,decoration:const InputDecoration(labelText:'Eintragstyp'),
+          items:kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k))).toList(),onChanged:(v)=>setState(()=>kind=v??kind)),
+        field(title,'Titel *'),
+        if(kind=='Material') ...[
+          DropdownButtonFormField<String>(initialValue:materialGroups.contains(category.text)?category.text:null,
+            decoration:const InputDecoration(labelText:'Materialgruppe'),
+            items:materialGroups.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+            onChanged:(v)=>setState(()=>category.text=v??category.text)),
+          field(category,'Eigene Kategorie / genauer Typ'),
+        ] else field(category,'Kategorie / Unterkategorie'),
+        field(intention,'Absicht / Thema'),
+      ]),
+      section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
+        field(body,'Bedeutung / Beschreibung / Überlieferung',lines:5),
+        field(materials,'Materialien / Zutaten / Mengen',lines:4),
+        field(method,'Anleitung / Herstellung / Ablauf',lines:5),
+        field(tradition,'Herkunft / Tradition / historische Einordnung',lines:4),
+        field(safety,'Hinweise zu Sicherheit / Rechtlichem',lines:3),
+      ]),
+      section('Mein Bestand','Was ist vorhanden und wo liegt es?',Icons.inventory_2_outlined,[
+        field(quantity,'Menge / Vorrat'),
+        field(storageLocation,'Aufbewahrungsort'),
+        DropdownButtonFormField<String>(initialValue:inventory,decoration:const InputDecoration(labelText:'Materialbestand'),
+          items:inventoryStates.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+          onChanged:(v)=>setState(()=>inventory=v??inventory)),
+        DropdownButtonFormField<String>(initialValue:status,decoration:const InputDecoration(labelText:'Bearbeitungsstatus'),
+          items:entryStatuses.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+          onChanged:(v)=>setState(()=>status=v??status)),
+      ]),
+      section('Persönliche Notizen','Verbindungen, Quellen und dein eigenes Wissen',Icons.auto_stories,[
+        field(related,'Verknüpfte Einträge (Titel oder Stichwörter)'),
+        field(notes,'Eigene Notizen / persönliche Bedeutung',lines:4),
+        field(tags,'Tags (mit Komma trennen)'),
+        field(sources,'Quellen / Links',lines:3),
+      ]),
+      section('Dein physisches Grimoire','Markiere, was du bereits übertragen hast',Icons.bookmark_added_outlined,[
+        SwitchListTile(title:const Text('Favorit'),value:favorite,onChanged:(v)=>setState(()=>favorite=v)),
+        SwitchListTile(title:const Text('Ins physische Grimoire übertragen'),value:transferred,onChanged:(v)=>setState(()=>transferred=v)),
+        if(transferred)...[field(book,'Welches Buch?'),field(page,'Seite')],
+      ]),
+      const SizedBox(height:4),
+      FilledButton.icon(onPressed:_save,icon:const Icon(Icons.save),label:const Text('Im Grimoire speichern')),
+    ]));
   Future<void> _save()async{
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
     await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
