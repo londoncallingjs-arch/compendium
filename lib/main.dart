@@ -614,12 +614,49 @@ class ImportPage extends StatefulWidget{const ImportPage({super.key});@override 
 class _ImportPageState extends State<ImportPage>{
   final title=TextEditingController(),source=TextEditingController(),original=TextEditingController();
   @override void dispose(){title.dispose();source.dispose();original.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Magischer Import')),body:ListView(padding:const EdgeInsets.all(16),children:[
-    const Text('Originaltexte und Transkripte bleiben in deinem Archiv erhalten.',style:TextStyle(color:C.blue)),
-    const SizedBox(height:12),TextField(controller:title,decoration:const InputDecoration(labelText:'Titel')),
-    const SizedBox(height:12),TextField(controller:source,decoration:const InputDecoration(labelText:'Quelle / Link')),
-    const SizedBox(height:12),TextField(controller:original,minLines:10,maxLines:18,decoration:const InputDecoration(labelText:'Originaltext / Transkript')),
-    const SizedBox(height:14),FilledButton.icon(onPressed:()async{await ArchiveDb.instance.save({'title':title.text.trim().isEmpty?'Import':title.text.trim(),'kind':'Import','category':'','body':original.text,'notes':'','tags':'','sources':source.text,'favorite':0,'transferred':0,'book':'','page':''});title.clear();source.clear();original.clear();if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Import gespeichert.')));},icon:const Icon(Icons.save),label:const Text('Lokal speichern'))]));
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Magischer Import')),
+    body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+      begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF0D1727),C.black])),
+      child:ListView(padding:const EdgeInsets.fromLTRB(15,14,15,28),children:[
+        Container(padding:const EdgeInsets.all(17),
+          decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
+            gradient:const LinearGradient(colors:[Color(0xFF1A2A43),Color(0xFF090F1B)]),
+            border:Border.all(color:C.gold.withValues(alpha:.62))),
+          child:Column(children:[
+            const Icon(Icons.auto_stories,color:C.paleGold,size:34),
+            const SizedBox(height:8),
+            const Text('Wissen bewahren',style:TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:24)),
+            const SizedBox(height:5),
+            const Text('Originaltexte, Transkripte und Fundstücke an einem sicheren Ort sammeln.',
+              textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
+            const SizedBox(height:10),const OrnamentalDivider(),
+          ])),
+        const SizedBox(height:14),
+        Container(padding:const EdgeInsets.all(15),
+          decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
+            color:C.panel,border:Border.all(color:C.gold.withValues(alpha:.4))),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            const Text('Neue Quelle',style:TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:20)),
+            const SizedBox(height:8),
+            TextField(controller:title,decoration:const InputDecoration(labelText:'Titel')),
+            const SizedBox(height:10),
+            TextField(controller:source,decoration:const InputDecoration(labelText:'Quelle / Link')),
+            const SizedBox(height:10),
+            TextField(controller:original,minLines:10,maxLines:18,
+              decoration:const InputDecoration(labelText:'Originaltext / Transkript',alignLabelWithHint:true)),
+            const SizedBox(height:14),
+            SizedBox(width:double.infinity,child:FilledButton.icon(
+              onPressed:()async{
+                await ArchiveDb.instance.save({'title':title.text.trim().isEmpty?'Import':title.text.trim(),
+                  'kind':'Import','category':'','body':original.text,'notes':'','tags':'','sources':source.text,
+                  'favorite':0,'transferred':0,'book':'','page':''});
+                title.clear();source.clear();original.clear();
+                if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Import gespeichert.')));
+              },icon:const Icon(Icons.save),label:const Text('Im Archiv bewahren'))),
+          ])),
+      ])),
+  );
 }
 
 class JournalPage extends StatefulWidget {
