@@ -14,6 +14,15 @@ workflows:
             # COMPENDIUM has its own test suite in test/compendium_test.dart.
             rm -f test/widget_test.dart
           fi
+      - name: Set Android app label
+        script: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "Android manifest not found."
+            exit 1
+          fi
+          sed -i.bak 's/android:label="compendium"/android:label="COMPENDIUM"/' "$MANIFEST"
+          grep -n 'android:label' "$MANIFEST"
       - name: Set Android compile SDK
         script: |
           if [ -f android/app/build.gradle.kts ]; then
