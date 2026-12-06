@@ -752,22 +752,62 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch(e) { if(mounted)setState(()=>message='Wiederherstellung fehlgeschlagen: $e'); }
     finally { if(mounted)setState(()=>busy=false); }
   }
+  Widget settingPanel(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
+    margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(15),
+    decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
+      gradient:const LinearGradient(colors:[Color(0xFF17243A),Color(0xFF0B111D)]),
+      border:Border.all(color:C.gold.withValues(alpha:.45))),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Row(children:[Icon(icon,color:C.paleGold,size:24),const SizedBox(width:10),
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(title,style:const TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:19)),
+          Text(subtitle,style:const TextStyle(color:C.blue,fontSize:11)),
+        ])),const Text('✧',style:TextStyle(color:C.gold,fontSize:18))]),
+      const SizedBox(height:8),Divider(color:C.gold.withValues(alpha:.25),height:12),
+      ...children,
+    ]));
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Einstellungen')),
-    body:ListView(padding:const EdgeInsets.all(16),children:[
-      const ListTile(leading:Icon(Icons.palette,color:C.gold),title:Text('COMPENDIUM Design'),subtitle:Text('Schwarz · Mitternachtsblau · Taubenblau · Antikgold · Creme')),
-      const ListTile(leading:Icon(Icons.storage,color:C.gold),title:Text('Speicherung'),subtitle:Text('Lokal auf diesem Gerät · Offline nutzbar')),
-      const Divider(),
-      const Text('DATENSICHERUNG',style:TextStyle(color:C.gold,letterSpacing:1.4)),
-      const SizedBox(height:8),
-      const Text('Exportiere deine Sammlung als JSON-Datei. Du kannst sie später auf diesem oder einem anderen Gerät wiederherstellen. Die Wiederherstellung ergänzt bzw. aktualisiert Einträge anhand ihrer IDs.'),
-      const SizedBox(height:12),
-      FilledButton.icon(onPressed:busy?null:backup,icon:const Icon(Icons.ios_share),label:const Text('Backup erstellen und teilen')),
-      OutlinedButton.icon(onPressed:busy?null:restore,icon:const Icon(Icons.settings_backup_restore),label:const Text('Backup wiederherstellen')),
-      if(busy)const Padding(padding:EdgeInsets.all(12),child:Center(child:CircularProgressIndicator())),
-      if(message.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(message,style:const TextStyle(color:C.blue))),
-      const Divider(),
-      const ListTile(leading:Icon(Icons.travel_explore,color:C.gold),title:Text('Recherche'),subtitle:Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.')),
-    ])
+    body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+      begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF0D1727),C.black])),
+      child:ListView(padding:const EdgeInsets.fromLTRB(15,14,15,28),children:[
+        Container(padding:const EdgeInsets.all(18),margin:const EdgeInsets.only(bottom:14),
+          decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
+            gradient:const LinearGradient(colors:[Color(0xFF1A2A43),Color(0xFF090F1B)]),
+            border:Border.all(color:C.gold.withValues(alpha:.62))),
+          child:const Column(children:[
+            Icon(Icons.settings,color:C.paleGold,size:32),
+            SizedBox(height:8),
+            Text('Hinter den Kulissen',style:TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:23)),
+            Text('Dein persönliches Archiv – lokal, privat und in deiner Hand.',
+              textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
+          ])),
+        settingPanel('Erscheinungsbild','Die gestalterischen Grundlagen von COMPENDIUM',Icons.palette,[
+          const ListTile(contentPadding:EdgeInsets.zero,title:Text('COMPENDIUM Design'),
+            subtitle:Text('Mitternachtsblau · Antikgold · Taubenblau · Creme')),
+        ]),
+        settingPanel('Speicherung','Deine Daten bleiben auf diesem Gerät',Icons.storage,[
+          const ListTile(contentPadding:EdgeInsets.zero,title:Text('Lokale Speicherung'),
+            subtitle:Text('Offline nutzbar · Keine Anmeldung · Keine Cloud-Synchronisierung')),
+        ]),
+        settingPanel('Datensicherung','Bewahre dein Archiv sicher auf',Icons.auto_stories,[
+          const Text('Exportiere deine Sammlung als JSON-Datei. Du kannst sie später auf diesem oder einem anderen Gerät wiederherstellen. Die Wiederherstellung ergänzt bzw. aktualisiert Einträge anhand ihrer IDs.',
+            style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
+          const SizedBox(height:12),
+          SizedBox(width:double.infinity,child:FilledButton.icon(
+            onPressed:busy?null:backup,icon:const Icon(Icons.ios_share),label:const Text('Backup erstellen und teilen'))),
+          SizedBox(width:double.infinity,child:OutlinedButton.icon(
+            onPressed:busy?null:restore,icon:const Icon(Icons.settings_backup_restore),label:const Text('Backup wiederherstellen'))),
+          if(busy)const Padding(padding:EdgeInsets.all(12),child:Center(child:CircularProgressIndicator())),
+          if(message.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),
+            child:Text(message,style:const TextStyle(color:C.blue))),
+        ]),
+        settingPanel('Recherche','Quellen und Bedeutungen',Icons.travel_explore,[
+          const Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.',
+            style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
+        ]),
+        const Center(child:Text('✦  ARCANA · NATURA · FOLKLORE  ✦',
+          style:TextStyle(color:C.gold,fontSize:10,letterSpacing:1.5))),
+      ])),
   );
 }
