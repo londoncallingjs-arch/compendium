@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
@@ -192,6 +193,66 @@ class OrnamentalDivider extends StatelessWidget {
   ]);
 }
 
+class LunarPhaseData {
+  final double elongation,illumination,ageDays; final bool waxing; final String name;
+  const LunarPhaseData(this.elongation,this.illumination,this.ageDays,this.waxing,this.name);
+  factory LunarPhaseData.now()=>LunarPhaseData.calculate(DateTime.now().toUtc());
+  factory LunarPhaseData.calculate(DateTime date) {
+    final jd=date.millisecondsSinceEpoch/86400000.0+2440587.5,d=jd-2451545.0;
+    double rad(double v)=>v*math.pi/180;
+    double norm(double v)=>((v%360)+360)%360;
+    final D=norm(297.8501921+12.190749117*d),M=norm(357.5291092+0.98560028*d),mp=norm(134.9633964+13.06499295*d);
+    final c=6.289*math.sin(rad(mp))-2.100*math.sin(rad(M))+1.274*math.sin(rad(2*D-mp))+0.658*math.sin(rad(2*D))+0.214*math.sin(rad(2*mp))+0.110*math.sin(rad(D));
+    final e=norm(D+c),illumination=((1-math.cos(rad(e)))/2).clamp(0.0,1.0),age=e/360*29.530588853;
+    const names=['Neumond','Zunehmende Sichel','Erstes Viertel','Zunehmender Mond','Vollmond','Abnehmender Mond','Letztes Viertel','Abnehmende Sichel'];
+    return LunarPhaseData(e,illumination,age,e<180,names[(e/45).round()%8]);
+  }
+}
+class MoonPhaseCard extends StatefulWidget {
+  const MoonPhaseCard({super.key});
+  @override State<MoonPhaseCard> createState()=>_MoonPhaseCardState();
+}
+class _MoonPhaseCardState extends State<MoonPhaseCard> {
+  late LunarPhaseData phase=LunarPhaseData.now(); Timer? timer;
+  @override void initState(){super.initState();timer=Timer.periodic(const Duration(minutes:15),(_){if(mounted)setState(()=>phase=LunarPhaseData.now());});}
+  @override void dispose(){timer?.cancel();super.dispose();}
+  @override Widget build(BuildContext context){
+    final percent=(phase.illumination*100).round();
+    return Container(margin:const EdgeInsets.only(bottom:19),padding:const EdgeInsets.fromLTRB(16,14,16,14),
+      decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF1A2941),Color(0xFF080F1B)]),border:Border.all(color:C.gold.withValues(alpha:.68),width:1.1)),
+      child:Row(children:[
+        SizedBox(width:76,height:76,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation))),
+        const SizedBox(width:15),
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          const Text('DER MOND HEUTE',style:TextStyle(color:C.blue,fontSize:10,letterSpacing:1.8,fontWeight:FontWeight.w600)),
+          const SizedBox(height:3),
+          Text(phase.name,style:const TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:21)),
+          const SizedBox(height:2),
+          Text('$percent % beleuchtet · \${phase.waxing?'zunehmend':'abnehmend'}',style:const TextStyle(color:C.cream,fontSize:12)),
+          const SizedBox(height:7),
+          ClipRRect(borderRadius:BorderRadius.circular(5),child:LinearProgressIndicator(value:phase.illumination,minHeight:5,backgroundColor:C.blue.withValues(alpha:.22),valueColor:AlwaysStoppedAnimation<Color>(C.paleGold))),
+          const SizedBox(height:4),
+          Text('Mondalter: \${phase.ageDays.toStringAsFixed(1)} Tage',style:const TextStyle(color:C.blue,fontSize:10)),
+        ])),const SizedBox(width:4),const Text('✧',style:TextStyle(color:C.gold,fontSize:18)),
+      ]));
+  }
+}
+class MoonDiskPainter extends CustomPainter {
+  final double elongation; const MoonDiskPainter({required this.elongation});
+  @override void paint(Canvas canvas,Size size){
+    final r=math.min(size.width,size.height)/2-3,center=Offset(size.width/2,size.height/2);
+    canvas.drawCircle(center,r,Paint()..color=const Color(0xFF050A12));
+    final e=elongation*math.pi/180,tx=center.dx+r*math.cos(e);
+    final lit=Path()..moveTo(center.dx,center.dy-r)..cubicTo(tx,center.dy-r*.55,tx,center.dy+r*.55,center.dx,center.dy+r);
+    if(elongation<=180){lit.cubicTo(center.dx+r,center.dy+r*.72,center.dx+r,center.dy-r*.72,center.dx,center.dy-r);}
+    else{lit.cubicTo(center.dx-r,center.dy+r*.72,center.dx-r,center.dy-r*.72,center.dx,center.dy-r);}
+    canvas.save();canvas.clipPath(Path()..addOval(Rect.fromCircle(center:center,radius:r)));
+    canvas.drawPath(lit,Paint()..color=const Color(0xFFF0E2BD));canvas.restore();
+    canvas.drawCircle(center,r,Paint()..color=C.gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth=1.1);
+  }
+  @override bool shouldRepaint(covariant MoonDiskPainter old)=>old.elongation!=elongation;
+}
+
 class GrimoireTile extends StatelessWidget {
   final String title; final IconData icon; final VoidCallback onTap;
   const GrimoireTile({super.key,required this.title,required this.icon,required this.onTap});
@@ -366,6 +427,8 @@ class _HomePageState extends State<HomePage> {
           ]),
         )),
       ),
+      const SizedBox(height:16),
+      const MoonPhaseCard(),
       const SizedBox(height:20),
       Row(children:[
         const Expanded(child:Text('DEIN PERSÖNLICHES ARCHIV',
