@@ -86,9 +86,12 @@ class ArchiveDb {
 }
 
 class C {
-  static const black=Color(0xFF08090B), navy=Color(0xFF111B2D),
-    blue=Color(0xFF8296AE), gold=Color(0xFFC2A56B), cream=Color(0xFFE6E0D4);
+  static const black=Color(0xFF07090F), navy=Color(0xFF101A2B),
+    panel=Color(0xFF121E31), blue=Color(0xFF8C9EB5),
+    gold=Color(0xFFC9A86A), paleGold=Color(0xFFE2C88D),
+    cream=Color(0xFFF0E6D2), muted=Color(0xFFB8AD9B);
 }
+
 const kinds=['Ritual','Material','Öl / Flüssigkeit','DIY / Projekt','Wissen','Import','Journal'];
 const inventoryStates=['Unbekannt','Besitze ich','Möchte ich haben'];
 const entryStatuses=['Gesammelt','Zu prüfen','Ausgearbeitet','Ins Grimoire übertragen','Durchgeführt','Geplant','In Arbeit','Abgeschlossen'];
@@ -98,14 +101,67 @@ class CompendiumApp extends StatelessWidget {
   const CompendiumApp({super.key});
   @override Widget build(BuildContext context)=>MaterialApp(
     title:'COMPENDIUM',debugShowCheckedModeBanner:false,
-    theme:ThemeData(brightness:Brightness.dark,useMaterial3:true,
+    theme:ThemeData(
+      brightness:Brightness.dark,useMaterial3:true,
       scaffoldBackgroundColor:C.black,
-      colorScheme:const ColorScheme.dark(primary:C.gold,secondary:C.blue,surface:C.navy),
-      appBarTheme:const AppBarTheme(backgroundColor:C.black,foregroundColor:C.cream),
-      cardTheme:CardThemeData(color:C.navy,elevation:0,
-        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:C.gold.withValues(alpha:.2)))),
-      inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:C.navy,
-        border:OutlineInputBorder(borderRadius:BorderRadius.circular(12)))),
+      colorScheme:const ColorScheme.dark(
+        primary:C.gold,onPrimary:C.black,secondary:C.blue,
+        surface:C.panel,onSurface:C.cream),
+      scaffoldBackgroundColor:C.black,
+      appBarTheme:const AppBarTheme(
+        backgroundColor:C.black,foregroundColor:C.cream,
+        centerTitle:false,elevation:0,
+        titleTextStyle:TextStyle(color:C.paleGold,fontSize:21,
+          fontWeight:FontWeight.w500,letterSpacing:1.1)),
+      cardTheme:CardThemeData(
+        color:C.panel,elevation:0,
+        shape:RoundedRectangleBorder(
+          borderRadius:BorderRadius.circular(15),
+          side:BorderSide(color:C.gold.withValues(alpha:.48),width:.8))),
+      dividerTheme:DividerThemeData(color:C.gold.withValues(alpha:.25)),
+      textTheme:const TextTheme(
+        headlineMedium:TextStyle(color:C.paleGold,fontSize:28,
+          fontWeight:FontWeight.w400,letterSpacing:1.2),
+        titleLarge:TextStyle(color:C.paleGold,fontSize:20,
+          fontWeight:FontWeight.w500),
+        titleMedium:TextStyle(color:C.cream,fontSize:16),
+        bodyLarge:TextStyle(color:C.cream,fontSize:15),
+        bodyMedium:TextStyle(color:C.muted,fontSize:13)),
+      inputDecorationTheme:InputDecorationTheme(
+        filled:true,fillColor:C.navy,
+        labelStyle:const TextStyle(color:C.paleGold),
+        hintStyle:TextStyle(color:C.blue.withValues(alpha:.8)),
+        prefixIconColor:C.gold,
+        contentPadding:const EdgeInsets.symmetric(horizontal:15,vertical:14),
+        enabledBorder:OutlineInputBorder(
+          borderRadius:BorderRadius.circular(13),
+          borderSide:BorderSide(color:C.gold.withValues(alpha:.35))),
+        focusedBorder:OutlineInputBorder(
+          borderRadius:BorderRadius.circular(13),
+          borderSide:const BorderSide(color:C.gold,width:1.2)),
+        border:OutlineInputBorder(borderRadius:BorderRadius.circular(13))),
+      navigationBarTheme:NavigationBarThemeData(
+        backgroundColor:C.navy,
+        indicatorColor:C.gold.withValues(alpha:.16),
+        labelTextStyle:const WidgetStatePropertyAll(
+          TextStyle(color:C.cream,fontSize:11,fontWeight:FontWeight.w500)),
+        iconTheme:WidgetStateProperty.resolveWith((states)=>
+          IconThemeData(color:states.contains(WidgetState.selected)?C.paleGold:C.blue,size:22))),
+      chipTheme:ChipThemeData(
+        backgroundColor:C.navy,selectedColor:C.gold.withValues(alpha:.2),
+        side:BorderSide(color:C.gold.withValues(alpha:.4)),
+        labelStyle:const TextStyle(color:C.cream)),
+      snackBarTheme:const SnackBarThemeData(
+        backgroundColor:C.panel,contentTextStyle:TextStyle(color:C.cream)),
+      filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
+        backgroundColor:C.gold,foregroundColor:C.black,
+        textStyle:const TextStyle(fontWeight:FontWeight.w600),
+        padding:const EdgeInsets.symmetric(horizontal:20,vertical:14),
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)))),
+      outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(
+        foregroundColor:C.paleGold,side:const BorderSide(color:C.gold),
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(22)))),
+    ),
     home:const Shell());
 }
 
@@ -115,8 +171,9 @@ class _ShellState extends State<Shell> {
   @override Widget build(BuildContext context)=>Scaffold(
     body:SafeArea(child:IndexedStack(index:tab,children:[
       const HomePage(),const CollectionPage(),const ImportPage(),const JournalPage(),const SettingsPage()])),
-    bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),
-      backgroundColor:C.navy,indicatorColor:C.gold.withValues(alpha:.16),
+    bottomNavigationBar:NavigationBar(
+      height:72,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),
+      backgroundColor:C.navy,indicatorColor:C.gold.withValues(alpha:.17),
       destinations:const[
         NavigationDestination(icon:Icon(Icons.nightlight_round),label:'Start'),
         NavigationDestination(icon:Icon(Icons.menu_book),label:'Sammlung'),
@@ -125,20 +182,151 @@ class _ShellState extends State<Shell> {
         NavigationDestination(icon:Icon(Icons.settings),label:'Mehr')]));
 }
 
-class HomePage extends StatelessWidget {
+class OrnamentalDivider extends StatelessWidget {
+  const OrnamentalDivider({super.key});
+  @override Widget build(BuildContext context)=>Row(children:[
+    Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
+    const Padding(padding:EdgeInsets.symmetric(horizontal:10),
+      child:Text('✦  ☾  ✦',style:TextStyle(color:C.gold,fontSize:13,letterSpacing:2))),
+    Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
+  ]);
+}
+
+class GrimoireTile extends StatelessWidget {
+  final String title; final IconData icon; final VoidCallback onTap;
+  const GrimoireTile({super.key,required this.title,required this.icon,required this.onTap});
+  @override Widget build(BuildContext context)=>Card(
+    margin:EdgeInsets.zero,
+    child:InkWell(
+      borderRadius:BorderRadius.circular(15),onTap:onTap,
+      child:Container(
+        decoration:BoxDecoration(
+          borderRadius:BorderRadius.circular(15),
+          gradient:const LinearGradient(
+            begin:Alignment.topLeft,end:Alignment.bottomRight,
+            colors:[Color(0xFF17243A),Color(0xFF0D1524)])),
+        child:Stack(children:[
+          Positioned(right:7,top:4,child:Icon(Icons.auto_awesome,
+            size:12,color:C.gold.withValues(alpha:.35))),
+          Center(child:Padding(
+            padding:const EdgeInsets.symmetric(horizontal:5,vertical:13),
+            child:Column(mainAxisSize:MainAxisSize.min,children:[
+              Icon(icon,color:C.paleGold,size:27),
+              const SizedBox(height:9),
+              Text(title,textAlign:TextAlign.center,
+                style:const TextStyle(color:C.cream,fontSize:12,
+                  height:1.2,fontWeight:FontWeight.w500)),
+            ]))),
+        ]),
+      ),
+    ),
+  );
+}
+
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
-  @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    const SizedBox(height:18),const Text('COMPENDIUM',style:TextStyle(fontSize:30,letterSpacing:3,color:C.gold)),
-    const Text('ARCANA · NATURA · FOLKLORE',style:TextStyle(color:C.blue,letterSpacing:1.5)),
-    const SizedBox(height:5),const Text('A Personal Archive of Hidden Knowledge'),
-    const SizedBox(height:22),const Text('DEIN PERSÖNLICHES ARCHIV',style:TextStyle(color:C.gold,letterSpacing:1.2)),
-    const SizedBox(height:12),Expanded(child:GridView.count(crossAxisCount:2,crossAxisSpacing:12,mainAxisSpacing:12,
-      children:kinds.take(5).map((k)=>Card(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CollectionPage(filter:k))),
-        child:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
-          Icon(k=='Material'?Icons.eco:k=='Ritual'?Icons.auto_awesome:k=='Öl / Flüssigkeit'?Icons.water_drop:k=='DIY / Projekt'?Icons.handyman:Icons.library_books,color:C.gold,size:28),
-          const SizedBox(height:10),Text(k,textAlign:TextAlign.center)]))))).toList())),
-    FilledButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage())),icon:const Icon(Icons.add),label:const Text('Neuen Eintrag anlegen'))
-  ]));
+  @override State<HomePage> createState()=>_HomePageState();
+}
+class _HomePageState extends State<HomePage> {
+  final search=TextEditingController();
+  @override void dispose(){search.dispose();super.dispose();}
+  void openSearch(){
+    Navigator.push(context,MaterialPageRoute(
+      builder:(_)=>CollectionPage(initialQuery:search.text.trim())));
+  }
+  @override Widget build(BuildContext context)=>CustomScrollView(
+    slivers:[
+      SliverPadding(padding:const EdgeInsets.fromLTRB(16,18,16,24),
+        sliver:SliverList(delegate:SliverChildListDelegate([
+          Container(
+            padding:const EdgeInsets.fromLTRB(15,18,15,15),
+            decoration:BoxDecoration(
+              borderRadius:BorderRadius.circular(18),
+              gradient:const LinearGradient(
+                begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                colors:[Color(0xFF17243A),Color(0xFF0A101C)]),
+              border:Border.all(color:C.gold.withValues(alpha:.62))),
+            child:Column(children:[
+              const Text('☾  ✦  ☽',style:TextStyle(
+                color:C.paleGold,fontSize:19,letterSpacing:5)),
+              const SizedBox(height:5),
+              const Text('Mein Grimoire',textAlign:TextAlign.center,
+                style:TextStyle(color:C.paleGold,fontSize:30,
+                  fontStyle:FontStyle.italic,letterSpacing:.6)),
+              const SizedBox(height:4),
+              const Text('ARCANA · NATURA · FOLKLORE',
+                style:TextStyle(color:C.blue,fontSize:10,letterSpacing:2)),
+              const SizedBox(height:13),
+              const OrnamentalDivider(),
+              const SizedBox(height:13),
+              TextField(
+                controller:search,textInputAction:TextInputAction.search,
+                onSubmitted:(_)=>openSearch(),
+                decoration:InputDecoration(
+                  hintText:'Suche in deinem Grimoire ...',
+                  prefixIcon:const Icon(Icons.search),
+                  suffixIcon:IconButton(
+                    tooltip:'Archiv durchsuchen',onPressed:openSearch,
+                    icon:const Icon(Icons.tune))),
+              ),
+            ]),
+          ),
+          const SizedBox(height:19),
+          const Row(children:[
+            Expanded(child:Text('DEIN PERSÖNLICHES ARCHIV',
+              style:TextStyle(color:C.paleGold,fontSize:12,
+                letterSpacing:1.7,fontWeight:FontWeight.w600))),
+            Text('✧  ✧',style:TextStyle(color:C.gold,fontSize:15))
+          ]),
+          const SizedBox(height:10),
+          GridView.count(
+            crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
+            crossAxisSpacing:9,mainAxisSpacing:9,childAspectRatio:.95,
+            children:[
+              GrimoireTile(title:'Ritual-\nbibliothek',icon:Icons.auto_awesome,
+                onTap:()=>Navigator.push(context,MaterialPageRoute(
+                  builder:(_)=>const CollectionPage(filter:'Ritual')))),
+              GrimoireTile(title:'Material-\nlexikon',icon:Icons.eco,
+                onTap:()=>Navigator.push(context,MaterialPageRoute(
+                  builder:(_)=>const CollectionPage(filter:'Material')))),
+              GrimoireTile(title:'Rezepte &\nÖle',icon:Icons.water_drop,
+                onTap:()=>Navigator.push(context,MaterialPageRoute(
+                  builder:(_)=>const CollectionPage(filter:'Öl / Flüssigkeit')))),
+              GrimoireTile(title:'Werkstatt &\nDIY-Projekte',icon:Icons.handyman,
+                onTap:()=>Navigator.push(context,MaterialPageRoute(
+                  builder:(_)=>const CollectionPage(filter:'DIY / Projekt')))),
+              GrimoireTile(title:'Wissen',icon:Icons.menu_book,
+                onTap:()=>Navigator.push(context,MaterialPageRoute(
+                  builder:(_)=>const CollectionPage(filter:'Wissen')))),
+              GrimoireTile(title:'Magisches\nJournal',icon:Icons.edit_note,
+                onTap:()=>Navigator.push(context,MaterialPageRoute(
+                  builder:(_)=>const JournalPage()))),
+            ],
+          ),
+          const SizedBox(height:15),
+          const OrnamentalDivider(),
+          const SizedBox(height:14),
+          Row(children:[
+            Expanded(child:OutlinedButton.icon(
+              onPressed:()=>Navigator.push(context,MaterialPageRoute(
+                builder:(_)=>const CollectionPage())),
+              icon:const Icon(Icons.collections_bookmark_outlined,size:17),
+              label:const Text('Meine Sammlung'))),
+            const SizedBox(width:9),
+            Expanded(child:FilledButton.icon(
+              onPressed:()=>Navigator.push(context,MaterialPageRoute(
+                builder:(_)=>const EntryPage())),
+              icon:const Icon(Icons.add,size:18),
+              label:const Text('Neuer Eintrag'))),
+          ]),
+          const SizedBox(height:10),
+          Center(child:Text('✦  Bewahre Wissen. Entdecke Zusammenhänge.  ✦',
+            textAlign:TextAlign.center,
+            style:TextStyle(color:C.blue.withValues(alpha:.8),
+              fontSize:10,letterSpacing:.5))),
+        ]))),
+    ],
+  );
 }
 
 class CollectionPage extends StatefulWidget {
