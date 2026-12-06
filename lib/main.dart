@@ -279,7 +279,7 @@ class NightGardenPainter extends CustomPainter {
     final glow=Paint()..color=const Color(0xFFE0A85B).withValues(alpha:.85);
     canvas.drawRect(Rect.fromLTWH(hx+15,hy+23,13,19),glow);
     canvas.drawRect(Rect.fromLTWH(hx+58,hy+23,13,19),glow);
-    final gold=Paint()..color=C.gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth:1;
+    final gold=Paint()..color=C.gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth=1;
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(1,1,size.width-2,size.height-2),const Radius.circular(20)),gold);
     final vines=Paint()..color=C.gold.withValues(alpha:.75)..style=PaintingStyle.stroke..strokeWidth:1.5;
     for(final side in [0.0,1.0]){
