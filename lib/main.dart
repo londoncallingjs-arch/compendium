@@ -279,6 +279,31 @@ class NightGardenPainter extends CustomPainter {
     final glow=Paint()..color=const Color(0xFFE0A85B).withValues(alpha:.85);
     canvas.drawRect(Rect.fromLTWH(hx+15,hy+23,13,19),glow);
     canvas.drawRect(Rect.fromLTWH(hx+58,hy+23,13,19),glow);
+    // Warm lantern and a small seated cat silhouette in the moonlit garden.
+    final lanternX=size.width*.13, lanternY=size.height*.43;
+    canvas.drawCircle(Offset(lanternX,lanternY+14),24,
+      Paint()..color=const Color(0xFFE3A64D).withValues(alpha:.12)..maskFilter=const MaskFilter.blur(BlurStyle.normal,13));
+    final lantern=Paint()..color=const Color(0xFF172235);
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(lanternX-12,lanternY,24,31),const Radius.circular(5)),lantern);
+    canvas.drawRect(Rect.fromLTWH(lanternX-9,lanternY+6,18,18),glow);
+    final lanternLine=Paint()..color=C.gold..style=PaintingStyle.stroke..strokeWidth=1.5;
+    canvas.drawArc(Rect.fromLTWH(lanternX-8,lanternY-10,16,16),math.pi,math.pi, false,lanternLine);
+    canvas.drawLine(Offset(lanternX-15,lanternY+32),Offset(lanternX+15,lanternY+32),lanternLine);
+    final cat=Paint()..color=const Color(0xFF050911);
+    final cx=size.width*.67, cy=size.height*.56;
+    canvas.drawOval(Rect.fromCenter(center:Offset(cx,cy+14),width:38,height:31),cat);
+    canvas.drawCircle(Offset(cx,cy-5),15,cat);
+    final ears=Path()..moveTo(cx-13,cy-13)..lineTo(cx-11,cy-31)..lineTo(cx-1,cy-18)
+      ..moveTo(cx+2,cy-18)..lineTo(cx+13,cy-31)..lineTo(cx+14,cy-11);
+    canvas.drawPath(ears,cat);
+    final tail=Path()..moveTo(cx+14,cy+20)..cubicTo(cx+39,cy+20,cx+33,cy-4,cx+23,cy+2);
+    canvas.drawPath(tail,Paint()..color=const Color(0xFF050911)..style=PaintingStyle.stroke..strokeWidth=5..strokeCap=StrokeCap.round);
+    final flower=Paint()..color=const Color(0xFF8F72A9).withValues(alpha:.85);
+    for(var i=0;i<5;i++){
+      final x=size.width*(.08+i*.035), y=size.height*(.62+(i%2)*.025);
+      canvas.drawCircle(Offset(x,y),2.5,flower);
+      canvas.drawCircle(Offset(x+3,y-3),2,flower);
+    }
     final gold=Paint()..color=C.gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth=1;
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(1,1,size.width-2,size.height-2),const Radius.circular(20)),gold);
     final vines=Paint()..color=C.gold.withValues(alpha:.75)..style=PaintingStyle.stroke..strokeWidth:1.5;
