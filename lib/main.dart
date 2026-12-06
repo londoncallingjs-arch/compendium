@@ -416,34 +416,80 @@ class CollectionPage extends StatefulWidget {
   @override State<CollectionPage> createState()=>_CollectionPageState();
 }
 class _CollectionPageState extends State<CollectionPage>{
-  late String? kind=widget.filter; late final q=TextEditingController(text:widget.initialQuery); bool favoritesOnly=false; bool ownedOnly=false; bool wantedOnly=false; bool transferredOnly=false;
+  late String? kind=widget.filter;
+  late final q=TextEditingController(text:widget.initialQuery);
+  bool favoritesOnly=false,ownedOnly=false,wantedOnly=false,transferredOnly=false;
   @override void dispose(){q.dispose();super.dispose();}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Sammlung'),actions:[IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
-    body:Column(children:[
-      Padding(padding:const EdgeInsets.all(12),child:Column(children:[
-        TextField(controller:q,onChanged:(_)=>setState((){}),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Archiv durchsuchen')),
-        const SizedBox(height:8),Wrap(spacing:6,children:[
-          FilterChip(label:const Text('Favoriten'),selected:favoritesOnly,onSelected:(v)=>setState(()=>favoritesOnly=v)),
-          FilterChip(label:const Text('Besitze ich'),selected:ownedOnly,onSelected:(v)=>setState(()=>ownedOnly=v)),
-          FilterChip(label:const Text('Wunschliste'),selected:wantedOnly,onSelected:(v)=>setState(()=>wantedOnly=v)),
-          FilterChip(label:const Text('Im Grimoire'),selected:transferredOnly,onSelected:(v)=>setState(()=>transferredOnly=v)),
-        ]),
-        const SizedBox(height:8),DropdownButtonFormField<String?>(initialValue:kind,decoration:const InputDecoration(labelText:'Bereich'),
-          items:[const DropdownMenuItem(value:null,child:Text('Alle Bereiche')),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
-          onChanged:(v)=>setState(()=>kind=v))])),
-      Expanded(child:FutureBuilder(future:ArchiveDb.instance.all(kind:kind,query:q.text),builder:(context,s){
-        if(!s.hasData)return const Center(child:CircularProgressIndicator());
-        final filtered=s.data!.where((r)=>
-          (!favoritesOnly || (r['favorite'] as int? ?? 0)==1) &&
-          (!ownedOnly || r['inventory']=='Besitze ich') &&
-          (!wantedOnly || r['inventory']=='Möchte ich haben') &&
-          (!transferredOnly || (r['transferred'] as int? ?? 0)==1)).toList();
-        if(filtered.isEmpty)return const Center(child:Text('Keine passenden Einträge gefunden.'));
-        return ListView(children:filtered.map((r)=>Card(child:ListTile(title:Text(r['title'] as String),
-          subtitle:Text('${r['kind']} · ${r['category']??''} · ${r['status']??'Gesammelt'}'),leading:Icon((r['favorite'] as int)==1?Icons.star:Icons.book,color:C.gold),
-          onTap:()=>_edit(r),trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{await ArchiveDb.instance.delete(r['id'] as int);setState((){});} )))).toList());
-      }))
-    ]));
+  Widget heading(String title,String subtitle,IconData icon)=>Container(
+    margin:const EdgeInsets.fromLTRB(14,14,14,8),padding:const EdgeInsets.all(15),
+    decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
+      gradient:const LinearGradient(colors:[Color(0xFF1A2A43),Color(0xFF0A111E)]),
+      border:Border.all(color:C.gold.withValues(alpha:.58))),
+    child:Row(children:[Icon(icon,color:C.paleGold,size:28),const SizedBox(width:12),
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(title,style:const TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:22)),
+        Text(subtitle,style:const TextStyle(color:C.blue,fontSize:11)),
+      ])),const Text('✧  ☾  ✧',style:TextStyle(color:C.gold,fontSize:16))]));
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Meine Sammlung'),actions:[IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
+    body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+      begin:Alignment.topCenter,end:Alignment.bottomCenter,
+      colors:[Color(0xFF0D1727),C.black])),
+      child:Column(children:[
+        heading('Das Archiv','Alle gesammelten Einträge an einem Ort',Icons.menu_book),
+        Padding(padding:const EdgeInsets.fromLTRB(14,4,14,12),child:Container(
+          padding:const EdgeInsets.all(12),
+          decoration:BoxDecoration(color:C.panel.withValues(alpha:.8),
+            borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.35))),
+          child:Column(children:[
+            TextField(controller:q,onChanged:(_)=>setState((){}),
+              decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Archiv durchsuchen')),
+            const SizedBox(height:8),
+            Wrap(spacing:6,runSpacing:4,children:[
+              FilterChip(label:const Text('Favoriten'),selected:favoritesOnly,onSelected:(v)=>setState(()=>favoritesOnly=v)),
+              FilterChip(label:const Text('Besitze ich'),selected:ownedOnly,onSelected:(v)=>setState(()=>ownedOnly=v)),
+              FilterChip(label:const Text('Wunschliste'),selected:wantedOnly,onSelected:(v)=>setState(()=>wantedOnly=v)),
+              FilterChip(label:const Text('Im Grimoire'),selected:transferredOnly,onSelected:(v)=>setState(()=>transferredOnly=v)),
+            ]),
+            const SizedBox(height:7),
+            DropdownButtonFormField<String?>(initialValue:kind,decoration:const InputDecoration(labelText:'Bereich'),
+              items:[const DropdownMenuItem(value:null,child:Text('Alle Bereiche')),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
+              onChanged:(v)=>setState(()=>kind=v)),
+          ]))),
+        Expanded(child:FutureBuilder(future:ArchiveDb.instance.all(kind:kind,query:q.text),builder:(context,s){
+          if(!s.hasData)return const Center(child:CircularProgressIndicator());
+          final filtered=s.data!.where((r)=>
+            (!favoritesOnly || (r['favorite'] as int? ?? 0)==1) &&
+            (!ownedOnly || r['inventory']=='Besitze ich') &&
+            (!wantedOnly || r['inventory']=='Möchte ich haben') &&
+            (!transferredOnly || (r['transferred'] as int? ?? 0)==1)).toList();
+          if(filtered.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(28),
+            child:Column(mainAxisSize:MainAxisSize.min,children:[
+              const Icon(Icons.auto_stories,color:C.gold,size:42),const SizedBox(height:12),
+              const Text('Noch keine passenden Einträge',style:TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:18)),
+              const SizedBox(height:6),const Text('Passe deine Filter an oder lege einen neuen Eintrag an.',
+                textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
+            ])));
+          return ListView(padding:const EdgeInsets.fromLTRB(14,0,14,18),
+            children:filtered.map((r)=>Container(
+              margin:const EdgeInsets.only(bottom:9),
+              decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),
+                gradient:const LinearGradient(colors:[Color(0xFF17243A),Color(0xFF0B111D)]),
+                border:Border.all(color:C.gold.withValues(alpha:.42))),
+              child:ListTile(
+                contentPadding:const EdgeInsets.symmetric(horizontal:13,vertical:5),
+                leading:Icon((r['favorite'] as int? ?? 0)==1?Icons.star:Icons.menu_book,color:C.paleGold,size:25),
+                title:Text(r['title'] as String,style:const TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:17)),
+                subtitle:Text('\${r['kind']} · \${r['category']??''} · \${r['status']??'Gesammelt'}',
+                  style:const TextStyle(color:C.blue,fontSize:11)),
+                onTap:()=>_edit(r),
+                trailing:IconButton(icon:const Icon(Icons.delete_outline,color:C.muted),onPressed:()async{
+                  await ArchiveDb.instance.delete(r['id'] as int);setState((){});
+                }),
+              ))).toList());
+        })),
+      ])),
+  );
   Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage()));setState((){});}
   Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));setState((){});}
 }
