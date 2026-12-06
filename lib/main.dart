@@ -194,32 +194,107 @@ class OrnamentalDivider extends StatelessWidget {
 class GrimoireTile extends StatelessWidget {
   final String title; final IconData icon; final VoidCallback onTap;
   const GrimoireTile({super.key,required this.title,required this.icon,required this.onTap});
-  @override Widget build(BuildContext context)=>Card(
-    margin:EdgeInsets.zero,
+  @override Widget build(BuildContext context)=>Material(
+    color:Colors.transparent,
     child:InkWell(
-      borderRadius:BorderRadius.circular(15),onTap:onTap,
+      borderRadius:BorderRadius.circular(17),onTap:onTap,
       child:Container(
         decoration:BoxDecoration(
-          borderRadius:BorderRadius.circular(15),
+          borderRadius:BorderRadius.circular(17),
           gradient:const LinearGradient(
             begin:Alignment.topLeft,end:Alignment.bottomRight,
-            colors:[Color(0xFF17243A),Color(0xFF0D1524)])),
+            colors:[Color(0xFF1B2940),Color(0xFF080F1D)]),
+          border:Border.all(color:C.gold.withValues(alpha:.8),width:1.15),
+          boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.35),blurRadius:12,offset:const Offset(0,5))]),
         child:Stack(children:[
-          Positioned(right:7,top:4,child:Icon(Icons.auto_awesome,
-            size:12,color:C.gold.withValues(alpha:.35))),
+          Positioned.fill(child:CustomPaint(painter:TileFiligreePainter())),
+          Positioned(top:7,left:0,right:0,child:Center(
+            child:Text('✧  ❧  ✧',style:TextStyle(color:C.gold.withValues(alpha:.72),fontSize:11)))),
           Center(child:Padding(
-            padding:const EdgeInsets.symmetric(horizontal:5,vertical:13),
+            padding:const EdgeInsets.symmetric(horizontal:6,vertical:18),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
-              Icon(icon,color:C.paleGold,size:27),
-              const SizedBox(height:9),
+              Icon(icon,color:C.paleGold,size:32),
+              const SizedBox(height:12),
               Text(title,textAlign:TextAlign.center,
-                style:const TextStyle(color:C.cream,fontSize:12,
-                  height:1.2,fontWeight:FontWeight.w500)),
+                style:const TextStyle(color:C.cream,fontFamily:'serif',fontSize:14,
+                  height:1.18,fontWeight:FontWeight.w500)),
             ]))),
+          Positioned(bottom:5,left:0,right:0,child:Center(
+            child:Text('✦',style:TextStyle(color:C.gold.withValues(alpha:.8),fontSize:10)))),
         ]),
       ),
     ),
   );
+}
+
+class TileFiligreePainter extends CustomPainter {
+  @override void paint(Canvas canvas,Size size) {
+    final p=Paint()..color=C.gold.withValues(alpha:.62)..style=PaintingStyle.stroke..strokeWidth=1;
+    final path=Path()
+      ..moveTo(8,28)..cubicTo(8,10,20,8,28,8)
+      ..moveTo(size.width-8,28)..cubicTo(size.width-8,10,size.width-20,8,size.width-28,8)
+      ..moveTo(8,size.height-28)..cubicTo(8,size.height-10,20,size.height-8,28,size.height-8)
+      ..moveTo(size.width-8,size.height-28)..cubicTo(size.width-8,size.height-10,size.width-20,size.height-8,size.width-28,size.height-8);
+    canvas.drawPath(path,p);
+    final dot=Paint()..color=C.gold.withValues(alpha:.8);
+    canvas.drawCircle(Offset(10,10),1.6,dot);
+    canvas.drawCircle(Offset(size.width-10,10),1.6,dot);
+    canvas.drawCircle(Offset(10,size.height-10),1.6,dot);
+    canvas.drawCircle(Offset(size.width-10,size.height-10),1.6,dot);
+  }
+  @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
+}
+
+class NightGardenPainter extends CustomPainter {
+  @override void paint(Canvas canvas,Size size) {
+    final rect=Offset.zero&size;
+    canvas.drawRect(rect,Paint()..shader=const LinearGradient(
+      begin:Alignment.topCenter,end:Alignment.bottomCenter,
+      colors:[Color(0xFF172943),Color(0xFF080E19),Color(0xFF05080F)]).createShader(rect));
+    final moon=Paint()..color=const Color(0xFFE7D5A5).withValues(alpha:.9);
+    canvas.drawCircle(Offset(size.width*.78,size.height*.23),27,moon);
+    canvas.drawCircle(Offset(size.width*.80,size.height*.20),25,Paint()..color=const Color(0xFF17243A));
+    final stars=Paint()..color=C.paleGold.withValues(alpha:.9);
+    for(final pt in [Offset(.12,.18),Offset(.25,.12),Offset(.44,.2),Offset(.61,.1),Offset(.91,.17),Offset(.86,.34),Offset(.2,.34)]) {
+      final c=Offset(size.width*pt.dx,size.height*pt.dy);
+      canvas.drawCircle(c,1.7,stars);
+      canvas.drawLine(c-const Offset(4,0),c+const Offset(4,0),stars..strokeWidth=.7);
+      canvas.drawLine(c-const Offset(0,4),c+const Offset(0,4),stars);
+    }
+    final trees=Paint()..color=const Color(0xFF07111B);
+    void tree(double x,double y,double h) {
+      final w=h*.42;
+      final path=Path()..moveTo(x,y-h)..lineTo(x-w*.55,y-h*.55)..lineTo(x-w*.24,y-h*.55)
+        ..lineTo(x-w*.8,y-h*.12)..lineTo(x-w*.3,y-h*.12)..lineTo(x-w,y)
+        ..lineTo(x+w,y)..lineTo(x+w*.3,y-h*.12)..lineTo(x+w*.8,y-h*.12)
+        ..lineTo(x+w*.24,y-h*.55)..lineTo(x+w*.55,y-h*.55)..close();
+      canvas.drawPath(path,trees);
+    }
+    for(var i=0;i<8;i++){tree(size.width*(i/7),size.height*.58,55+(i%3)*17);}
+    final house=Paint()..color=const Color(0xFF101A27);
+    final hx=size.width*.38, hy=size.height*.43;
+    canvas.drawRect(Rect.fromLTWH(hx,hy,88,68),house);
+    final roof=Path()..moveTo(hx-12,hy+5)..lineTo(hx+44,hy-38)..lineTo(hx+101,hy+5)..close();
+    canvas.drawPath(roof,Paint()..color=const Color(0xFF050A12));
+    final glow=Paint()..color=const Color(0xFFE0A85B).withValues(alpha:.85);
+    canvas.drawRect(Rect.fromLTWH(hx+15,hy+23,13,19),glow);
+    canvas.drawRect(Rect.fromLTWH(hx+58,hy+23,13,19),glow);
+    final gold=Paint()..color=C.gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth:1;
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(1,1,size.width-2,size.height-2),const Radius.circular(20)),gold);
+    final vines=Paint()..color=C.gold.withValues(alpha:.75)..style=PaintingStyle.stroke..strokeWidth:1.5;
+    for(final side in [0.0,1.0]){
+      final x=side==0?12.0:size.width-12;
+      final path=Path()..moveTo(x,size.height*.15)..quadraticBezierTo(x+(side==0?18:-18),size.height*.24,x,size.height*.34)
+        ..quadraticBezierTo(x+(side==0?18:-18),size.height*.43,x,size.height*.52);
+      canvas.drawPath(path,vines);
+      for(var i=0;i<3;i++){
+        final y=size.height*(.2+i*.13);
+        canvas.drawOval(Rect.fromCenter(center:Offset(x+(side==0?8:-8),y),width:8,height:15),
+          Paint()..color=C.gold.withValues(alpha:.58));
+      }
+    }
+  }
+  @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
 
 class HomePage extends StatefulWidget {
@@ -233,97 +308,78 @@ class _HomePageState extends State<HomePage> {
     Navigator.push(context,MaterialPageRoute(
       builder:(_)=>CollectionPage(initialQuery:search.text.trim())));
   }
-  @override Widget build(BuildContext context)=>CustomScrollView(
-    slivers:[
-      SliverPadding(padding:const EdgeInsets.fromLTRB(16,18,16,24),
-        sliver:SliverList(delegate:SliverChildListDelegate([
-          Container(
-            padding:const EdgeInsets.fromLTRB(15,18,15,15),
-            decoration:BoxDecoration(
-              borderRadius:BorderRadius.circular(18),
-              gradient:const LinearGradient(
-                begin:Alignment.topCenter,end:Alignment.bottomCenter,
-                colors:[Color(0xFF17243A),Color(0xFF0A101C)]),
-              border:Border.all(color:C.gold.withValues(alpha:.62))),
-            child:Column(children:[
-              const Text('☾  ✦  ☽',style:TextStyle(
-                color:C.paleGold,fontSize:19,letterSpacing:5)),
-              const SizedBox(height:5),
-              const Text('Mein Grimoire',textAlign:TextAlign.center,
-                style:TextStyle(color:C.paleGold,fontSize:30,
-                  fontStyle:FontStyle.italic,letterSpacing:.6)),
-              const SizedBox(height:4),
-              const Text('ARCANA · NATURA · FOLKLORE',
-                style:TextStyle(color:C.blue,fontSize:10,letterSpacing:2)),
-              const SizedBox(height:13),
-              const OrnamentalDivider(),
-              const SizedBox(height:13),
-              TextField(
-                controller:search,textInputAction:TextInputAction.search,
-                onSubmitted:(_)=>openSearch(),
-                decoration:InputDecoration(
-                  hintText:'Suche in deinem Grimoire ...',
-                  prefixIcon:const Icon(Icons.search),
-                  suffixIcon:IconButton(
-                    tooltip:'Archiv durchsuchen',onPressed:openSearch,
-                    icon:const Icon(Icons.tune))),
-              ),
-            ]),
-          ),
-          const SizedBox(height:19),
-          const Row(children:[
-            Expanded(child:Text('DEIN PERSÖNLICHES ARCHIV',
-              style:TextStyle(color:C.paleGold,fontSize:12,
-                letterSpacing:1.7,fontWeight:FontWeight.w600))),
-            Text('✧  ✧',style:TextStyle(color:C.gold,fontSize:15))
+  @override Widget build(BuildContext context)=>ListView(
+    padding:const EdgeInsets.fromLTRB(15,14,15,24),
+    children:[
+      Container(
+        height:245,
+        decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),
+          boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.08),blurRadius:22)]),
+        clipBehavior:Clip.antiAlias,
+        child:CustomPaint(painter:NightGardenPainter(),child:Padding(
+          padding:const EdgeInsets.fromLTRB(16,16,16,15),
+          child:Column(children:[
+            const Text('☾  ✦  ☽',style:TextStyle(color:C.paleGold,fontSize:18,letterSpacing:6)),
+            const Spacer(),
+            const Text('Mein Grimoire',textAlign:TextAlign.center,
+              style:TextStyle(color:C.paleGold,fontFamily:'serif',fontStyle:FontStyle.italic,
+                fontSize:34,shadows:[Shadow(color:Colors.black,blurRadius:10)])),
+            const SizedBox(height:5),
+            const Text('ARCANA · NATURA · FOLKLORE',
+              style:TextStyle(color:C.cream,fontSize:10,letterSpacing:2.1)),
+            const Spacer(),
+            TextField(
+              controller:search,textInputAction:TextInputAction.search,
+              onSubmitted:(_)=>openSearch(),
+              decoration:InputDecoration(
+                filled:true,fillColor:const Color(0xE5091423),
+                hintText:'Suche in deinem Grimoire ...',
+                prefixIcon:const Icon(Icons.search),
+                suffixIcon:IconButton(tooltip:'Archiv durchsuchen',onPressed:openSearch,
+                  icon:const Icon(Icons.tune)))),
           ]),
-          const SizedBox(height:10),
-          GridView.count(
-            crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-            crossAxisSpacing:9,mainAxisSpacing:9,childAspectRatio:.95,
-            children:[
-              GrimoireTile(title:'Ritual-\nbibliothek',icon:Icons.auto_awesome,
-                onTap:()=>Navigator.push(context,MaterialPageRoute(
-                  builder:(_)=>const CollectionPage(filter:'Ritual')))),
-              GrimoireTile(title:'Material-\nlexikon',icon:Icons.eco,
-                onTap:()=>Navigator.push(context,MaterialPageRoute(
-                  builder:(_)=>const CollectionPage(filter:'Material')))),
-              GrimoireTile(title:'Rezepte &\nÖle',icon:Icons.water_drop,
-                onTap:()=>Navigator.push(context,MaterialPageRoute(
-                  builder:(_)=>const CollectionPage(filter:'Öl / Flüssigkeit')))),
-              GrimoireTile(title:'Werkstatt &\nDIY-Projekte',icon:Icons.handyman,
-                onTap:()=>Navigator.push(context,MaterialPageRoute(
-                  builder:(_)=>const CollectionPage(filter:'DIY / Projekt')))),
-              GrimoireTile(title:'Wissen',icon:Icons.menu_book,
-                onTap:()=>Navigator.push(context,MaterialPageRoute(
-                  builder:(_)=>const CollectionPage(filter:'Wissen')))),
-              GrimoireTile(title:'Magisches\nJournal',icon:Icons.edit_note,
-                onTap:()=>Navigator.push(context,MaterialPageRoute(
-                  builder:(_)=>const JournalPage()))),
-            ],
-          ),
-          const SizedBox(height:15),
-          const OrnamentalDivider(),
-          const SizedBox(height:14),
-          Row(children:[
-            Expanded(child:OutlinedButton.icon(
-              onPressed:()=>Navigator.push(context,MaterialPageRoute(
-                builder:(_)=>const CollectionPage())),
-              icon:const Icon(Icons.collections_bookmark_outlined,size:17),
-              label:const Text('Meine Sammlung'))),
-            const SizedBox(width:9),
-            Expanded(child:FilledButton.icon(
-              onPressed:()=>Navigator.push(context,MaterialPageRoute(
-                builder:(_)=>const EntryPage())),
-              icon:const Icon(Icons.add,size:18),
-              label:const Text('Neuer Eintrag'))),
-          ]),
-          const SizedBox(height:10),
-          Center(child:Text('✦  Bewahre Wissen. Entdecke Zusammenhänge.  ✦',
-            textAlign:TextAlign.center,
-            style:TextStyle(color:C.blue.withValues(alpha:.8),
-              fontSize:10,letterSpacing:.5))),
-        ]))),
+        )),
+      ),
+      const SizedBox(height:20),
+      Row(children:[
+        const Expanded(child:Text('DEIN PERSÖNLICHES ARCHIV',
+          style:TextStyle(color:C.paleGold,fontSize:12,letterSpacing:1.7,fontWeight:FontWeight.w600))),
+        Text('✧  ☾  ✧',style:TextStyle(color:C.gold.withValues(alpha:.9),fontSize:17)),
+      ]),
+      const SizedBox(height:12),
+      GridView.count(
+        crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
+        crossAxisSpacing:10,mainAxisSpacing:12,childAspectRatio:.83,
+        children:[
+          GrimoireTile(title:'Ritual-\nbibliothek',icon:Icons.auto_awesome,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Ritual')))),
+          GrimoireTile(title:'Material-\nlexikon',icon:Icons.eco,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Material')))),
+          GrimoireTile(title:'Rezepte &\nÖle',icon:Icons.water_drop,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Öl / Flüssigkeit')))),
+          GrimoireTile(title:'Werkstatt &\nDIY-Projekte',icon:Icons.handyman,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'DIY / Projekt')))),
+          GrimoireTile(title:'Wissen',icon:Icons.menu_book,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Wissen')))),
+          GrimoireTile(title:'Magisches\nJournal',icon:Icons.edit_note,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JournalPage()))),
+        ],
+      ),
+      const SizedBox(height:17),
+      const OrnamentalDivider(),
+      const SizedBox(height:15),
+      Row(children:[
+        Expanded(child:OutlinedButton.icon(
+          onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage())),
+          icon:const Icon(Icons.collections_bookmark_outlined,size:17),label:const Text('Meine Sammlung'))),
+        const SizedBox(width:10),
+        Expanded(child:FilledButton.icon(
+          onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage())),
+          icon:const Icon(Icons.add,size:18),label:const Text('Neuer Eintrag'))),
+      ]),
+      const SizedBox(height:13),
+      const Center(child:Text('✦  Bewahre Wissen. Entdecke Zusammenhänge.  ✦',
+        textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
     ],
   );
 }
