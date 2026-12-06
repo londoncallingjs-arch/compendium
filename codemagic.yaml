@@ -37,7 +37,7 @@ workflows:
       - name: Resolve packages
         script: flutter pub get
       - name: Generate Android launcher icon
-        script: dart run launcher_icons
+        script: dart run flutter_launcher_icons
       - name: Set Android plugin compile SDK
         script: |
           PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
