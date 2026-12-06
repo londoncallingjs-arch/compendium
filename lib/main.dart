@@ -103,7 +103,6 @@ class CompendiumApp extends StatelessWidget {
     title:'COMPENDIUM',debugShowCheckedModeBanner:false,
     theme:ThemeData(
       brightness:Brightness.dark,useMaterial3:true,
-      scaffoldBackgroundColor:C.black,
       colorScheme:const ColorScheme.dark(
         primary:C.gold,onPrimary:C.black,secondary:C.blue,
         surface:C.panel,onSurface:C.cream),
@@ -330,11 +329,12 @@ class _HomePageState extends State<HomePage> {
 }
 
 class CollectionPage extends StatefulWidget {
-  final String? filter; const CollectionPage({super.key,this.filter});
+  final String? filter; final String initialQuery;
+  const CollectionPage({super.key,this.filter,this.initialQuery=''});
   @override State<CollectionPage> createState()=>_CollectionPageState();
 }
 class _CollectionPageState extends State<CollectionPage>{
-  late String? kind=widget.filter; final q=TextEditingController(); bool favoritesOnly=false; bool ownedOnly=false; bool wantedOnly=false; bool transferredOnly=false;
+  late String? kind=widget.filter; late final q=TextEditingController(text:widget.initialQuery); bool favoritesOnly=false; bool ownedOnly=false; bool wantedOnly=false; bool transferredOnly=false;
   @override void dispose(){q.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Sammlung'),actions:[IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
     body:Column(children:[
