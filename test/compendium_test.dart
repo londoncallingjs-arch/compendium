@@ -29,9 +29,10 @@ void main() {
     await tester.pumpWidget(const CompendiumApp());
     await tester.pump();
 
-    expect(find.text('COMPENDIUM'), findsOneWidget);
+    expect(find.text('Mein Grimoire'), findsOneWidget);
     expect(find.text('ARCANA · NATURA · FOLKLORE'), findsOneWidget);
-    expect(find.text('A Personal Archive of Hidden Knowledge'), findsOneWidget);
+    expect(find.text('DEIN PERSÖNLICHES ARCHIV'), findsOneWidget);
+    expect(find.text('Suche in deinem Grimoire ...'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
     expect(find.text('Sammlung'), findsOneWidget);
     expect(find.text('Import'), findsOneWidget);
