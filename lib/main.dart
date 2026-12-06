@@ -111,7 +111,7 @@ class CompendiumApp extends StatelessWidget {
         backgroundColor:C.black,foregroundColor:C.cream,
         centerTitle:false,elevation:0,
         titleTextStyle:TextStyle(color:C.paleGold,fontSize:21,
-          fontWeight:FontWeight.w500,letterSpacing:1.1)),
+          fontFamily:'serif',fontWeight:FontWeight.w500,letterSpacing:1.1)),
       cardTheme:CardThemeData(
         color:C.panel,elevation:0,
         shape:RoundedRectangleBorder(
@@ -120,9 +120,9 @@ class CompendiumApp extends StatelessWidget {
       dividerTheme:DividerThemeData(color:C.gold.withValues(alpha:.25)),
       textTheme:const TextTheme(
         headlineMedium:TextStyle(color:C.paleGold,fontSize:28,
-          fontWeight:FontWeight.w400,letterSpacing:1.2),
+          fontFamily:'serif',fontWeight:FontWeight.w400,letterSpacing:1.2),
         titleLarge:TextStyle(color:C.paleGold,fontSize:20,
-          fontWeight:FontWeight.w500),
+          fontFamily:'serif',fontWeight:FontWeight.w500),
         titleMedium:TextStyle(color:C.cream,fontSize:16),
         bodyLarge:TextStyle(color:C.cream,fontSize:15),
         bodyMedium:TextStyle(color:C.muted,fontSize:13)),
