@@ -30,13 +30,26 @@ workflows:
       - name: Set Android plugin compile SDK
         script: |
           PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
+          PUB_HOSTED="$PUB_CACHE/hosted/pub.dev"
           echo "Using Pub cache: $PUB_CACHE"
-          FILE_PICKER_GRADLE=$(find "$PUB_CACHE" -type f \( -path '*/file_picker-*/android/build.gradle' -o -path '*/file_picker-*/android/build.gradle.kts' \) -print -quit)
-          if [ -z "$FILE_PICKER_GRADLE" ]; then
-            echo "file_picker Android Gradle file was not found in the Pub cache."
+          FILE_PICKER_DIR=$(find "$PUB_HOSTED" -mindepth 1 -maxdepth 1 -type d -name 'file_picker-*' -print -quit)
+          if [ -z "$FILE_PICKER_DIR" ]; then
+            echo "file_picker package directory was not found in the Pub cache."
             exit 1
           fi
-          echo "Patching: $FILE_PICKER_GRADLE"
+          FILE_PICKER_GRADLE="$FILE_PICKER_DIR/android/build.gradle"
+          if [ ! -f "$FILE_PICKER_GRADLE" ]; then
+            FILE_PICKER_GRADLE="$FILE_PICKER_DIR/android/build.gradle.kts"
+          fi
+          if [ ! -f "$FILE_PICKER_GRADLE" ]; then
+            echo "file_picker main Android Gradle file was not found."
+            exit 1
+          fi
+          echo "Patching package Gradle file: $FILE_PICKER_GRADLE"
+          if ! grep -qE 'compileSdk(Version)?' "$FILE_PICKER_GRADLE"; then
+            echo "No compileSdk declaration found in file_picker main Gradle file."
+            exit 1
+          fi
           sed -i.bak -E \
             -e 's/^[[:space:]]*compileSdkVersion[[:space:]]+.*/    compileSdkVersion 36/' \
             -e 's/^[[:space:]]*compileSdk[[:space:]]*=[[:space:]]*.*/    compileSdk = 36/' \
