@@ -228,11 +228,11 @@ class _MoonPhaseCardState extends State<MoonPhaseCard> {
           const SizedBox(height:3),
           Text(phase.name,style:const TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:21)),
           const SizedBox(height:2),
-          Text('$percent % beleuchtet · \${phase.waxing?'zunehmend':'abnehmend'}',style:const TextStyle(color:C.cream,fontSize:12)),
+          Text('$percent % beleuchtet · ${phase.waxing?'zunehmend':'abnehmend'}',style:const TextStyle(color:C.cream,fontSize:12)),
           const SizedBox(height:7),
           ClipRRect(borderRadius:BorderRadius.circular(5),child:LinearProgressIndicator(value:phase.illumination,minHeight:5,backgroundColor:C.blue.withValues(alpha:.22),valueColor:AlwaysStoppedAnimation<Color>(C.paleGold))),
           const SizedBox(height:4),
-          Text('Mondalter: \${phase.ageDays.toStringAsFixed(1)} Tage',style:const TextStyle(color:C.blue,fontSize:10)),
+          Text('Mondalter: ${phase.ageDays.toStringAsFixed(1)} Tage',style:const TextStyle(color:C.blue,fontSize:10)),
         ])),const SizedBox(width:4),const Text('✧',style:TextStyle(color:C.gold,fontSize:18)),
       ]));
   }
@@ -242,7 +242,7 @@ class MoonDiskPainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size){
     final r=math.min(size.width,size.height)/2-3,center=Offset(size.width/2,size.height/2);
     canvas.drawCircle(center,r,Paint()..color=const Color(0xFF050A12));
-    final e=elongation*math.pi/180,tx=center.dx+r*math.cos(e);
+    final e=elongation*math.pi/180,tx=center.dx+r*(elongation<=180?math.cos(e):-math.cos(e));
     final lit=Path()..moveTo(center.dx,center.dy-r)..cubicTo(tx,center.dy-r*.55,tx,center.dy+r*.55,center.dx,center.dy+r);
     if(elongation<=180){lit.cubicTo(center.dx+r,center.dy+r*.72,center.dx+r,center.dy-r*.72,center.dx,center.dy-r);}
     else{lit.cubicTo(center.dx-r,center.dy+r*.72,center.dx-r,center.dy-r*.72,center.dx,center.dy-r);}
