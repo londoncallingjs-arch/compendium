@@ -665,37 +665,59 @@ class JournalPage extends StatefulWidget {
 }
 class _JournalPageState extends State<JournalPage> {
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Journal'),actions:[
+    appBar:AppBar(title:const Text('Magisches Journal'),actions:[
       IconButton(onPressed:_new,icon:const Icon(Icons.add))
     ]),
-    body:FutureBuilder(future:ArchiveDb.instance.all(kind:'Journal'),builder:(context,s){
-      if(!s.hasData)return const Center(child:CircularProgressIndicator());
-      final rows=s.data!;
-      if (rows.isEmpty) {
-        return Center(child: Padding(padding: const EdgeInsets.all(28),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.edit_note, color: C.gold, size: 42),
-            const SizedBox(height: 12),
-            const Text('Dein Journal ist noch leer.'),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: _new,
-              icon: const Icon(Icons.add),
-              label: const Text('Ersten Eintrag schreiben'),
-            ),
-          ]),
-        ));
-      }
-      return ListView(padding:const EdgeInsets.all(12),children:rows.map((r)=>Card(child:ListTile(
-        leading:const Icon(Icons.bookmark_border,color:C.gold),
-        title:Text(r['title'] as String),
-        subtitle:Text((r['body'] as String? ?? '').replaceAll('\\n',' '),maxLines:2,overflow:TextOverflow.ellipsis),
-        onTap:()=>_edit(r),
-        trailing:IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{
-          await ArchiveDb.instance.delete(r['id'] as int);setState((){});
-        })
-      ))).toList());
-    })
+    body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+      begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF0D1727),C.black])),
+      child:FutureBuilder(future:ArchiveDb.instance.all(kind:'Journal'),builder:(context,s){
+        if(!s.hasData)return const Center(child:CircularProgressIndicator());
+        final rows=s.data!;
+        if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),
+          child:Container(padding:const EdgeInsets.all(22),
+            decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),
+              gradient:const LinearGradient(colors:[Color(0xFF1A2A43),Color(0xFF090F1B)]),
+              border:Border.all(color:C.gold.withValues(alpha:.55))),
+            child:Column(mainAxisSize:MainAxisSize.min,children:[
+              const Icon(Icons.edit_note,color:C.paleGold,size:48),
+              const SizedBox(height:12),
+              const Text('Dein Journal ist noch leer',style:TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:21)),
+              const SizedBox(height:7),
+              const Text('Halte Gedanken, Beobachtungen und persönliche Notizen fest.',
+                textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
+              const SizedBox(height:15),
+              FilledButton.icon(onPressed:_new,icon:const Icon(Icons.add),label:const Text('Ersten Eintrag schreiben')),
+            ]))));
+        return ListView(padding:const EdgeInsets.fromLTRB(14,14,14,24),children:[
+          Container(padding:const EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
+            decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
+              gradient:const LinearGradient(colors:[Color(0xFF1A2A43),Color(0xFF0A111E)]),
+              border:Border.all(color:C.gold.withValues(alpha:.55))),
+            child:const Row(children:[
+              Icon(Icons.nightlight_round,color:C.paleGold,size:27),SizedBox(width:11),
+              Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                Text('Deine Chronik',style:TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:22)),
+                Text('Gedanken und Erlebnisse, die du bewahren möchtest',style:TextStyle(color:C.blue,fontSize:11)),
+              ])),Text('✧  ☾',style:TextStyle(color:C.gold,fontSize:16)),
+            ])),
+          ...rows.map((r)=>Container(
+            margin:const EdgeInsets.only(bottom:10),
+            decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
+              gradient:const LinearGradient(colors:[Color(0xFF17243A),Color(0xFF0B111D)]),
+              border:Border.all(color:C.gold.withValues(alpha:.42))),
+            child:ListTile(
+              contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:7),
+              leading:const Icon(Icons.bookmark_border,color:C.paleGold,size:25),
+              title:Text(r['title'] as String,style:const TextStyle(color:C.paleGold,fontFamily:'serif',fontSize:17)),
+              subtitle:Text((r['body'] as String? ?? '').replaceAll('\\n',' '),maxLines:2,overflow:TextOverflow.ellipsis,
+                style:const TextStyle(color:C.blue,fontSize:12)),
+              onTap:()=>_edit(r),
+              trailing:IconButton(icon:const Icon(Icons.delete_outline,color:C.muted),onPressed:()async{
+                await ArchiveDb.instance.delete(r['id'] as int);setState((){});
+              }),
+            ))),
+        ]);
+      })),
   );
   Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage(initialKind:'Journal')));setState((){});}
   Future<void> _edit(Map<String,Object?> row)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));setState((){});}
