@@ -43,7 +43,7 @@ workflows:
             echo "Launcher icon source is missing."
             exit 1
           fi
-          base64 -D assets/icons/compendium.png.base64 > assets/icons/compendium.png
+          base64 -D -i assets/icons/compendium.png.base64 -o assets/icons/compendium.png
           python3 - <<'PY'
           import struct
           import zlib
@@ -51,7 +51,7 @@ workflows:
 
           path = Path("assets/icons/compendium.png")
           data = path.read_bytes()
-          signature = b"\x89PNG\r\n\x1a\n"
+          signature = b"\\x89PNG\\r\\n\\x1a\\n"
           if not data.startswith(signature):
               raise SystemExit("Launcher artwork is not a PNG file.")
 
