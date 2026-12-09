@@ -275,7 +275,7 @@ class _MoonPhaseCardState extends State<MoonPhaseCard> {
     return Container(margin:EdgeInsets.only(bottom:19),padding:const EdgeInsets.fromLTRB(16,14,16,14),
       decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold.withValues(alpha:.68),width:1.1)),
       child:Row(children:[
-        SizedBox(width:76,height:76,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation))),
+        SizedBox(width:76,height:76,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation,dark:C.dark))),
         SizedBox(width:15),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('DER MOND HEUTE',style:TextStyle(color:C.blue,fontSize:10,letterSpacing:1.8,fontWeight:FontWeight.w600)),
@@ -304,7 +304,7 @@ class MoonDiskPainter extends CustomPainter {
     canvas.drawPath(lit,Paint()..color=C.moon);canvas.restore();
     canvas.drawCircle(center,r,Paint()..color=C.gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth=1.1);
   }
-  @override bool shouldRepaint(covariant MoonDiskPainter old)=>old.elongation!=elongation;
+  @override bool shouldRepaint(covariant MoonDiskPainter old)=>old.elongation!=elongation || old.dark!=dark;
 }
 
 class GrimoireTile extends StatelessWidget {
@@ -473,7 +473,7 @@ class _HomePageState extends State<HomePage> {
               controller:search,textInputAction:TextInputAction.search,
               onSubmitted:(_)=>openSearch(),
               decoration:InputDecoration(
-                filled:true,fillColor:const Color(0xE5091423),
+                filled:true,fillColor:C.panel.withValues(alpha:.94),
                 hintText:'Suche in deinem Grimoire ...',
                 prefixIcon:const Icon(Icons.search),
                 suffixIcon:IconButton(tooltip:'Archiv durchsuchen',onPressed:openSearch,
