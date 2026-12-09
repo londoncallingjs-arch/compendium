@@ -36,6 +36,14 @@ workflows:
           grep -nE 'compileSdk(Version)?[[:space:]]*(=|[0-9])' android/app/build.gradle* || true
       - name: Resolve packages
         script: flutter pub get
+      - name: Restore COMPENDIUM launcher artwork
+        script: |
+          if [ ! -f assets/icons/compendium.png.base64 ]; then
+            echo "Launcher icon source is missing."
+            exit 1
+          fi
+          base64 -D assets/icons/compendium.png.base64 > assets/icons/compendium.png
+          file assets/icons/compendium.png
       - name: Generate Android launcher icon
         script: dart run flutter_launcher_icons
       - name: Set Android plugin compile SDK
