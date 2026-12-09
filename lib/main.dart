@@ -179,9 +179,9 @@ class CompendiumApp extends StatelessWidget {
       dividerTheme:DividerThemeData(color:C.gold.withValues(alpha:.25)),
       textTheme:GoogleFonts.ebGaramondTextTheme(TextTheme(
         headlineMedium:TextStyle(color:C.paleGold,fontSize:28,
-          fontFamily:C.headingFont,fontWeight:FontWeight.w400,letterSpacing:1.2),
+          fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontWeight:FontWeight.w400,letterSpacing:1.2),
         titleLarge:TextStyle(color:C.paleGold,fontSize:20,
-          fontFamily:C.headingFont,fontWeight:FontWeight.w500),
+          fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontWeight:FontWeight.w500),
         titleMedium:TextStyle(color:C.cream,fontSize:16),
         bodyLarge:TextStyle(color:C.cream,fontSize:15),
         bodyMedium:TextStyle(color:C.muted,fontSize:13))),
@@ -334,7 +334,7 @@ class GrimoireTile extends StatelessWidget {
               Icon(icon,color:C.paleGold,size:32),
               SizedBox(height:12),
               Text(title,textAlign:TextAlign.center,
-                style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontSize:14,
+                style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:14,
                   height:1.18,fontWeight:FontWeight.w500)),
             ]))),
           Positioned(bottom:5,left:0,right:0,child:Center(
@@ -546,7 +546,7 @@ class _CollectionPageState extends State<CollectionPage>{
       border:Border.all(color:C.gold.withValues(alpha:.58))),
     child:Row(children:[Icon(icon,color:C.paleGold,size:28),SizedBox(width:12),
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:22)),
+        Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:22)),
         Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
       ])),Text('✧  ☾  ✧',style:TextStyle(color:C.gold,fontSize:16))]));
   @override Widget build(BuildContext context)=>Scaffold(
@@ -585,7 +585,7 @@ class _CollectionPageState extends State<CollectionPage>{
           if(filtered.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(28),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
               Icon(Icons.auto_stories,color:C.gold,size:42),SizedBox(height:12),
-              Text('Noch keine passenden Einträge',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
+              Text('Noch keine passenden Einträge',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:18)),
               SizedBox(height:6),const Text('Passe deine Filter an oder lege einen neuen Eintrag an.',
                 textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
             ])));
@@ -598,7 +598,7 @@ class _CollectionPageState extends State<CollectionPage>{
               child:ListTile(
                 contentPadding:EdgeInsets.symmetric(horizontal:13,vertical:5),
                 leading:Icon((r['favorite'] as int? ?? 0)==1?Icons.star:Icons.menu_book,color:C.paleGold,size:25),
-                title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:17)),
+                title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:17)),
                 subtitle:Text('\${r['kind']} · \${r['category']??''} · \${r['status']??'Gesammelt'}',
                   style:TextStyle(color:C.blue,fontSize:11)),
                 onTap:()=>_edit(r),
@@ -653,7 +653,7 @@ class _EntryPageState extends State<EntryPage>{
       Row(children:[
         Icon(icon,color:C.paleGold,size:21),SizedBox(width:9),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+          Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:19)),
           Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
         ])),
         Text('✧',style:TextStyle(color:C.gold,fontSize:18)),
@@ -673,7 +673,7 @@ class _EntryPageState extends State<EntryPage>{
         child:Row(children:[
           Icon(Icons.menu_book,color:C.paleGold,size:30),SizedBox(width:12),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('Eintrag ins Grimoire',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
+            Text('Eintrag ins Grimoire',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
             Text('Sammle Wissen, halte Details fest und verbinde Zusammenhänge.',
               style:TextStyle(color:C.blue,fontSize:12)),
           ])),
@@ -745,7 +745,7 @@ class _ImportPageState extends State<ImportPage>{
           child:Column(children:[
             Icon(Icons.auto_stories,color:C.paleGold,size:34),
             SizedBox(height:8),
-            Text('Wissen bewahren',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:24)),
+            Text('Wissen bewahren',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:24)),
             SizedBox(height:5),
             Text('Originaltexte, Transkripte und Fundstücke an einem sicheren Ort sammeln.',
               textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
@@ -756,7 +756,7 @@ class _ImportPageState extends State<ImportPage>{
           decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
             color:C.panel,border:Border.all(color:C.gold.withValues(alpha:.4))),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('Neue Quelle',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:20)),
+            Text('Neue Quelle',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:20)),
             const SizedBox(height:8),
             TextField(controller:title,decoration:const InputDecoration(labelText:'Titel')),
             const SizedBox(height:10),
@@ -800,7 +800,7 @@ class _JournalPageState extends State<JournalPage> {
             child:Column(mainAxisSize:MainAxisSize.min,children:[
               Icon(Icons.edit_note,color:C.paleGold,size:48),
               SizedBox(height:12),
-              Text('Dein Journal ist noch leer',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
+              Text('Dein Journal ist noch leer',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
               SizedBox(height:7),
               Text('Halte Gedanken, Beobachtungen und persönliche Notizen fest.',
                 textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
@@ -815,7 +815,7 @@ class _JournalPageState extends State<JournalPage> {
             child:Row(children:[
               Icon(Icons.nightlight_round,color:C.paleGold,size:27),SizedBox(width:11),
               Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                Text('Deine Chronik',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:22)),
+                Text('Deine Chronik',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:22)),
                 Text('Gedanken und Erlebnisse, die du bewahren möchtest',style:TextStyle(color:C.blue,fontSize:11)),
               ])),Text('✧  ☾',style:TextStyle(color:C.gold,fontSize:16)),
             ])),
@@ -827,7 +827,7 @@ class _JournalPageState extends State<JournalPage> {
             child:ListTile(
               contentPadding:EdgeInsets.symmetric(horizontal:14,vertical:7),
               leading:Icon(Icons.bookmark_border,color:C.paleGold,size:25),
-              title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:17)),
+              title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:17)),
               subtitle:Text((r['body'] as String? ?? '').replaceAll('\\n',' '),maxLines:2,overflow:TextOverflow.ellipsis,
                 style:TextStyle(color:C.blue,fontSize:12)),
               onTap:()=>_edit(r),
@@ -879,7 +879,7 @@ class _SettingsPageState extends State<SettingsPage> {
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Row(children:[Icon(icon,color:C.paleGold,size:24),SizedBox(width:10),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+          Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:19)),
           Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
         ])),Text('✧',style:TextStyle(color:C.gold,fontSize:18))]),
       SizedBox(height:8),Divider(color:C.gold.withValues(alpha:.25),height:12),
@@ -897,7 +897,7 @@ class _SettingsPageState extends State<SettingsPage> {
           child:Column(children:[
             Icon(Icons.settings,color:C.paleGold,size:32),
             SizedBox(height:8),
-            Text('Hinter den Kulissen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:23)),
+            Text('Hinter den Kulissen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:23)),
             Text('Dein persönliches Archiv – lokal, privat und in deiner Hand.',
               textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
           ])),
