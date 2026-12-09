@@ -113,26 +113,24 @@ class C {
   static Color get paleGold => dark ? const Color(0xFFE2C88D) : const Color(0xFF795629);
   static Color get cream => dark ? const Color(0xFFF0E6D2) : const Color(0xFF3D3025);
   static Color get muted => dark ? const Color(0xFFB8AD9B) : const Color(0xFF786A58);
-  static Color get gradientStart => dark ? C.gradientStart : Color(0xFFF3E6CC);
-  static Color get gradientEnd => dark ? C.gradientEnd : Color(0xFFE7D7B8);
-  static Color get deepShadow => dark ? C.deepShadow : Color(0xFFD8C5A3);
-  static Color get tileStart => dark ? C.tileStart : Color(0xFFF7EBD4);
-  static Color get tileEnd => dark ? C.tileEnd : Color(0xFFE9D9B9);
-  static Color get nightTop => dark ? C.nightTop : Color(0xFFEADBBF);
-  static Color get nightMiddle => dark ? C.nightMiddle : Color(0xFFF5EAD6);
-  static Color get nightBottom => dark ? C.nightBottom : Color(0xFFE4D1AE);
-  static Color get moon => dark ? C.moon : Color(0xFFB78D4D);
-  static Color get tree => dark ? C.tree : Color(0xFF6D624B);
-  static Color get house => dark ? C.house : Color(0xFF8D7656);
-  static Color get warmGlow => dark ? C.warmGlow : Color(0xFFB67B37);
-  static Color get cardStart => dark ? C.cardStart : Color(0xFFF6EBD5);
-  static Color get cardEnd => dark ? C.cardEnd : Color(0xFFE9D9BD);
-  static Color get cardDeep => dark ? C.cardDeep : Color(0xFFF0E3CA);
-  static Color get pageTop => dark ? C.pageTop : Color(0xFFF7EEDC);
-  static Color get headingFontColor => paleGold;
+  static Color get gradientStart => dark ? const Color(0xFF1A2941) : const Color(0xFFF3E6CC);
+  static Color get gradientEnd => dark ? const Color(0xFF080F1B) : const Color(0xFFE7D7B8);
+  static Color get deepShadow => dark ? const Color(0xFF050A12) : const Color(0xFFD8C5A3);
+  static Color get tileStart => dark ? const Color(0xFF1B2940) : const Color(0xFFF7EBD4);
+  static Color get tileEnd => dark ? const Color(0xFF080F1D) : const Color(0xFFE9D9B9);
+  static Color get nightTop => dark ? const Color(0xFF172943) : const Color(0xFFEADBBF);
+  static Color get nightMiddle => dark ? const Color(0xFF080E19) : const Color(0xFFF5EAD6);
+  static Color get nightBottom => dark ? const Color(0xFF05080F) : const Color(0xFFE4D1AE);
+  static Color get moon => dark ? const Color(0xFFE7D5A5) : const Color(0xFFB78D4D);
+  static Color get tree => dark ? const Color(0xFF07111B) : const Color(0xFF6D624B);
+  static Color get house => dark ? const Color(0xFF101A27) : const Color(0xFF8D7656);
+  static Color get warmGlow => dark ? const Color(0xFFE0A85B) : const Color(0xFFB67B37);
+  static Color get cardStart => dark ? const Color(0xFF17243A) : const Color(0xFFF6EBD5);
+  static Color get cardEnd => dark ? const Color(0xFF0B111D) : const Color(0xFFE9D9BD);
+  static Color get cardDeep => dark ? const Color(0xFF090F1B) : const Color(0xFFF0E3CA);
+  static Color get pageTop => dark ? const Color(0xFF0D1727) : const Color(0xFFF7EEDC);
   static String get headingFont => 'cursive';
 }
-
 const kinds=['Ritual','Material','Öl / Flüssigkeit','DIY / Projekt','Wissen','Import','Journal'];
 const inventoryStates=['Unbekannt','Besitze ich','Möchte ich haben'];
 const entryStatuses=['Gesammelt','Zu prüfen','Ausgearbeitet','Ins Grimoire übertragen','Durchgeführt','Geplant','In Arbeit','Abgeschlossen'];
@@ -157,7 +155,7 @@ class CompendiumApp extends StatelessWidget {
       brightness: brightness,
       primary: C.gold, onPrimary: isDark ? C.black : Colors.white,
       secondary: C.blue, onSecondary: C.black,
-      error: isDark ? const Color(0xFFFF8A80) : const Color(0xFF9B2C20),
+      error: isDark ? Color(0xFFFF8A80) : const Color(0xFF9B2C20),
       onError: Colors.white,
       surface: C.panel, onSurface: C.cream,
     );
@@ -190,7 +188,7 @@ class CompendiumApp extends StatelessWidget {
         labelStyle:TextStyle(color:C.paleGold),
         hintStyle:TextStyle(color:C.blue.withValues(alpha:.8)),
         prefixIconColor:C.gold,
-        contentPadding:const EdgeInsets.symmetric(horizontal:15,vertical:14),
+        contentPadding:EdgeInsets.symmetric(horizontal:15,vertical:14),
         enabledBorder:OutlineInputBorder(
           borderRadius:BorderRadius.circular(13),
           borderSide:BorderSide(color:C.gold.withValues(alpha:.35))),
@@ -213,8 +211,8 @@ class CompendiumApp extends StatelessWidget {
         backgroundColor:C.panel,contentTextStyle:TextStyle(color:C.cream)),
       filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
         backgroundColor:C.gold,foregroundColor:isDark?C.black:Colors.white,
-        textStyle:const TextStyle(fontWeight:FontWeight.w600),
-        padding:const EdgeInsets.symmetric(horizontal:20,vertical:14),
+        textStyle:TextStyle(fontWeight:FontWeight.w600),
+        padding:EdgeInsets.symmetric(horizontal:20,vertical:14),
         shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)))),
       outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(
         foregroundColor:C.paleGold,side:BorderSide(color:C.gold),
@@ -227,7 +225,7 @@ class _ShellState extends State<Shell> {
   int tab=0;
   @override Widget build(BuildContext context)=>Scaffold(
     body:SafeArea(child:IndexedStack(index:tab,children:[
-      const HomePage(),const CollectionPage(),const ImportPage(),const JournalPage(),const SettingsPage()])),
+      HomePage(),const CollectionPage(),const ImportPage(),const JournalPage(),const SettingsPage()])),
     bottomNavigationBar:NavigationBar(
       height:72,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),
       backgroundColor:C.navy,indicatorColor:C.gold.withValues(alpha:.17),
@@ -240,10 +238,10 @@ class _ShellState extends State<Shell> {
 }
 
 class OrnamentalDivider extends StatelessWidget {
-  const OrnamentalDivider({super.key});
+  OrnamentalDivider({super.key});
   @override Widget build(BuildContext context)=>Row(children:[
     Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
-    const Padding(padding:EdgeInsets.symmetric(horizontal:10),
+    Padding(padding:EdgeInsets.symmetric(horizontal:10),
       child:Text('✦  ☾  ✦',style:TextStyle(color:C.gold,fontSize:13,letterSpacing:2))),
     Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
   ]);
@@ -270,31 +268,31 @@ class MoonPhaseCard extends StatefulWidget {
 }
 class _MoonPhaseCardState extends State<MoonPhaseCard> {
   late LunarPhaseData phase=LunarPhaseData.now(); Timer? timer;
-  @override void initState(){super.initState();timer=Timer.periodic(const Duration(minutes:15),(_){if(mounted)setState(()=>phase=LunarPhaseData.now());});}
+  @override void initState(){super.initState();timer=Timer.periodic(Duration(minutes:15),(_){if(mounted)setState(()=>phase=LunarPhaseData.now());});}
   @override void dispose(){timer?.cancel();super.dispose();}
   @override Widget build(BuildContext context){
     final percent=(phase.illumination*100).round();
-    return Container(margin:const EdgeInsets.only(bottom:19),padding:const EdgeInsets.fromLTRB(16,14,16,14),
+    return Container(margin:EdgeInsets.only(bottom:19),padding:const EdgeInsets.fromLTRB(16,14,16,14),
       decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold.withValues(alpha:.68),width:1.1)),
       child:Row(children:[
         SizedBox(width:76,height:76,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation))),
-        const SizedBox(width:15),
+        SizedBox(width:15),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('DER MOND HEUTE',style:TextStyle(color:C.blue,fontSize:10,letterSpacing:1.8,fontWeight:FontWeight.w600)),
-          const SizedBox(height:3),
+          SizedBox(height:3),
           Text(phase.name,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
-          const SizedBox(height:2),
+          SizedBox(height:2),
           Text('$percent % beleuchtet · ${phase.waxing?'zunehmend':'abnehmend'}',style:TextStyle(color:C.cream,fontSize:12)),
-          const SizedBox(height:7),
+          SizedBox(height:7),
           ClipRRect(borderRadius:BorderRadius.circular(5),child:LinearProgressIndicator(value:phase.illumination,minHeight:5,backgroundColor:C.blue.withValues(alpha:.22),valueColor:AlwaysStoppedAnimation<Color>(C.paleGold))),
-          const SizedBox(height:4),
+          SizedBox(height:4),
           Text('Mondalter: ${phase.ageDays.toStringAsFixed(1)} Tage',style:TextStyle(color:C.blue,fontSize:10)),
         ])),SizedBox(width:4),Text('✧',style:TextStyle(color:C.gold,fontSize:18)),
       ]));
   }
 }
 class MoonDiskPainter extends CustomPainter {
-  final double elongation; const MoonDiskPainter({required this.elongation});
+  final double elongation; MoonDiskPainter({required this.elongation});
   @override void paint(Canvas canvas,Size size){
     final r=math.min(size.width,size.height)/2-3,center=Offset(size.width/2,size.height/2);
     canvas.drawCircle(center,r,Paint()..color=C.deepShadow);
@@ -323,16 +321,16 @@ class GrimoireTile extends StatelessWidget {
             begin:Alignment.topLeft,end:Alignment.bottomRight,
             colors:[C.tileStart,C.tileEnd]),
           border:Border.all(color:C.gold.withValues(alpha:.8),width:1.15),
-          boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.35),blurRadius:12,offset:const Offset(0,5))]),
+          boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.35),blurRadius:12,offset:Offset(0,5))]),
         child:Stack(children:[
           Positioned.fill(child:CustomPaint(painter:TileFiligreePainter())),
           Positioned(top:7,left:0,right:0,child:Center(
             child:Text('✧  ❧  ✧',style:TextStyle(color:C.gold.withValues(alpha:.72),fontSize:11)))),
           Center(child:Padding(
-            padding:const EdgeInsets.symmetric(horizontal:6,vertical:18),
+            padding:EdgeInsets.symmetric(horizontal:6,vertical:18),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
               Icon(icon,color:C.paleGold,size:32),
-              const SizedBox(height:12),
+              SizedBox(height:12),
               Text(title,textAlign:TextAlign.center,
                 style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontSize:14,
                   height:1.18,fontWeight:FontWeight.w500)),
@@ -366,7 +364,7 @@ class TileFiligreePainter extends CustomPainter {
 class NightGardenPainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size) {
     final rect=Offset.zero&size;
-    canvas.drawRect(rect,Paint()..shader=const LinearGradient(
+    canvas.drawRect(rect,Paint()..shader=LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,
       colors:[C.nightTop,C.nightMiddle,C.nightBottom]).createShader(rect));
     final moon=Paint()..color=C.moon.withValues(alpha:.9);
@@ -376,8 +374,8 @@ class NightGardenPainter extends CustomPainter {
     for(final pt in [Offset(.12,.18),Offset(.25,.12),Offset(.44,.2),Offset(.61,.1),Offset(.91,.17),Offset(.86,.34),Offset(.2,.34)]) {
       final c=Offset(size.width*pt.dx,size.height*pt.dy);
       canvas.drawCircle(c,1.7,stars);
-      canvas.drawLine(c-const Offset(4,0),c+const Offset(4,0),stars..strokeWidth=.7);
-      canvas.drawLine(c-const Offset(0,4),c+const Offset(0,4),stars);
+      canvas.drawLine(c-Offset(4,0),c+const Offset(4,0),stars..strokeWidth=.7);
+      canvas.drawLine(c-Offset(0,4),c+const Offset(0,4),stars);
     }
     final trees=Paint()..color=C.tree;
     void tree(double x,double y,double h) {
@@ -400,9 +398,9 @@ class NightGardenPainter extends CustomPainter {
     // Warm lantern and a small seated cat silhouette in the moonlit garden.
     final lanternX=size.width*.13, lanternY=size.height*.43;
     canvas.drawCircle(Offset(lanternX,lanternY+14),24,
-      Paint()..color=const Color(0xFFE3A64D).withValues(alpha:.12)..maskFilter=const MaskFilter.blur(BlurStyle.normal,13));
-    final lantern=Paint()..color=const Color(0xFF172235);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(lanternX-12,lanternY,24,31),const Radius.circular(5)),lantern);
+      Paint()..color=Color(0xFFE3A64D).withValues(alpha:.12)..maskFilter=const MaskFilter.blur(BlurStyle.normal,13));
+    final lantern=Paint()..color=Color(0xFF172235);
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(lanternX-12,lanternY,24,31),Radius.circular(5)),lantern);
     canvas.drawRect(Rect.fromLTWH(lanternX-9,lanternY+6,18,18),glow);
     final lanternLine=Paint()..color=C.gold..style=PaintingStyle.stroke..strokeWidth=1.5;
     canvas.drawArc(Rect.fromLTWH(lanternX-8,lanternY-10,16,16),math.pi,math.pi, false,lanternLine);
@@ -416,14 +414,14 @@ class NightGardenPainter extends CustomPainter {
     canvas.drawPath(ears,cat);
     final tail=Path()..moveTo(cx+14,cy+20)..cubicTo(cx+39,cy+20,cx+33,cy-4,cx+23,cy+2);
     canvas.drawPath(tail,Paint()..color=const Color(0xFF050911)..style=PaintingStyle.stroke..strokeWidth=5..strokeCap=StrokeCap.round);
-    final flower=Paint()..color=const Color(0xFF8F72A9).withValues(alpha:.85);
+    final flower=Paint()..color=Color(0xFF8F72A9).withValues(alpha:.85);
     for(var i=0;i<5;i++){
       final x=size.width*(.08+i*.035), y=size.height*(.62+(i%2)*.025);
       canvas.drawCircle(Offset(x,y),2.5,flower);
       canvas.drawCircle(Offset(x+3,y-3),2,flower);
     }
     final gold=Paint()..color=C.gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth=1;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(1,1,size.width-2,size.height-2),const Radius.circular(20)),gold);
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(1,1,size.width-2,size.height-2),Radius.circular(20)),gold);
     final vines=Paint()..color=C.gold.withValues(alpha:.75)..style=PaintingStyle.stroke..strokeWidth:1.5;
     for(final side in [0.0,1.0]){
       final x=side==0?12.0:size.width-12;
@@ -452,7 +450,7 @@ class _HomePageState extends State<HomePage> {
       builder:(_)=>CollectionPage(initialQuery:search.text.trim())));
   }
   @override Widget build(BuildContext context)=>ListView(
-    padding:const EdgeInsets.fromLTRB(15,14,15,24),
+    padding:EdgeInsets.fromLTRB(15,14,15,24),
     children:[
       Container(
         height:245,
@@ -460,15 +458,15 @@ class _HomePageState extends State<HomePage> {
           boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.08),blurRadius:22)]),
         clipBehavior:Clip.antiAlias,
         child:CustomPaint(painter:NightGardenPainter(),child:Padding(
-          padding:const EdgeInsets.fromLTRB(16,16,16,15),
+          padding:EdgeInsets.fromLTRB(16,16,16,15),
           child:Column(children:[
             Text('☾  ✦  ☽',style:TextStyle(color:C.paleGold,fontSize:18,letterSpacing:6)),
-            const Spacer(),
-            const Text('Mein Grimoire',textAlign:TextAlign.center,
+            Spacer(),
+            Text('Mein Grimoire',textAlign:TextAlign.center,
               style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
                 fontSize:34,shadows:[Shadow(color:Colors.black,blurRadius:10)])),
-            const SizedBox(height:5),
-            const Text('ARCANA · NATURA · FOLKLORE',
+            SizedBox(height:5),
+            Text('ARCANA · NATURA · FOLKLORE',
               style:TextStyle(color:C.cream,fontSize:10,letterSpacing:2.1)),
             const Spacer(),
             TextField(
@@ -483,11 +481,11 @@ class _HomePageState extends State<HomePage> {
           ]),
         )),
       ),
-      const SizedBox(height:16),
-      const MoonPhaseCard(),
-      const SizedBox(height:20),
+      SizedBox(height:16),
+      MoonPhaseCard(),
+      SizedBox(height:20),
       Row(children:[
-        const Expanded(child:Text('DEIN PERSÖNLICHES ARCHIV',
+        Expanded(child:Text('DEIN PERSÖNLICHES ARCHIV',
           style:TextStyle(color:C.paleGold,fontSize:12,letterSpacing:1.7,fontWeight:FontWeight.w600))),
         Text('✧  ☾  ✧',style:TextStyle(color:C.gold.withValues(alpha:.9),fontSize:17)),
       ]),
@@ -519,11 +517,11 @@ class _HomePageState extends State<HomePage> {
           icon:const Icon(Icons.collections_bookmark_outlined,size:17),label:const Text('Meine Sammlung'))),
         const SizedBox(width:10),
         Expanded(child:FilledButton.icon(
-          onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage())),
-          icon:const Icon(Icons.add,size:18),label:const Text('Neuer Eintrag'))),
+          onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage())),
+          icon:Icon(Icons.add,size:18),label:const Text('Neuer Eintrag'))),
       ]),
-      const SizedBox(height:13),
-      const Center(child:Text('✦  Bewahre Wissen. Entdecke Zusammenhänge.  ✦',
+      SizedBox(height:13),
+      Center(child:Text('✦  Bewahre Wissen. Entdecke Zusammenhänge.  ✦',
         textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
     ],
   );
@@ -540,7 +538,7 @@ class _CollectionPageState extends State<CollectionPage>{
   bool favoritesOnly=false,ownedOnly=false,wantedOnly=false,transferredOnly=false;
   @override void dispose(){q.dispose();super.dispose();}
   Widget heading(String title,String subtitle,IconData icon)=>Container(
-    margin:const EdgeInsets.fromLTRB(14,14,14,8),padding:const EdgeInsets.all(15),
+    margin:EdgeInsets.fromLTRB(14,14,14,8),padding:const EdgeInsets.all(15),
     decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
       gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
       border:Border.all(color:C.gold.withValues(alpha:.58))),
@@ -550,14 +548,14 @@ class _CollectionPageState extends State<CollectionPage>{
         Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
       ])),Text('✧  ☾  ✧',style:TextStyle(color:C.gold,fontSize:16))]));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Meine Sammlung'),actions:[IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
-    body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+    appBar:AppBar(title:Text('Meine Sammlung'),actions:[IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,
       colors:[C.pageTop,C.black])),
       child:Column(children:[
         heading('Das Archiv','Alle gesammelten Einträge an einem Ort',Icons.menu_book),
-        Padding(padding:const EdgeInsets.fromLTRB(14,4,14,12),child:Container(
-          padding:const EdgeInsets.all(12),
+        Padding(padding:EdgeInsets.fromLTRB(14,4,14,12),child:Container(
+          padding:EdgeInsets.all(12),
           decoration:BoxDecoration(color:C.panel.withValues(alpha:.8),
             borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.35))),
           child:Column(children:[
@@ -582,21 +580,21 @@ class _CollectionPageState extends State<CollectionPage>{
             (!ownedOnly || r['inventory']=='Besitze ich') &&
             (!wantedOnly || r['inventory']=='Möchte ich haben') &&
             (!transferredOnly || (r['transferred'] as int? ?? 0)==1)).toList();
-          if(filtered.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(28),
+          if(filtered.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(28),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
               Icon(Icons.auto_stories,color:C.gold,size:42),SizedBox(height:12),
               Text('Noch keine passenden Einträge',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
-              const SizedBox(height:6),const Text('Passe deine Filter an oder lege einen neuen Eintrag an.',
+              SizedBox(height:6),const Text('Passe deine Filter an oder lege einen neuen Eintrag an.',
                 textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
             ])));
-          return ListView(padding:const EdgeInsets.fromLTRB(14,0,14,18),
+          return ListView(padding:EdgeInsets.fromLTRB(14,0,14,18),
             children:filtered.map((r)=>Container(
-              margin:const EdgeInsets.only(bottom:9),
+              margin:EdgeInsets.only(bottom:9),
               decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),
                 gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
                 border:Border.all(color:C.gold.withValues(alpha:.42))),
               child:ListTile(
-                contentPadding:const EdgeInsets.symmetric(horizontal:13,vertical:5),
+                contentPadding:EdgeInsets.symmetric(horizontal:13,vertical:5),
                 leading:Icon((r['favorite'] as int? ?? 0)==1?Icons.star:Icons.menu_book,color:C.paleGold,size:25),
                 title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:17)),
                 subtitle:Text('\${r['kind']} · \${r['category']??''} · \${r['status']??'Gesammelt'}',
@@ -642,11 +640,11 @@ class _EntryPageState extends State<EntryPage>{
   @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,book,page]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   Widget section(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
-    margin:const EdgeInsets.only(bottom:14),
-    padding:const EdgeInsets.fromLTRB(14,13,14,15),
+    margin:EdgeInsets.only(bottom:14),
+    padding:EdgeInsets.fromLTRB(14,13,14,15),
     decoration:BoxDecoration(
       borderRadius:BorderRadius.circular(17),
-      gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+      gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
         colors:[C.cardStart,C.cardEnd]),
       border:Border.all(color:C.gold.withValues(alpha:.5))),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -658,19 +656,19 @@ class _EntryPageState extends State<EntryPage>{
         ])),
         Text('✧',style:TextStyle(color:C.gold,fontSize:18)),
       ]),
-      const SizedBox(height:8),
+      SizedBox(height:8),
       Divider(color:C.gold.withValues(alpha:.25),height:12),
       ...children,
     ]),
   );
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(widget.row==null?'Neuer Eintrag':'Eintrag bearbeiten')),
-    body:ListView(padding:const EdgeInsets.fromLTRB(15,14,15,28),children:[
-      Container(padding:const EdgeInsets.all(16),margin:const EdgeInsets.only(bottom:15),
+    body:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
+      Container(padding:EdgeInsets.all(16),margin:const EdgeInsets.only(bottom:15),
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
           gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
           border:Border.all(color:C.gold.withValues(alpha:.7))),
-        child:const Row(children:[
+        child:Row(children:[
           Icon(Icons.menu_book,color:C.paleGold,size:30),SizedBox(width:12),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('Eintrag ins Grimoire',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
@@ -734,25 +732,25 @@ class _ImportPageState extends State<ImportPage>{
   final title=TextEditingController(),source=TextEditingController(),original=TextEditingController();
   @override void dispose(){title.dispose();source.dispose();original.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Magischer Import')),
-    body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+    appBar:AppBar(title:Text('Magischer Import')),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
-      child:ListView(padding:const EdgeInsets.fromLTRB(15,14,15,28),children:[
-        Container(padding:const EdgeInsets.all(17),
+      child:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
+        Container(padding:EdgeInsets.all(17),
           decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
             gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),
             border:Border.all(color:C.gold.withValues(alpha:.62))),
           child:Column(children:[
             Icon(Icons.auto_stories,color:C.paleGold,size:34),
-            const SizedBox(height:8),
+            SizedBox(height:8),
             Text('Wissen bewahren',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:24)),
-            const SizedBox(height:5),
-            const Text('Originaltexte, Transkripte und Fundstücke an einem sicheren Ort sammeln.',
+            SizedBox(height:5),
+            Text('Originaltexte, Transkripte und Fundstücke an einem sicheren Ort sammeln.',
               textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
-            const SizedBox(height:10),const OrnamentalDivider(),
+            SizedBox(height:10),const OrnamentalDivider(),
           ])),
-        const SizedBox(height:14),
-        Container(padding:const EdgeInsets.all(15),
+        SizedBox(height:14),
+        Container(padding:EdgeInsets.all(15),
           decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
             color:C.panel,border:Border.all(color:C.gold.withValues(alpha:.4))),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -784,35 +782,35 @@ class JournalPage extends StatefulWidget {
 }
 class _JournalPageState extends State<JournalPage> {
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Magisches Journal'),actions:[
-      IconButton(onPressed:_new,icon:const Icon(Icons.add))
+    appBar:AppBar(title:Text('Magisches Journal'),actions:[
+      IconButton(onPressed:_new,icon:Icon(Icons.add))
     ]),
-    body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:FutureBuilder(future:ArchiveDb.instance.all(kind:'Journal'),builder:(context,s){
-        if(!s.hasData)return const Center(child:CircularProgressIndicator());
+        if(!s.hasData)return Center(child:CircularProgressIndicator());
         final rows=s.data!;
-        if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),
-          child:Container(padding:const EdgeInsets.all(22),
+        if(rows.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(25),
+          child:Container(padding:EdgeInsets.all(22),
             decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),
               gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),
               border:Border.all(color:C.gold.withValues(alpha:.55))),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
               Icon(Icons.edit_note,color:C.paleGold,size:48),
-              const SizedBox(height:12),
+              SizedBox(height:12),
               Text('Dein Journal ist noch leer',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
-              const SizedBox(height:7),
-              const Text('Halte Gedanken, Beobachtungen und persönliche Notizen fest.',
+              SizedBox(height:7),
+              Text('Halte Gedanken, Beobachtungen und persönliche Notizen fest.',
                 textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
-              const SizedBox(height:15),
-              FilledButton.icon(onPressed:_new,icon:const Icon(Icons.add),label:const Text('Ersten Eintrag schreiben')),
+              SizedBox(height:15),
+              FilledButton.icon(onPressed:_new,icon:Icon(Icons.add),label:const Text('Ersten Eintrag schreiben')),
             ]))));
-        return ListView(padding:const EdgeInsets.fromLTRB(14,14,14,24),children:[
-          Container(padding:const EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
+        return ListView(padding:EdgeInsets.fromLTRB(14,14,14,24),children:[
+          Container(padding:EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
             decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
               gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
               border:Border.all(color:C.gold.withValues(alpha:.55))),
-            child:const Row(children:[
+            child:Row(children:[
               Icon(Icons.nightlight_round,color:C.paleGold,size:27),SizedBox(width:11),
               Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text('Deine Chronik',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:22)),
@@ -820,12 +818,12 @@ class _JournalPageState extends State<JournalPage> {
               ])),Text('✧  ☾',style:TextStyle(color:C.gold,fontSize:16)),
             ])),
           ...rows.map((r)=>Container(
-            margin:const EdgeInsets.only(bottom:10),
+            margin:EdgeInsets.only(bottom:10),
             decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
               gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
               border:Border.all(color:C.gold.withValues(alpha:.42))),
             child:ListTile(
-              contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:7),
+              contentPadding:EdgeInsets.symmetric(horizontal:14,vertical:7),
               leading:Icon(Icons.bookmark_border,color:C.paleGold,size:25),
               title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:17)),
               subtitle:Text((r['body'] as String? ?? '').replaceAll('\\n',' '),maxLines:2,overflow:TextOverflow.ellipsis,
@@ -872,7 +870,7 @@ class _SettingsPageState extends State<SettingsPage> {
     finally { if(mounted)setState(()=>busy=false); }
   }
   Widget settingPanel(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
-    margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(15),
+    margin:EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(15),
     decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
       gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
       border:Border.all(color:C.gold.withValues(alpha:.45))),
@@ -886,15 +884,15 @@ class _SettingsPageState extends State<SettingsPage> {
       ...children,
     ]));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Einstellungen')),
-    body:Container(decoration:const BoxDecoration(gradient:LinearGradient(
+    appBar:AppBar(title:Text('Einstellungen')),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
-      child:ListView(padding:const EdgeInsets.fromLTRB(15,14,15,28),children:[
-        Container(padding:const EdgeInsets.all(18),margin:const EdgeInsets.only(bottom:14),
+      child:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
+        Container(padding:EdgeInsets.all(18),margin:const EdgeInsets.only(bottom:14),
           decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
             gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),
             border:Border.all(color:C.gold.withValues(alpha:.62))),
-          child:const Column(children:[
+          child:Column(children:[
             Icon(Icons.settings,color:C.paleGold,size:32),
             SizedBox(height:8),
             Text('Hinter den Kulissen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:23)),
@@ -920,26 +918,26 @@ class _SettingsPageState extends State<SettingsPage> {
             style:TextStyle(color:C.cream,fontSize:12,height:1.4)),
         ]),
         settingPanel('Speicherung','Deine Daten bleiben auf diesem Gerät',Icons.storage,[
-          const ListTile(contentPadding:EdgeInsets.zero,title:Text('Lokale Speicherung'),
+          ListTile(contentPadding:EdgeInsets.zero,title:Text('Lokale Speicherung'),
             subtitle:Text('Offline nutzbar · Keine Anmeldung · Keine Cloud-Synchronisierung')),
         ]),
         settingPanel('Datensicherung','Bewahre dein Archiv sicher auf',Icons.auto_stories,[
-          const Text('Exportiere deine Sammlung als JSON-Datei. Du kannst sie später auf diesem oder einem anderen Gerät wiederherstellen. Die Wiederherstellung ergänzt bzw. aktualisiert Einträge anhand ihrer IDs.',
+          Text('Exportiere deine Sammlung als JSON-Datei. Du kannst sie später auf diesem oder einem anderen Gerät wiederherstellen. Die Wiederherstellung ergänzt bzw. aktualisiert Einträge anhand ihrer IDs.',
             style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
           const SizedBox(height:12),
           SizedBox(width:double.infinity,child:FilledButton.icon(
-            onPressed:busy?null:backup,icon:const Icon(Icons.ios_share),label:const Text('Backup erstellen und teilen'))),
+            onPressed:busy?null:backup,icon:Icon(Icons.ios_share),label:const Text('Backup erstellen und teilen'))),
           SizedBox(width:double.infinity,child:OutlinedButton.icon(
-            onPressed:busy?null:restore,icon:const Icon(Icons.settings_backup_restore),label:const Text('Backup wiederherstellen'))),
-          if(busy)const Padding(padding:EdgeInsets.all(12),child:Center(child:CircularProgressIndicator())),
-          if(message.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),
+            onPressed:busy?null:restore,icon:Icon(Icons.settings_backup_restore),label:const Text('Backup wiederherstellen'))),
+          if(busy)Padding(padding:EdgeInsets.all(12),child:Center(child:CircularProgressIndicator())),
+          if(message.isNotEmpty)Padding(padding:EdgeInsets.only(top:10),
             child:Text(message,style:TextStyle(color:C.blue))),
         ]),
         settingPanel('Recherche','Quellen und Bedeutungen',Icons.travel_explore,[
-          const Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.',
+          Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.',
             style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
         ]),
-        const Center(child:Text('✦  ARCANA · NATURA · FOLKLORE  ✦',
+        Center(child:Text('✦  ARCANA · NATURA · FOLKLORE  ✦',
           style:TextStyle(color:C.gold,fontSize:10,letterSpacing:1.5))),
       ])),
   );
