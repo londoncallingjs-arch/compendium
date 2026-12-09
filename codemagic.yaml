@@ -72,7 +72,7 @@ workflows:
                   raise SystemExit("PNG checksum failed for " + kind.decode("ascii"))
               if kind == b"IHDR":
                   width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
-                  if depth not in (8, 16) or color not in (2, 6) or interlace != 0:
+                  if depth not in (8, 16) or color not in (2, 3, 6) or interlace != 0:
                       raise SystemExit("PNG uses an unsupported color format.")
               elif kind == b"IDAT":
                   image_data.extend(payload)
