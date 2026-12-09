@@ -36,14 +36,62 @@ workflows:
           grep -nE 'compileSdk(Version)?[[:space:]]*(=|[0-9])' android/app/build.gradle* || true
       - name: Resolve packages
         script: flutter pub get
-      - name: Restore COMPENDIUM launcher artwork
+      - name: Restore and verify COMPENDIUM launcher artwork
         script: |
+          set -e
           if [ ! -f assets/icons/compendium.png.base64 ]; then
             echo "Launcher icon source is missing."
             exit 1
           fi
           base64 -D assets/icons/compendium.png.base64 > assets/icons/compendium.png
-          file assets/icons/compendium.png
+          python3 - <<'PY'
+          import struct
+          import zlib
+          from pathlib import Path
+
+          path = Path("assets/icons/compendium.png")
+          data = path.read_bytes()
+          signature = b"\\x89PNG\\r\\n\\x1a\\n"
+          if not data.startswith(signature):
+              raise SystemExit("Launcher artwork is not a PNG file.")
+
+          offset = len(signature)
+          image_data = bytearray()
+          width = height = None
+          saw_end = False
+          while offset + 12 <= len(data):
+              length = struct.unpack(">I", data[offset:offset + 4])[0]
+              kind = data[offset + 4:offset + 8]
+              end = offset + 12 + length
+              if end > len(data):
+                  raise SystemExit("PNG contains a truncated chunk.")
+              payload = data[offset + 8:offset + 8 + length]
+              expected_crc = struct.unpack(">I", data[offset + 8 + length:end])[0]
+              actual_crc = zlib.crc32(kind + payload) & 0xffffffff
+              if actual_crc != expected_crc:
+                  raise SystemExit("PNG checksum failed for " + kind.decode("ascii"))
+              if kind == b"IHDR":
+                  width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+                  if depth not in (8, 16) or color not in (2, 6) or interlace != 0:
+                      raise SystemExit("PNG uses an unsupported color format.")
+              elif kind == b"IDAT":
+                  image_data.extend(payload)
+              elif kind == b"IEND":
+                  saw_end = True
+                  offset = end
+                  break
+              offset = end
+
+          if not saw_end or offset != len(data):
+              raise SystemExit("PNG end marker or file length is invalid.")
+          if not width or not height:
+              raise SystemExit("PNG dimensions are missing.")
+          try:
+              zlib.decompress(bytes(image_data))
+          except zlib.error as error:
+              raise SystemExit("PNG pixel data is corrupt: " + str(error))
+          print(f"Verified launcher PNG: {width}x{height}, {len(data)} bytes")
+          PY
       - name: Generate Android launcher icon
         script: dart run flutter_launcher_icons
       - name: Set Android plugin compile SDK
