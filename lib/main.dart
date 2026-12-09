@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -129,7 +130,8 @@ class C {
   static Color get cardEnd => dark ? const Color(0xFF0B111D) : const Color(0xFFE9D9BD);
   static Color get cardDeep => dark ? const Color(0xFF090F1B) : const Color(0xFFF0E3CA);
   static Color get pageTop => dark ? const Color(0xFF0D1727) : const Color(0xFFF7EEDC);
-  static String get headingFont => 'cursive';
+  static String get headingFont => GoogleFonts.cormorantGaramond(fontStyle:FontStyle.italic).fontFamily ?? 'Cormorant Garamond';
+  static List<Shadow> get headingGlow => [Shadow(color:gold.withValues(alpha:.62),blurRadius:7,offset:Offset.zero)];
 }
 const kinds=['Ritual','Material','Öl / Flüssigkeit','DIY / Projekt','Wissen','Import','Journal'];
 const inventoryStates=['Unbekannt','Besitze ich','Möchte ich haben'];
@@ -168,21 +170,21 @@ class CompendiumApp extends StatelessWidget {
         backgroundColor:C.black,foregroundColor:C.cream,
         centerTitle:false,elevation:0,
         titleTextStyle:TextStyle(color:C.paleGold,fontSize:21,
-          fontFamily:C.headingFont,fontWeight:FontWeight.w500,letterSpacing:1.1)),
+          fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontWeight:FontWeight.w500,letterSpacing:1.1)),
       cardTheme:CardThemeData(
         color:C.panel,elevation:0,
         shape:RoundedRectangleBorder(
           borderRadius:BorderRadius.circular(15),
           side:BorderSide(color:C.gold.withValues(alpha:.48),width:.8))),
       dividerTheme:DividerThemeData(color:C.gold.withValues(alpha:.25)),
-      textTheme:TextTheme(
+      textTheme:GoogleFonts.ebGaramondTextTheme(TextTheme(
         headlineMedium:TextStyle(color:C.paleGold,fontSize:28,
           fontFamily:C.headingFont,fontWeight:FontWeight.w400,letterSpacing:1.2),
         titleLarge:TextStyle(color:C.paleGold,fontSize:20,
           fontFamily:C.headingFont,fontWeight:FontWeight.w500),
         titleMedium:TextStyle(color:C.cream,fontSize:16),
         bodyLarge:TextStyle(color:C.cream,fontSize:15),
-        bodyMedium:TextStyle(color:C.muted,fontSize:13)),
+        bodyMedium:TextStyle(color:C.muted,fontSize:13))),
       inputDecorationTheme:InputDecorationTheme(
         filled:true,fillColor:C.navy,
         labelStyle:TextStyle(color:C.paleGold),
@@ -211,11 +213,11 @@ class CompendiumApp extends StatelessWidget {
         backgroundColor:C.panel,contentTextStyle:TextStyle(color:C.cream)),
       filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
         backgroundColor:C.gold,foregroundColor:isDark?C.black:Colors.white,
-        textStyle:TextStyle(fontWeight:FontWeight.w600),
+        textStyle:GoogleFonts.montserrat(fontWeight:FontWeight.w600),
         padding:EdgeInsets.symmetric(horizontal:20,vertical:14),
         shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)))),
       outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(
-        foregroundColor:C.paleGold,side:BorderSide(color:C.gold),
+        foregroundColor:C.paleGold,textStyle:GoogleFonts.montserrat(fontWeight:FontWeight.w500),side:BorderSide(color:C.gold),
         shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(22)))),
     );
   }
@@ -280,7 +282,7 @@ class _MoonPhaseCardState extends State<MoonPhaseCard> {
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('DER MOND HEUTE',style:TextStyle(color:C.blue,fontSize:10,letterSpacing:1.8,fontWeight:FontWeight.w600)),
           SizedBox(height:3),
-          Text(phase.name,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
+          Text(phase.name,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
           SizedBox(height:2),
           Text('$percent % beleuchtet · ${phase.waxing?'zunehmend':'abnehmend'}',style:TextStyle(color:C.cream,fontSize:12)),
           SizedBox(height:7),
@@ -463,7 +465,7 @@ class _HomePageState extends State<HomePage> {
             Text('☾  ✦  ☽',style:TextStyle(color:C.paleGold,fontSize:18,letterSpacing:6)),
             Spacer(),
             Text('Mein Grimoire',textAlign:TextAlign.center,
-              style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
+              style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,
                 fontSize:34,shadows:[Shadow(color:Colors.black,blurRadius:10)])),
             SizedBox(height:5),
             Text('ARCANA · NATURA · FOLKLORE',
