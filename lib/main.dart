@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
@@ -587,12 +586,8 @@ class _HomePageState extends State<HomePage> {
       const SizedBox(height:14),
       Row(children:[
         Expanded(child:OutlinedButton.icon(
-          onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const PlantIdentificationPage())),
-          icon:const Icon(Icons.center_focus_strong,size:17),label:const Text('Pflanze bestimmen'))),
-        const SizedBox(width:9),
-        Expanded(child:OutlinedButton.icon(
           onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ObservationDiaryPage())),
-          icon:const Icon(Icons.nature_people_outlined,size:17),label:const Text('Naturtagebuch'))),
+          icon:const Icon(Icons.nature_people_outlined,size:17),label:const Text('Sammel- & Beobachtungstagebuch'))),
       ]),
       const SizedBox(height:17),
       const OrnamentalDivider(),
@@ -803,99 +798,6 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
           OutlinedButton.icon(onPressed:addPhotos,icon:const Icon(Icons.add_a_photo_outlined),label:const Text('Fotos hinzufügen')),
         ]),
         FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Beobachtung speichern'))
-      ])),
-  );
-}
-
-class PlantIdentificationPage extends StatefulWidget {
-  const PlantIdentificationPage({super.key});
-  @override State<PlantIdentificationPage> createState()=>_PlantIdentificationPageState();
-}
-class _PlantIdentificationPageState extends State<PlantIdentificationPage> {
-  final picker=ImagePicker();
-  XFile? selectedImage;
-  String? savedPath;
-  bool loading=false;
-  String message='';
-  List<Map<String,dynamic>> results=[];
-  Future<void> _choose() async {
-    final file=await picker.pickImage(source:ImageSource.gallery,imageQuality:90,maxWidth:2200);
-    if(file!=null)setState((){selectedImage=file;savedPath=null;results=[];message='';});
-  }
-  Future<void> _capture() async {
-    final file=await picker.pickImage(source:ImageSource.camera,imageQuality:90,maxWidth:2200);
-    if(file!=null)setState((){selectedImage=file;results=[];message='';});
-  }
-  Future<void> _identify() async {
-    if(selectedImage==null)return;
-    final key=await ArchiveDb.instance.getSetting('plantnet_api_key');
-    if(key.trim().isEmpty){setState(()=>message='Bitte hinterlege zuerst deinen kostenlosen Pl@ntNet-API-Schlüssel unter Einstellungen → Pflanzenbestimmung.');return;}
-    setState((){loading=true;message='Die Pflanze wird untersucht …';results=[];});
-    try {
-      final uri=Uri.https('my-api.plantnet.org','/v2/identify/all',{'api-key':key.trim(),'lang':'de','nb-results':'5'});
-      final request=http.MultipartRequest('POST',uri);
-      request.files.add(await http.MultipartFile.fromPath('images',selectedImage!.path));
-      final streamed=await request.send().timeout(const Duration(seconds:60));
-      final response=await http.Response.fromStream(streamed);
-      if(response.statusCode!=200)throw Exception('Pl@ntNet antwortet mit HTTP ${response.statusCode}: ${response.body}');
-      final data=jsonDecode(response.body) as Map<String,dynamic>;
-      final found=(data['results'] as List? ?? []).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).toList();
-      if(!mounted)return;
-      setState((){results=found;message=found.isEmpty?'Keine passende Pflanzenart gefunden. Versuche ein schärferes Foto mit Blatt oder Blüte.':'Bitte prüfe die Vorschläge sorgfältig. Die Prozentzahl ist eine Modell-Konfidenz, keine sichere Bestätigung.';});
-    } catch(e) {if(mounted)setState(()=>message='Bestimmung fehlgeschlagen: ${e.toString()}');}
-    finally {if(mounted)setState(()=>loading=false);}
-  }
-  Future<void> _saveResult(Map<String,dynamic> result) async {
-    final species=Map<String,dynamic>.from(result['species'] as Map? ?? {});
-    final scientific=(species['scientificNameWithoutAuthor']??species['scientificName']??'Unbekannte Pflanze').toString();
-    final names=(species['commonNames'] as List? ?? []).whereType<String>().toList();
-    final title=names.isNotEmpty?names.first:scientific;
-    final root=await getApplicationDocumentsDirectory();
-    final folder=Directory(p.join(root.path,'plant_photos'));
-    if(!await folder.exists())await folder.create(recursive:true);
-    final ext=p.extension(selectedImage!.path).isEmpty?'.jpg':p.extension(selectedImage!.path);
-    final target=p.join(folder.path,'identified_'+DateTime.now().microsecondsSinceEpoch.toString()+ext);
-    final path=(await File(selectedImage!.path).copy(target)).path;
-    final score=(result['score'] as num?)?.toDouble()??0;
-    await ArchiveDb.instance.save({'title':title,'kind':'Material','category':'Pflanzen & Kräuter',
-      'botanical_name':scientific,'body':'Automatischer Bestimmungsvorschlag von Pl@ntNet. Bitte botanisch überprüfen.',
-      'properties':'Mögliche deutsche Namen: ${names.join(', ')}\nErkennungswert: ${(score*100).toStringAsFixed(1)} %',
-      'photos':jsonEncode([path]),'inventory':'Unbekannt','status':'Zu prüfen','favorite':0,'transferred':0,
-      'book':'','page':'','sources':'Pl@ntNet API – automatische Bildbestimmung'});
-    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$title wurde als Steckbrief gespeichert.')));
-  }
-  @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Pflanzenbestimmung'),actions:[IconButton(tooltip:'Einstellungen',onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SettingsPage())).then((_)=>setState((){})),icon:const Icon(Icons.settings))]),
-    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
-      child:ListView(padding:const EdgeInsets.all(15),children:[
-        archivePanel('Eine Pflanze erkennen','Wähle ein scharfes Foto der Pflanze aus',Icons.center_focus_strong,[
-          if(selectedImage!=null)ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.file(File(selectedImage!.path),height:230,fit:BoxFit.contain)),
-          Row(children:[Expanded(child:OutlinedButton.icon(onPressed:_choose,icon:const Icon(Icons.photo_library_outlined),label:const Text('Galerie'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:_capture,icon:const Icon(Icons.camera_alt_outlined),label:const Text('Kamera')))]),
-          FilledButton.icon(onPressed:selectedImage==null||loading?null:_identify,icon:const Icon(Icons.search),label:Text(loading?'Bestimme …':'Pflanze bestimmen')),
-          if(loading)const LinearProgressIndicator(),
-          if(message.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(message,style:TextStyle(color:C.blue,fontSize:12))),
-        ]),
-        if(results.isNotEmpty)archivePanel('Mögliche Arten','Nach Modell-Konfidenz sortiert',Icons.eco_outlined,[
-          ...results.map((r){
-            final species=Map<String,dynamic>.from(r['species'] as Map? ?? {});
-            final scientific=(species['scientificNameWithoutAuthor']??species['scientificName']??'Unbekannte Art').toString();
-            final names=(species['commonNames'] as List? ?? []).whereType<String>().toList();
-            final score=((r['score'] as num?)?.toDouble()??0)*100;
-            return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(12),
-              decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.35))),
-              child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                Text(names.isEmpty?scientific:names.first,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),
-                Text(scientific,style:TextStyle(color:C.cream,fontStyle:FontStyle.italic)),
-                Text('Modell-Konfidenz: ${score.toStringAsFixed(1)} %',style:TextStyle(color:C.blue,fontSize:12)),
-                const SizedBox(height:8),
-                Align(alignment:Alignment.centerRight,child:OutlinedButton.icon(onPressed:()=>_saveResult(r),icon:const Icon(Icons.bookmark_add_outlined),label:const Text('Steckbrief anlegen')))
-              ]));
-          })
-        ]),
-        Text('Wichtig: Eine automatische Bildbestimmung kann Arten verwechseln. Nicht zum Verzehr, zur Giftigkeitsbewertung oder zur sicheren Bestimmung verwenden. Bei kritischen Pflanzen bitte fachkundig prüfen lassen.',
-          style:TextStyle(color:C.muted,fontSize:11,height:1.4)),
-        Text('Erkennung durch Pl@ntNet · API-Dienst benötigt Internet und einen persönlichen API-Schlüssel.',
-          style:TextStyle(color:C.blue,fontSize:10)),
       ])),
   );
 }
@@ -1408,11 +1310,6 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   bool busy=false;
   String message='';
-  final plantNetKey=TextEditingController();
-  @override void initState(){super.initState();_loadPlantNetKey();}
-  Future<void> _loadPlantNetKey()async{plantNetKey.text=await ArchiveDb.instance.getSetting('plantnet_api_key');}
-  @override void dispose(){plantNetKey.dispose();super.dispose();}
-  Future<void> _savePlantNetKey()async{await ArchiveDb.instance.setSetting('plantnet_api_key',plantNetKey.text.trim());if(mounted)setState(()=>message='Pl@ntNet-Schlüssel lokal gespeichert.');}
   Future<void> backup() async {
     setState(()=>busy=true);
     try {
@@ -1498,15 +1395,6 @@ class _SettingsPageState extends State<SettingsPage> {
           if(busy)Padding(padding:EdgeInsets.all(12),child:Center(child:CircularProgressIndicator())),
           if(message.isNotEmpty)Padding(padding:EdgeInsets.only(top:10),
             child:Text(message,style:TextStyle(color:C.blue))),
-        ]),
-        settingPanel('Pflanzenbestimmung','Pl@ntNet API verbinden',Icons.local_florist,[
-          Text('Erstelle einen kostenlosen persönlichen Schlüssel bei Pl@ntNet und füge ihn hier ein. Der Schlüssel wird lokal auf diesem Gerät gespeichert.',style:TextStyle(color:C.cream,fontSize:12,height:1.4)),
-          const SizedBox(height:8),
-          TextField(controller:plantNetKey,obscureText:true,decoration:const InputDecoration(labelText:'Persönlicher API-Schlüssel')),
-          const SizedBox(height:8),
-          SizedBox(width:double.infinity,child:OutlinedButton.icon(onPressed:_savePlantNetKey,icon:const Icon(Icons.save_outlined),label:const Text('API-Schlüssel speichern'))),
-          Text('Kostenloser Tarif laut Anbieter: bis zu 500 Bestimmungen pro Tag. Fotos werden zur Erkennung an Pl@ntNet übertragen.',style:TextStyle(color:C.blue,fontSize:11)),
-          const Text('API-Schlüssel: my.plantnet.org',style:TextStyle(fontSize:11)),
         ]),
         settingPanel('Recherche','Quellen und Bedeutungen',Icons.travel_explore,[
           Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.',
