@@ -113,7 +113,12 @@ class ArchiveDb {
   }
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {final clauses=<String>[];final args=<Object>[];if(type!=null){clauses.add('recipe_type=?');args.add(type);}if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR purpose LIKE ? OR ingredients LIKE ? OR notes LIKE ? OR sources LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(5,q));}return db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');}
   Future<int> saveRecipe(Map<String,Object?> values,{int? id}) async {values['updated']=DateTime.now().toIso8601String();if(id==null){values['created']=values['updated'];return db.insert('recipes',values);}await db.update('recipes',values,where:'id=?',whereArgs:[id]);return id;}
-  Future<void> deleteRecipe(int id)=>db.delete('recipes',where:'id=?',whereArgs:[id]);
+  Future<void> deleteRecipe(int id) async {
+    await db.transaction((txn) async {
+      await txn.delete('source_links',where:"target_type='recipe' AND target_id=?",whereArgs:[id]);
+      await txn.delete('recipes',where:'id=?',whereArgs:[id]);
+    });
+  }
   Future<List<Map<String,Object?>>> sources({String query=''}) async {
     final q=query.trim();
     return db.query('sources',where:q.isEmpty?null:'(title LIKE ? OR author LIKE ? OR tradition LIKE ? OR notes LIKE ? OR original_text LIKE ? OR url LIKE ?)',whereArgs:q.isEmpty?null:List.filled(6,'%$q%'),orderBy:'updated DESC');
@@ -123,7 +128,12 @@ class ArchiveDb {
     if(id==null){values['created']=values['updated'];return db.insert('sources',values);}
     await db.update('sources',values,where:'id=?',whereArgs:[id]);return id;
   }
-  Future<void> deleteSource(int id)=>db.delete('sources',where:'id=?',whereArgs:[id]);
+  Future<void> deleteSource(int id) async {
+    await db.transaction((txn) async {
+      await txn.delete('source_links',where:'source_id=?',whereArgs:[id]);
+      await txn.delete('sources',where:'id=?',whereArgs:[id]);
+    });
+  }
   Future<List<Map<String,Object?>>> sourceLinks(int id)=>db.query('source_links',where:'source_id=?',whereArgs:[id]);
   Future<void> setSourceLinks(int id,List<Map<String,Object?>> targets) async {
     await db.transaction((txn)async{
@@ -175,7 +185,11 @@ class ArchiveDb {
     if(id==null)return db.insert('observations',values);
     await db.update('observations',values,where:'id=?',whereArgs:[id]);return id;
   }
-  Future<void> deleteObservation(int id)=>db.delete('observations',where:'id=?',whereArgs:[id]);
+  Future<void> deleteObservation(int id) async {
+    final rows=await db.query('observations',columns:['photos'],where:'id=?',whereArgs:[id],limit:1);
+    await db.delete('observations',where:'id=?',whereArgs:[id]);
+    if(rows.isNotEmpty)await _deletePhotoFiles(rows.first['photos'] as String?);
+  }
   Future<List<Map<String,Object?>>> all({String? kind, String query = ''}) async {
     final clauses=<String>[]; final args=<Object>[];
     if(kind!=null){clauses.add('kind=?');args.add(kind);}
@@ -188,7 +202,32 @@ class ArchiveDb {
     await db.update('entries',m,where:'id=?',whereArgs:[id]);
     return id;
   }
-  Future<void> delete(int id)=>db.delete('entries',where:'id=?',whereArgs:[id]);
+  Future<void> delete(int id) async {
+    final rows=await db.query('entries',columns:['photos'],where:'id=?',whereArgs:[id],limit:1);
+    await db.transaction((txn) async {
+      await txn.delete('material_usage',where:'entry_id=?',whereArgs:[id]);
+      await txn.delete('entry_links',where:'source_id=? OR target_id=?',whereArgs:[id,id]);
+      await txn.delete('source_links',where:"target_type='entry' AND target_id=?",whereArgs:[id]);
+      final recipes=await txn.query('recipes',columns:['id','ingredient_entry_ids']);
+      for(final recipe in recipes){
+        try{
+          final ids=(jsonDecode(recipe['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().where((v)=>v!=id).toList();
+          await txn.update('recipes',{'ingredient_entry_ids':jsonEncode(ids)},where:'id=?',whereArgs:[recipe['id']]);
+        }catch(_){}
+      }
+      await txn.delete('entries',where:'id=?',whereArgs:[id]);
+    });
+    if(rows.isNotEmpty)await _deletePhotoFiles(rows.first['photos'] as String?);
+  }
+  Future<void> _deletePhotoFiles(String? raw) async {
+    if(raw==null||raw.isEmpty)return;
+    try{
+      final paths=(jsonDecode(raw) as List).whereType<String>();
+      for(final path in paths){
+        try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}
+      }
+    }catch(_){}
+  }
   Future<List<Map<String,Object?>>> usageForEntry(int entryId)=>db.query('material_usage',where:'entry_id=?',whereArgs:[entryId],orderBy:'used_at DESC,id DESC');
   Future<int> addUsage(int entryId,{required String amount,required String note,required String usedAt})=>db.insert('material_usage',{'entry_id':entryId,'amount':amount,'note':note,'used_at':usedAt,'created':DateTime.now().toIso8601String()});
   Future<void> deleteUsage(int id)=>db.delete('material_usage',where:'id=?',whereArgs:[id]);
@@ -252,13 +291,12 @@ class ArchiveDb {
       await folder.create(recursive:true);
       for(final item in photoFiles.entries){
         if(item.value is! String)continue;
-        try{
-          final oldName=p.basename(item.key);
-          final safeName=oldName.isEmpty?'photo.jpg':oldName;
-          final target=p.join(folder.path,'${DateTime.now().microsecondsSinceEpoch}_$safeName');
-          await File(target).writeAsBytes(base64Decode(item.value as String),flush:true);
-          restoredPaths[item.key]=target;
-        }catch(_){}
+        final bytes=base64Decode(item.value as String);
+        final oldName=p.basename(item.key);
+        final safeName=oldName.isEmpty?'photo.jpg':oldName;
+        final target=p.join(folder.path,'\${DateTime.now().microsecondsSinceEpoch}_\${restoredPaths.length}_$safeName');
+        await File(target).writeAsBytes(bytes,flush:true);
+        restoredPaths[item.key]=target;
       }
     }
     List<Map<String,Object?>> prepareRows(dynamic source){
@@ -270,10 +308,8 @@ class ArchiveDb {
           try{
             final old=(jsonDecode(rawPhotos) as List).whereType<String>();
             row['photos']=jsonEncode(old.map((path)=>restoredPaths[path]).whereType<String>().toList());
-          }catch(_){}
-        }else if(rawPhotos is String&&photoFiles.isNotEmpty){
-          row['photos']='[]';
-        }
+          }catch(_){row['photos']='[]';}
+        }else if(rawPhotos is String&&photoFiles.isNotEmpty){row['photos']='[]';}
         return row;
       }).toList();
     }
@@ -281,65 +317,90 @@ class ArchiveDb {
     final observationRows=prepareRows(decoded['observations']);
     var count=0;
     await db.transaction((txn) async {
-      // Update existing records in place. SQLite REPLACE deletes the old row first,
-      // which can cascade-delete links when foreign keys are enabled.
-      Future<void> upsert(String table, Map<String,Object?> row) async {
-        final id=row.remove('id');
-        if(id is int){
-          final existing=await txn.query(table,columns:['id'],where:'id=?',whereArgs:[id],limit:1);
-          if(existing.isEmpty){
-            await txn.insert(table,{'id':id,...row});
-          }else{
-            await txn.update(table,row,where:'id=?',whereArgs:[id]);
-          }
+      final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{};
+      Future<int> merge(String table,Map<String,Object?> original,List<String> keys) async {
+        final row=Map<String,Object?>.from(original);
+        final oldId=row.remove('id');
+        final clauses=<String>[],args=<Object?>[];
+        for(final key in keys){clauses.add("COALESCE($key,'')=?");args.add(row[key]??'');}
+        final existing=await txn.query(table,columns:['id'],where:clauses.join(' AND '),whereArgs:args,limit:1);
+        final int id;
+        if(existing.isNotEmpty){
+          id=existing.first['id'] as int;
+          await txn.update(table,row,where:'id=?',whereArgs:[id]);
         }else{
-          await txn.insert(table,row);
+          id=await txn.insert(table,row);
         }
+        if(oldId is int){
+          if(table=='entries')entryIds[oldId]=id;
+          if(table=='recipes')recipeIds[oldId]=id;
+          if(table=='sources')sourceIds[oldId]=id;
+        }
+        return id;
       }
-      for(final row in entryRows) {
-        if(row['title'] is! String || row['kind'] is! String) continue;
-        await upsert('entries',row);
+      for(final row in entryRows){
+        if(row['title'] is! String||row['kind'] is! String)continue;
+        await merge('entries',row,['title','kind','category']);
         count++;
-      }
-      for(final row in observationRows){
-        if(row['observed_at'] is! String)continue;
-        await upsert('observations',row);
       }
       if(decoded['recipes'] is List){
         for(final item in decoded['recipes']){
-          if(item is! Map || item['title'] is! String || item['recipe_type'] is! String)continue;
-          await upsert('recipes',Map<String,Object?>.from(item));
+          if(item is! Map||item['title'] is! String||item['recipe_type'] is! String)continue;
+          await merge('recipes',Map<String,Object?>.from(item),['title','recipe_type']);
         }
       }
       if(decoded['sources'] is List){
         for(final item in decoded['sources']){
-          if(item is! Map || item['title'] is! String)continue;
-          await upsert('sources',Map<String,Object?>.from(item));
+          if(item is! Map||item['title'] is! String)continue;
+          await merge('sources',Map<String,Object?>.from(item),['title','url','author']);
         }
+      }
+      for(final row in observationRows){
+        if(row['observed_at'] is! String)continue;
+        final copy=Map<String,Object?>.from(row);copy.remove('id');
+        final where="COALESCE(observed_at,'')=? AND COALESCE(place,'')=? AND COALESCE(condition,'')=? AND COALESCE(notes,'')=?";
+        final args=[row['observed_at']??'',row['place']??'',row['condition']??'',row['notes']??''];
+        final existing=await txn.query('observations',columns:['id'],where:where,whereArgs:args,limit:1);
+        if(existing.isEmpty){await txn.insert('observations',copy);}
+        else{await txn.update('observations',copy,where:'id=?',whereArgs:[existing.first['id']]);}
+      }
+      final recipes=await txn.query('recipes',columns:['id','ingredient_entry_ids']);
+      for(final recipe in recipes){
+        try{
+          final old=(jsonDecode(recipe['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>();
+          final mapped=old.map((id)=>entryIds[id]).whereType<int>().toSet().toList();
+          if(mapped.isNotEmpty||old.isEmpty){
+            await txn.update('recipes',{'ingredient_entry_ids':jsonEncode(mapped)},where:'id=?',whereArgs:[recipe['id']]);
+          }
+        }catch(_){}
       }
       if(decoded['material_usage'] is List){
         for(final item in decoded['material_usage']){
           if(item is! Map)continue;
-          final row=Map<String,Object?>.from(item);
-          if(row['entry_id'] is int&&row['used_at'] is String){
-            await upsert('material_usage',row);
-          }
+          final row=Map<String,Object?>.from(item), oldEntry=row['entry_id'];
+          if(oldEntry is! int||!entryIds.containsKey(oldEntry)||row['used_at'] is! String)continue;
+          final mappedEntry=entryIds[oldEntry]!;
+          final duplicate=await txn.query('material_usage',columns:['id'],where:"entry_id=? AND used_at=? AND COALESCE(amount,'')=? AND COALESCE(note,'')=?",whereArgs:[mappedEntry,row['used_at'],row['amount']??'',row['note']??''],limit:1);
+          if(duplicate.isEmpty){row.remove('id');row['entry_id']=mappedEntry;await txn.insert('material_usage',row);}
+        }
+      }
+      if(decoded['links'] is List){
+        for(final item in decoded['links']){
+          if(item is! Map)continue;
+          final oldA=item['source_id'],oldB=item['target_id'];
+          if(oldA is! int||oldB is! int||!entryIds.containsKey(oldA)||!entryIds.containsKey(oldB))continue;
+          final a=entryIds[oldA]!,b=entryIds[oldB]!;
+          if(a!=b)await txn.insert('entry_links',{'source_id':a,'target_id':b},conflictAlgorithm:ConflictAlgorithm.ignore);
         }
       }
       if(decoded['source_links'] is List){
         for(final item in decoded['source_links']){
           if(item is! Map)continue;
-          final sid=item['source_id'],tid=item['target_id'],type=item['target_type'];
-          if(sid is int&&tid is int&&(type=='entry'||type=='recipe'))await txn.insert('source_links',{'source_id':sid,'target_type':type,'target_id':tid},conflictAlgorithm:ConflictAlgorithm.ignore);
-        }
-      }
-      if(decoded['links'] is List){
-        for(final link in decoded['links']){
-          if(link is! Map)continue;
-          final source=link['source_id'],target=link['target_id'];
-          if(source is int && target is int && source!=target){
-            await txn.insert('entry_links',{'source_id':source,'target_id':target},conflictAlgorithm:ConflictAlgorithm.ignore);
-          }
+          final oldSource=item['source_id'],oldTarget=item['target_id'],type=item['target_type'];
+          if(oldSource is! int||oldTarget is! int||!sourceIds.containsKey(oldSource))continue;
+          final target=type=='entry'?entryIds[oldTarget]:type=='recipe'?recipeIds[oldTarget]:null;
+          if(target==null)continue;
+          await txn.insert('source_links',{'source_id':sourceIds[oldSource]!, 'target_type':type, 'target_id':target},conflictAlgorithm:ConflictAlgorithm.ignore);
         }
       }
     });
@@ -1207,21 +1268,28 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   late DateTime observedAt=DateTime.tryParse(widget.row?['observed_at'] as String? ?? '')??DateTime.now();
   int? plantId;
   List<String> photos=[];
+  late final Set<String> originalPhotos;
+  final Set<String> newlyCreatedPhotos={};
+  bool saved=false;
   late Future<List<Map<String,Object?>>> archiveEntries=ArchiveDb.instance.all(kind:'Material');
-  @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}}
-  @override void dispose(){for(final c in [place,weather,condition,notes]){c.dispose();}super.dispose();}
+  @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}originalPhotos=Set<String>.from(photos);}
+  @override void dispose(){
+    for(final c in [place,weather,condition,notes]){c.dispose();}
+    if(!saved){for(final path in newlyCreatedPhotos){try{final file=File(path);if(file.existsSync())file.deleteSync();}catch(_){}}}
+    super.dispose();
+  }
   Future<void> addPhotos()async{
     final files=await picker.pickMultiImage(imageQuality:88,maxWidth:2200);if(files.isEmpty)return;
     final root=await getApplicationDocumentsDirectory();final folder=Directory(p.join(root.path,'observation_photos'));if(!await folder.exists())await folder.create(recursive:true);
     final copied=<String>[];for(var i=0;i<files.length;i++){final ext=p.extension(files[i].path).isEmpty?'.jpg':p.extension(files[i].path);final target=p.join(folder.path,'observation_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);copied.add((await File(files[i].path).copy(target)).path);}
+    newlyCreatedPhotos.addAll(copied);
     if(mounted)setState(()=>photos.addAll(copied));
   }
-  Future<void> removePhoto(String path)async{
-    setState(()=>photos.remove(path));
-    try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}
-  }
+  Future<void> removePhoto(String path)async{if(mounted)setState(()=>photos.remove(path));}
   Future<void> save()async{
     await ArchiveDb.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
+    saved=true;
+    for(final path in originalPhotos.difference(photos.toSet())){try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}}
     if(mounted)Navigator.pop(context);
   }
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
@@ -1459,6 +1527,9 @@ class _EntryPageState extends State<EntryPage>{
   late final season=TextEditingController(text:widget.row?['season'] as String? ?? '');
   final ImagePicker imagePicker=ImagePicker();
   List<String> photoPaths=[];
+  late final Set<String> originalPhotoPaths;
+  final Set<String> newlyCreatedPhotoPaths={};
+  bool saved=false;
   List<int> linkedIds=[];
   bool linksLoaded=false;
   List<int> selectedSourceIds=[];
@@ -1470,7 +1541,7 @@ class _EntryPageState extends State<EntryPage>{
   late String kind=widget.row?['kind'] as String? ?? widget.initialKind ?? 'Wissen';
   late bool favorite=(widget.row?['favorite'] as int? ?? 0)==1;
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
-  @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();sourcesLoadFuture=_loadLinkedSources();}
+  @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();originalPhotoPaths=Set<String>.from(photoPaths);sourcesLoadFuture=_loadLinkedSources();}
   Future<void> _loadLinkedSources()async{
     final id=widget.row?['id'] as int?;
     if(id==null)return;
@@ -1512,10 +1583,11 @@ class _EntryPageState extends State<EntryPage>{
         final target=p.join(folder.path,'photo_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);
         copied.add((await File(selected[i].path).copy(target)).path);
       }
+      newlyCreatedPhotoPaths.addAll(copied);
       if(mounted)setState(()=>photoPaths.addAll(copied));
     } catch(e) {if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht hinzugefügt werden: '+e.toString())));}
   }
-  Future<void> _removePhoto(String path) async {setState(()=>photoPaths.remove(path));try{final f=File(path);if(await f.exists())await f.delete();}catch(_){}}
+  Future<void> _removePhoto(String path) async {if(mounted)setState(()=>photoPaths.remove(path));}
   Widget _photoSection()=>section('Bilder & Beobachtungen','Eigene Fotos dauerhaft im lokalen Archiv speichern',Icons.photo_library_outlined,[
     if(photoPaths.isNotEmpty)Wrap(spacing:9,runSpacing:9,children:photoPaths.map((path)=>Stack(children:[
       ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.file(File(path),width:104,height:104,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(width:104,height:104,color:C.panel,child:Icon(Icons.broken_image,color:C.muted)))),
@@ -1531,7 +1603,11 @@ class _EntryPageState extends State<EntryPage>{
     if(mounted)setState(()=>linkedIds=rows.map((e)=>e['id'] as int).toList());
     linksLoaded=true;
   }
-  @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,botanicalName,habitat,partsUsed,properties,season,book,page]){c.dispose();}super.dispose();}
+  @override void dispose(){
+    for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,botanicalName,habitat,partsUsed,properties,season,book,page]){c.dispose();}
+    if(!saved){for(final path in newlyCreatedPhotoPaths){try{final file=File(path);if(file.existsSync())file.deleteSync();}catch(_){}}}
+    super.dispose();
+  }
   String _categoryLabel(String group,String key){
     final g=group.toLowerCase();
     final plant=g.contains('pflanzen')||g.contains('kräuter')||g.contains('gewürze')||g.contains('blüten')||g.contains('wurzeln')||g.contains('rinden')||g.contains('harze')||g.contains('moose')||g.contains('pilze')||g.contains('bäume');
@@ -1798,6 +1874,8 @@ class _EntryPageState extends State<EntryPage>{
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
     await sourcesLoadFuture;
     await ArchiveDb.instance.setSourcesForTarget('entry',savedId,selectedSourceIds);
+    saved=true;
+    for(final path in originalPhotoPaths.difference(photoPaths.toSet())){try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}}
     if(mounted)Navigator.pop(context);
   }
 }
