@@ -2380,7 +2380,7 @@ class _SettingsPageState extends State<SettingsPage> {
             child:Text(message,style:TextStyle(color:C.blue))),
         ]),
         settingPanel('Recherche','Quellen und Bedeutungen',Icons.travel_explore,[
-          Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.',
+          Text('Online-Recherche mit Suchergebnissen in der App, integrierter Leseseite und Übernahme von Fundstücken ins Quellenarchiv.',
             style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
         ]),
         Center(child:Text('✦  ARCANA · NATURA · FOLKLORE  ✦',
