@@ -701,8 +701,8 @@ class _HomePageState extends State<HomePage> {
             Text('☾  ✦  ☽',style:TextStyle(color:C.paleGold,fontSize:18,letterSpacing:6)),
             Spacer(),
             Text('Mein Grimoire',textAlign:TextAlign.center,
-              style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,
-                fontSize:34,shadows:[Shadow(color:Colors.black,blurRadius:10)])),
+              style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
+                fontSize:34,shadows:[...C.headingGlow,Shadow(color:Colors.black,blurRadius:10)])),
             SizedBox(height:5),
             Text('ARCANA · NATURA · FOLKLORE',
               style:TextStyle(color:C.cream,fontSize:10,letterSpacing:2.1)),
@@ -1453,6 +1453,7 @@ class _EntryPageState extends State<EntryPage>{
   List<int> linkedIds=[];
   bool linksLoaded=false;
   List<int> selectedSourceIds=[];
+  bool sourcesLoaded=false;
   late String inventory=widget.row?['inventory'] as String? ?? 'Unbekannt';
   late String status=widget.row?['status'] as String? ?? 'Gesammelt';
   late final book=TextEditingController(text:widget.row?['book'] as String? ?? '');
@@ -1463,9 +1464,10 @@ class _EntryPageState extends State<EntryPage>{
   @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();_loadLinkedSources();}
   Future<void> _loadLinkedSources()async{
     final id=widget.row?['id'] as int?;
-    if(id==null)return;
+    if(id==null){sourcesLoaded=true;return;}
     final rows=await ArchiveDb.instance.sourcesForTarget('entry',id);
     if(mounted)setState(()=>selectedSourceIds=rows.map((r)=>r['id'] as int).toList());
+    sourcesLoaded=true;
   }
   Future<void> _chooseSources()async{
     final rows=await ArchiveDb.instance.sources();
@@ -2173,7 +2175,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     panel('Überlieferung & Notizen','Eigene Bedeutungen und Quellen',Icons.auto_stories,[field(notes,'Persönliche Notizen / Traditionen / Symbolik',lines:5),field(sources,'Zusätzliche Quellenangaben / freie Links',lines:3),const SizedBox(height:8),Text('Verknüpfte Quellen aus deinem Quellenarchiv',style:TextStyle(color:C.paleGold,fontSize:13)),Text('Ordne Bücher, Webseiten, Videos und Überlieferungen direkt diesem Rezept zu.',style:TextStyle(color:C.blue,fontSize:11)),if(selectedSourceIds.isNotEmpty)FutureBuilder<List<Map<String,Object?>>>(future:ArchiveDb.instance.sources(),builder:(context,snapshot){final rows=snapshot.data??[];final chosen=rows.where((r)=>selectedSourceIds.contains(r['id'])).toList();return Wrap(spacing:6,runSpacing:5,children:chosen.map((r)=>InputChip(label:Text(r['title'] as String),onDeleted:()=>setState(()=>selectedSourceIds.remove(r['id'] as int)))).toList());}),if(selectedSourceIds.isEmpty)Text('Noch keine Archivquellen verknüpft.',style:TextStyle(color:C.muted,fontSize:11)),OutlinedButton.icon(onPressed:_chooseSources,icon:const Icon(Icons.library_add),label:Text('Quellenarchiv durchsuchen (${selectedSourceIds.length})'))]),
     FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Rezept speichern'))
   ])));
-  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}final id=await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?);await ArchiveDb.instance.setSourcesForTarget('recipe',id,selectedSourceIds);if(mounted)Navigator.pop(context);}
+  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}if(!sourcesLoaded)await _loadLinkedSources();final id=await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?);await ArchiveDb.instance.setSourcesForTarget('recipe',id,selectedSourceIds);if(mounted)Navigator.pop(context);}
 }
 
 class SourceArchivePage extends StatefulWidget {
