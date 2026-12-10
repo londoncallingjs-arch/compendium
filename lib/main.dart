@@ -1272,6 +1272,11 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   bool busy=false;
   String message='';
+  final plantNetKey=TextEditingController();
+  @override void initState(){super.initState();_loadPlantNetKey();}
+  Future<void> _loadPlantNetKey()async{plantNetKey.text=await ArchiveDb.instance.getSetting('plantnet_api_key');}
+  @override void dispose(){plantNetKey.dispose();super.dispose();}
+  Future<void> _savePlantNetKey()async{await ArchiveDb.instance.setSetting('plantnet_api_key',plantNetKey.text.trim());if(mounted)setState(()=>message='Pl@ntNet-Schlüssel lokal gespeichert.');}
   Future<void> backup() async {
     setState(()=>busy=true);
     try {
@@ -1357,6 +1362,15 @@ class _SettingsPageState extends State<SettingsPage> {
           if(busy)Padding(padding:EdgeInsets.all(12),child:Center(child:CircularProgressIndicator())),
           if(message.isNotEmpty)Padding(padding:EdgeInsets.only(top:10),
             child:Text(message,style:TextStyle(color:C.blue))),
+        ]),
+        settingPanel('Pflanzenbestimmung','Pl@ntNet API verbinden',Icons.local_florist,[
+          Text('Erstelle einen kostenlosen persönlichen Schlüssel bei Pl@ntNet und füge ihn hier ein. Der Schlüssel wird lokal auf diesem Gerät gespeichert.',style:TextStyle(color:C.cream,fontSize:12,height:1.4)),
+          const SizedBox(height:8),
+          TextField(controller:plantNetKey,obscureText:true,decoration:const InputDecoration(labelText:'Persönlicher API-Schlüssel')),
+          const SizedBox(height:8),
+          SizedBox(width:double.infinity,child:OutlinedButton.icon(onPressed:_savePlantNetKey,icon:const Icon(Icons.save_outlined),label:const Text('API-Schlüssel speichern'))),
+          Text('Kostenloser Tarif laut Anbieter: bis zu 500 Bestimmungen pro Tag. Fotos werden zur Erkennung an Pl@ntNet übertragen.',style:TextStyle(color:C.blue,fontSize:11)),
+          TextButton(onPressed:()=>GenUI.openUrl('https://my.plantnet.org/'),child:const Text('Pl@ntNet-Konto und API-Schlüssel öffnen')),
         ]),
         settingPanel('Recherche','Quellen und Bedeutungen',Icons.travel_explore,[
           Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.',
