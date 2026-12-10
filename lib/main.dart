@@ -1198,21 +1198,23 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   late DateTime observedAt=DateTime.tryParse(widget.row?['observed_at'] as String? ?? '')??DateTime.now();
   int? plantId;
   List<String> photos=[];
+  List<String> originalPhotos=[];
+  List<String> addedPhotos=[];
   late Future<List<Map<String,Object?>>> archiveEntries=ArchiveDb.instance.all(kind:'Material');
-  @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}}
+  @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}originalPhotos=List<String>.from(photos);}
   @override void dispose(){for(final c in [place,weather,condition,notes]){c.dispose();}super.dispose();}
   Future<void> addPhotos()async{
     final files=await picker.pickMultiImage(imageQuality:88,maxWidth:2200);if(files.isEmpty)return;
     final root=await getApplicationDocumentsDirectory();final folder=Directory(p.join(root.path,'observation_photos'));if(!await folder.exists())await folder.create(recursive:true);
     final copied=<String>[];for(var i=0;i<files.length;i++){final ext=p.extension(files[i].path).isEmpty?'.jpg':p.extension(files[i].path);final target=p.join(folder.path,'observation_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);copied.add((await File(files[i].path).copy(target)).path);}
-    if(mounted)setState(()=>photos.addAll(copied));
+    if(mounted)setState(()=>photos.addAll(copied));addedPhotos.addAll(copied);
   }
   Future<void> removePhoto(String path)async{
     setState(()=>photos.remove(path));
-    try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}
   }
   Future<void> save()async{
     await ArchiveDb.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
+    for(final path in {...originalPhotos,...addedPhotos}.where((path)=>!photos.contains(path))){try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}}
     if(mounted)Navigator.pop(context);
   }
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
@@ -1450,6 +1452,8 @@ class _EntryPageState extends State<EntryPage>{
   late final season=TextEditingController(text:widget.row?['season'] as String? ?? '');
   final ImagePicker imagePicker=ImagePicker();
   List<String> photoPaths=[];
+  List<String> originalPhotoPaths=[];
+  List<String> addedPhotoPaths=[];
   List<int> linkedIds=[];
   bool linksLoaded=false;
   List<int> selectedSourceIds=[];
@@ -1490,7 +1494,7 @@ class _EntryPageState extends State<EntryPage>{
     });
     if(result!=null&&mounted)setState(()=>selectedSourceIds=result);
   }
-  void _loadPhotos(){final raw=widget.row?['photos'] as String?;if(raw==null||raw.isEmpty)return;try{final decoded=jsonDecode(raw);if(decoded is List)photoPaths=decoded.whereType<String>().toList();}catch(_){photoPaths=[];}}
+  void _loadPhotos(){final raw=widget.row?['photos'] as String?;if(raw!=null&&raw.isNotEmpty){try{final decoded=jsonDecode(raw);if(decoded is List)photoPaths=decoded.whereType<String>().toList();}catch(_){photoPaths=[];}}originalPhotoPaths=List<String>.from(photoPaths);}
   Future<void> _addPhotos() async {
     try {
       final selected=await imagePicker.pickMultiImage(imageQuality:88,maxWidth:2200);
@@ -1504,10 +1508,10 @@ class _EntryPageState extends State<EntryPage>{
         final target=p.join(folder.path,'photo_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);
         copied.add((await File(selected[i].path).copy(target)).path);
       }
-      if(mounted)setState(()=>photoPaths.addAll(copied));
+      if(mounted)setState(()=>photoPaths.addAll(copied));addedPhotoPaths.addAll(copied);
     } catch(e) {if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht hinzugefügt werden: '+e.toString())));}
   }
-  Future<void> _removePhoto(String path) async {setState(()=>photoPaths.remove(path));try{final f=File(path);if(await f.exists())await f.delete();}catch(_){}}
+  Future<void> _removePhoto(String path) async {setState(()=>photoPaths.remove(path));}
   Widget _photoSection()=>section('Bilder & Beobachtungen','Eigene Fotos dauerhaft im lokalen Archiv speichern',Icons.photo_library_outlined,[
     if(photoPaths.isNotEmpty)Wrap(spacing:9,runSpacing:9,children:photoPaths.map((path)=>Stack(children:[
       ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.file(File(path),width:104,height:104,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(width:104,height:104,color:C.panel,child:Icon(Icons.broken_image,color:C.muted)))),
@@ -1790,6 +1794,7 @@ class _EntryPageState extends State<EntryPage>{
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
     if(!sourcesLoaded)await _loadLinkedSources();
     await ArchiveDb.instance.setSourcesForTarget('entry',savedId,selectedSourceIds);
+    for(final path in {...originalPhotoPaths,...addedPhotoPaths}.where((path)=>!photoPaths.contains(path))){try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}}
     if(mounted)Navigator.pop(context);
   }
 }
