@@ -281,41 +281,48 @@ class ArchiveDb {
     final observationRows=prepareRows(decoded['observations']);
     var count=0;
     await db.transaction((txn) async {
+      // Update existing records in place. SQLite REPLACE deletes the old row first,
+      // which can cascade-delete links when foreign keys are enabled.
+      Future<void> upsert(String table, Map<String,Object?> row) async {
+        final id=row.remove('id');
+        if(id is int){
+          final existing=await txn.query(table,columns:['id'],where:'id=?',whereArgs:[id],limit:1);
+          if(existing.isEmpty){
+            await txn.insert(table,{'id':id,...row});
+          }else{
+            await txn.update(table,row,where:'id=?',whereArgs:[id]);
+          }
+        }else{
+          await txn.insert(table,row);
+        }
+      }
       for(final row in entryRows) {
         if(row['title'] is! String || row['kind'] is! String) continue;
-        final id=row.remove('id');
-        if(id is int) {
-          await txn.insert('entries',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
-        } else {
-          await txn.insert('entries',row,conflictAlgorithm:ConflictAlgorithm.replace);
-        }
+        await upsert('entries',row);
         count++;
       }
       for(final row in observationRows){
         if(row['observed_at'] is! String)continue;
-        final id=row.remove('id');
-        if(id is int){
-          await txn.insert('observations',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
-        }else{
-          await txn.insert('observations',row,conflictAlgorithm:ConflictAlgorithm.replace);
+        await upsert('observations',row);
+      }
+      if(decoded['recipes'] is List){
+        for(final item in decoded['recipes']){
+          if(item is! Map || item['title'] is! String || item['recipe_type'] is! String)continue;
+          await upsert('recipes',Map<String,Object?>.from(item));
         }
       }
-      if(decoded['recipes'] is List){for(final item in decoded['recipes']){if(item is! Map || item['title'] is! String || item['recipe_type'] is! String)continue;final row=Map<String,Object?>.from(item);final id=row.remove('id');if(id is int){await txn.insert('recipes',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);}else{await txn.insert('recipes',row,conflictAlgorithm:ConflictAlgorithm.replace);}}}
       if(decoded['sources'] is List){
         for(final item in decoded['sources']){
           if(item is! Map || item['title'] is! String)continue;
-          final row=Map<String,Object?>.from(item);final id=row.remove('id');
-          if(id is int)await txn.insert('sources',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
-          else await txn.insert('sources',row,conflictAlgorithm:ConflictAlgorithm.replace);
+          await upsert('sources',Map<String,Object?>.from(item));
         }
       }
       if(decoded['material_usage'] is List){
         for(final item in decoded['material_usage']){
           if(item is! Map)continue;
-          final row=Map<String,Object?>.from(item);final id=row.remove('id');
+          final row=Map<String,Object?>.from(item);
           if(row['entry_id'] is int&&row['used_at'] is String){
-            if(id is int)await txn.insert('material_usage',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
-            else await txn.insert('material_usage',row,conflictAlgorithm:ConflictAlgorithm.replace);
+            await upsert('material_usage',row);
           }
         }
       }
