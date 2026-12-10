@@ -572,6 +572,16 @@ class _HomePageState extends State<HomePage> {
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JournalPage()))),
         ],
       ),
+      const SizedBox(height:14),
+      Row(children:[
+        Expanded(child:OutlinedButton.icon(
+          onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const PlantIdentificationPage())),
+          icon:const Icon(Icons.center_focus_strong,size:17),label:const Text('Pflanze bestimmen'))),
+        const SizedBox(width:9),
+        Expanded(child:OutlinedButton.icon(
+          onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ObservationDiaryPage())),
+          icon:const Icon(Icons.nature_people_outlined,size:17),label:const Text('Naturtagebuch'))),
+      ]),
       const SizedBox(height:17),
       const OrnamentalDivider(),
       const SizedBox(height:15),
