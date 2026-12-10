@@ -757,7 +757,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   late final condition=TextEditingController(text:widget.row?['condition'] as String? ?? '');
   late final notes=TextEditingController(text:widget.row?['notes'] as String? ?? '');
   late DateTime observedAt=DateTime.tryParse(widget.row?['observed_at'] as String? ?? '')??DateTime.now();
-  int? plantId;
+  int? archiveEntryId;
   List<String> photos=[];
   late Future<List<Map<String,Object?>>> archiveEntries=ArchiveDb.instance.all(kind:'Material');
   @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}}
@@ -1101,7 +1101,7 @@ class _EntryPageState extends State<EntryPage>{
         field(intention,kind=='Material'?'Wofür wird es verwendet? / Zweck':'Absicht / Thema'),
         if(kind=='Material') ...[
           field(botanicalName,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Mineralname / Gesteinsart':category.text=='Kerzenfarben'?'Farbton / Farbbezeichnung':category.text=='Gewürze & Samen'?'Botanischer Name / Gewürzname':'Botanischer / wissenschaftlicher Name'),
-          field(habitat,category.text=='Steine, Kristalle & Mineralien'?'Fundort / geologische Herkunft':'Herkunft / Vorkommen / Lebensraum'),
+          field(habitat,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Fundort / geologische Herkunft':'Herkunft / Vorkommen / Lebensraum'),
           field(partsUsed,category.text=='Steine, Kristalle & Mineralien'?'Zusammensetzung / Mineralbestandteile':category.text=='Kerzenfarben'?'Kerzenmaterial / Wachsart':category.text=='Gewürze & Samen'?'Verwendeter Pflanzenteil / Samen / Frucht / Rinde':'Verwendete Pflanzenteile / Bestandteile'),
           field(properties,category.text=='Steine, Kristalle & Mineralien'?'Farbe, Härte, Struktur und überlieferte Zuordnungen':category.text=='Kerzenfarben'?'Symbolik, traditionelle Bedeutung und Zuordnungen':category.text=='Gewürze & Samen'?'Aroma, Geschmack, Eigenschaften und traditionelle Zuordnungen':'Eigenschaften / Merkmale / überlieferte Eigenschaften',lines:3),
           field(season,category.text=='Steine, Kristalle & Mineralien'?'Fundbedingungen / Besonderheiten':category.text=='Kerzenfarben'?'Traditionelle Anlässe / passende Themen':(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Fundbedingungen / Besonderheiten':'Saison / Ernte- und Sammelzeit'),
