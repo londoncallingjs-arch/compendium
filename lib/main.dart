@@ -94,6 +94,15 @@ class ArchiveDb {
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {final clauses=<String>[];final args=<Object>[];if(type!=null){clauses.add('recipe_type=?');args.add(type);}if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR purpose LIKE ? OR ingredients LIKE ? OR notes LIKE ? OR sources LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(5,q));}return db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');}
   Future<int> saveRecipe(Map<String,Object?> values,{int? id}) async {values['updated']=DateTime.now().toIso8601String();if(id==null){values['created']=values['updated'];return db.insert('recipes',values);}await db.update('recipes',values,where:'id=?',whereArgs:[id]);return id;}
   Future<void> deleteRecipe(int id)=>db.delete('recipes',where:'id=?',whereArgs:[id]);
+  Future<List<Map<String,Object?>>> recipesUsingEntry(int entryId) async {
+    final rows=await db.query('recipes',orderBy:'updated DESC');
+    return rows.where((row){
+      try{
+        final ids=(jsonDecode(row['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>();
+        return ids.contains(entryId);
+      }catch(_){return false;}
+    }).toList();
+  }
   Future<List<Map<String,Object?>>> observations() => db.query('observations',orderBy:'observed_at DESC');
   Future<int> saveObservation(Map<String,Object?> values,{int? id}) async {
     if(id==null)return db.insert('observations',values);
@@ -1343,6 +1352,22 @@ class _EntryPageState extends State<EntryPage>{
           items:entryStatuses.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
           onChanged:(v)=>setState(()=>status=v??status)),
       ]),
+      if(kind=='Material'&&widget.row!=null)
+        section('In welchen Rezepten kommt es vor?','Verknüpfte Rezepte aus deiner Rezeptverwaltung',Icons.menu_book,[
+          FutureBuilder<List<Map<String,Object?>>>(future:ArchiveDb.instance.recipesUsingEntry(widget.row!['id'] as int),builder:(context,snapshot){
+            if(snapshot.connectionState==ConnectionState.waiting)return const LinearProgressIndicator();
+            final recipes=snapshot.data??[];
+            if(recipes.isEmpty)return Text('Dieser Eintrag ist noch keiner Rezeptur zugeordnet.',style:TextStyle(color:C.blue,fontSize:12));
+            return Column(children:recipes.map((recipe)=>ListTile(
+              contentPadding:EdgeInsets.zero,
+              leading:Icon(Icons.auto_awesome,color:C.paleGold),
+              title:Text(recipe['title'] as String,style:TextStyle(color:C.paleGold)),
+              subtitle:Text('${recipe['recipe_type']} · ${(recipe['purpose'] as String? ?? '').trim()}',maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11)),
+              trailing:Icon(Icons.edit_outlined,color:C.muted,size:18),
+              onTap:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeEditorPage(row:recipe)));if(mounted)setState((){});},
+            )).toList());
+          })
+        ]),
       section('Wissensnetz','Verbinde diesen Eintrag mit anderen Archiv-Einträgen',Icons.hub,[
         FutureBuilder<List<Map<String,Object?>>>(
           future: ArchiveDb.instance.all(),
