@@ -814,7 +814,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   late final condition=TextEditingController(text:widget.row?['condition'] as String? ?? '');
   late final notes=TextEditingController(text:widget.row?['notes'] as String? ?? '');
   late DateTime observedAt=DateTime.tryParse(widget.row?['observed_at'] as String? ?? '')??DateTime.now();
-  int? archiveEntryId;
+  int? plantId;
   List<String> photos=[];
   late Future<List<Map<String,Object?>>> archiveEntries=ArchiveDb.instance.all(kind:'Material');
   @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}}
@@ -824,6 +824,10 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
     final root=await getApplicationDocumentsDirectory();final folder=Directory(p.join(root.path,'observation_photos'));if(!await folder.exists())await folder.create(recursive:true);
     final copied=<String>[];for(var i=0;i<files.length;i++){final ext=p.extension(files[i].path).isEmpty?'.jpg':p.extension(files[i].path);final target=p.join(folder.path,'observation_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);copied.add((await File(files[i].path).copy(target)).path);}
     if(mounted)setState(()=>photos.addAll(copied));
+  }
+  Future<void> removePhoto(String path)async{
+    setState(()=>photos.remove(path));
+    try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}
   }
   Future<void> save()async{
     await ArchiveDb.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
@@ -850,7 +854,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
         archivePanel('Dokumentationsfotos','Mehrere Fotos zum selben Fund oder zur Beobachtung speichern',Icons.photo_library_outlined,[
           if(photos.isNotEmpty)Wrap(spacing:8,runSpacing:8,children:photos.map((path)=>Stack(children:[
             ClipRRect(borderRadius:BorderRadius.circular(10),child:Image.file(File(path),width:94,height:94,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image))),
-            Positioned(right:2,top:2,child:InkWell(onTap:()=>setState(()=>photos.remove(path)),child:const CircleAvatar(radius:10,child:Icon(Icons.close,size:12))))
+            Positioned(right:2,top:2,child:InkWell(onTap:()=>removePhoto(path),child:const CircleAvatar(radius:10,child:Icon(Icons.close,size:12))))
           ])).toList()),
           OutlinedButton.icon(onPressed:addPhotos,icon:const Icon(Icons.add_a_photo_outlined),label:const Text('Fotos hinzufügen')),
         ]),
@@ -1575,7 +1579,7 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle:Text('Offline nutzbar · Keine Anmeldung · Keine Cloud-Synchronisierung')),
         ]),
         settingPanel('Datensicherung','Bewahre dein Archiv sicher auf',Icons.auto_stories,[
-          Text('Exportiere deine Sammlung als JSON-Datei. Du kannst sie später auf diesem oder einem anderen Gerät wiederherstellen. Die Wiederherstellung ergänzt bzw. aktualisiert Einträge anhand ihrer IDs.',
+          Text('Exportiere Einträge, Verknüpfungen, Rezepte, Beobachtungen und angehängte Fotos als JSON-Datei. Du kannst das Archiv auf diesem oder einem anderen Gerät wiederherstellen. Einträge werden anhand ihrer IDs ergänzt bzw. aktualisiert.',
             style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
           const SizedBox(height:12),
           SizedBox(width:double.infinity,child:FilledButton.icon(
