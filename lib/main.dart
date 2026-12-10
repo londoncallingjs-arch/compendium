@@ -137,17 +137,39 @@ class ArchiveDb {
   Future<List<Map<String,Object?>>> sourceLinks(int id)=>db.query('source_links',where:'source_id=?',whereArgs:[id]);
   Future<void> setSourceLinks(int id,List<Map<String,Object?>> targets) async {
     await db.transaction((txn)async{
-      await txn.delete('source_links',where:'source_id=?',whereArgs:[id]);
+      final source=await txn.query('sources',columns:['id'],where:'id=?',whereArgs:[id],limit:1);
+      if(source.isEmpty)throw StateError('Die Quelle existiert nicht mehr.');
+      final normalized=<String,int>{};
       for(final target in targets){
         final type=target['target_type'],targetId=target['target_id'];
-        if((type=='entry'||type=='recipe')&&targetId is int)await txn.insert('source_links',{'source_id':id,'target_type':type,'target_id':targetId},conflictAlgorithm:ConflictAlgorithm.ignore);
+        if((type!='entry'&&type!='recipe')||targetId is! int){
+          throw const FormatException('Ungültige Quellen-Verknüpfung.');
+        }
+        final table=type=='entry'?'entries':'recipes';
+        final found=await txn.query(table,columns:['id'],where:'id=?',whereArgs:[targetId],limit:1);
+        if(found.isEmpty)throw StateError('Ein verknüpfter Eintrag existiert nicht mehr.');
+        normalized['$type:$targetId']=targetId;
+      }
+      await txn.delete('source_links',where:'source_id=?',whereArgs:[id]);
+      for(final key in normalized.keys){
+        final split=key.split(':');
+        await txn.insert('source_links',{'source_id':id,'target_type':split[0],'target_id':normalized[key]},conflictAlgorithm:ConflictAlgorithm.ignore);
       }
     });
   }
   Future<void> setSourcesForTarget(String targetType,int targetId,List<int> sourceIds)async{
+    if(targetType!='entry'&&targetType!='recipe')throw const FormatException('Ungültiger Verknüpfungstyp.');
     await db.transaction((txn)async{
+      final table=targetType=='entry'?'entries':'recipes';
+      final target=await txn.query(table,columns:['id'],where:'id=?',whereArgs:[targetId],limit:1);
+      if(target.isEmpty)throw StateError('Das Verknüpfungsziel existiert nicht mehr.');
+      final uniqueIds=sourceIds.toSet();
+      for(final sourceId in uniqueIds){
+        final source=await txn.query('sources',columns:['id'],where:'id=?',whereArgs:[sourceId],limit:1);
+        if(source.isEmpty)throw StateError('Eine verknüpfte Quelle existiert nicht mehr.');
+      }
       await txn.delete('source_links',where:'target_type=? AND target_id=?',whereArgs:[targetType,targetId]);
-      for(final sourceId in sourceIds.toSet()){
+      for(final sourceId in uniqueIds){
         await txn.insert('source_links',{'source_id':sourceId,'target_type':targetType,'target_id':targetId},conflictAlgorithm:ConflictAlgorithm.ignore);
       }
     });
@@ -208,6 +230,8 @@ class ArchiveDb {
       await txn.delete('material_usage',where:'entry_id=?',whereArgs:[id]);
       await txn.delete('entry_links',where:'source_id=? OR target_id=?',whereArgs:[id,id]);
       await txn.delete('source_links',where:"target_type='entry' AND target_id=?",whereArgs:[id]);
+      // Observations keep their notes and photos, but must not retain a dead entry ID.
+      await txn.update('observations',{'plant_entry_id':null},where:'plant_entry_id=?',whereArgs:[id]);
       final recipes=await txn.query('recipes',columns:['id','ingredient_entry_ids']);
       for(final recipe in recipes){
         try{
