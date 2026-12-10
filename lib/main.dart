@@ -129,7 +129,7 @@ class ArchiveDb {
     final rows=await db.query('entries',orderBy:'id ASC');
     return const JsonEncoder.withIndent('  ').convert({
       'format':'COMPENDIUM_BACKUP','version':1,
-      'created':DateTime.now().toIso8601String(),'entries':rows,'links':await db.query('entry_links')
+      'created':DateTime.now().toIso8601String(),'entries':rows,'links':await db.query('entry_links'),'observations':await db.query('observations')
     });
   }
   Future<int> restoreBackup(String raw) async {
@@ -149,6 +149,18 @@ class ArchiveDb {
           await txn.insert('entries',row,conflictAlgorithm:ConflictAlgorithm.replace);
         }
         count++;
+      }
+      if(decoded['observations'] is List){
+        for(final item in decoded['observations']){
+          if(item is! Map || item['observed_at'] is! String)continue;
+          final row=Map<String,Object?>.from(item);
+          final id=row.remove('id');
+          if(id is int){
+            await txn.insert('observations',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
+          }else{
+            await txn.insert('observations',row,conflictAlgorithm:ConflictAlgorithm.replace);
+          }
+        }
       }
       if(decoded['links'] is List){
         for(final link in decoded['links']){
