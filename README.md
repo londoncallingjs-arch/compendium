@@ -15,11 +15,14 @@ Private, local-first Flutter app for collecting rituals, materials, folklore, re
 - Filters for favorites, owned items, wishlist and physical-grimoire transfer
 - Entry status tracking and physical book/page references
 - Original text/transcript import saved locally
-- JSON backup export/share and restore from a selected backup file
-- Inventory quantity and storage-location fields
+- JSON backup export and restore, including attached photo files
+- Local photo attachments for archive entries and field observations
+- Linked source archive for entries and recipes
+- Recipe records with links to material-lexicon entries
+- Inventory quantity, storage-location and replenishment tracking
+- Observation diary with date, location, weather, notes and linked material entries
 
 ## Not implemented yet
-- Automated internet research and source extraction
 - Custom user-defined categories and advanced category management
 - Automatic transcript-to-entry structuring and translation
 - Automated release-build verification (the available checks are manual and do not build a release APK)
@@ -33,4 +36,4 @@ flutter test
 flutter build apk --release
 ```
 
-All core entries are stored locally on the device. Until export/backup exists, do not uninstall the app without backing up its app data.
+All core entries are stored locally on the device. Create and store regular JSON backups before reinstalling the app or moving to another device.
