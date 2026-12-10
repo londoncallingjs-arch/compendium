@@ -685,6 +685,18 @@ class _CollectionPageState extends State<CollectionPage>{
   Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));setState((){});}
 }
 
+Widget archivePanel(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
+  margin:const EdgeInsets.only(bottom:14),padding:const EdgeInsets.fromLTRB(14,13,14,15),
+  decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.cardStart,C.cardEnd]),border:Border.all(color:C.gold.withValues(alpha:.5))),
+  child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Row(children:[Icon(icon,color:C.paleGold,size:21),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:19)),
+      Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))
+    ])),Text('✧',style:TextStyle(color:C.gold,fontSize:18))]),
+    const SizedBox(height:8),Divider(color:C.gold.withValues(alpha:.25),height:12),...children
+  ])
+);
+
 class ObservationDiaryPage extends StatefulWidget {
   const ObservationDiaryPage({super.key});
   @override State<ObservationDiaryPage> createState()=>_ObservationDiaryPageState();
@@ -760,7 +772,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:const EdgeInsets.all(14),children:[
-        section('Dein Fund','Datum, Ort und Umstände festhalten',Icons.nature_people,[
+        archivePanel('Dein Fund','Datum, Ort und Umstände festhalten',Icons.nature_people,[
           ListTile(contentPadding:EdgeInsets.zero,leading:Icon(Icons.calendar_month,color:C.gold),title:Text('Datum: ${observedAt.day.toString().padLeft(2,'0')}.${observedAt.month.toString().padLeft(2,'0')}.${observedAt.year}'),
             onTap:()async{final picked=await showDatePicker(context:context,initialDate:observedAt,firstDate:DateTime(1900),lastDate:DateTime(2100));if(picked!=null)setState(()=>observedAt=picked);}),
           field(place,'Fundort / Standort'),field(weather,'Wetter / Umgebung'),field(condition,'Zustand / Erscheinungsbild'),
@@ -771,7 +783,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
           }),
           field(notes,'Beobachtungen und Notizen',lines:5),
         ]),
-        section('Fundfotos','Mehrere Fotos zum selben Fund speichern',Icons.photo_library_outlined,[
+        archivePanel('Fundfotos','Mehrere Fotos zum selben Fund speichern',Icons.photo_library_outlined,[
           if(photos.isNotEmpty)Wrap(spacing:8,runSpacing:8,children:photos.map((path)=>Stack(children:[
             ClipRRect(borderRadius:BorderRadius.circular(10),child:Image.file(File(path),width:94,height:94,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image))),
             Positioned(right:2,top:2,child:InkWell(onTap:()=>setState(()=>photos.remove(path)),child:const CircleAvatar(radius:10,child:Icon(Icons.close,size:12))))
@@ -840,7 +852,7 @@ class _PlantIdentificationPageState extends State<PlantIdentificationPage> {
     appBar:AppBar(title:const Text('Pflanzenbestimmung'),actions:[IconButton(tooltip:'Einstellungen',onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SettingsPage())).then((_)=>setState((){})),icon:const Icon(Icons.settings))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:const EdgeInsets.all(15),children:[
-        section('Eine Pflanze erkennen','Wähle ein scharfes Foto der Pflanze aus',Icons.center_focus_strong,[
+        archivePanel('Eine Pflanze erkennen','Wähle ein scharfes Foto der Pflanze aus',Icons.center_focus_strong,[
           if(selectedImage!=null)ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.file(File(selectedImage!.path),height:230,fit:BoxFit.contain)),
           OutlinedButton.icon(onPressed:_choose,icon:const Icon(Icons.photo_library_outlined),label:Text(selectedImage==null?'Pflanzenfoto auswählen':'Anderes Foto auswählen')),
           FilledButton.icon(onPressed:selectedImage==null||loading?null:_identify,icon:const Icon(Icons.search),label:Text(loading?'Bestimme …':'Pflanze bestimmen')),
