@@ -925,8 +925,9 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
   }
   Future<void> _refresh() async {setState(()=>future=_load());}
   Future<void> _markDone(Map<String,Object?> row) async {
-    await ArchiveDb.instance.save({'reorder_needed':0},id:row['id'] as int);
+    await ArchiveDb.instance.save({'reorder_needed':0,'inventory':'Besitze ich'},id:row['id'] as int);
     await _refresh();
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text("${row['title']??'Material'}: als vorhanden markiert.")));
   }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Nachfüll- & Sammelliste'),actions:[
