@@ -23,7 +23,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 4, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 5, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
@@ -32,6 +32,7 @@ class ArchiveDb {
         tradition TEXT, safety TEXT, inventory TEXT DEFAULT 'Unbekannt',
         status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, related TEXT, created TEXT, updated TEXT)''');
       await db.execute('CREATE TABLE app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
+      await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
     }, onUpgrade: (db, oldVersion, newVersion) async {
       if (oldVersion < 2) {
@@ -49,6 +50,9 @@ class ArchiveDb {
       if (oldVersion < 4) {
         await db.execute('CREATE TABLE app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
         await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
+      }
+      if (oldVersion < 5) {
+        await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
       }
     });
   }
@@ -72,6 +76,27 @@ class ArchiveDb {
     else{await db.update('entries',m,where:'id=?',whereArgs:[id]);}
   }
   Future<void> delete(int id)=>db.delete('entries',where:'id=?',whereArgs:[id]);
+  Future<List<Map<String,Object?>>> linksFor(int id) async {
+    return db.rawQuery('''SELECT e.* FROM entries e INNER JOIN entry_links l ON
+      (l.source_id=? AND l.target_id=e.id) OR (l.target_id=? AND l.source_id=e.id)
+      ORDER BY e.title COLLATE NOCASE''',[id,id]);
+  }
+  Future<void> setLinks(int id, List<int> targets) async {
+    await db.transaction((txn) async {
+      await txn.delete('entry_links',where:'source_id=? OR target_id=?',whereArgs:[id,id]);
+      for(final target in targets.where((v)=>v!=id).toSet()) {
+        await txn.insert('entry_links',{'source_id':id,'target_id':target},
+          conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    });
+  }
+  Future<List<Map<String,Object?>>> allLinks() async {
+    return db.rawQuery('''SELECT l.source_id,l.target_id,
+      a.title AS source_title,b.title AS target_title,
+      a.kind AS source_kind,b.kind AS target_kind
+      FROM entry_links l JOIN entries a ON a.id=l.source_id
+      JOIN entries b ON b.id=l.target_id ORDER BY a.title COLLATE NOCASE''');
+  }
   Future<String> makeBackup() async {
     final rows=await db.query('entries',orderBy:'id ASC');
     return const JsonEncoder.withIndent('  ').convert({
@@ -550,7 +575,7 @@ class _CollectionPageState extends State<CollectionPage>{
         Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
       ])),Text('✧  ☾  ✧',style:TextStyle(color:C.gold,fontSize:16))]));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text('Meine Sammlung'),actions:[IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
+    appBar:AppBar(title:Text('Meine Sammlung'),actions:[IconButton(tooltip:'Wissenslandkarte',onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const KnowledgeMapPage())),icon:const Icon(Icons.hub)),IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,
       colors:[C.pageTop,C.black])),
@@ -613,6 +638,87 @@ class _CollectionPageState extends State<CollectionPage>{
   Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));setState((){});}
 }
 
+class KnowledgeMapPage extends StatefulWidget {
+  const KnowledgeMapPage({super.key});
+  @override State<KnowledgeMapPage> createState()=>_KnowledgeMapPageState();
+}
+class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
+  late Future<List<Map<String,Object?>>> _entries=ArchiveDb.instance.all();
+  late Future<List<Map<String,Object?>>> _links=ArchiveDb.instance.allLinks();
+  void _reload(){setState(()=>{_entries=ArchiveDb.instance.all(),_links=ArchiveDb.instance.allLinks()});}
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Wissenslandkarte'),actions:[IconButton(onPressed:_reload,icon:const Icon(Icons.refresh))]),
+    body:FutureBuilder<List<Map<String,Object?>>>(
+      future:_entries,builder:(context,entrySnap){
+        if(!entrySnap.hasData)return const Center(child:CircularProgressIndicator());
+        final entries=entrySnap.data!;
+        return FutureBuilder<List<Map<String,Object?>>>(
+          future:_links,builder:(context,linkSnap){
+            if(!linkSnap.hasData)return const Center(child:CircularProgressIndicator());
+            final links=linkSnap.data!;
+            if(entries.isEmpty)return Center(child:Text('Dein Wissensnetz wartet auf den ersten Eintrag.',style:TextStyle(color:C.blue)));
+            final center=Offset(0,0);
+            final positions=<int,Offset>{};
+            for(var i=0;i<entries.length;i++){
+              final angle=(2*math.pi*i/entries.length)-math.pi/2;
+              final radius=entries.length==1?0.0:math.min(132.0,45.0+entries.length*5.0);
+              positions[entries[i]['id'] as int]=Offset(math.cos(angle)*radius,math.sin(angle)*radius);
+            }
+            return LayoutBuilder(builder:(context,constraints){
+              final size=Size(constraints.maxWidth,constraints.maxHeight);
+              final c=Offset(size.width/2,size.height/2);
+              return Stack(children:[
+                Positioned.fill(child:CustomPaint(painter:KnowledgeLinksPainter(
+                  positions:positions,links:links,center:c,color:C.gold))),
+                for(final entry in entries)
+                  Builder(builder:(context){
+                    final pos=positions[entry['id'] as int]!;
+                    final x=(c.dx+pos.dx-53).clamp(0.0,size.width-106);
+                    final y=(c.dy+pos.dy-30).clamp(0.0,size.height-60);
+                    return Positioned(left:x,top:y,width:106,height:60,
+                      child:GestureDetector(
+                        onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:entry))).then((_)=>_reload()),
+                        child:Container(
+                          padding:const EdgeInsets.symmetric(horizontal:6,vertical:5),
+                          decoration:BoxDecoration(
+                            color:C.panel,borderRadius:BorderRadius.circular(13),
+                            border:Border.all(color:C.gold.withValues(alpha:.75)),
+                            boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.35),blurRadius:8)]),
+                          child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+                            Icon(Icons.auto_awesome,color:C.paleGold,size:15),
+                            Text(entry['title'] as String,maxLines:2,overflow:TextOverflow.ellipsis,
+                              textAlign:TextAlign.center,style:TextStyle(color:C.cream,fontSize:10,fontWeight:FontWeight.w600)),
+                          ]))));
+                  }),
+                if(links.isEmpty)Positioned(left:12,right:12,bottom:18,
+                  child:Container(padding:const EdgeInsets.all(12),
+                    decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(12),border:Border.all(color:C.gold.withValues(alpha:.4))),
+                    child:Text('Tippe einen Eintrag an und füge im Bereich „Wissensnetz“ Verknüpfungen hinzu.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)))),
+              ]);
+            });
+          });
+      }),
+  );
+}
+class KnowledgeLinksPainter extends CustomPainter {
+  final Map<int,Offset> positions;
+  final List<Map<String,Object?>> links;
+  final Offset center;
+  final Color color;
+  KnowledgeLinksPainter({required this.positions,required this.links,required this.center,required this.color});
+  @override void paint(Canvas canvas,Size size){
+    final paint=Paint()..color=color.withValues(alpha:.7)..strokeWidth=1.5..style=PaintingStyle.stroke;
+    for(final link in links){
+      final a=positions[link['source_id'] as int],b=positions[link['target_id'] as int];
+      if(a==null||b==null)continue;
+      canvas.drawLine(center+a,center+b,paint);
+      final mid=center+(a+b)/2;
+      canvas.drawCircle(mid,2.4,Paint()..color=color);
+    }
+  }
+  @override bool shouldRepaint(covariant KnowledgeLinksPainter old)=>old.positions!=positions||old.links!=links||old.center!=center||old.color!=color;
+}
+
 class EntryPage extends StatefulWidget{
   final Map<String,Object?>? row; final String? initialKind; const EntryPage({super.key,this.row,this.initialKind});
   @override State<EntryPage> createState()=>_EntryPageState();
@@ -632,6 +738,8 @@ class _EntryPageState extends State<EntryPage>{
   late final quantity=TextEditingController(text:widget.row?['quantity'] as String? ?? '');
   late final storageLocation=TextEditingController(text:widget.row?['storage_location'] as String? ?? '');
   late final related=TextEditingController(text:widget.row?['related'] as String? ?? '');
+  List<int> linkedIds=[];
+  bool linksLoaded=false;
   late String inventory=widget.row?['inventory'] as String? ?? 'Unbekannt';
   late String status=widget.row?['status'] as String? ?? 'Gesammelt';
   late final book=TextEditingController(text:widget.row?['book'] as String? ?? '');
@@ -708,8 +816,50 @@ class _EntryPageState extends State<EntryPage>{
           items:entryStatuses.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
           onChanged:(v)=>setState(()=>status=v??status)),
       ]),
-      section('Persönliche Notizen','Verbindungen, Quellen und dein eigenes Wissen',Icons.auto_stories,[
-        field(related,'Verknüpfte Einträge (Titel oder Stichwörter)'),
+      section('Wissensnetz','Verbinde diesen Eintrag mit anderen Archiv-Einträgen',Icons.hub,[
+        FutureBuilder<List<Map<String,Object?>>>(
+          future: ArchiveDb.instance.all(),
+          builder:(context,snapshot){
+            if(!snapshot.hasData)return const LinearProgressIndicator();
+            final candidates=snapshot.data!.where((e)=>e['id']!=widget.row?['id']).toList();
+            return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              OutlinedButton.icon(
+                onPressed:()async{
+                  final chosen=await showDialog<List<int>>(context:context,builder:(ctx){
+                    final temp=Set<int>.from(linkedIds);
+                    return StatefulBuilder(builder:(ctx,setDialog)=>AlertDialog(
+                      backgroundColor:C.panel,
+                      title:Text('Einträge verbinden',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic)),
+                      content:SizedBox(width:double.maxFinite,height:360,child:candidates.isEmpty
+                        ?const Center(child:Text('Lege zuerst weitere Einträge an.'))
+                        :ListView(children:candidates.map((e){
+                          final id=e['id'] as int;
+                          return CheckboxListTile(
+                            value:temp.contains(id),activeColor:C.gold,
+                            title:Text(e['title'] as String,style:TextStyle(color:C.cream)),
+                            subtitle:Text('${e['kind']} · ${e['category']??''}',style:TextStyle(color:C.blue,fontSize:11)),
+                            onChanged:(v)=>setDialog(()=>v==true?temp.add(id):temp.remove(id)));
+                        }).toList())),
+                      actions:[
+                        TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),
+                        FilledButton(onPressed:()=>Navigator.pop(ctx,temp.toList()),child:const Text('Übernehmen'))
+                      ]));
+                  });
+                  if(chosen!=null)setState(()=>linkedIds=chosen);
+                },
+                icon:const Icon(Icons.add_link),label:Text('Verknüpfungen auswählen (${linkedIds.length})')),
+              if(linkedIds.isNotEmpty)Wrap(spacing:6,runSpacing:4,children:linkedIds.map((id){
+                final match=candidates.where((e)=>e['id']==id).toList();
+                if(match.isEmpty)return const SizedBox.shrink();
+                return Chip(label:Text(match.first['title'] as String),
+                  onDeleted:()=>setState(()=>linkedIds.remove(id)));
+              }).toList()),
+              if(linkedIds.isEmpty)Padding(padding:EdgeInsets.only(top:8),child:Text('Noch keine direkten Verknüpfungen.',style:TextStyle(color:C.blue,fontSize:12)))
+            ]);
+          }),
+      ]),
+      section('Persönliche Notizen','Quellen und dein eigenes Wissen',Icons.auto_stories,[
+        field(related,'Weitere Verweise / Stichwörter'),
         field(notes,'Eigene Notizen / persönliche Bedeutung',lines:4),
         field(tags,'Tags (mit Komma trennen)'),
         field(sources,'Quellen / Links',lines:3),
@@ -725,6 +875,8 @@ class _EntryPageState extends State<EntryPage>{
   Future<void> _save()async{
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
     await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
+    final savedId=widget.row?['id'] as int? ?? (await ArchiveDb.instance.all(query:title.text.trim())).firstWhere((e)=>e['title']==title.text.trim())['id'] as int;
+    await ArchiveDb.instance.setLinks(savedId,linkedIds);
     if(mounted)Navigator.pop(context);
   }
 }
