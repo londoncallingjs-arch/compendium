@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
@@ -742,6 +743,8 @@ class _HomePageState extends State<HomePage> {
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JournalPage()))),
           GrimoireTile(title:'Quellen- &\nÜberlieferungsarchiv',icon:Icons.library_books,
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SourceArchivePage()))),
+          GrimoireTile(title:'Online-\nRecherche',icon:Icons.travel_explore,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const OnlineResearchPage()))),
         ],
       ),
       const SizedBox(height:14),
@@ -1786,6 +1789,83 @@ class _EntryPageState extends State<EntryPage>{
     await ArchiveDb.instance.setSourcesForTarget('entry',savedId,selectedSourceIds);
     if(mounted)Navigator.pop(context);
   }
+}
+
+class OnlineResearchPage extends StatefulWidget {
+  const OnlineResearchPage({super.key});
+  @override State<OnlineResearchPage> createState()=>_OnlineResearchPageState();
+}
+class _OnlineResearchPageState extends State<OnlineResearchPage> {
+  final query=TextEditingController();
+  String topic='Rituale',language='Deutsch',provider='Google';
+  bool opening=false;
+  static const topics=['Rituale','Flüche','Spelljars','Zauber & Sprüche','Schutz','Reinigung','Liebe & Bindung','Glück & Wohlstand','Öle & Salze','Räucherwerk','Kräuter & Materialien','Folklore & Überlieferungen'];
+  @override void dispose(){query.dispose();super.dispose();}
+  String get topicHint {
+    switch(topic){
+      case 'Flüche': return 'z. B. historischer Fluch, Überlieferung, Bannspruch';
+      case 'Spelljars': return 'z. B. Schutz-Spelljar, Zutaten, Schichtaufbau';
+      case 'Rituale': return 'z. B. Schutzritual, Jahreskreis, Vollmond';
+      case 'Folklore & Überlieferungen': return 'z. B. regionale Bräuche, Volksglaube';
+      default: return 'Wonach möchtest du suchen?';
+    }
+  }
+  Future<void> searchOnline()async{
+    final term=query.text.trim();
+    if(term.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gib zuerst einen Suchbegriff ein.')));return;}
+    setState(()=>opening=true);
+    final lang=language=='Deutsch'?'German':'English';
+    final fullQuery='$topic $term witchcraft folklore magical practice $lang';
+    final uri=Uri.https(provider=='Google'?'www.google.com':'html.duckduckgo.com',
+      provider=='Google'?'/search':'/html/',{'q':fullQuery});
+    try{
+      final launched=await launchUrl(uri,mode:LaunchMode.externalApplication);
+      if(!launched&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Der Browser konnte nicht geöffnet werden.')));
+    }catch(_){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die Online-Suche konnte nicht gestartet werden.')));
+    }finally{if(mounted)setState(()=>opening=false);}
+  }
+  Future<void> quickSearch(String term)async{query.text=term;await searchOnline();}
+  Widget panel(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
+    margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(15),
+    decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),
+        Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))
+      ]))]),const Divider(),...children
+    ]));
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Online-Recherche')),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:ListView(padding:const EdgeInsets.all(14),children:[
+        Container(padding:const EdgeInsets.all(17),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),borderRadius:BorderRadius.circular(18),border:Border.all(color:C.gold.withValues(alpha:.55))),
+          child:Column(children:[
+            Icon(Icons.travel_explore,color:C.paleGold,size:34),const SizedBox(height:8),
+            Text('Wissen aus dem Netz entdecken',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
+            const SizedBox(height:5),
+            Text('Suche Rituale, Flüche, Spelljars, Zauber, Kräuterwissen und Überlieferungen im Internet.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12,height:1.4))
+          ])),
+        const SizedBox(height:14),
+        panel('Deine Suche','Wähle zuerst den Bereich und gib dann einen Begriff ein.',Icons.search,[
+          DropdownButtonFormField<String>(initialValue:topic,decoration:const InputDecoration(labelText:'Themenbereich'),items:topics.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic)),
+          const SizedBox(height:10),
+          TextField(controller:query,textInputAction:TextInputAction.search,onSubmitted:(_)=>searchOnline(),decoration:InputDecoration(labelText:'Suchbegriff',hintText:topicHint,prefixIcon:const Icon(Icons.auto_awesome))),
+          const SizedBox(height:12),
+          Row(children:[
+            Expanded(child:DropdownButtonFormField<String>(initialValue:language,decoration:const InputDecoration(labelText:'Sprache'),items:const [DropdownMenuItem(value:'Deutsch',child:Text('Deutsch')),DropdownMenuItem(value:'English',child:Text('English'))],onChanged:(v)=>setState(()=>language=v??language))),
+            const SizedBox(width:10),
+            Expanded(child:DropdownButtonFormField<String>(initialValue:provider,decoration:const InputDecoration(labelText:'Suchmaschine'),items:const [DropdownMenuItem(value:'Google',child:Text('Google')),DropdownMenuItem(value:'DuckDuckGo',child:Text('DuckDuckGo'))],onChanged:(v)=>setState(()=>provider=v??provider)))
+          ]),
+          const SizedBox(height:12),
+          SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:opening?null:searchOnline,icon:opening?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.open_in_browser),label:const Text('Im Internet suchen')))
+        ]),
+        panel('Schnellzugriff','Ein Thema antippen und direkt suchen.',Icons.auto_awesome,[
+          Wrap(spacing:7,runSpacing:7,children:['Schutzritual','Reinigungsritual','Liebeszauber','Bannspruch','Fluch Überlieferung','Schutz-Spelljar','Glücksritual','Mondritual','Räuchermischung'].map((v)=>ActionChip(label:Text(v),onPressed:()=>quickSearch(v))).toList())
+        ]),
+        Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.25))),
+          child:Text('Die Suche öffnet die gewählte Suchmaschine im Browser. COMPENDIUM übernimmt oder bewertet Webseiten nicht automatisch. Prüfe Herkunft, Tradition und Kontext der gefundenen Inhalte. Gute Fundstücke kannst du anschließend im Quellenarchiv speichern und eigene Notizen oder Rezepte daraus anlegen.',style:TextStyle(color:C.cream,fontSize:11,height:1.45)))
+      ])));
 }
 
 class ImportPage extends StatefulWidget{const ImportPage({super.key});@override State<ImportPage> createState()=>_ImportPageState();}
