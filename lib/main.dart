@@ -120,6 +120,14 @@ class ArchiveDb {
       }
     });
   }
+  Future<void> setSourcesForTarget(String targetType,int targetId,List<int> sourceIds)async{
+    await db.transaction((txn)async{
+      await txn.delete('source_links',where:'target_type=? AND target_id=?',whereArgs:[targetType,targetId]);
+      for(final sourceId in sourceIds.toSet()){
+        await txn.insert('source_links',{'source_id':sourceId,'target_type':targetType,'target_id':targetId},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    });
+  }
   Future<List<Map<String,Object?>>> sourcesForTarget(String targetType,int targetId) async {
     final links=await db.query('source_links',where:'target_type=? AND target_id=?',whereArgs:[targetType,targetId]);
     final result=<Map<String,Object?>>[];
@@ -1539,9 +1547,7 @@ class _EntryPageState extends State<EntryPage>{
     final savedId=await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
     if(!sourcesLoaded)await _loadLinkedSources();
-    await ArchiveDb.instance.setSourceLinks(savedId,[
-      ...selectedSourceIds.map((id)=>{'target_type':'entry','target_id':savedId,'source_id':id})
-    ].map((v)=>{'target_type':'entry','target_id':savedId,'source_id':v['source_id']}).toList());
+    await ArchiveDb.instance.setSourcesForTarget('entry',savedId,selectedSourceIds);
     if(mounted)Navigator.pop(context);
   }
 }
