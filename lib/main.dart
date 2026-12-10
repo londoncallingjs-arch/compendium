@@ -881,11 +881,11 @@ class _EntryPageState extends State<EntryPage>{
       final copied=<String>[];
       for(var i=0;i<selected.length;i++){
         final ext=p.extension(selected[i].path).isEmpty?'.jpg':p.extension(selected[i].path);
-        final target=p.join(folder.path,'photo_\u0024{DateTime.now().microsecondsSinceEpoch}_\u0024i\u0024ext');
+        final target=p.join(folder.path,'photo_${{DateTime.now().microsecondsSinceEpoch}_${i${ext');
         copied.add((await File(selected[i].path).copy(target)).path);
       }
       if(mounted)setState(()=>photoPaths.addAll(copied));
-    } catch(e) {if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht hinzugefügt werden: \u0024e')));}
+    } catch(e) {if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht hinzugefügt werden: ${e')));}
   }
   Future<void> _removePhoto(String path) async {setState(()=>photoPaths.remove(path));try{final f=File(path);if(await f.exists())await f.delete();}catch(_){}}
   Widget _photoSection()=>section('Bilder & Beobachtungen','Eigene Fotos dauerhaft im lokalen Archiv speichern',Icons.photo_library_outlined,[
@@ -894,7 +894,7 @@ class _EntryPageState extends State<EntryPage>{
       Positioned(right:2,top:2,child:InkWell(onTap:()=>_removePhoto(path),child:Container(padding:const EdgeInsets.all(4),decoration:BoxDecoration(color:Colors.black87,shape:BoxShape.circle),child:const Icon(Icons.close,color:Colors.white,size:15))))
     ])).toList()),
     OutlinedButton.icon(onPressed:_addPhotos,icon:const Icon(Icons.add_photo_alternate_outlined),label:Text(photoPaths.isEmpty?'Fotos hinzufügen':'Weitere Fotos hinzufügen')),
-    Text('\u0024{photoPaths.length} Foto(s) gespeichert',style:TextStyle(color:C.blue,fontSize:11)),
+    Text('${{photoPaths.length} Foto(s) gespeichert',style:TextStyle(color:C.blue,fontSize:11)),
   ]);
   Future<void> _loadLinkedEntries() async {
     final id=widget.row?['id'] as int?;
