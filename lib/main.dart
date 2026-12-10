@@ -2050,8 +2050,38 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   late final sources=TextEditingController(text:widget.row?['sources'] as String? ?? '');
   late String type=widget.row?['recipe_type'] as String? ?? recipeTypes.first;
   List<int> selectedEntryIds=[];
+  List<int> selectedSourceIds=[];
+  bool sourcesLoaded=false;
   late Future<List<Map<String,Object?>>> materialEntries=ArchiveDb.instance.all(kind:'Material');
-  @override void initState(){super.initState();try{selectedEntryIds=(jsonDecode(widget.row?['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().toList();}catch(_){selectedEntryIds=[];}}
+  @override void initState(){super.initState();try{selectedEntryIds=(jsonDecode(widget.row?['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().toList();}catch(_){selectedEntryIds=[];}_loadLinkedSources();}
+  Future<void> _loadLinkedSources()async{
+    final id=widget.row?['id'] as int?;
+    if(id==null){sourcesLoaded=true;return;}
+    final rows=await ArchiveDb.instance.sourcesForTarget('recipe',id);
+    if(mounted)setState(()=>selectedSourceIds=rows.map((r)=>r['id'] as int).toList());
+    sourcesLoaded=true;
+  }
+  Future<void> _chooseSources()async{
+    final rows=await ArchiveDb.instance.sources();
+    if(!mounted)return;
+    final selected=Set<int>.from(selectedSourceIds);
+    final result=await showDialog<List<int>>(context:context,builder:(dialogContext){
+      var query='';
+      return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(
+        title:const Text('Quellen zuordnen'),
+        content:SizedBox(width:420,height:460,child:Column(children:[
+          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Quellen durchsuchen ...'),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+          const SizedBox(height:8),
+          Expanded(child:ListView(children:rows.where((r)=>query.isEmpty||['title','author','tradition','source_type'].any((k)=>((r[k] as String?)??'').toLowerCase().contains(query))).map((r){
+            final id=r['id'] as int;
+            return CheckboxListTile(value:selected.contains(id),title:Text(r['title'] as String),subtitle:Text([r['source_type'],r['author'],r['tradition']].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · ')),onChanged:(v)=>setDialogState(()=>v==true?selected.add(id):selected.remove(id)));
+          }).toList()))
+        ])),
+        actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]
+      ));
+    });
+    if(result!=null&&mounted)setState(()=>selectedSourceIds=result);
+  }
   Future<void> addMissingToReplenishment(List<Map<String,Object?>> missing)async{
     var added=0;
     var alreadyListed=0;
@@ -2142,10 +2172,10 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     ]),
     panel('Herstellung','Schritt für Schritt dokumentieren',Icons.auto_awesome_motion,[field(method,type=='Spelljars'?'Herstellung / Befüllen / Verschließen / Aktivierung (Schichtaufbau optional)':'Herstellungsschritte / Reihenfolge / Hinweise',lines:8),field(preparation,'Vorbereitungs- oder Herstellungszeit'),field(steeping,type=='Öle'?'Ansatz- / Ziehzeit':'Trocken-, Reife- oder Ruhezeit')]),
     panel('Aufbewahrung','Haltbarkeit und Lagerung festhalten',Icons.inventory_2_outlined,[field(shelfLife,'Haltbarkeit / empfohlenes Verbrauchsdatum'),field(storage,'Aufbewahrung / Behälter / Lagerbedingungen',lines:3)]),
-    panel('Überlieferung & Notizen','Eigene Bedeutungen und Quellen',Icons.auto_stories,[field(notes,'Persönliche Notizen / Traditionen / Symbolik',lines:5),field(sources,'Quellen / Links',lines:3)]),
+    panel('Überlieferung & Notizen','Eigene Bedeutungen und Quellen',Icons.auto_stories,[field(notes,'Persönliche Notizen / Traditionen / Symbolik',lines:5),field(sources,'Zusätzliche Quellenangaben / freie Links',lines:3),const SizedBox(height:8),Text('Verknüpfte Quellen aus deinem Quellenarchiv',style:TextStyle(color:C.paleGold,fontSize:13)),Text('Ordne Bücher, Webseiten, Videos und Überlieferungen direkt diesem Rezept zu.',style:TextStyle(color:C.blue,fontSize:11)),if(selectedSourceIds.isNotEmpty)FutureBuilder<List<Map<String,Object?>>>(future:ArchiveDb.instance.sources(),builder:(context,snapshot){final rows=snapshot.data??[];final chosen=rows.where((r)=>selectedSourceIds.contains(r['id'])).toList();return Wrap(spacing:6,runSpacing:5,children:chosen.map((r)=>InputChip(label:Text(r['title'] as String),onDeleted:()=>setState(()=>selectedSourceIds.remove(r['id'] as int)))).toList());}),if(selectedSourceIds.isEmpty)Text('Noch keine Archivquellen verknüpft.',style:TextStyle(color:C.muted,fontSize:11)),OutlinedButton.icon(onPressed:_chooseSources,icon:const Icon(Icons.library_add),label:Text('Quellenarchiv durchsuchen (${selectedSourceIds.length})'))]),
     FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Rezept speichern'))
   ])));
-  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?);if(mounted)Navigator.pop(context);}
+  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}final id=await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?);await ArchiveDb.instance.setSourcesForTarget('recipe',id,selectedSourceIds);if(mounted)Navigator.pop(context);}
 }
 
 class SourceArchivePage extends StatefulWidget {
