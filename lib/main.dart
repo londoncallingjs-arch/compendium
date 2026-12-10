@@ -774,7 +774,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   }
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text(widget.row==null?'Neuer Naturfund':'Beobachtung bearbeiten'),actions:[
+    appBar:AppBar(title:Text(widget.row==null?'Neuer Sammel- oder Beobachtungseintrag':'Eintrag bearbeiten'),actions:[
       if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{await ArchiveDb.instance.deleteObservation(widget.row!['id'] as int);if(mounted)Navigator.pop(context);})
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
@@ -782,13 +782,13 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
         archivePanel('Dein Fund','Datum, Ort und Umstände festhalten',Icons.nature_people,[
           ListTile(contentPadding:EdgeInsets.zero,leading:Icon(Icons.calendar_month,color:C.gold),title:Text('Datum: ${observedAt.day.toString().padLeft(2,'0')}.${observedAt.month.toString().padLeft(2,'0')}.${observedAt.year}'),
             onTap:()async{final picked=await showDatePicker(context:context,initialDate:observedAt,firstDate:DateTime(1900),lastDate:DateTime(2100));if(picked!=null)setState(()=>observedAt=picked);}),
-          field(place,'Fundort / Standort'),field(weather,'Wetter / Umgebung'),field(condition,'Zustand / Erscheinungsbild'),
+          field(place,'Fundort / Standort / Sammelstelle'),field(weather,'Wetter / Umgebung / Bedingungen'),field(condition,'Fundbeschreibung / Zustand / Erscheinungsbild'),
           FutureBuilder<List<Map<String,Object?>>>(future:archiveEntries,builder:(context,snapshot){
             final options=snapshot.data??[];
             return DropdownButtonFormField<int>(initialValue:options.any((e)=>e['id']==plantId)?plantId:null,decoration:const InputDecoration(labelText:'Mit Lexikon-Eintrag verknüpfen'),
               items:[const DropdownMenuItem<int>(value:null,child:Text('Keine Verknüpfung')),...options.map((e)=>DropdownMenuItem<int>(value:e['id'] as int,child:Text(e['title'] as String,overflow:TextOverflow.ellipsis)))],onChanged:(v)=>setState(()=>plantId=v));
           }),
-          field(notes,'Beobachtungen und Notizen',lines:5),
+          field(notes,'Beobachtungen, Verwendungsideen und persönliche Notizen',lines:5),
         ]),
         archivePanel('Fundfotos','Mehrere Fotos zum selben Fund speichern',Icons.photo_library_outlined,[
           if(photos.isNotEmpty)Wrap(spacing:8,runSpacing:8,children:photos.map((path)=>Stack(children:[
