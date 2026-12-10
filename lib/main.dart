@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
@@ -24,7 +25,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 7, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 8, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
@@ -33,6 +34,7 @@ class ArchiveDb {
         tradition TEXT, safety TEXT, inventory TEXT DEFAULT 'Unbekannt',
         status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, related TEXT, botanical_name TEXT, habitat TEXT, parts_used TEXT, properties TEXT, season TEXT, photos TEXT, created TEXT, updated TEXT)''');
       await db.execute('CREATE TABLE app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
+      await db.execute('''CREATE TABLE observations(id INTEGER PRIMARY KEY AUTOINCREMENT, observed_at TEXT NOT NULL, place TEXT, weather TEXT, condition TEXT, notes TEXT, plant_entry_id INTEGER, photos TEXT)''');
       await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
     }, onUpgrade: (db, oldVersion, newVersion) async {
@@ -63,6 +65,9 @@ class ArchiveDb {
       if (oldVersion < 7) {
         await db.execute('ALTER TABLE entries ADD COLUMN photos TEXT');
       }
+      if (oldVersion < 8) {
+        await db.execute('''CREATE TABLE observations(id INTEGER PRIMARY KEY AUTOINCREMENT, observed_at TEXT NOT NULL, place TEXT, weather TEXT, condition TEXT, notes TEXT, plant_entry_id INTEGER, photos TEXT)''');
+      }
     });
   }
   Database get db => _db!;
@@ -73,6 +78,19 @@ class ArchiveDb {
   Future<void> saveDarkMode(bool value) async {
     await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':value ? 'true' : 'false'}, conflictAlgorithm:ConflictAlgorithm.replace);
   }
+  Future<String> getSetting(String key) async {
+    final rows=await db.query('app_settings',where:'setting_key=?',whereArgs:[key],limit:1);
+    return rows.isEmpty?'':rows.first['setting_value'] as String? ?? '';
+  }
+  Future<void> setSetting(String key,String value) async {
+    await db.insert('app_settings',{'setting_key':key,'setting_value':value},conflictAlgorithm:ConflictAlgorithm.replace);
+  }
+  Future<List<Map<String,Object?>>> observations() => db.query('observations',orderBy:'observed_at DESC');
+  Future<int> saveObservation(Map<String,Object?> values,{int? id}) async {
+    if(id==null)return db.insert('observations',values);
+    await db.update('observations',values,where:'id=?',whereArgs:[id]);return id;
+  }
+  Future<void> deleteObservation(int id)=>db.delete('observations',where:'id=?',whereArgs:[id]);
   Future<List<Map<String,Object?>>> all({String? kind, String query = ''}) async {
     final clauses=<String>[]; final args=<Object>[];
     if(kind!=null){clauses.add('kind=?');args.add(kind);}
