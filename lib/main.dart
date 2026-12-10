@@ -1952,8 +1952,14 @@ class _WebResearchReaderState extends State<WebResearchReader>{
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diese Quelle ist bereits gespeichert.')));
       return;
     }
-    await ArchiveDb.instance.saveSource({'title':widget.title,'source_type':'Webseite','url':widget.url,'tradition':widget.topic,'locator':'Online-Recherche','notes':widget.snippet,'original_text':widget.snippet});
-    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Quelle im Quellenarchiv gespeichert.')));
+    var pageText=widget.snippet;
+    try{
+      final extracted=await controller.runJavaScriptReturningResult('document.body.innerText');
+      final textValue=extracted is String?extracted:extracted.toString();
+      if(textValue.trim().isNotEmpty)pageText=textValue.trim().substring(0,textValue.trim().length>50000?50000:textValue.trim().length);
+    }catch(_){}
+    await ArchiveDb.instance.saveSource({'title':widget.title,'source_type':'Webseite','url':widget.url,'tradition':widget.topic,'locator':'Online-Recherche','notes':widget.snippet,'original_text':pageText});
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pageText.length>widget.snippet.length?'Quelle und Webseiten-Text im Quellenarchiv gespeichert.':'Quelle mit Suchausschnitt gespeichert.')));
   }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(widget.title,maxLines:1,overflow:TextOverflow.ellipsis),actions:[
