@@ -1835,7 +1835,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
         'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
         'Accept':'text/html,application/xhtml+xml'
       }).timeout(const Duration(seconds:20));
-      if(response.statusCode!=200)throw Exception('Suchdienst antwortet mit HTTP \${response.statusCode}.');
+      if(response.statusCode!=200)throw Exception('Suchdienst antwortet mit HTTP ${response.statusCode}.');
       final document=html_parser.parse(response.body);
       final found=<Map<String,String>>[];
       for(final anchor in document.querySelectorAll('a.result__a')){
@@ -1903,7 +1903,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
         if(searching)const Padding(padding:EdgeInsets.all(18),child:Center(child:CircularProgressIndicator())),
         if(error.isNotEmpty)Container(margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(12)),child:Text(error,style:TextStyle(color:C.cream,fontSize:12))),
         if(results.isNotEmpty)...[
-          Text('\${results.length} Fundstücke',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
+          Text('${results.length} Fundstücke',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
           const SizedBox(height:8),
           ...results.map((result)=>Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(13),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(14),border:Border.all(color:C.gold.withValues(alpha:.32))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(result['title']??'',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
