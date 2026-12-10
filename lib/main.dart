@@ -1912,20 +1912,20 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Row(children:[Icon(Icons.fact_check_outlined,color:C.paleGold,size:19),const SizedBox(width:8),Text('Verfügbarkeit der Zutaten',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:17))]),
               const SizedBox(height:8),
-              Row(children:[Expanded(child:Text('Vorhanden / teilweise',style:TextStyle(color:C.cream,fontSize:12))),Text('${available.length}',style:TextStyle(color:C.success,fontWeight:FontWeight.w700))]),
-              Row(children:[Expanded(child:Text('Fehlt / aufgebraucht',style:TextStyle(color:C.cream,fontSize:12))),Text('${missing.length}',style:TextStyle(color:C.error,fontWeight:FontWeight.w700))]),
+              Row(children:[Expanded(child:Text('Vorhanden / teilweise',style:TextStyle(color:C.cream,fontSize:12))),Text('${available.length}',style:TextStyle(color:const Color(0xFF9BC49A),fontWeight:FontWeight.w700))]),
+              Row(children:[Expanded(child:Text('Fehlt / aufgebraucht',style:TextStyle(color:C.cream,fontSize:12))),Text('${missing.length}',style:TextStyle(color:const Color(0xFFE59A91),fontWeight:FontWeight.w700))]),
               Row(children:[Expanded(child:Text('Bestand unbekannt',style:TextStyle(color:C.cream,fontSize:12))),Text('${unknown.length}',style:TextStyle(color:C.blue,fontWeight:FontWeight.w700))]),
               const SizedBox(height:7),
               if(missing.isNotEmpty)...[
                 Text('Fehlende Zutaten',style:TextStyle(color:C.paleGold,fontSize:12,fontWeight:FontWeight.w600)),
-                ...missing.map((e)=>Text('• ${e['title']} · ${e['inventory']}',style:TextStyle(color:C.error,fontSize:11))),
+                ...missing.map((e)=>Text('• ${e['title']} · ${e['inventory']}',style:TextStyle(color:const Color(0xFFE59A91),fontSize:11))),
               ],
               if(unknown.isNotEmpty)...[
                 const SizedBox(height:5),Text('Noch prüfen',style:TextStyle(color:C.blue,fontSize:11,fontWeight:FontWeight.w600)),
                 ...unknown.map((e)=>Text('• ${e['title']}',style:TextStyle(color:C.blue,fontSize:11))),
               ],
               if(selectedRows.isNotEmpty&&missing.isEmpty&&unknown.isEmpty)
-                Text('Alle verknüpften Zutaten sind laut deinem Lexikon vorhanden.',style:TextStyle(color:C.success,fontSize:11)),
+                Text('Alle verknüpften Zutaten sind laut deinem Lexikon vorhanden.',style:TextStyle(color:const Color(0xFF9BC49A),fontSize:11)),
               const SizedBox(height:5),
               Text('Die Prüfung basiert auf deinen Bestandsangaben. Mengen und Rezeptbedarf werden nicht automatisch verrechnet.',style:TextStyle(color:C.muted,fontSize:10)),
             ])
