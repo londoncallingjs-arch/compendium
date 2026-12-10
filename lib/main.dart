@@ -291,18 +291,31 @@ class ArchiveDb {
     }
     final photoFiles=decoded['photo_files'] is Map
       ? Map<String,dynamic>.from(decoded['photo_files'] as Map) : <String,dynamic>{};
+    // Decode every image before writing anything. A corrupt image must not
+    // leave half of the backup's photos on disk.
+    final decodedPhotoBytes=<String,List<int>>{};
+    for(final item in photoFiles.entries){
+      if(item.value is! String)continue;
+      try{
+        decodedPhotoBytes[item.key]=base64Decode(item.value as String);
+      }on FormatException{
+        throw FormatException('Ein Foto in der Sicherung ist beschädigt: ${item.key}');
+      }
+    }
     final restoredPaths=<String,String>{};
-    if(photoFiles.isNotEmpty){
+    final createdPhotoPaths=<String>[];
+    try{
+    if(decodedPhotoBytes.isNotEmpty){
       final root=await getApplicationDocumentsDirectory();
       final folder=Directory(p.join(root.path,'restored_photos'));
       await folder.create(recursive:true);
-      for(final item in photoFiles.entries){
-        if(item.value is! String)continue;
-        final bytes=base64Decode(item.value as String);
+      for(final item in decodedPhotoBytes.entries){
         final oldName=p.basename(item.key);
         final safeName=oldName.isEmpty?'photo.jpg':oldName;
         final target=p.join(folder.path,DateTime.now().microsecondsSinceEpoch.toString()+'_'+restoredPaths.length.toString()+'_'+safeName);
-        await File(target).writeAsBytes(bytes,flush:true);
+        // Track the path before writing so even a partial write is cleaned up.
+        createdPhotoPaths.add(target);
+        await File(target).writeAsBytes(item.value,flush:true);
         restoredPaths[item.key]=target;
       }
     }
@@ -411,6 +424,17 @@ class ArchiveDb {
       }
     });
     return count;
+    } catch (_) {
+      // If the database import or any file operation fails, remove only the
+      // files created by this restore attempt and keep the original archive intact.
+      for(final path in createdPhotoPaths){
+        try{
+          final file=File(path);
+          if(await file.exists())await file.delete();
+        }catch(_){}
+      }
+      rethrow;
+    }
   }
 }
 
