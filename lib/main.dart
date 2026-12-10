@@ -859,7 +859,7 @@ class _PlantIdentificationPageState extends State<PlantIdentificationPage> {
           if(loading)const LinearProgressIndicator(),
           if(message.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(message,style:TextStyle(color:C.blue,fontSize:12))),
         ]),
-        if(results.isNotEmpty)section('Mögliche Arten','Nach Modell-Konfidenz sortiert',Icons.eco_outlined,[
+        if(results.isNotEmpty)archivePanel('Mögliche Arten','Nach Modell-Konfidenz sortiert',Icons.eco_outlined,[
           ...results.map((r){
             final species=Map<String,dynamic>.from(r['species'] as Map? ?? {});
             final scientific=(species['scientificNameWithoutAuthor']??species['scientificName']??'Unbekannte Art').toString();
