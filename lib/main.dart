@@ -675,6 +675,104 @@ class _CollectionPageState extends State<CollectionPage>{
   Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));setState((){});}
 }
 
+class ObservationDiaryPage extends StatefulWidget {
+  const ObservationDiaryPage({super.key});
+  @override State<ObservationDiaryPage> createState()=>_ObservationDiaryPageState();
+}
+class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
+  late Future<List<Map<String,Object?>>> future=ArchiveDb.instance.observations();
+  void reload()=>setState(()=>future=ArchiveDb.instance.observations());
+  Future<void> open([Map<String,Object?>? row])async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>ObservationEditorPage(row:row)));reload();}
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Sammel- & Beobachtungstagebuch'),actions:[IconButton(onPressed:()=>open(),icon:const Icon(Icons.add))]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
+        if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
+        final rows=snapshot.data!;
+        if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[
+          Icon(Icons.nature_people_outlined,color:C.gold,size:48),const SizedBox(height:12),
+          Text('Dein Naturtagebuch beginnt hier',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:22)),
+          const SizedBox(height:7),Text('Halte Pflanzenfunde, Fundorte, Wetter und Beobachtungen fest.',textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
+          const SizedBox(height:15),FilledButton.icon(onPressed:()=>open(),icon:const Icon(Icons.add),label:const Text('Ersten Fund dokumentieren'))
+        ])));
+        return ListView(padding:const EdgeInsets.all(14),children:[
+          Container(padding:const EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.5))),
+            child:Row(children:[Icon(Icons.nature,color:C.paleGold,size:28),const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text('Deine Naturchronik',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
+              Text('${rows.length} dokumentierte Funde und Beobachtungen',style:TextStyle(color:C.blue,fontSize:11))
+            ]))])),
+          ...rows.map((row){
+            List<String> paths=[];try{paths=(jsonDecode((row['photos'] as String?)??'[]') as List).whereType<String>().toList();}catch(_){}
+            return Container(margin:const EdgeInsets.only(bottom:10),decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(14),border:Border.all(color:C.gold.withValues(alpha:.38))),
+              child:ListTile(
+                leading:paths.isNotEmpty?ClipRRect(borderRadius:BorderRadius.circular(8),child:Image.file(File(paths.first),width:54,height:54,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Icon(Icons.eco,color:C.gold))):Icon(Icons.eco_outlined,color:C.paleGold,size:28),
+                title:Text((row['place'] as String?)?.trim().isNotEmpty==true?row['place'] as String:'Fund ohne Ortsangabe',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18)),
+                subtitle:Text('${(row['observed_at'] as String?)??''} · ${(row['weather'] as String?)??''}\n${(row['condition'] as String?)??''}',maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11)),
+                trailing:const Icon(Icons.chevron_right,color:C.gold),onTap:()=>open(row)));
+          })
+        ]);
+      })),
+    floatingActionButton:FloatingActionButton.extended(onPressed:()=>open(),backgroundColor:C.gold,foregroundColor:C.black,icon:const Icon(Icons.add),label:const Text('Fund festhalten')),
+  );
+}
+
+class ObservationEditorPage extends StatefulWidget {
+  final Map<String,Object?>? row;
+  const ObservationEditorPage({super.key,this.row});
+  @override State<ObservationEditorPage> createState()=>_ObservationEditorPageState();
+}
+class _ObservationEditorPageState extends State<ObservationEditorPage> {
+  final picker=ImagePicker();
+  late final place=TextEditingController(text:widget.row?['place'] as String? ?? '');
+  late final weather=TextEditingController(text:widget.row?['weather'] as String? ?? '');
+  late final condition=TextEditingController(text:widget.row?['condition'] as String? ?? '');
+  late final notes=TextEditingController(text:widget.row?['notes'] as String? ?? '');
+  late DateTime observedAt=DateTime.tryParse(widget.row?['observed_at'] as String? ?? '')??DateTime.now();
+  int? plantId;
+  List<String> photos=[];
+  late Future<List<Map<String,Object?>>> plants=ArchiveDb.instance.all(kind:'Material');
+  @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}}
+  @override void dispose(){for(final c in [place,weather,condition,notes]){c.dispose();}super.dispose();}
+  Future<void> addPhotos()async{
+    final files=await picker.pickMultiImage(imageQuality:88,maxWidth:2200);if(files.isEmpty)return;
+    final root=await getApplicationDocumentsDirectory();final folder=Directory(p.join(root.path,'observation_photos'));if(!await folder.exists())await folder.create(recursive:true);
+    final copied=<String>[];for(var i=0;i<files.length;i++){final ext=p.extension(files[i].path).isEmpty?'.jpg':p.extension(files[i].path);final target=p.join(folder.path,'observation_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);copied.add((await File(files[i].path).copy(target)).path);}
+    if(mounted)setState(()=>photos.addAll(copied));
+  }
+  Future<void> save()async{
+    await ArchiveDb.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
+    if(mounted)Navigator.pop(context);
+  }
+  Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:Text(widget.row==null?'Neuer Naturfund':'Beobachtung bearbeiten'),actions:[
+      if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{await ArchiveDb.instance.deleteObservation(widget.row!['id'] as int);if(mounted)Navigator.pop(context);})
+    ]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:ListView(padding:const EdgeInsets.all(14),children:[
+        section('Dein Fund','Datum, Ort und Umstände festhalten',Icons.nature_people,[
+          ListTile(contentPadding:EdgeInsets.zero,leading:Icon(Icons.calendar_month,color:C.gold),title:Text('Datum: ${observedAt.day.toString().padLeft(2,'0')}.${observedAt.month.toString().padLeft(2,'0')}.${observedAt.year}'),
+            onTap:()async{final picked=await showDatePicker(context:context,initialDate:observedAt,firstDate:DateTime(1900),lastDate:DateTime(2100));if(picked!=null)setState(()=>observedAt=picked);}),
+          field(place,'Fundort / Standort'),field(weather,'Wetter / Umgebung'),field(condition,'Zustand / Erscheinungsbild'),
+          FutureBuilder<List<Map<String,Object?>>>(future:plants,builder:(context,snapshot){
+            final options=snapshot.data??[];
+            return DropdownButtonFormField<int>(initialValue:options.any((e)=>e['id']==plantId)?plantId:null,decoration:const InputDecoration(labelText:'Mit Pflanzen-Steckbrief verknüpfen'),
+              items:[const DropdownMenuItem<int>(value:null,child:Text('Keine Verknüpfung')),...options.map((e)=>DropdownMenuItem<int>(value:e['id'] as int,child:Text(e['title'] as String,overflow:TextOverflow.ellipsis)))],onChanged:(v)=>setState(()=>plantId=v));
+          }),
+          field(notes,'Beobachtungen und Notizen',lines:5),
+        ]),
+        section('Fundfotos','Mehrere Fotos zum selben Fund speichern',Icons.photo_library_outlined,[
+          if(photos.isNotEmpty)Wrap(spacing:8,runSpacing:8,children:photos.map((path)=>Stack(children:[
+            ClipRRect(borderRadius:BorderRadius.circular(10),child:Image.file(File(path),width:94,height:94,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image))),
+            Positioned(right:2,top:2,child:InkWell(onTap:()=>setState(()=>photos.remove(path)),child:const CircleAvatar(radius:10,child:Icon(Icons.close,size:12))))
+          ])).toList()),
+          OutlinedButton.icon(onPressed:addPhotos,icon:const Icon(Icons.add_a_photo_outlined),label:const Text('Fotos hinzufügen')),
+        ]),
+        FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Beobachtung speichern'))
+      ])),
+  );
+}
+
 class PlantIdentificationPage extends StatefulWidget {
   const PlantIdentificationPage({super.key});
   @override State<PlantIdentificationPage> createState()=>_PlantIdentificationPageState();
