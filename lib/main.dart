@@ -885,7 +885,7 @@ class _EntryPageState extends State<EntryPage>{
         copied.add((await File(selected[i].path).copy(target)).path);
       }
       if(mounted)setState(()=>photoPaths.addAll(copied));
-    } catch(e) {if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht hinzugefügt werden: ${e')));}
+    } catch(e) {if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht hinzugefügt werden: '+e.toString())));}
   }
   Future<void> _removePhoto(String path) async {setState(()=>photoPaths.remove(path));try{final f=File(path);if(await f.exists())await f.delete();}catch(_){}}
   Widget _photoSection()=>section('Bilder & Beobachtungen','Eigene Fotos dauerhaft im lokalen Archiv speichern',Icons.photo_library_outlined,[
