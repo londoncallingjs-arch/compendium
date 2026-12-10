@@ -1294,8 +1294,12 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
     final files=await picker.pickMultiImage(imageQuality:88,maxWidth:2200);if(files.isEmpty)return;
     final root=await getApplicationDocumentsDirectory();final folder=Directory(p.join(root.path,'observation_photos'));if(!await folder.exists())await folder.create(recursive:true);
     final copied=<String>[];for(var i=0;i<files.length;i++){final ext=p.extension(files[i].path).isEmpty?'.jpg':p.extension(files[i].path);final target=p.join(folder.path,'observation_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);copied.add((await File(files[i].path).copy(target)).path);}
+    if(!mounted){
+      for(final path in copied){try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}}
+      return;
+    }
     newlyCreatedPhotos.addAll(copied);
-    if(mounted)setState(()=>photos.addAll(copied));
+    setState(()=>photos.addAll(copied));
   }
   Future<void> removePhoto(String path)async{if(mounted)setState(()=>photos.remove(path));}
   Future<void> save()async{
@@ -1595,8 +1599,12 @@ class _EntryPageState extends State<EntryPage>{
         final target=p.join(folder.path,'photo_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);
         copied.add((await File(selected[i].path).copy(target)).path);
       }
+      if(!mounted){
+        for(final path in copied){try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}}
+        return;
+      }
       newlyCreatedPhotoPaths.addAll(copied);
-      if(mounted)setState(()=>photoPaths.addAll(copied));
+      setState(()=>photoPaths.addAll(copied));
     } catch(e) {if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht hinzugefügt werden: '+e.toString())));}
   }
   Future<void> _removePhoto(String path) async {if(mounted)setState(()=>photoPaths.remove(path));}
