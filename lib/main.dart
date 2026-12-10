@@ -1502,7 +1502,7 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height:8),
           SizedBox(width:double.infinity,child:OutlinedButton.icon(onPressed:_savePlantNetKey,icon:const Icon(Icons.save_outlined),label:const Text('API-Schlüssel speichern'))),
           Text('Kostenloser Tarif laut Anbieter: bis zu 500 Bestimmungen pro Tag. Fotos werden zur Erkennung an Pl@ntNet übertragen.',style:TextStyle(color:C.blue,fontSize:11)),
-          TextButton(onPressed:()=>GenUI.openUrl('https://my.plantnet.org/'),child:const Text('Pl@ntNet-Konto und API-Schlüssel öffnen')),
+          const Text('API-Schlüssel: my.plantnet.org',style:TextStyle(fontSize:11)),
         ]),
         settingPanel('Recherche','Quellen und Bedeutungen',Icons.travel_explore,[
           Text('Noch nicht implementiert. Quellen und Bedeutungen werden nicht automatisch erfunden.',
