@@ -28,7 +28,9 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 13, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 13, onConfigure: (db) async {
+      await db.execute('PRAGMA foreign_keys = ON');
+    }, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
@@ -513,7 +515,7 @@ class _MoonPhaseCardState extends State<MoonPhaseCard> {
     return Container(margin:EdgeInsets.only(bottom:19),padding:const EdgeInsets.fromLTRB(16,14,16,14),
       decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold.withValues(alpha:.68),width:1.1)),
       child:Row(children:[
-        SizedBox(width:76,height:76,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation,dark:C.dark))),
+        SizedBox(width:76,height:76,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation))),
         SizedBox(width:15),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('DER MOND HEUTE',style:TextStyle(color:C.blue,fontSize:10,letterSpacing:1.8,fontWeight:FontWeight.w600)),
@@ -542,7 +544,7 @@ class MoonDiskPainter extends CustomPainter {
     canvas.drawPath(lit,Paint()..color=C.moon);canvas.restore();
     canvas.drawCircle(center,r,Paint()..color=C.gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth=1.1);
   }
-  @override bool shouldRepaint(covariant MoonDiskPainter old)=>old.elongation!=elongation || old.dark!=dark;
+  @override bool shouldRepaint(covariant MoonDiskPainter old)=>old.elongation!=elongation;
 }
 
 class GrimoireTile extends StatelessWidget {
@@ -702,7 +704,7 @@ class _HomePageState extends State<HomePage> {
             Spacer(),
             Text('Mein Grimoire',textAlign:TextAlign.center,
               style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,
-                fontSize:34,shadows:[Shadow(color:Colors.black,blurRadius:10)])),
+                fontSize:34)),
             SizedBox(height:5),
             Text('ARCANA · NATURA · FOLKLORE',
               style:TextStyle(color:C.cream,fontSize:10,letterSpacing:2.1)),
@@ -1453,6 +1455,7 @@ class _EntryPageState extends State<EntryPage>{
   List<int> linkedIds=[];
   bool linksLoaded=false;
   List<int> selectedSourceIds=[];
+  late Future<void> sourcesLoadFuture;
   late String inventory=widget.row?['inventory'] as String? ?? 'Unbekannt';
   late String status=widget.row?['status'] as String? ?? 'Gesammelt';
   late final book=TextEditingController(text:widget.row?['book'] as String? ?? '');
@@ -1460,7 +1463,7 @@ class _EntryPageState extends State<EntryPage>{
   late String kind=widget.row?['kind'] as String? ?? widget.initialKind ?? 'Wissen';
   late bool favorite=(widget.row?['favorite'] as int? ?? 0)==1;
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
-  @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();_loadLinkedSources();}
+  @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();sourcesLoadFuture=_loadLinkedSources();}
   Future<void> _loadLinkedSources()async{
     final id=widget.row?['id'] as int?;
     if(id==null)return;
@@ -1786,7 +1789,7 @@ class _EntryPageState extends State<EntryPage>{
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
     final savedId=await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'reorder_needed':reorderNeeded?1:0,'reorder_note':reorderNote.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
-    if(!sourcesLoaded)await _loadLinkedSources();
+    await sourcesLoadFuture;
     await ArchiveDb.instance.setSourcesForTarget('entry',savedId,selectedSourceIds);
     if(mounted)Navigator.pop(context);
   }
