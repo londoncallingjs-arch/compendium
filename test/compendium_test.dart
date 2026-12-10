@@ -25,6 +25,17 @@ void main() {
     });
   });
 
+  group('lunar phase calculation', () {
+    test('returns normalized values for a known date', () {
+      final phase = LunarPhaseData.calculate(DateTime.utc(2026, 12, 11));
+
+      expect(phase.elongation, inInclusiveRange(0, 360));
+      expect(phase.illumination, inInclusiveRange(0, 1));
+      expect(phase.ageDays, inInclusiveRange(0, 29.6));
+      expect(phase.name, isNotEmpty);
+    });
+  });
+
   testWidgets('main app opens and shows its identity and navigation', (tester) async {
     await tester.pumpWidget(const CompendiumApp());
     await tester.pump();
