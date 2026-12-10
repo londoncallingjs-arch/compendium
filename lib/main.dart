@@ -1453,7 +1453,6 @@ class _EntryPageState extends State<EntryPage>{
   List<int> linkedIds=[];
   bool linksLoaded=false;
   List<int> selectedSourceIds=[];
-  bool sourcesLoaded=false;
   late String inventory=widget.row?['inventory'] as String? ?? 'Unbekannt';
   late String status=widget.row?['status'] as String? ?? 'Gesammelt';
   late final book=TextEditingController(text:widget.row?['book'] as String? ?? '');
@@ -1464,10 +1463,9 @@ class _EntryPageState extends State<EntryPage>{
   @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();_loadLinkedSources();}
   Future<void> _loadLinkedSources()async{
     final id=widget.row?['id'] as int?;
-    if(id==null){sourcesLoaded=true;return;}
+    if(id==null)return;
     final rows=await ArchiveDb.instance.sourcesForTarget('entry',id);
     if(mounted)setState(()=>selectedSourceIds=rows.map((r)=>r['id'] as int).toList());
-    sourcesLoaded=true;
   }
   Future<void> _chooseSources()async{
     final rows=await ArchiveDb.instance.sources();
