@@ -1821,7 +1821,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
     if(parsed==null)return '';
     final value=parsed.queryParameters['uddg']??href;
     final uri=Uri.tryParse(value);
-    return uri!=null&&(uri.scheme=='http'||uri.scheme=='https')?uri.toString():'';
+    return uri!=null&&(uri.scheme=='http'||uri.scheme=='https')&&uri.host.isNotEmpty?uri.toString():'';
   }
   Future<void> searchOnline()async{
     final term=query.text.trim();
