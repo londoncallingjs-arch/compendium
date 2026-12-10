@@ -898,9 +898,10 @@ class _EntryPageState extends State<EntryPage>{
   ]);
   Future<void> _loadLinkedEntries() async {
     final id=widget.row?['id'] as int?;
-    if(id==null)return;
+    if(id==null){linksLoaded=true;return;}
     final rows=await ArchiveDb.instance.linksFor(id);
     if(mounted)setState(()=>linkedIds=rows.map((e)=>e['id'] as int).toList());
+    linksLoaded=true;
   }
   @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,botanicalName,habitat,partsUsed,properties,season,book,page]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
@@ -1036,6 +1037,7 @@ class _EntryPageState extends State<EntryPage>{
       FilledButton.icon(onPressed:_save,icon:const Icon(Icons.save),label:const Text('Im Grimoire speichern')),
     ]));
   Future<void> _save()async{
+    if(widget.row!=null&&!linksLoaded)await _loadLinkedEntries();
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
     final savedId=await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
