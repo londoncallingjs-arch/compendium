@@ -3,35 +3,44 @@
 **ARCANA · NATURA · FOLKLORE**  
 *A Personal Archive of Hidden Knowledge*
 
-Private, local-first Flutter app for collecting rituals, materials, folklore, recipes, projects and personal notes.
+A private, local-first Flutter app for collecting and connecting knowledge about rituals, materials, folklore, recipes, projects and personal notes.
 
-## Implemented in the current foundation
-- Dark visual identity: black, midnight blue, muted dove blue, antique gold and warm cream
-- Offline-first SQLite archive with a database upgrade path
+## Current foundation
+
+- Dark and light themes with black, midnight blue, dove blue, antique gold and warm cream
+- Offline-first SQLite storage
 - Editable records for rituals, materials, oils/liquids, DIY projects, knowledge, imports and journal entries
-- Structured fields for intention, materials/ingredients, instructions, tradition/origin, safety notes, personal notes and sources
-- Material group catalogue starter, including plants, minerals, insects/spider webs, animal remains, earth, water, wax, ash, objects and natural phenomena
-- Search across core entry text and source fields
-- Filters for favorites, owned items, wishlist and physical-grimoire transfer
-- Entry status tracking and physical book/page references
-- Original text/transcript import saved locally
-- JSON backup export/share and restore from a selected backup file
-- Inventory quantity and storage-location fields
+- Structured notes for intention, materials, method, tradition, safety, inventory and storage
+- Material catalogue covering plants, minerals, insects, animal remains, earth, water, wax, ash, personal objects and natural phenomena
+- Search, favorites, inventory status and physical-grimoire transfer tracking
+- Links between archive entries, recipes and source records
+- Recipe collection with linked material records and availability overview
+- Source archive for books, websites, videos, transcripts and oral traditions
+- Online search results and an in-app reading view
+- Observation diary with dates, locations and photo attachments
+- Material usage history and replenishment list
+- JSON backup and restore, including supported photo attachments
 
-## Not implemented yet
-- Automated internet research and source extraction
-- Backup/export and restore
-- Photo attachments, custom categories and richer linked records
-- Full transcript-to-entry structuring and translation
-- Automated build verification
+## Data and privacy
 
-## Build
-Requires Flutter 3.x and Android tooling:
+Core archive data is stored locally on the device. Online research requires an internet connection and sends the search query to the search provider. There is no account login or cloud synchronization in the current app foundation.
+
+Create and store a backup before uninstalling the app or moving to another device. Restore adds or updates records from a COMPENDIUM backup; it is not a cloud sync service.
+
+## Development checks
+
+With Flutter and Android tooling installed:
+
 ```sh
 flutter pub get
 flutter analyze
 flutter test
-flutter build apk --release
 ```
 
-All core entries are stored locally on the device. Until export/backup exists, do not uninstall the app without backing up its app data.
+These commands do not build an APK. APK creation is a separate, manual step and should only be started intentionally:
+
+```sh
+flutter build apk --debug
+```
+
+The repository's GitHub Actions workflows are manual-dispatch only. The Codemagic YAML defines a build workflow; account-level Codemagic trigger settings must be checked separately in Codemagic.
