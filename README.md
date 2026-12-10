@@ -20,10 +20,9 @@ Private, local-first Flutter app for collecting rituals, materials, folklore, re
 
 ## Not implemented yet
 - Automated internet research and source extraction
-- Backup/export and restore
-- Photo attachments, custom categories and richer linked records
-- Full transcript-to-entry structuring and translation
-- Automated build verification
+- Custom user-defined categories and advanced category management
+- Automatic transcript-to-entry structuring and translation
+- Automated release-build verification (the available checks are manual and do not build a release APK)
 
 ## Build
 Requires Flutter 3.x and Android tooling:
