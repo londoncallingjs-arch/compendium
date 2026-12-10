@@ -401,7 +401,14 @@ class ArchiveDb {
       }
       for(final row in observationRows){
         if(row['observed_at'] is! String)continue;
-        final copy=Map<String,Object?>.from(row);copy.remove('id');
+        final copy=Map<String,Object?>.from(row)..remove('id');
+        final oldPlantEntry=copy['plant_entry_id'];
+        if(oldPlantEntry is int){
+          // Never leave a restored observation pointing at an unrelated local ID.
+          copy['plant_entry_id']=entryIds[oldPlantEntry];
+        }else{
+          copy['plant_entry_id']=null;
+        }
         final where="COALESCE(observed_at,'')=? AND COALESCE(place,'')=? AND COALESCE(condition,'')=? AND COALESCE(notes,'')=?";
         final args=[row['observed_at']??'',row['place']??'',row['condition']??'',row['notes']??''];
         final existing=await txn.query('observations',columns:['id'],where:where,whereArgs:args,limit:1);
