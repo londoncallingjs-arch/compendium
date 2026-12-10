@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
@@ -23,14 +24,14 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 6, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 7, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
         sources TEXT, favorite INTEGER DEFAULT 0, transferred INTEGER DEFAULT 0,
         book TEXT, page TEXT, intention TEXT, materials TEXT, method TEXT,
         tradition TEXT, safety TEXT, inventory TEXT DEFAULT 'Unbekannt',
-        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, related TEXT, botanical_name TEXT, habitat TEXT, parts_used TEXT, properties TEXT, season TEXT, created TEXT, updated TEXT)''');
+        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, related TEXT, botanical_name TEXT, habitat TEXT, parts_used TEXT, properties TEXT, season TEXT, photos TEXT, created TEXT, updated TEXT)''');
       await db.execute('CREATE TABLE app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
       await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
@@ -59,6 +60,9 @@ class ArchiveDb {
           await db.execute('ALTER TABLE entries ADD COLUMN $column');
         }
       }
+      if (oldVersion < 7) {
+        await db.execute('ALTER TABLE entries ADD COLUMN photos TEXT');
+      }
     });
   }
   Database get db => _db!;
@@ -75,10 +79,11 @@ class ArchiveDb {
     if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR category LIKE ? OR body LIKE ? OR notes LIKE ? OR tags LIKE ? OR sources LIKE ? OR intention LIKE ? OR materials LIKE ? OR tradition LIKE ? OR botanical_name LIKE ? OR habitat LIKE ? OR parts_used LIKE ? OR properties LIKE ? OR season LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(14,q));}
     return db.query('entries',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');
   }
-  Future<void> save(Map<String,Object?> m,{int? id}) async {
+  Future<int> save(Map<String,Object?> m,{int? id}) async {
     m['updated']=DateTime.now().toIso8601String();
-    if(id==null){m['created']=m['updated'];await db.insert('entries',m);}
-    else{await db.update('entries',m,where:'id=?',whereArgs:[id]);}
+    if(id==null){m['created']=m['updated'];return await db.insert('entries',m);}
+    await db.update('entries',m,where:'id=?',whereArgs:[id]);
+    return id;
   }
   Future<void> delete(int id)=>db.delete('entries',where:'id=?',whereArgs:[id]);
   Future<List<Map<String,Object?>>> linksFor(int id) async {
@@ -832,6 +837,8 @@ class _EntryPageState extends State<EntryPage>{
   late final partsUsed=TextEditingController(text:widget.row?['parts_used'] as String? ?? '');
   late final properties=TextEditingController(text:widget.row?['properties'] as String? ?? '');
   late final season=TextEditingController(text:widget.row?['season'] as String? ?? '');
+  final ImagePicker imagePicker=ImagePicker();
+  List<String> photoPaths=[];
   List<int> linkedIds=[];
   bool linksLoaded=false;
   late String inventory=widget.row?['inventory'] as String? ?? 'Unbekannt';
@@ -841,7 +848,33 @@ class _EntryPageState extends State<EntryPage>{
   late String kind=widget.row?['kind'] as String? ?? widget.initialKind ?? 'Wissen';
   late bool favorite=(widget.row?['favorite'] as int? ?? 0)==1;
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
-  @override void initState(){super.initState();_loadLinkedEntries();}
+  @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();}
+  void _loadPhotos(){final raw=widget.row?['photos'] as String?;if(raw==null||raw.isEmpty)return;try{final decoded=jsonDecode(raw);if(decoded is List)photoPaths=decoded.whereType<String>().toList();}catch(_){photoPaths=[];}}
+  Future<void> _addPhotos() async {
+    try {
+      final selected=await imagePicker.pickMultiImage(imageQuality:88,maxWidth:2200);
+      if(selected.isEmpty)return;
+      final root=await getApplicationDocumentsDirectory();
+      final folder=Directory(p.join(root.path,'plant_photos'));
+      if(!await folder.exists())await folder.create(recursive:true);
+      final copied=<String>[];
+      for(var i=0;i<selected.length;i++){
+        final ext=p.extension(selected[i].path).isEmpty?'.jpg':p.extension(selected[i].path);
+        final target=p.join(folder.path,'photo_\u0024{DateTime.now().microsecondsSinceEpoch}_\u0024i\u0024ext');
+        copied.add((await File(selected[i].path).copy(target)).path);
+      }
+      if(mounted)setState(()=>photoPaths.addAll(copied));
+    } catch(e) {if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht hinzugefügt werden: \u0024e')));}
+  }
+  Future<void> _removePhoto(String path) async {setState(()=>photoPaths.remove(path));try{final f=File(path);if(await f.exists())await f.delete();}catch(_){}}
+  Widget _photoSection()=>section('Bilder & Beobachtungen','Eigene Fotos dauerhaft im lokalen Archiv speichern',Icons.photo_library_outlined,[
+    if(photoPaths.isNotEmpty)Wrap(spacing:9,runSpacing:9,children:photoPaths.map((path)=>Stack(children:[
+      ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.file(File(path),width:104,height:104,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(width:104,height:104,color:C.panel,child:Icon(Icons.broken_image,color:C.muted)))),
+      Positioned(right:2,top:2,child:InkWell(onTap:()=>_removePhoto(path),child:Container(padding:const EdgeInsets.all(4),decoration:BoxDecoration(color:Colors.black87,shape:BoxShape.circle),child:const Icon(Icons.close,color:Colors.white,size:15))))
+    ])).toList()),
+    OutlinedButton.icon(onPressed:_addPhotos,icon:const Icon(Icons.add_photo_alternate_outlined),label:Text(photoPaths.isEmpty?'Fotos hinzufügen':'Weitere Fotos hinzufügen')),
+    Text('\u0024{photoPaths.length} Foto(s) gespeichert',style:TextStyle(color:C.blue,fontSize:11)),
+  ]);
   Future<void> _loadLinkedEntries() async {
     final id=widget.row?['id'] as int?;
     if(id==null)return;
@@ -907,6 +940,7 @@ class _EntryPageState extends State<EntryPage>{
           field(season,'Saison / Sammelzeit'),
         ],
       ]),
+      if(kind=='Material')_photoSection(),
       section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
         field(body,'Bedeutung / Beschreibung / Überlieferung',lines:5),
         field(materials,'Materialien / Zutaten / Mengen',lines:4),
@@ -982,8 +1016,7 @@ class _EntryPageState extends State<EntryPage>{
     ]));
   Future<void> _save()async{
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
-    await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
-    final savedId=widget.row?['id'] as int? ?? (await ArchiveDb.instance.all(query:title.text.trim())).firstWhere((e)=>e['title']==title.text.trim())['id'] as int;
+    final savedId=await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
     if(mounted)Navigator.pop(context);
   }
