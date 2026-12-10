@@ -1826,7 +1826,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
   Future<void> searchOnline()async{
     final term=query.text.trim();
     if(term.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gib zuerst einen Suchbegriff ein.')));return;}
-    setState(()=>searching=true,error='',results=[]);
+    setState(()=>{searching=true;error='';results=[];});
     final lang=language=='Deutsch'?'German':'English';
     final fullQuery='$topic $term witchcraft folklore magical practice $lang';
     try{
