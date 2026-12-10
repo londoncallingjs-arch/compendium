@@ -209,7 +209,7 @@ class C {
 const kinds=['Ritual','Material','Öl / Flüssigkeit','DIY / Projekt','Wissen','Import','Journal'];
 const inventoryStates=['Unbekannt','Besitze ich','Möchte ich haben'];
 const entryStatuses=['Gesammelt','Zu prüfen','Ausgearbeitet','Ins Grimoire übertragen','Durchgeführt','Geplant','In Arbeit','Abgeschlossen'];
-const materialGroups=['Pflanzen & Kräuter','Gewürze & Samen','Blüten, Wurzeln & Rinden','Harze, Moose & Pilze','Kerzen, Wachs & Dochte','Steine, Kristalle & Mineralien','Spinnen & Spinnennetze','Insekten & Häutungen','Federn, Eier & Nester','Knochen, Zähne & Geweih','Erde, Sand & Ton','Wasser, Eis & Schnee','Asche, Kohle & Rauch','Metalle & Fundstücke','Stoffe, Fäden & Papier','Persönliche Gegenstände','Wetter & Naturphänomene','Sonstiges'];
+const materialGroups=['Pflanzen & Kräuter','Gewürze & Samen','Blüten, Wurzeln & Rinden','Harze, Moose & Pilze','Kerzen, Wachs & Dochte','Kerzenfarben','Steine, Kristalle & Mineralien','Spinnen & Spinnennetze','Insekten & Häutungen','Federn, Eier & Nester','Knochen, Zähne & Geweih','Erde, Sand & Ton','Wasser, Eis & Schnee','Asche, Kohle & Rauch','Metalle & Fundstücke','Stoffe, Fäden & Papier','Persönliche Gegenstände','Wetter & Naturphänomene','Sonstiges'];
 
 class CompendiumApp extends StatelessWidget {
   const CompendiumApp({super.key});
@@ -759,7 +759,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   late DateTime observedAt=DateTime.tryParse(widget.row?['observed_at'] as String? ?? '')??DateTime.now();
   int? plantId;
   List<String> photos=[];
-  late Future<List<Map<String,Object?>>> plants=ArchiveDb.instance.all(kind:'Material');
+  late Future<List<Map<String,Object?>>> archiveEntries=ArchiveDb.instance.all(kind:'Material');
   @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}}
   @override void dispose(){for(final c in [place,weather,condition,notes]){c.dispose();}super.dispose();}
   Future<void> addPhotos()async{
@@ -783,9 +783,9 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
           ListTile(contentPadding:EdgeInsets.zero,leading:Icon(Icons.calendar_month,color:C.gold),title:Text('Datum: ${observedAt.day.toString().padLeft(2,'0')}.${observedAt.month.toString().padLeft(2,'0')}.${observedAt.year}'),
             onTap:()async{final picked=await showDatePicker(context:context,initialDate:observedAt,firstDate:DateTime(1900),lastDate:DateTime(2100));if(picked!=null)setState(()=>observedAt=picked);}),
           field(place,'Fundort / Standort'),field(weather,'Wetter / Umgebung'),field(condition,'Zustand / Erscheinungsbild'),
-          FutureBuilder<List<Map<String,Object?>>>(future:plants,builder:(context,snapshot){
+          FutureBuilder<List<Map<String,Object?>>>(future:archiveEntries,builder:(context,snapshot){
             final options=snapshot.data??[];
-            return DropdownButtonFormField<int>(initialValue:options.any((e)=>e['id']==plantId)?plantId:null,decoration:const InputDecoration(labelText:'Mit Pflanzen-Steckbrief verknüpfen'),
+            return DropdownButtonFormField<int>(initialValue:options.any((e)=>e['id']==plantId)?plantId:null,decoration:const InputDecoration(labelText:'Mit Lexikon-Eintrag verknüpfen'),
               items:[const DropdownMenuItem<int>(value:null,child:Text('Keine Verknüpfung')),...options.map((e)=>DropdownMenuItem<int>(value:e['id'] as int,child:Text(e['title'] as String,overflow:TextOverflow.ellipsis)))],onChanged:(v)=>setState(()=>plantId=v));
           }),
           field(notes,'Beobachtungen und Notizen',lines:5),
@@ -813,7 +813,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
   @override void dispose(){search.dispose();super.dispose();}
   void reload()=>setState(()=>future=ArchiveDb.instance.all(kind:'Material',query:search.text));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Pflanzen- & Materiallexikon'),actions:[
+    appBar:AppBar(title:const Text('Natur- & Materiallexikon'),actions:[
       IconButton(tooltip:'Neuer Lexikon-Eintrag',onPressed:_create,icon:const Icon(Icons.add))
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
@@ -826,7 +826,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
             Icon(Icons.local_florist,color:C.paleGold,size:30),const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text('NATURA · MATERIA',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:22)),
-              Text('Kräuter, Pflanzen, Steine und natürliche Materialien',style:TextStyle(color:C.blue,fontSize:11))
+              Text('Pflanzen · Gewürze · Steine · Kerzenfarben und Naturmaterialien',style:TextStyle(color:C.blue,fontSize:11))
             ]))
           ])),
         Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
@@ -1098,22 +1098,22 @@ class _EntryPageState extends State<EntryPage>{
             onChanged:(v)=>setState(()=>category.text=v??category.text)),
           field(category,'Eigene Kategorie / genauer Typ'),
         ] else field(category,'Kategorie / Unterkategorie'),
-        field(intention,'Absicht / Thema'),
+        field(intention,kind=='Material'?'Wofür wird es verwendet? / Zweck':'Absicht / Thema'),
         if(kind=='Material') ...[
-          field(botanicalName,'Botanischer / wissenschaftlicher Name'),
-          field(habitat,'Vorkommen / Lebensraum'),
-          field(partsUsed,'Verwendete Teile / Bestandteile'),
-          field(properties,'Eigenschaften / Merkmale',lines:3),
-          field(season,'Saison / Sammelzeit'),
+          field(botanicalName,category.text=='Steine, Kristalle & Mineralien'?'Mineralname / Gesteinsart':category.text=='Kerzenfarben'?'Farbton / Farbbezeichnung':'Botanischer / wissenschaftlicher Name'),
+          field(habitat,category.text=='Steine, Kristalle & Mineralien'?'Fundort / geologische Herkunft':'Herkunft / Vorkommen / Lebensraum'),
+          field(partsUsed,category.text=='Steine, Kristalle & Mineralien'?'Zusammensetzung / Mineralbestandteile':category.text=='Kerzenfarben'?'Kerzenmaterial / Wachsart':'Verwendete Pflanzenteile / Bestandteile'),
+          field(properties,category.text=='Steine, Kristalle & Mineralien'?'Farbe, Härte, Struktur und überlieferte Zuordnungen':category.text=='Kerzenfarben'?'Symbolik, traditionelle Bedeutung und Zuordnungen':'Eigenschaften / Merkmale / überlieferte Eigenschaften',lines:3),
+          field(season,category.text=='Steine, Kristalle & Mineralien'?'Fundbedingungen / Besonderheiten':category.text=='Kerzenfarben'?'Traditionelle Anlässe / passende Themen':'Saison / Ernte- und Sammelzeit'),
         ],
       ]),
       if(kind=='Material')_photoSection(),
       section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
-        field(body,'Bedeutung / Beschreibung / Überlieferung',lines:5),
-        field(materials,'Materialien / Zutaten / Mengen',lines:4),
-        field(method,'Anleitung / Herstellung / Ablauf',lines:5),
+        field(body,'Beschreibung / Bedeutung / wofür es steht',lines:5),
+        field(materials,category.text=='Steine, Kristalle & Mineralien'?'Kombinationen / zugeordnete Elemente':category.text=='Kerzenfarben'?'Kombinationen mit anderen Farben / Materialien':'Zutaten / Bestandteile / Mengen',lines:4),
+        field(method,category.text=='Steine, Kristalle & Mineralien'?'Verwendung / Pflege / Reinigung':category.text=='Kerzenfarben'?'Einsatz / Verwendung / passende Rituale':'Verwendung / Zubereitung / Anwendung',lines:5),
         field(tradition,'Herkunft / Tradition / historische Einordnung',lines:4),
-        field(safety,'Hinweise zu Sicherheit / Rechtlichem',lines:3),
+        field(safety,'Hinweise zu Sicherheit / Pflege / verantwortungsvoller Verwendung',lines:3),
       ]),
       section('Mein Bestand','Was ist vorhanden und wo liegt es?',Icons.inventory_2_outlined,[
         field(quantity,'Menge / Vorrat'),
