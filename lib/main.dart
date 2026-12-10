@@ -1049,6 +1049,95 @@ class _EntryPageState extends State<EntryPage>{
     linksLoaded=true;
   }
   @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,botanicalName,habitat,partsUsed,properties,season,book,page]){c.dispose();}super.dispose();}
+  String _categoryLabel(String group,String key){
+    final g=group.toLowerCase();
+    final plant=g.contains('pflanzen')||g.contains('kräuter')||g.contains('gewürze')||g.contains('blüten')||g.contains('wurzeln')||g.contains('rinden')||g.contains('harze')||g.contains('moose')||g.contains('pilze')||g.contains('bäume');
+    final stone=g.contains('stein')||g.contains('kristall')||g.contains('mineral');
+    final candle=g.contains('kerzen')||g.contains('wachs');
+    final animal=g.contains('insekten')||g.contains('spinnen')||g.contains('spinnweben')||g.contains('federn')||g.contains('knochen')||g.contains('fell')||g.contains('krallen')||g.contains('schuppen');
+    final bodyMaterial=g.contains('körper')||g.contains('blut')||g.contains('speichel')||g.contains('urin')||g.contains('haare')||g.contains('nägel');
+    final water=g.contains('wasser');
+    final oil=g.contains('öle');
+    final salt=g.contains('salze');
+    final incense=g.contains('räucher');
+    final jar=g.contains('spelljars');
+    if(key=='name'){
+      if(plant)return 'Pflanzenname / Gewürz / verwendete Sorte';
+      if(stone)return 'Stein-, Kristall- oder Mineralname';
+      if(candle)return 'Kerzenart / Wachsart / Farbton';
+      if(animal)return 'Tierart / Fundstück / genaue Bezeichnung';
+      if(bodyMaterial)return 'Art der Substanz / genaue Bezeichnung';
+      if(water)return 'Wasserart / traditionelle Bezeichnung';
+      if(oil)return 'Öltyp / Trägeröl';
+      if(salt)return 'Salzart / Mineral- oder Kräuterbestandteil';
+      if(incense)return 'Räucherstoff / Harz / Pflanzenart';
+      if(jar)return 'Name / Art des Zauberglases';
+      return 'Bezeichnung / genauer Typ';
+    }
+    if(key=='origin'){
+      if(plant)return 'Herkunft / Lebensraum / Anbauort';
+      if(stone)return 'Fundort / geologische Herkunft';
+      if(animal)return 'Fundort / Fundumstände';
+      if(bodyMaterial)return 'Persönlicher Bezug / Herkunft (privat)';
+      if(water)return 'Herkunft / Sammelort / Sammelzeit';
+      if(g.contains('friedhof')||g.contains('erde'))return 'Herkunft / Fundort';
+      return 'Herkunft / Vorkommen / Fundort';
+    }
+    if(key=='parts'){
+      if(plant)return 'Verwendeter Pflanzenteil / Bestandteile';
+      if(stone)return 'Zusammensetzung / Mineralbestandteile';
+      if(candle)return 'Wachs, Docht und weitere Bestandteile';
+      if(bodyMaterial)return 'Material / persönliche Zuordnung / Bestandteile';
+      if(jar)return 'Glas, Inhalt und einzelne Bestandteile';
+      if(oil||salt||incense)return 'Zutaten / Bestandteile / Mischungsverhältnis';
+      if(water)return 'Wasserbasis / Zusätze';
+      return 'Bestandteile / Material / Beschaffenheit';
+    }
+    if(key=='properties'){
+      if(plant)return 'Aussehen, Duft, Aroma und überlieferte Zuordnungen';
+      if(stone)return 'Farbe, Struktur und überlieferte Zuordnungen';
+      if(candle)return 'Farbe, Symbolik und traditionelle Zuordnungen';
+      if(animal)return 'Merkmale, Symbolik und überlieferte Zuordnungen';
+      if(bodyMaterial)return 'Magische Bedeutung, Symbolik und überlieferte Zuordnungen';
+      if(water)return 'Art, Eigenschaften und symbolische Bedeutung';
+      if(oil||salt||incense)return 'Duft, Beschaffenheit, Zweck und traditionelle Zuordnungen';
+      if(jar)return 'Symbolik, Zweck und Bedeutung der Bestandteile';
+      return 'Merkmale / Eigenschaften / überlieferte Zuordnungen';
+    }
+    if(key=='season'){
+      if(plant)return 'Saison / Ernte- und Sammelzeit';
+      if(stone||animal)return 'Fundbedingungen / besondere Zeitpunkte';
+      if(candle)return 'Traditionelle Anlässe / passende Themen';
+      if(water)return 'Sammelzeit / Mondphase / Wetterereignis';
+      return 'Jahreszeit / Zeitpunkt / besondere Anlässe';
+    }
+    if(key=='materials'){
+      if(plant)return 'Kombinationen / zugeordnete Pflanzen und Elemente';
+      if(stone)return 'Kombinationen / zugeordnete Elemente';
+      if(candle)return 'Kombinationen mit anderen Farben / Materialien';
+      if(jar)return 'Zutatenliste mit Mengen und Bedeutung';
+      if(oil)return 'Ölzutaten, Trägeröl und Mengenverhältnisse';
+      if(salt)return 'Salze, Kräuter und Mischungsverhältnisse';
+      if(incense)return 'Harze, Kräuter, Hölzer und Mischungsverhältnisse';
+      if(water)return 'Wasser, Zusätze und Mengen';
+      if(bodyMaterial)return 'Verbundene Materialien / symbolische Zuordnungen';
+      return 'Zutaten / Bestandteile / Kombinationen / Mengen';
+    }
+    if(key=='method'){
+      if(plant)return 'Sammeln / Trocknen / Aufbewahren / Verwendung';
+      if(stone)return 'Verwendung / Pflege / Reinigung / Aufbewahrung';
+      if(candle)return 'Herstellung / Vorbereitung / Einsatz / Verwendung';
+      if(jar)return 'Herstellung / Befüllen / Verschließen / Aktivierung (Schichtaufbau optional)';
+      if(oil)return 'Herstellung / Ansatz / Ziehzeit / Filtern / Aufbewahrung';
+      if(salt)return 'Herstellung / Mischen / Trocknen / Aufbewahrung';
+      if(incense)return 'Herstellung / Trocknung / Mischung / Anwendung';
+      if(water)return 'Sammlung / Herstellung / Zeitpunkt / Aufbewahrung';
+      if(animal)return 'Fund sichern / Aufbewahrung / symbolische Verwendung';
+      if(bodyMaterial)return 'Überlieferte Verwendung / persönliche Zuordnung';
+      return 'Verwendung / Zubereitung / Anwendung / Aufbewahrung';
+    }
+    return '';
+  }
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   Widget section(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
     margin:EdgeInsets.only(bottom:14),
@@ -1100,18 +1189,18 @@ class _EntryPageState extends State<EntryPage>{
         ] else field(category,'Kategorie / Unterkategorie'),
         field(intention,kind=='Material'?'Wofür ist es gedacht? / Zweck und Verwendung':'Absicht / Thema'),
         if(kind=='Material') ...[
-          field(botanicalName,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Mineralname / Gesteinsart':category.text=='Kerzenfarben'?'Farbton / Farbbezeichnung':category.text=='Gewürze & Samen'?'Botanischer Name / Gewürzname':category.text.contains('Körper')||category.text.contains('Blut')||category.text.contains('Speichel')||category.text.contains('Urin')?'Art der Substanz / Bezeichnung':category.text.contains('Insekten')?'Art / Bezeichnung':category.text.contains('Wasser')?'Wasserart / Bezeichnung':category.text.contains('Öle')?'Öltyp / Trägeröl':category.text.contains('Salze')?'Salzart / Mineralname':category.text.contains('Räucher')?'Bestandteile / Pflanzenarten':category.text.contains('Spelljars')?'Name / Art des Zauberglases':'Botanischer / wissenschaftlicher Name'),
-          field(habitat,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Fundort / geologische Herkunft':category.text.contains('Friedhofserde')?'Herkunft / Fundort (ohne personenbezogene Angaben)':category.text.contains('Wasser')?'Herkunft / Sammelort / Sammelzeit':category.text.contains('Körper')||category.text.contains('Blut')||category.text.contains('Speichel')||category.text.contains('Urin')?'Persönlicher Bezug / Herkunft (privat)':category.text.contains('Insekten')||category.text.contains('Spinnweben')||category.text.contains('Knochen')||category.text.contains('Federn')||category.text.contains('Fell')||category.text.contains('Krallen')?'Fundort / Fundumstände':'Herkunft / Vorkommen / Lebensraum'),
-          field(partsUsed,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Zusammensetzung / Mineralbestandteile':category.text=='Kerzenfarben'?'Kerzenmaterial / Wachsart':category.text=='Gewürze & Samen'?'Verwendeter Pflanzenteil / Samen / Frucht / Rinde':category.text.contains('Körper')||category.text.contains('Blut')||category.text.contains('Speichel')||category.text.contains('Urin')?'Material / persönliche Zuordnung / Bestandteile':category.text.contains('Spelljars')?'Glas, Inhalt und einzelne Bestandteile':category.text.contains('Öle')||category.text.contains('Salze')||category.text.contains('Räucher')?'Zutaten / Bestandteile / Mischungsverhältnis':category.text.contains('Wasser')?'Wasserbasis / Zusätze':'Bestandteile / Material / Beschaffenheit'),
-          field(properties,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Farbe, Härte, Struktur und überlieferte Zuordnungen':category.text=='Kerzenfarben'?'Symbolik, traditionelle Bedeutung und Zuordnungen':category.text=='Gewürze & Samen'?'Aroma, Geschmack, Eigenschaften und traditionelle Zuordnungen':category.text.contains('Körper')||category.text.contains('Blut')||category.text.contains('Speichel')||category.text.contains('Urin')?'Magische Bedeutung, Symbolik und überlieferte Zuordnungen':category.text.contains('Spelljars')?'Symbolik, Zweck und Bedeutung der Bestandteile':category.text.contains('Öle')||category.text.contains('Salze')||category.text.contains('Räucher')?'Duft, Eigenschaften, Zweck und traditionelle Zuordnungen':category.text.contains('Wasser')?'Art, Eigenschaften, symbolische Bedeutung und Zweck':'Eigenschaften / Merkmale / überlieferte Eigenschaften',lines:3),
-          field(season,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Fundbedingungen / Besonderheiten':category.text=='Kerzenfarben'?'Traditionelle Anlässe / passende Themen':(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Fundbedingungen / Besonderheiten':'Saison / Ernte- und Sammelzeit'),
+          field(botanicalName,_categoryLabel(category.text,'name')),
+          field(habitat,_categoryLabel(category.text,'origin')),
+          field(partsUsed,_categoryLabel(category.text,'parts')),
+          field(properties,_categoryLabel(category.text,'properties'),lines:3),
+          field(season,_categoryLabel(category.text,'season')),
         ],
       ]),
       if(kind=='Material')_photoSection(),
       section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
         field(body,'Magische Bedeutung / Symbolik / wofür es steht',lines:5),
-        field(materials,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Kombinationen / zugeordnete Elemente':category.text=='Kerzenfarben'?'Kombinationen mit anderen Farben / Materialien':category.text.contains('Spelljars')?'Zutatenliste mit Mengen und Bedeutung':category.text.contains('Öle')?'Ölzutaten, Trägeröl und Mengenverhältnisse':category.text.contains('Salze')?'Salze, Kräuter und Mischungsverhältnisse':category.text.contains('Räucher')?'Harze, Kräuter, Hölzer und Mischungsverhältnisse':category.text.contains('Wasser')?'Wasser, Zusätze und Mengen':'Zutaten / Bestandteile / Mengen',lines:4),
-        field(method,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Verwendung / Pflege / Reinigung':category.text=='Kerzenfarben'?'Einsatz / Verwendung / passende Rituale':category.text.contains('Spelljars')?'Herstellung / Schichten / Verschließen / Aktivierung':category.text.contains('Öle')?'Herstellung / Ansatz / Ziehzeit / Filtern / Aufbewahrung':category.text.contains('Salze')?'Herstellung / Mischen / Trocknen / Aufbewahrung':category.text.contains('Räucher')?'Herstellung / Trocknung / Mischung / Anwendung':category.text.contains('Wasser')?'Herstellung / Sammlung / Zeit / Aufbewahrung':'Verwendung / Zubereitung / Anwendung',lines:5),
+        field(materials,_categoryLabel(category.text,'materials'),lines:4),
+        field(method,_categoryLabel(category.text,'method'),lines:5),
         field(tradition,'Überlieferungen / Brauchtum / Traditionen / Herkunft',lines:4),
         field(safety,'Umgang / Hygiene / Aufbewahrung / Haltbarkeit / rechtliche Hinweise (falls relevant)',lines:3),
       ]),
