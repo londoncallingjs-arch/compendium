@@ -209,7 +209,7 @@ class C {
 const kinds=['Ritual','Material','Öl / Flüssigkeit','DIY / Projekt','Wissen','Import','Journal'];
 const inventoryStates=['Unbekannt','Besitze ich','Möchte ich haben'];
 const entryStatuses=['Gesammelt','Zu prüfen','Ausgearbeitet','Ins Grimoire übertragen','Durchgeführt','Geplant','In Arbeit','Abgeschlossen'];
-const materialGroups=['Pflanzen & Kräuter','Gewürze & Samen','Blüten, Wurzeln & Rinden','Harze, Moose & Pilze','Kerzen, Wachs & Dochte','Kerzenfarben','Steine, Kristalle & Mineralien','Spinnen & Spinnennetze','Insekten & Häutungen','Federn, Eier & Nester','Knochen, Zähne & Geweih','Erde, Sand & Ton','Wasser, Eis & Schnee','Asche, Kohle & Rauch','Metalle & Fundstücke','Stoffe, Fäden & Papier','Persönliche Gegenstände','Wetter & Naturphänomene','Sonstiges'];
+const materialGroups=['Pflanzen & Kräuter','Gewürze & Samen','Blüten, Wurzeln & Rinden','Harze, Moose & Pilze','Kerzen, Wachs & Dochte','Kerzenfarben','Steine & Mineralien','Heilsteine & Kristalle','Steine, Kristalle & Mineralien','Spinnen & Spinnennetze','Insekten & Häutungen','Federn, Eier & Nester','Knochen, Zähne & Geweih','Erde, Sand & Ton','Wasser, Eis & Schnee','Asche, Kohle & Rauch','Metalle & Fundstücke','Stoffe, Fäden & Papier','Persönliche Gegenstände','Wetter & Naturphänomene','Sonstiges'];
 
 class CompendiumApp extends StatelessWidget {
   const CompendiumApp({super.key});
@@ -720,7 +720,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
         final rows=snapshot.data!;
         if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[
           Icon(Icons.nature_people_outlined,color:C.gold,size:48),const SizedBox(height:12),
-          Text('Dein Naturtagebuch beginnt hier',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:22)),
+          Text('Dein Sammel- und Beobachtungstagebuch beginnt hier',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:22)),
           const SizedBox(height:7),Text('Halte Pflanzenfunde, Fundorte, Wetter und Beobachtungen fest.',textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
           const SizedBox(height:15),FilledButton.icon(onPressed:()=>open(),icon:const Icon(Icons.add),label:const Text('Ersten Fund dokumentieren'))
         ])));
@@ -779,7 +779,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:const EdgeInsets.all(14),children:[
-        archivePanel('Dein Fund','Datum, Ort und Umstände festhalten',Icons.nature_people,[
+        archivePanel('Sammeln & Beobachten','Datum, Fundort und Umstände festhalten',Icons.nature_people,[
           ListTile(contentPadding:EdgeInsets.zero,leading:Icon(Icons.calendar_month,color:C.gold),title:Text('Datum: ${observedAt.day.toString().padLeft(2,'0')}.${observedAt.month.toString().padLeft(2,'0')}.${observedAt.year}'),
             onTap:()async{final picked=await showDatePicker(context:context,initialDate:observedAt,firstDate:DateTime(1900),lastDate:DateTime(2100));if(picked!=null)setState(()=>observedAt=picked);}),
           field(place,'Fundort / Standort / Sammelstelle'),field(weather,'Wetter / Umgebung / Bedingungen'),field(condition,'Fundbeschreibung / Zustand / Erscheinungsbild'),
@@ -790,7 +790,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
           }),
           field(notes,'Beobachtungen, Verwendungsideen und persönliche Notizen',lines:5),
         ]),
-        archivePanel('Fundfotos','Mehrere Fotos zum selben Fund speichern',Icons.photo_library_outlined,[
+        archivePanel('Dokumentationsfotos','Mehrere Fotos zum selben Fund oder zur Beobachtung speichern',Icons.photo_library_outlined,[
           if(photos.isNotEmpty)Wrap(spacing:8,runSpacing:8,children:photos.map((path)=>Stack(children:[
             ClipRRect(borderRadius:BorderRadius.circular(10),child:Image.file(File(path),width:94,height:94,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image))),
             Positioned(right:2,top:2,child:InkWell(onTap:()=>setState(()=>photos.remove(path)),child:const CircleAvatar(radius:10,child:Icon(Icons.close,size:12))))
@@ -1100,18 +1100,18 @@ class _EntryPageState extends State<EntryPage>{
         ] else field(category,'Kategorie / Unterkategorie'),
         field(intention,kind=='Material'?'Wofür wird es verwendet? / Zweck':'Absicht / Thema'),
         if(kind=='Material') ...[
-          field(botanicalName,category.text=='Steine, Kristalle & Mineralien'?'Mineralname / Gesteinsart':category.text=='Kerzenfarben'?'Farbton / Farbbezeichnung':'Botanischer / wissenschaftlicher Name'),
+          field(botanicalName,(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Mineralname / Gesteinsart':category.text=='Kerzenfarben'?'Farbton / Farbbezeichnung':category.text=='Gewürze & Samen'?'Botanischer Name / Gewürzname':'Botanischer / wissenschaftlicher Name'),
           field(habitat,category.text=='Steine, Kristalle & Mineralien'?'Fundort / geologische Herkunft':'Herkunft / Vorkommen / Lebensraum'),
-          field(partsUsed,category.text=='Steine, Kristalle & Mineralien'?'Zusammensetzung / Mineralbestandteile':category.text=='Kerzenfarben'?'Kerzenmaterial / Wachsart':'Verwendete Pflanzenteile / Bestandteile'),
-          field(properties,category.text=='Steine, Kristalle & Mineralien'?'Farbe, Härte, Struktur und überlieferte Zuordnungen':category.text=='Kerzenfarben'?'Symbolik, traditionelle Bedeutung und Zuordnungen':'Eigenschaften / Merkmale / überlieferte Eigenschaften',lines:3),
-          field(season,category.text=='Steine, Kristalle & Mineralien'?'Fundbedingungen / Besonderheiten':category.text=='Kerzenfarben'?'Traditionelle Anlässe / passende Themen':'Saison / Ernte- und Sammelzeit'),
+          field(partsUsed,category.text=='Steine, Kristalle & Mineralien'?'Zusammensetzung / Mineralbestandteile':category.text=='Kerzenfarben'?'Kerzenmaterial / Wachsart':category.text=='Gewürze & Samen'?'Verwendeter Pflanzenteil / Samen / Frucht / Rinde':'Verwendete Pflanzenteile / Bestandteile'),
+          field(properties,category.text=='Steine, Kristalle & Mineralien'?'Farbe, Härte, Struktur und überlieferte Zuordnungen':category.text=='Kerzenfarben'?'Symbolik, traditionelle Bedeutung und Zuordnungen':category.text=='Gewürze & Samen'?'Aroma, Geschmack, Eigenschaften und traditionelle Zuordnungen':'Eigenschaften / Merkmale / überlieferte Eigenschaften',lines:3),
+          field(season,category.text=='Steine, Kristalle & Mineralien'?'Fundbedingungen / Besonderheiten':category.text=='Kerzenfarben'?'Traditionelle Anlässe / passende Themen':(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Fundbedingungen / Besonderheiten':'Saison / Ernte- und Sammelzeit'),
         ],
       ]),
       if(kind=='Material')_photoSection(),
       section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
         field(body,'Beschreibung / Bedeutung / wofür es steht',lines:5),
-        field(materials,category.text=='Steine, Kristalle & Mineralien'?'Kombinationen / zugeordnete Elemente':category.text=='Kerzenfarben'?'Kombinationen mit anderen Farben / Materialien':'Zutaten / Bestandteile / Mengen',lines:4),
-        field(method,category.text=='Steine, Kristalle & Mineralien'?'Verwendung / Pflege / Reinigung':category.text=='Kerzenfarben'?'Einsatz / Verwendung / passende Rituale':'Verwendung / Zubereitung / Anwendung',lines:5),
+        field(materials,category.text=='Steine, Kristalle & Mineralien'?'Kombinationen / zugeordnete Elemente':category.text=='Kerzenfarben'?'Kombinationen mit anderen Farben / Materialien':(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Kombinationen / zugeordnete Elemente':'Zutaten / Bestandteile / Mengen',lines:4),
+        field(method,category.text=='Steine, Kristalle & Mineralien'?'Verwendung / Pflege / Reinigung':category.text=='Kerzenfarben'?'Einsatz / Verwendung / passende Rituale':(category.text.contains('Steine')||category.text.contains('Heilsteine'))?'Verwendung / Pflege / Reinigung':'Verwendung / Zubereitung / Anwendung',lines:5),
         field(tradition,'Herkunft / Tradition / historische Einordnung',lines:4),
         field(safety,'Hinweise zu Sicherheit / Pflege / verantwortungsvoller Verwendung',lines:3),
       ]),
