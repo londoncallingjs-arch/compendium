@@ -645,7 +645,7 @@ class KnowledgeMapPage extends StatefulWidget {
 class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
   late Future<List<Map<String,Object?>>> _entries=ArchiveDb.instance.all();
   late Future<List<Map<String,Object?>>> _links=ArchiveDb.instance.allLinks();
-  void _reload(){setState(()=>{_entries=ArchiveDb.instance.all(),_links=ArchiveDb.instance.allLinks()});}
+  void _reload(){setState((){_entries=ArchiveDb.instance.all();_links=ArchiveDb.instance.allLinks();});}
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Wissenslandkarte'),actions:[IconButton(onPressed:_reload,icon:const Icon(Icons.refresh))]),
     body:FutureBuilder<List<Map<String,Object?>>>(
@@ -661,7 +661,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
             final positions=<int,Offset>{};
             for(var i=0;i<entries.length;i++){
               final angle=(2*math.pi*i/entries.length)-math.pi/2;
-              final radius=entries.length==1?0.0:math.min(132.0,45.0+entries.length*5.0);
+              final radius=entries.length==1?0.0:math.min(132.0,45.0+entries.length*5.0).toDouble();
               positions[entries[i]['id'] as int]=Offset(math.cos(angle)*radius,math.sin(angle)*radius);
             }
             return LayoutBuilder(builder:(context,constraints){
@@ -673,8 +673,8 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                 for(final entry in entries)
                   Builder(builder:(context){
                     final pos=positions[entry['id'] as int]!;
-                    final x=(c.dx+pos.dx-53).clamp(0.0,size.width-106);
-                    final y=(c.dy+pos.dy-30).clamp(0.0,size.height-60);
+                    final x=(c.dx+pos.dx-53).clamp(0.0,math.max(0.0,size.width-106)).toDouble();
+                    final y=(c.dy+pos.dy-30).clamp(0.0,math.max(0.0,size.height-60)).toDouble();
                     return Positioned(left:x,top:y,width:106,height:60,
                       child:GestureDetector(
                         onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:entry))).then((_)=>_reload()),
@@ -747,6 +747,13 @@ class _EntryPageState extends State<EntryPage>{
   late String kind=widget.row?['kind'] as String? ?? widget.initialKind ?? 'Wissen';
   late bool favorite=(widget.row?['favorite'] as int? ?? 0)==1;
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
+  @override void initState(){super.initState();_loadLinkedEntries();}
+  Future<void> _loadLinkedEntries() async {
+    final id=widget.row?['id'] as int?;
+    if(id==null)return;
+    final rows=await ArchiveDb.instance.linksFor(id);
+    if(mounted)setState(()=>linkedIds=rows.map((e)=>e['id'] as int).toList());
+  }
   @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,book,page]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   Widget section(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
