@@ -751,9 +751,11 @@ class _HomePageState extends State<HomePage> {
           icon:const Icon(Icons.nature_people_outlined,size:17),label:const Text('Sammel- & Beobachtungstagebuch'))),
       ]),
       const SizedBox(height:10),
-      SizedBox(width:double.infinity,child:OutlinedButton.icon(
-        onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ReplenishmentPage())),
-        icon:const Icon(Icons.shopping_basket_outlined,size:17),label:const Text('Nachfüll- & Sammelliste'))),
+      Row(children:[
+        Expanded(child:OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const StockOverviewPage())),icon:const Icon(Icons.inventory_2_outlined,size:17),label:const Text('Vorratsübersicht'))),
+        const SizedBox(width:9),
+        Expanded(child:OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ReplenishmentPage())),icon:const Icon(Icons.shopping_basket_outlined,size:17),label:const Text('Nachfüllliste'))),
+      ]),
       const SizedBox(height:17),
       const OrnamentalDivider(),
       const SizedBox(height:15),
@@ -827,6 +829,86 @@ class _MaterialUsagePageState extends State<MaterialUsagePage> {
         })
       ])
     )
+  );
+}
+
+class StockOverviewPage extends StatefulWidget {
+  const StockOverviewPage({super.key});
+  @override State<StockOverviewPage> createState()=>_StockOverviewPageState();
+}
+class _StockOverviewPageState extends State<StockOverviewPage> {
+  late Future<List<Map<String,Object?>>> future;
+  @override void initState(){super.initState();future=_load();}
+  Future<List<Map<String,Object?>>> _load() async {
+    final rows=await ArchiveDb.instance.all(kind:'Material');
+    return rows;
+  }
+  Future<void> refresh()async{setState(()=>future=_load());}
+  Widget group(String title,String subtitle,IconData icon,List<Map<String,Object?>> rows) {
+    return Container(margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(13),
+      decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.35))),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),
+          Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
+        ])),Text('${rows.length}',style:TextStyle(color:C.gold,fontSize:20,fontWeight:FontWeight.w600))]),
+        if(rows.isEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text('Keine Einträge in diesem Bereich.',style:TextStyle(color:C.muted,fontSize:12)))
+        else ...[
+          const Divider(),
+          ...rows.map((row)=>ListTile(
+            contentPadding:EdgeInsets.zero,
+            title:Text(row['title'] as String? ?? 'Ohne Titel',style:TextStyle(color:C.cream)),
+            subtitle:Text([
+              if((row['category'] as String? ?? '').trim().isNotEmpty)row['category'] as String,
+              if((row['quantity'] as String? ?? '').trim().isNotEmpty)'Menge: ${row['quantity']}',
+              if((row['reorder_note'] as String? ?? '').trim().isNotEmpty)'Nachfüllen: ${row['reorder_note']}',
+            ].join(' · '),style:TextStyle(color:C.blue,fontSize:11)),
+            trailing:const Icon(Icons.chevron_right,color:C.muted),
+            onTap:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));if(mounted)await refresh();},
+          ))
+        ]
+      ])
+    );
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Vorratsübersicht'),actions:[IconButton(tooltip:'Aktualisieren',onPressed:refresh,icon:const Icon(Icons.refresh))]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
+        if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+        if(snapshot.hasError)return Center(child:Text('Vorrat konnte nicht geladen werden: ${snapshot.error}'));
+        final all=snapshot.data??[];
+        final depleted=all.where((e)=>e['inventory']=='Aufgebraucht').toList();
+        final low=all.where((e)=>e['inventory']=='Teilweise vorhanden').toList();
+        final refill=all.where((e)=>(e['reorder_needed'] as int? ?? 0)==1).toList();
+        final owned=all.where((e)=>e['inventory']=='Besitze ich').toList();
+        return ListView(padding:const EdgeInsets.all(14),children:[
+          Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.5))),
+            child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text('Dein Materialvorrat',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:24)),
+              const SizedBox(height:4),Text('${all.length} Materialien im Lexikon',style:TextStyle(color:C.blue,fontSize:12)),
+              const SizedBox(height:13),
+              Wrap(spacing:8,runSpacing:8,children:[
+                _stockCount('Aufgebraucht',depleted.length,Icons.remove_shopping_cart_outlined),
+                _stockCount('Teilweise',low.length,Icons.inventory_2_outlined),
+                _stockCount('Vorhanden',owned.length,Icons.check_circle_outline),
+                _stockCount('Nachfüllen',refill.length,Icons.shopping_basket_outlined),
+              ])
+            ])
+          ),
+          const SizedBox(height:14),
+          group('Aufgebraucht','Materialien, die aktuell nicht mehr vorhanden sind',Icons.remove_shopping_cart_outlined,depleted),
+          group('Knapp / teilweise vorhanden','Materialien, bei denen du den Bestand als teilweise vorhanden markiert hast',Icons.inventory_2_outlined,low),
+          group('Zum Nachfüllen oder Sammeln','Alle manuell markierten Positionen',Icons.shopping_basket_outlined,refill),
+          group('Vorhanden','Materialien, die du als vorhanden markiert hast',Icons.check_circle_outline,owned),
+          Padding(padding:const EdgeInsets.symmetric(vertical:6),child:Text('Hinweis: „Knapp“ wird über deinen Status „Teilweise vorhanden“ abgebildet. COMPENDIUM schätzt Mengen nicht automatisch, da die Vorratsangaben unterschiedliche Einheiten haben können.',textAlign:TextAlign.center,style:TextStyle(color:C.muted,fontSize:11))),
+        ]);
+      })
+    )
+  );
+  Widget _stockCount(String label,int count,IconData icon)=>Container(
+    padding:const EdgeInsets.symmetric(horizontal:10,vertical:8),
+    decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(12),border:Border.all(color:C.gold.withValues(alpha:.25))),
+    child:Row(mainAxisSize:MainAxisSize.min,children:[Icon(icon,color:C.paleGold,size:16),const SizedBox(width:6),Text('$count $label',style:TextStyle(color:C.cream,fontSize:11))])
   );
 }
 
