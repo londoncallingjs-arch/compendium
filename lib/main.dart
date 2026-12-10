@@ -133,9 +133,26 @@ class ArchiveDb {
   }
   Future<String> makeBackup() async {
     final rows=await db.query('entries',orderBy:'id ASC');
+    final observationsRows=await db.query('observations',orderBy:'id ASC');
+    final photoFiles=<String,String>{};
+    for(final row in [...rows,...observationsRows]){
+      final rawPhotos=row['photos'] as String?;
+      if(rawPhotos==null||rawPhotos.isEmpty)continue;
+      try{
+        final paths=(jsonDecode(rawPhotos) as List).whereType<String>();
+        for(final path in paths){
+          if(photoFiles.containsKey(path))continue;
+          final file=File(path);
+          if(await file.exists())photoFiles[path]=base64Encode(await file.readAsBytes());
+        }
+      }catch(_){}
+    }
     return const JsonEncoder.withIndent('  ').convert({
-      'format':'COMPENDIUM_BACKUP','version':1,
-      'created':DateTime.now().toIso8601String(),'entries':rows,'links':await db.query('entry_links'),'observations':await db.query('observations'),'recipes':await db.query('recipes')
+      'format':'COMPENDIUM_BACKUP','version':2,
+      'created':DateTime.now().toIso8601String(),
+      'entries':rows,'links':await db.query('entry_links'),
+      'observations':observationsRows,'recipes':await db.query('recipes'),
+      'photo_files':photoFiles
     });
   }
   Future<int> restoreBackup(String raw) async {
@@ -143,11 +160,46 @@ class ArchiveDb {
     if(decoded is! Map || decoded['format']!='COMPENDIUM_BACKUP' || decoded['entries'] is! List) {
       throw const FormatException('Das ist keine COMPENDIUM-Sicherungsdatei.');
     }
+    final photoFiles=decoded['photo_files'] is Map
+      ? Map<String,dynamic>.from(decoded['photo_files'] as Map) : <String,dynamic>{};
+    final restoredPaths=<String,String>{};
+    if(photoFiles.isNotEmpty){
+      final root=await getApplicationDocumentsDirectory();
+      final folder=Directory(p.join(root.path,'restored_photos'));
+      await folder.create(recursive:true);
+      for(final item in photoFiles.entries){
+        if(item.value is! String)continue;
+        try{
+          final oldName=p.basename(item.key);
+          final safeName=oldName.isEmpty?'photo.jpg':oldName;
+          final target=p.join(folder.path,'${DateTime.now().microsecondsSinceEpoch}_$safeName');
+          await File(target).writeAsBytes(base64Decode(item.value as String),flush:true);
+          restoredPaths[item.key]=target;
+        }catch(_){}
+      }
+    }
+    List<Map<String,Object?>> prepareRows(dynamic source){
+      if(source is! List)return <Map<String,Object?>>[];
+      return source.whereType<Map>().map((item){
+        final row=Map<String,Object?>.from(item);
+        final rawPhotos=row['photos'];
+        if(rawPhotos is String&&restoredPaths.isNotEmpty){
+          try{
+            final old=(jsonDecode(rawPhotos) as List).whereType<String>();
+            row['photos']=jsonEncode(old.map((path)=>restoredPaths[path]).whereType<String>().toList());
+          }catch(_){}
+        }else if(rawPhotos is String&&photoFiles.isNotEmpty){
+          row['photos']='[]';
+        }
+        return row;
+      }).toList();
+    }
+    final entryRows=prepareRows(decoded['entries']);
+    final observationRows=prepareRows(decoded['observations']);
     var count=0;
     await db.transaction((txn) async {
-      for(final item in decoded['entries']) {
-        if(item is! Map || item['title'] is! String || item['kind'] is! String) continue;
-        final row=Map<String,Object?>.from(item);
+      for(final row in entryRows) {
+        if(row['title'] is! String || row['kind'] is! String) continue;
         final id=row.remove('id');
         if(id is int) {
           await txn.insert('entries',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
@@ -156,16 +208,13 @@ class ArchiveDb {
         }
         count++;
       }
-      if(decoded['observations'] is List){
-        for(final item in decoded['observations']){
-          if(item is! Map || item['observed_at'] is! String)continue;
-          final row=Map<String,Object?>.from(item);
-          final id=row.remove('id');
-          if(id is int){
-            await txn.insert('observations',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
-          }else{
-            await txn.insert('observations',row,conflictAlgorithm:ConflictAlgorithm.replace);
-          }
+      for(final row in observationRows){
+        if(row['observed_at'] is! String)continue;
+        final id=row.remove('id');
+        if(id is int){
+          await txn.insert('observations',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
+        }else{
+          await txn.insert('observations',row,conflictAlgorithm:ConflictAlgorithm.replace);
         }
       }
       if(decoded['recipes'] is List){for(final item in decoded['recipes']){if(item is! Map || item['title'] is! String || item['recipe_type'] is! String)continue;final row=Map<String,Object?>.from(item);final id=row.remove('id');if(id is int){await txn.insert('recipes',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);}else{await txn.insert('recipes',row,conflictAlgorithm:ConflictAlgorithm.replace);}}}
