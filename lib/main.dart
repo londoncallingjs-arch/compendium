@@ -23,14 +23,14 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 5, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 6, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
         sources TEXT, favorite INTEGER DEFAULT 0, transferred INTEGER DEFAULT 0,
         book TEXT, page TEXT, intention TEXT, materials TEXT, method TEXT,
         tradition TEXT, safety TEXT, inventory TEXT DEFAULT 'Unbekannt',
-        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, related TEXT, created TEXT, updated TEXT)''');
+        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, related TEXT, botanical_name TEXT, habitat TEXT, parts_used TEXT, properties TEXT, season TEXT, created TEXT, updated TEXT)''');
       await db.execute('CREATE TABLE app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
       await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
@@ -54,6 +54,11 @@ class ArchiveDb {
       if (oldVersion < 5) {
         await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
       }
+      if (oldVersion < 6) {
+        for(final column in ['botanical_name TEXT','habitat TEXT','parts_used TEXT','properties TEXT','season TEXT']) {
+          await db.execute('ALTER TABLE entries ADD COLUMN $column');
+        }
+      }
     });
   }
   Database get db => _db!;
@@ -67,7 +72,7 @@ class ArchiveDb {
   Future<List<Map<String,Object?>>> all({String? kind, String query = ''}) async {
     final clauses=<String>[]; final args=<Object>[];
     if(kind!=null){clauses.add('kind=?');args.add(kind);}
-    if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR category LIKE ? OR body LIKE ? OR notes LIKE ? OR tags LIKE ? OR sources LIKE ? OR intention LIKE ? OR materials LIKE ? OR tradition LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(9,q));}
+    if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR category LIKE ? OR body LIKE ? OR notes LIKE ? OR tags LIKE ? OR sources LIKE ? OR intention LIKE ? OR materials LIKE ? OR tradition LIKE ? OR botanical_name LIKE ? OR habitat LIKE ? OR parts_used LIKE ? OR properties LIKE ? OR season LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(14,q));}
     return db.query('entries',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');
   }
   Future<void> save(Map<String,Object?> m,{int? id}) async {
@@ -533,7 +538,7 @@ class _HomePageState extends State<HomePage> {
           GrimoireTile(title:'Ritual-\nbibliothek',icon:Icons.auto_awesome,
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Ritual')))),
           GrimoireTile(title:'Material-\nlexikon',icon:Icons.eco,
-            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Material')))),
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const MaterialLexiconPage()))),
           GrimoireTile(title:'Rezepte &\nÖle',icon:Icons.water_drop,
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Öl / Flüssigkeit')))),
           GrimoireTile(title:'Werkstatt &\nDIY-Projekte',icon:Icons.handyman,
@@ -647,6 +652,81 @@ class _CollectionPageState extends State<CollectionPage>{
   Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));setState((){});}
 }
 
+class MaterialLexiconPage extends StatefulWidget {
+  const MaterialLexiconPage({super.key});
+  @override State<MaterialLexiconPage> createState()=>_MaterialLexiconPageState();
+}
+class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
+  final search=TextEditingController();
+  String? selectedGroup;
+  late Future<List<Map<String,Object?>>> future=ArchiveDb.instance.all(kind:'Material');
+  @override void dispose(){search.dispose();super.dispose();}
+  void reload()=>setState(()=>future=ArchiveDb.instance.all(kind:'Material',query:search.text));
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Pflanzen- & Materiallexikon'),actions:[
+      IconButton(tooltip:'Neuer Lexikon-Eintrag',onPressed:_create,icon:const Icon(Icons.add))
+    ]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(
+      begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:Column(children:[
+        Container(margin:const EdgeInsets.fromLTRB(14,14,14,10),padding:const EdgeInsets.all(15),
+          decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
+            borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.55))),
+          child:Row(children:[
+            Icon(Icons.local_florist,color:C.paleGold,size:30),const SizedBox(width:12),
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text('NATURA · MATERIA',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:22)),
+              Text('Kräuter, Pflanzen, Steine und natürliche Materialien',style:TextStyle(color:C.blue,fontSize:11))
+            ]))
+          ])),
+        Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
+          controller:search,onChanged:(_)=>reload(),
+          decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Lexikon durchsuchen ...'))),
+        SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
+          children:[_groupChip('Alle',null),...materialGroups.map((g)=>_groupChip(g,g))])),
+        Expanded(child:FutureBuilder<List<Map<String,Object?>>>(
+          future:future,builder:(context,snapshot){
+            if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
+            final rows=snapshot.data!.where((e)=>selectedGroup==null||e['category']==selectedGroup).toList();
+            if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),
+              child:Column(mainAxisSize:MainAxisSize.min,children:[
+                Icon(Icons.spa_outlined,color:C.gold,size:44),const SizedBox(height:12),
+                Text(search.text.isEmpty?'Dein Lexikon ist noch leer':'Keine passenden Einträge gefunden',
+                  textAlign:TextAlign.center,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),
+                const SizedBox(height:6),
+                Text('Lege Pflanzen, Kräuter, Steine oder andere Materialien an und sammle dein Wissen an einem Ort.',
+                  textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
+                const SizedBox(height:14),
+                FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:const Text('Ersten Eintrag anlegen'))
+              ])));
+            return ListView.builder(padding:const EdgeInsets.fromLTRB(14,4,14,20),itemCount:rows.length,
+              itemBuilder:(context,index){
+                final row=rows[index];
+                final subtitle=[row['category'],row['botanical_name'],row['habitat']].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · ');
+                return Container(margin:const EdgeInsets.only(bottom:9),
+                  decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
+                    borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),
+                  child:ListTile(
+                    leading:Icon(Icons.eco_outlined,color:C.paleGold,size:26),
+                    title:Text(row['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:18)),
+                    subtitle:Text(subtitle.isEmpty?'Noch keine Kurzdetails':subtitle,style:TextStyle(color:C.blue,fontSize:11),maxLines:2,overflow:TextOverflow.ellipsis),
+                    trailing:Icon(Icons.chevron_right,color:C.gold),
+                    onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row))).then((_)=>reload()),
+                  ));
+              });
+          })),
+      ])),
+    floatingActionButton:FloatingActionButton.extended(onPressed:_create,backgroundColor:C.gold,foregroundColor:C.black,
+      icon:const Icon(Icons.add),label:const Text('Eintrag')),
+  );
+  Widget _groupChip(String label,String? value)=>Padding(padding:const EdgeInsets.only(right:6),
+    child:ChoiceChip(label:Text(label),selected:selectedGroup==value,onSelected:(_)=>setState(()=>selectedGroup=value)));
+  Future<void> _create()async{
+    await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage(initialKind:'Material')));
+    reload();
+  }
+}
+
 class KnowledgeMapPage extends StatefulWidget {
   const KnowledgeMapPage({super.key});
   @override State<KnowledgeMapPage> createState()=>_KnowledgeMapPageState();
@@ -747,6 +827,11 @@ class _EntryPageState extends State<EntryPage>{
   late final quantity=TextEditingController(text:widget.row?['quantity'] as String? ?? '');
   late final storageLocation=TextEditingController(text:widget.row?['storage_location'] as String? ?? '');
   late final related=TextEditingController(text:widget.row?['related'] as String? ?? '');
+  late final botanicalName=TextEditingController(text:widget.row?['botanical_name'] as String? ?? '');
+  late final habitat=TextEditingController(text:widget.row?['habitat'] as String? ?? '');
+  late final partsUsed=TextEditingController(text:widget.row?['parts_used'] as String? ?? '');
+  late final properties=TextEditingController(text:widget.row?['properties'] as String? ?? '');
+  late final season=TextEditingController(text:widget.row?['season'] as String? ?? '');
   List<int> linkedIds=[];
   bool linksLoaded=false;
   late String inventory=widget.row?['inventory'] as String? ?? 'Unbekannt';
@@ -763,7 +848,7 @@ class _EntryPageState extends State<EntryPage>{
     final rows=await ArchiveDb.instance.linksFor(id);
     if(mounted)setState(()=>linkedIds=rows.map((e)=>e['id'] as int).toList());
   }
-  @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,book,page]){c.dispose();}super.dispose();}
+  @override void dispose(){for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,botanicalName,habitat,partsUsed,properties,season,book,page]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   Widget section(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
     margin:EdgeInsets.only(bottom:14),
@@ -814,6 +899,13 @@ class _EntryPageState extends State<EntryPage>{
           field(category,'Eigene Kategorie / genauer Typ'),
         ] else field(category,'Kategorie / Unterkategorie'),
         field(intention,'Absicht / Thema'),
+        if(kind=='Material') ...[
+          field(botanicalName,'Botanischer / wissenschaftlicher Name'),
+          field(habitat,'Vorkommen / Lebensraum'),
+          field(partsUsed,'Verwendete Teile / Bestandteile'),
+          field(properties,'Eigenschaften / Merkmale',lines:3),
+          field(season,'Saison / Sammelzeit'),
+        ],
       ]),
       section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
         field(body,'Bedeutung / Beschreibung / Überlieferung',lines:5),
@@ -890,7 +982,7 @@ class _EntryPageState extends State<EntryPage>{
     ]));
   Future<void> _save()async{
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
-    await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
+    await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
     final savedId=widget.row?['id'] as int? ?? (await ArchiveDb.instance.all(query:title.text.trim())).firstWhere((e)=>e['title']==title.text.trim())['id'] as int;
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
     if(mounted)Navigator.pop(context);
