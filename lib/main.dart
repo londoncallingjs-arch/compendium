@@ -733,6 +733,10 @@ class _HomePageState extends State<HomePage> {
           onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ObservationDiaryPage())),
           icon:const Icon(Icons.nature_people_outlined,size:17),label:const Text('Sammel- & Beobachtungstagebuch'))),
       ]),
+      const SizedBox(height:10),
+      SizedBox(width:double.infinity,child:OutlinedButton.icon(
+        onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ReplenishmentPage())),
+        icon:const Icon(Icons.shopping_basket_outlined,size:17),label:const Text('Nachfüll- & Sammelliste'))),
       const SizedBox(height:17),
       const OrnamentalDivider(),
       const SizedBox(height:15),
@@ -749,6 +753,69 @@ class _HomePageState extends State<HomePage> {
       Center(child:Text('✦  Bewahre Wissen. Entdecke Zusammenhänge.  ✦',
         textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
     ],
+  );
+}
+
+class ReplenishmentPage extends StatefulWidget {
+  const ReplenishmentPage({super.key});
+  @override State<ReplenishmentPage> createState()=>_ReplenishmentPageState();
+}
+class _ReplenishmentPageState extends State<ReplenishmentPage> {
+  late Future<List<Map<String,Object?>>> future;
+  @override void initState(){super.initState();future=_load();}
+  Future<List<Map<String,Object?>>> _load() async {
+    final rows=await ArchiveDb.instance.all();
+    return rows.where((row)=>(row['reorder_needed'] as int? ?? 0)==1).toList();
+  }
+  Future<void> _refresh() async {setState(()=>future=_load());}
+  Future<void> _markDone(Map<String,Object?> row) async {
+    await ArchiveDb.instance.save({'reorder_needed':0},id:row['id'] as int);
+    await _refresh();
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Nachfüll- & Sammelliste'),actions:[
+      IconButton(tooltip:'Aktualisieren',onPressed:_refresh,icon:const Icon(Icons.refresh))
+    ]),
+    body:Container(
+      decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
+        if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+        if(snapshot.hasError)return Center(child:Text('Die Liste konnte nicht geladen werden: ${snapshot.error}'));
+        final rows=snapshot.data??[];
+        if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
+          Icon(Icons.inventory_2_outlined,color:C.gold,size:48),
+          const SizedBox(height:12),
+          Text('Alles auf Vorrat?',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
+          const SizedBox(height:6),
+          Text('Hier erscheinen Materialien, die du im Eintrag auf deine Nachfüll- oder Sammelliste gesetzt hast.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:13)),
+        ])));
+        return ListView(padding:const EdgeInsets.all(14),children:[
+          Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.5))),child:Row(children:[
+            Icon(Icons.shopping_basket_outlined,color:C.paleGold,size:28),const SizedBox(width:12),
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text('${rows.length} offene ${rows.length==1?'Position':'Positionen'}',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
+              Text('Materialien zum Nachfüllen oder Sammeln',style:TextStyle(color:C.blue,fontSize:11)),
+            ]))
+          ])),
+          const SizedBox(height:12),
+          ...rows.map((row)=>Card(child:ListTile(
+            contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:5),
+            leading:Checkbox(value:false,onChanged:(_)=>_markDone(row),activeColor:C.gold),
+            title:Text(row['title'] as String? ?? 'Ohne Titel',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
+            subtitle:Text([
+              if((row['category'] as String? ?? '').trim().isNotEmpty)row['category'] as String,
+              if((row['quantity'] as String? ?? '').trim().isNotEmpty)'Vorrat: ${row['quantity']}',
+              if((row['reorder_note'] as String? ?? '').trim().isNotEmpty)'Nachfüllen: ${row['reorder_note']}',
+              if((row['storage_location'] as String? ?? '').trim().isNotEmpty)'Ort: ${row['storage_location']}',
+            ].join(' · '),style:TextStyle(color:C.blue,fontSize:12)),
+            trailing:Icon(Icons.edit_outlined,color:C.muted),
+            onTap:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));if(mounted)await _refresh();},
+          ))),
+          const SizedBox(height:8),
+          Text('Zum Erledigen das Kästchen antippen. Der Eintrag bleibt im Lexikon erhalten.',textAlign:TextAlign.center,style:TextStyle(color:C.muted,fontSize:11)),
+        ]);
+      }),
+    ),
   );
 }
 
