@@ -24,7 +24,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 12, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 13, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
@@ -38,6 +38,7 @@ class ArchiveDb {
       await db.execute('''CREATE TABLE recipes(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,recipe_type TEXT NOT NULL,purpose TEXT,ingredients TEXT,method TEXT,preparation_time TEXT,steeping_time TEXT,shelf_life TEXT,storage TEXT,notes TEXT,sources TEXT,ingredient_entry_ids TEXT,created TEXT,updated TEXT)''');
       await db.execute('''CREATE TABLE sources(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,source_type TEXT,author TEXT,year TEXT,url TEXT,tradition TEXT,locator TEXT,notes TEXT,original_text TEXT,created TEXT,updated TEXT)''');
       await db.execute('''CREATE TABLE source_links(id INTEGER PRIMARY KEY AUTOINCREMENT,source_id INTEGER NOT NULL,target_type TEXT NOT NULL,target_id INTEGER NOT NULL,UNIQUE(source_id,target_type,target_id),FOREIGN KEY(source_id) REFERENCES sources(id) ON DELETE CASCADE)''');
+      await db.execute('''CREATE TABLE material_usage(id INTEGER PRIMARY KEY AUTOINCREMENT,entry_id INTEGER NOT NULL,used_at TEXT NOT NULL,amount TEXT,note TEXT,created TEXT)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
     }, onUpgrade: (db, oldVersion, newVersion) async {
       if (oldVersion < 2) {
@@ -83,6 +84,9 @@ class ArchiveDb {
       if (oldVersion < 12) {
         await db.execute('ALTER TABLE entries ADD COLUMN reorder_needed INTEGER DEFAULT 0');
         await db.execute('ALTER TABLE entries ADD COLUMN reorder_note TEXT');
+      }
+      if (oldVersion < 13) {
+        await db.execute('''CREATE TABLE material_usage(id INTEGER PRIMARY KEY AUTOINCREMENT,entry_id INTEGER NOT NULL,used_at TEXT NOT NULL,amount TEXT,note TEXT,created TEXT)''');
       }
     });
   }
@@ -179,6 +183,9 @@ class ArchiveDb {
     return id;
   }
   Future<void> delete(int id)=>db.delete('entries',where:'id=?',whereArgs:[id]);
+  Future<List<Map<String,Object?>>> usageForEntry(int entryId)=>db.query('material_usage',where:'entry_id=?',whereArgs:[entryId],orderBy:'used_at DESC,id DESC');
+  Future<int> addUsage(int entryId,{required String amount,required String note,required String usedAt})=>db.insert('material_usage',{'entry_id':entryId,'amount':amount,'note':note,'used_at':usedAt,'created':DateTime.now().toIso8601String()});
+  Future<void> deleteUsage(int id)=>db.delete('material_usage',where:'id=?',whereArgs:[id]);
   Future<List<Map<String,Object?>>> linksFor(int id) async {
     return db.rawQuery('''SELECT e.* FROM entries e INNER JOIN entry_links l ON
       (l.source_id=? AND l.target_id=e.id) OR (l.target_id=? AND l.source_id=e.id)
@@ -221,7 +228,7 @@ class ArchiveDb {
       'created':DateTime.now().toIso8601String(),
       'entries':rows,'links':await db.query('entry_links'),
       'observations':observationsRows,'recipes':await db.query('recipes'),
-      'sources':await db.query('sources'),'source_links':await db.query('source_links'),
+      'sources':await db.query('sources'),'source_links':await db.query('source_links'),'material_usage':await db.query('material_usage'),
       'photo_files':photoFiles
     });
   }
@@ -294,6 +301,16 @@ class ArchiveDb {
           final row=Map<String,Object?>.from(item);final id=row.remove('id');
           if(id is int)await txn.insert('sources',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
           else await txn.insert('sources',row,conflictAlgorithm:ConflictAlgorithm.replace);
+        }
+      }
+      if(decoded['material_usage'] is List){
+        for(final item in decoded['material_usage']){
+          if(item is! Map)continue;
+          final row=Map<String,Object?>.from(item);final id=row.remove('id');
+          if(row['entry_id'] is int&&row['used_at'] is String){
+            if(id is int)await txn.insert('material_usage',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
+            else await txn.insert('material_usage',row,conflictAlgorithm:ConflictAlgorithm.replace);
+          }
         }
       }
       if(decoded['source_links'] is List){
@@ -753,6 +770,63 @@ class _HomePageState extends State<HomePage> {
       Center(child:Text('✦  Bewahre Wissen. Entdecke Zusammenhänge.  ✦',
         textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
     ],
+  );
+}
+
+class MaterialUsagePage extends StatefulWidget {
+  final int entryId; final String title;
+  const MaterialUsagePage({super.key,required this.entryId,required this.title});
+  @override State<MaterialUsagePage> createState()=>_MaterialUsagePageState();
+}
+class _MaterialUsagePageState extends State<MaterialUsagePage> {
+  final amount=TextEditingController(),note=TextEditingController();
+  DateTime usedAt=DateTime.now();
+  late Future<List<Map<String,Object?>>> future;
+  @override void initState(){super.initState();future=ArchiveDb.instance.usageForEntry(widget.entryId);}
+  @override void dispose(){amount.dispose();note.dispose();super.dispose();}
+  Future<void> refresh()async{setState(()=>future=ArchiveDb.instance.usageForEntry(widget.entryId));}
+  Future<void> add()async{
+    if(amount.text.trim().isEmpty&&note.text.trim().isEmpty){
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte Menge oder Notiz eintragen.')));return;
+    }
+    await ArchiveDb.instance.addUsage(widget.entryId,amount:amount.text.trim(),note:note.text.trim(),usedAt:usedAt.toIso8601String());
+    amount.clear();note.clear();await refresh();
+  }
+  String dateLabel(String raw){final d=DateTime.tryParse(raw)?.toLocal();if(d==null)return raw;return '${d.day.toString().padLeft(2,'0')}.${d.month.toString().padLeft(2,'0')}.${d.year}';}
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Verbrauchshistorie')),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:ListView(padding:const EdgeInsets.all(15),children:[
+        Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.5))),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(widget.title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
+            const SizedBox(height:5),Text('Halte fest, wann und wie viel du verbrauchst.',style:TextStyle(color:C.blue,fontSize:12)),
+          ])),
+        const SizedBox(height:14),
+        Text('Verbrauch eintragen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),
+        TextField(controller:amount,decoration:const InputDecoration(labelText:'Verbrauchte Menge (z. B. 10 g, 2 Stück, ein Glas)')),
+        const SizedBox(height:9),
+        OutlinedButton.icon(onPressed:()async{final picked=await showDatePicker(context:context,initialDate:usedAt,firstDate:DateTime(2000),lastDate:DateTime.now().add(const Duration(days:365)));if(picked!=null&&mounted)setState(()=>usedAt=picked);},icon:const Icon(Icons.calendar_today),label:Text('Datum: ${dateLabel(usedAt.toIso8601String())}')),
+        const SizedBox(height:9),
+        TextField(controller:note,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Notiz (optional)',hintText:'Wofür verwendet? Besonderheiten?')),
+        const SizedBox(height:10),
+        FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:const Text('Verbrauch speichern')),
+        const SizedBox(height:20),const OrnamentalDivider(),const SizedBox(height:12),
+        Text('Bisheriger Verbrauch',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),
+        FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
+          if(snapshot.connectionState==ConnectionState.waiting)return const Padding(padding:EdgeInsets.all(16),child:Center(child:CircularProgressIndicator()));
+          if(snapshot.hasError)return Text('Verlauf konnte nicht geladen werden: ${snapshot.error}');
+          final rows=snapshot.data??[];
+          if(rows.isEmpty)return Padding(padding:const EdgeInsets.symmetric(vertical:18),child:Text('Noch kein Verbrauch dokumentiert.',style:TextStyle(color:C.blue)));
+          return Column(children:rows.map((row)=>Card(child:ListTile(
+            leading:Icon(Icons.remove_circle_outline,color:C.paleGold),
+            title:Text((row['amount'] as String? ?? '').trim().isEmpty?'Verbrauch':row['amount'] as String,style:TextStyle(color:C.paleGold)),
+            subtitle:Text('${dateLabel(row['used_at'] as String)}${(row['note'] as String? ?? '').trim().isEmpty?'':' · ${row['note']}'}',style:TextStyle(color:C.blue,fontSize:12)),
+            trailing:IconButton(tooltip:'Eintrag löschen',icon:const Icon(Icons.delete_outline),onPressed:()async{await ArchiveDb.instance.deleteUsage(row['id'] as int);await refresh();}),
+          ))).toList());
+        })
+      ])
+    )
   );
 }
 
@@ -1532,6 +1606,10 @@ class _EntryPageState extends State<EntryPage>{
         field(tradition,'Überlieferungen / Brauchtum / Traditionen / Herkunft',lines:4),
         field(safety,'Umgang / Hygiene / Aufbewahrung / Haltbarkeit / rechtliche Hinweise (falls relevant)',lines:3),
       ]),
+      if(kind=='Material'&&widget.row!=null)
+        section('Verbrauchshistorie','Dokumentiere, wann und wie viel du verwendest',Icons.history,[
+          OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>MaterialUsagePage(entryId:widget.row!['id'] as int,title:title.text))),icon:const Icon(Icons.history),label:const Text('Verbrauch anzeigen und eintragen')),
+        ]),
       section('Mein Bestand','Was ist vorhanden und wo liegt es?',Icons.inventory_2_outlined,[
         field(quantity,'Vorhandene Menge (z. B. 2 Gläser, ca. 50 g, 3 Stück)'),
         field(storageLocation,'Aufbewahrungsort'),
