@@ -21,6 +21,7 @@ Private, local-first Flutter app for collecting rituals, materials, folklore, re
 - Recipe records with links to material-lexicon entries
 - Inventory quantity, storage-location and replenishment tracking
 - Observation diary with date, location, weather, notes and linked material entries
+- Online search via DuckDuckGo, an integrated web reader and manual source capture
 
 ## Not implemented yet
 - Custom user-defined categories and advanced category management
