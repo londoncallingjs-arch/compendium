@@ -36,18 +36,12 @@ void main() {
     });
   });
 
-  testWidgets('main app opens and shows its identity and navigation', (tester) async {
-    await tester.pumpWidget(const CompendiumApp());
-    await tester.pump();
+  testWidgets('moon phase card shows phase and illumination', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: MoonPhaseCard()),
+    ));
 
-    expect(find.text('Mein Grimoire'), findsOneWidget);
-    expect(find.text('ARCANA · NATURA · FOLKLORE'), findsOneWidget);
-    expect(find.text('DEIN PERSÖNLICHES ARCHIV'), findsOneWidget);
-    expect(find.text('Suche in deinem Grimoire ...'), findsOneWidget);
-    expect(find.text('Start'), findsOneWidget);
-    expect(find.text('Sammlung'), findsOneWidget);
-    expect(find.text('Import'), findsOneWidget);
-    expect(find.text('Journal'), findsOneWidget);
-    expect(find.text('Mehr'), findsOneWidget);
+    expect(find.text('DER MOND HEUTE'), findsOneWidget);
+    expect(find.textContaining('% beleuchtet'), findsOneWidget);
   });
 }
