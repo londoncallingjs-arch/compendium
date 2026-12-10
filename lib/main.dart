@@ -1841,7 +1841,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
       for(final anchor in document.querySelectorAll('a.result__a')){
         final title=anchor.text.trim();
         final href=_resultUrl(anchor.attributes['href']??'');
-        final container=anchor.closest('.result');
+        final container=anchor.parent?.parent;
         final snippet=(container?.querySelector('.result__snippet')?.text??'').trim();
         if(title.isNotEmpty&&href.isNotEmpty&&!found.any((e)=>e['url']==href)){
           found.add({'title':title,'url':href,'snippet':snippet});
