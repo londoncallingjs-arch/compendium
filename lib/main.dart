@@ -24,14 +24,14 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 11, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 12, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
         sources TEXT, favorite INTEGER DEFAULT 0, transferred INTEGER DEFAULT 0,
         book TEXT, page TEXT, intention TEXT, materials TEXT, method TEXT,
         tradition TEXT, safety TEXT, inventory TEXT DEFAULT 'Unbekannt',
-        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, related TEXT, botanical_name TEXT, habitat TEXT, parts_used TEXT, properties TEXT, season TEXT, photos TEXT, created TEXT, updated TEXT)''');
+        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, reorder_needed INTEGER DEFAULT 0, reorder_note TEXT, related TEXT, botanical_name TEXT, habitat TEXT, parts_used TEXT, properties TEXT, season TEXT, photos TEXT, created TEXT, updated TEXT)''');
       await db.execute('CREATE TABLE app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
       await db.execute('''CREATE TABLE observations(id INTEGER PRIMARY KEY AUTOINCREMENT, observed_at TEXT NOT NULL, place TEXT, weather TEXT, condition TEXT, notes TEXT, plant_entry_id INTEGER, photos TEXT)''');
       await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
@@ -79,6 +79,10 @@ class ArchiveDb {
       if (oldVersion < 11) {
       await db.execute('''CREATE TABLE sources(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,source_type TEXT,author TEXT,year TEXT,url TEXT,tradition TEXT,locator TEXT,notes TEXT,original_text TEXT,created TEXT,updated TEXT)''');
       await db.execute('''CREATE TABLE source_links(id INTEGER PRIMARY KEY AUTOINCREMENT,source_id INTEGER NOT NULL,target_type TEXT NOT NULL,target_id INTEGER NOT NULL,UNIQUE(source_id,target_type,target_id),FOREIGN KEY(source_id) REFERENCES sources(id) ON DELETE CASCADE)''');
+      }
+      if (oldVersion < 12) {
+        await db.execute('ALTER TABLE entries ADD COLUMN reorder_needed INTEGER DEFAULT 0');
+        await db.execute('ALTER TABLE entries ADD COLUMN reorder_note TEXT');
       }
     });
   }
@@ -345,7 +349,7 @@ class C {
   static List<Shadow> get headingGlow => [Shadow(color:gold.withValues(alpha:.62),blurRadius:7,offset:Offset.zero)];
 }
 const kinds=['Ritual','Material','Öl / Flüssigkeit','DIY / Projekt','Wissen','Import','Journal'];
-const inventoryStates=['Unbekannt','Besitze ich','Möchte ich haben'];
+const inventoryStates=['Unbekannt','Besitze ich','Teilweise vorhanden','Aufgebraucht','Möchte ich haben'];
 const entryStatuses=['Gesammelt','Zu prüfen','Ausgearbeitet','Ins Grimoire übertragen','Durchgeführt','Geplant','In Arbeit','Abgeschlossen'];
 const materialGroups=['Pflanzen & Kräuter','Gewürze & Samen','Blüten, Wurzeln & Rinden','Harze, Moose & Pilze','Bäume, Hölzer & Rinden','Kerzen, Wachs & Dochte','Kerzenfarben','Steine & Mineralien','Heilsteine & Kristalle','Metalle & Fundstücke','Erde, Sand & Ton','Friedhofserde & besondere Erden','Wasserarten & Ritualwasser','Asche, Kohle & Rauch','Öle & Ölmischungen','Salze & Salzmischungen','Räucherwerk & Räuchermischungen','Spelljars & Zaubergläser','Spinnen & Spinnennetze','Spinnweben & Spinnennetze','Insekten & Häutungen','Tote Insekten & Spinnen','Federn, Eier & Nester','Knochen, Zähne & Geweih','Fell, Haare & Häute','Krallen, Schuppen & Panzer','Körperflüssigkeiten','Blut & Menstruationsblut','Speichel, Tränen & Schweiß','Urin & weitere Ausscheidungen','Haare, Nägel & persönliche Rückstände','Stoffe, Fäden & Papier','Persönliche Gegenstände','Wetter & Naturphänomene','Sonstiges'];
 
@@ -1206,6 +1210,8 @@ class _EntryPageState extends State<EntryPage>{
   late final safety=TextEditingController(text:widget.row?['safety'] as String? ?? '');
   late final quantity=TextEditingController(text:widget.row?['quantity'] as String? ?? '');
   late final storageLocation=TextEditingController(text:widget.row?['storage_location'] as String? ?? '');
+  late final reorderNote=TextEditingController(text:widget.row?['reorder_note'] as String? ?? '');
+  late bool reorderNeeded=(widget.row?['reorder_needed'] as int? ?? 0)==1;
   late final related=TextEditingController(text:widget.row?['related'] as String? ?? '');
   late final botanicalName=TextEditingController(text:widget.row?['botanical_name'] as String? ?? '');
   late final habitat=TextEditingController(text:widget.row?['habitat'] as String? ?? '');
@@ -1460,8 +1466,10 @@ class _EntryPageState extends State<EntryPage>{
         field(safety,'Umgang / Hygiene / Aufbewahrung / Haltbarkeit / rechtliche Hinweise (falls relevant)',lines:3),
       ]),
       section('Mein Bestand','Was ist vorhanden und wo liegt es?',Icons.inventory_2_outlined,[
-        field(quantity,'Menge / Vorrat'),
+        field(quantity,'Vorhandene Menge (z. B. 2 Gläser, ca. 50 g, 3 Stück)'),
         field(storageLocation,'Aufbewahrungsort'),
+        SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Auf die Nachfüll- / Sammelliste setzen'),subtitle:const Text('Markieren, wenn du es wieder besorgen oder sammeln möchtest.'),value:reorderNeeded,onChanged:(v)=>setState(()=>reorderNeeded=v)),
+        if(reorderNeeded)field(reorderNote,'Was und wie viel soll nachgefüllt werden?'),
         DropdownButtonFormField<String>(initialValue:inventory,decoration:const InputDecoration(labelText:'Materialbestand'),
           items:inventoryStates.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
           onChanged:(v)=>setState(()=>inventory=v??inventory)),
@@ -1544,7 +1552,7 @@ class _EntryPageState extends State<EntryPage>{
   Future<void> _save()async{
     if(widget.row!=null&&!linksLoaded)await _loadLinkedEntries();
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
-    final savedId=await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
+    final savedId=await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'reorder_needed':reorderNeeded?1:0,'reorder_note':reorderNote.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
     if(!sourcesLoaded)await _loadLinkedSources();
     await ArchiveDb.instance.setSourcesForTarget('entry',savedId,selectedSourceIds);
