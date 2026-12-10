@@ -24,7 +24,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 9, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 10, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
@@ -35,7 +35,7 @@ class ArchiveDb {
       await db.execute('CREATE TABLE app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
       await db.execute('''CREATE TABLE observations(id INTEGER PRIMARY KEY AUTOINCREMENT, observed_at TEXT NOT NULL, place TEXT, weather TEXT, condition TEXT, notes TEXT, plant_entry_id INTEGER, photos TEXT)''');
       await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
-      await db.execute('''CREATE TABLE recipes(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,recipe_type TEXT NOT NULL,purpose TEXT,ingredients TEXT,method TEXT,preparation_time TEXT,steeping_time TEXT,shelf_life TEXT,storage TEXT,notes TEXT,sources TEXT,created TEXT,updated TEXT)''');
+      await db.execute('''CREATE TABLE recipes(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,recipe_type TEXT NOT NULL,purpose TEXT,ingredients TEXT,method TEXT,preparation_time TEXT,steeping_time TEXT,shelf_life TEXT,storage TEXT,notes TEXT,sources TEXT,ingredient_entry_ids TEXT,created TEXT,updated TEXT)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
     }, onUpgrade: (db, oldVersion, newVersion) async {
       if (oldVersion < 2) {
@@ -70,6 +70,9 @@ class ArchiveDb {
       }
       if (oldVersion < 9) {
         await db.execute('''CREATE TABLE recipes(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,recipe_type TEXT NOT NULL,purpose TEXT,ingredients TEXT,method TEXT,preparation_time TEXT,steeping_time TEXT,shelf_life TEXT,storage TEXT,notes TEXT,sources TEXT,created TEXT,updated TEXT)''');
+      }
+      if (oldVersion < 10) {
+        await db.execute('ALTER TABLE recipes ADD COLUMN ingredient_entry_ids TEXT');
       }
     });
   }
@@ -1484,18 +1487,53 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   late final notes=TextEditingController(text:widget.row?['notes'] as String? ?? '');
   late final sources=TextEditingController(text:widget.row?['sources'] as String? ?? '');
   late String type=widget.row?['recipe_type'] as String? ?? recipeTypes.first;
+  List<int> selectedEntryIds=[];
+  late Future<List<Map<String,Object?>>> materialEntries=ArchiveDb.instance.all(kind:'Material');
+  @override void initState(){super.initState();try{selectedEntryIds=(jsonDecode(widget.row?['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().toList();}catch(_){selectedEntryIds=[];}}
+  Future<void> chooseMaterials()async{
+    final entries=await materialEntries;
+    if(!mounted)return;
+    final selected=Set<int>.from(selectedEntryIds);
+    final result=await showDialog<List<int>>(context:context,builder:(dialogContext){
+      var query='';
+      return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(
+        title:const Text('Zutaten aus dem Lexikon auswählen'),
+        content:SizedBox(width:420,height:460,child:Column(children:[
+          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Materialien suchen ...'),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+          const SizedBox(height:8),
+          Expanded(child:ListView(children:entries.where((e)=>query.isEmpty||['title','category','botanical_name'].any((k)=>((e[k] as String?)??'').toLowerCase().contains(query))).map((entry){
+            final id=entry['id'] as int;
+            return CheckboxListTile(value:selected.contains(id),title:Text(entry['title'] as String),subtitle:Text((entry['category'] as String?)??'Material'),onChanged:(checked)=>setDialogState(()=>checked==true?selected.add(id):selected.remove(id)));
+          }).toList()))
+        ])),
+        actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]
+      ));
+    });
+    if(result!=null&&mounted)setState(()=>selectedEntryIds=result);
+  }
   @override void dispose(){for(final c in [title,purpose,ingredients,method,preparation,steeping,shelfLife,storage,notes,sources]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:11),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   Widget panel(String heading,String subtitle,IconData icon,List<Widget> children)=>Container(margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(heading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))]))]),const Divider(),...children]));
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neues Rezept':'Rezept bearbeiten'),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Rezept löschen?'),content:const Text('Dieser Eintrag wird dauerhaft gelöscht.'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Löschen'))]));if(ok==true){await ArchiveDb.instance.deleteRecipe(widget.row!['id'] as int);if(mounted)Navigator.pop(context);}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
     panel('Grunddaten','Art und Zweck deiner Mischung',Icons.auto_awesome,[DropdownButtonFormField<String>(initialValue:type,decoration:const InputDecoration(labelText:'Rezeptbereich'),items:recipeTypes.map((t)=>DropdownMenuItem(value:t,child:Text(t))).toList(),onChanged:(v)=>setState(()=>type=v??type)),field(title,'Rezeptname *'),field(purpose,'Wofür ist das Rezept gedacht? / Bedeutung und Zuordnung',lines:3)]),
-    panel('Zutaten','Mengen, Einheiten und Bestandteile',Icons.spa_outlined,[field(ingredients,'Zutat – Menge – Einheit – Bedeutung (jeweils eine Zeile)',lines:8)]),
+    panel('Zutaten','Mengen, Einheiten und Bestandteile',Icons.spa_outlined,[
+      Text('Lexikon-Zutaten',style:TextStyle(color:C.paleGold,fontSize:14)),
+      Text('Wähle vorhandene Pflanzen, Gewürze, Öle, Salze, Steine oder andere Materialien aus deinem Archiv.',style:TextStyle(color:C.blue,fontSize:11)),
+      const SizedBox(height:8),
+      if(selectedEntryIds.isNotEmpty)FutureBuilder<List<Map<String,Object?>>>(future:materialEntries,builder:(context,snapshot){
+        final rows=snapshot.data??[];
+        final selectedRows=rows.where((e)=>selectedEntryIds.contains(e['id'])).toList();
+        return Wrap(spacing:6,runSpacing:5,children:selectedRows.map((e)=>InputChip(label:Text(e['title'] as String),onDeleted:()=>setState(()=>selectedEntryIds.remove(e['id'] as int)))).toList());
+      }),
+      OutlinedButton.icon(onPressed:chooseMaterials,icon:const Icon(Icons.library_add),label:const Text('Aus Materiallexikon auswählen')),
+      field(ingredients,'Menge, Einheit und besondere Hinweise (z. B. 2 TL, getrocknet)',lines:5)
+    ]),
     panel('Herstellung','Schritt für Schritt dokumentieren',Icons.auto_awesome_motion,[field(method,type=='Spelljars'?'Herstellung / Befüllen / Verschließen / Aktivierung (Schichtaufbau optional)':'Herstellungsschritte / Reihenfolge / Hinweise',lines:8),field(preparation,'Vorbereitungs- oder Herstellungszeit'),field(steeping,type=='Öle'?'Ansatz- / Ziehzeit':'Trocken-, Reife- oder Ruhezeit')]),
     panel('Aufbewahrung','Haltbarkeit und Lagerung festhalten',Icons.inventory_2_outlined,[field(shelfLife,'Haltbarkeit / empfohlenes Verbrauchsdatum'),field(storage,'Aufbewahrung / Behälter / Lagerbedingungen',lines:3)]),
     panel('Überlieferung & Notizen','Eigene Bedeutungen und Quellen',Icons.auto_stories,[field(notes,'Persönliche Notizen / Traditionen / Symbolik',lines:5),field(sources,'Quellen / Links',lines:3)]),
     FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Rezept speichern'))
   ])));
-  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text},id:widget.row?['id'] as int?);if(mounted)Navigator.pop(context);}
+  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?);if(mounted)Navigator.pop(context);}
 }
 
 class JournalPage extends StatefulWidget {
