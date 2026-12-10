@@ -222,8 +222,15 @@ class ArchiveDb {
   Future<void> _deletePhotoFiles(String? raw) async {
     if(raw==null||raw.isEmpty)return;
     try{
-      final paths=(jsonDecode(raw) as List).whereType<String>();
-      for(final path in paths){
+      final candidates=(jsonDecode(raw) as List).whereType<String>().toSet();
+      final referenced=<String>{};
+      for(final table in ['entries','observations']){
+        final rows=await db.query(table,columns:['photos']);
+        for(final row in rows){
+          try{referenced.addAll((jsonDecode(row['photos'] as String? ?? '[]') as List).whereType<String>());}catch(_){}
+        }
+      }
+      for(final path in candidates.difference(referenced)){
         try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}
       }
     }catch(_){}
@@ -279,7 +286,7 @@ class ArchiveDb {
   }
   Future<int> restoreBackup(String raw) async {
     final decoded=jsonDecode(raw);
-    if(decoded is! Map || decoded['format']!='COMPENDIUM_BACKUP' || decoded['entries'] is! List) {
+    if(!isValidCompendiumBackup(decoded)) {
       throw const FormatException('Das ist keine COMPENDIUM-Sicherungsdatei.');
     }
     final photoFiles=decoded['photo_files'] is Map
@@ -294,7 +301,7 @@ class ArchiveDb {
         final bytes=base64Decode(item.value as String);
         final oldName=p.basename(item.key);
         final safeName=oldName.isEmpty?'photo.jpg':oldName;
-        final target=p.join(folder.path,'\${DateTime.now().microsecondsSinceEpoch}_\${restoredPaths.length}_$safeName');
+        final target=p.join(folder.path,DateTime.now().microsecondsSinceEpoch.toString()+'_'+restoredPaths.length.toString()+'_'+safeName);
         await File(target).writeAsBytes(bytes,flush:true);
         restoredPaths[item.key]=target;
       }
@@ -364,14 +371,13 @@ class ArchiveDb {
         if(existing.isEmpty){await txn.insert('observations',copy);}
         else{await txn.update('observations',copy,where:'id=?',whereArgs:[existing.first['id']]);}
       }
-      final recipes=await txn.query('recipes',columns:['id','ingredient_entry_ids']);
-      for(final recipe in recipes){
+      for(final recipeId in recipeIds.values.toSet()){
+        final rows=await txn.query('recipes',columns:['id','ingredient_entry_ids'],where:'id=?',whereArgs:[recipeId],limit:1);
+        if(rows.isEmpty)continue;
         try{
-          final old=(jsonDecode(recipe['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>();
+          final old=(jsonDecode(rows.first['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>();
           final mapped=old.map((id)=>entryIds[id]).whereType<int>().toSet().toList();
-          if(mapped.isNotEmpty||old.isEmpty){
-            await txn.update('recipes',{'ingredient_entry_ids':jsonEncode(mapped)},where:'id=?',whereArgs:[recipe['id']]);
-          }
+          await txn.update('recipes',{'ingredient_entry_ids':jsonEncode(mapped)},where:'id=?',whereArgs:[recipeId]);
         }catch(_){}
       }
       if(decoded['material_usage'] is List){
@@ -407,6 +413,12 @@ class ArchiveDb {
     return count;
   }
 }
+
+bool isValidCompendiumBackup(dynamic decoded) =>
+    decoded is Map && decoded['format']=='COMPENDIUM_BACKUP' && decoded['entries'] is List;
+
+List<String> removedPhotoPaths(Iterable<String> before,Iterable<String> after) =>
+    before.toSet().difference(after.toSet()).toList();
 
 final ValueNotifier<bool> compendiumDarkMode = ValueNotifier<bool>(true);
 
@@ -1289,7 +1301,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   Future<void> save()async{
     await ArchiveDb.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
     saved=true;
-    for(final path in originalPhotos.difference(photos.toSet())){try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}}
+    await ArchiveDb.instance._deletePhotoFiles(jsonEncode(removedPhotoPaths({...originalPhotos,...newlyCreatedPhotos},photos)));
     if(mounted)Navigator.pop(context);
   }
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
@@ -1875,7 +1887,7 @@ class _EntryPageState extends State<EntryPage>{
     await sourcesLoadFuture;
     await ArchiveDb.instance.setSourcesForTarget('entry',savedId,selectedSourceIds);
     saved=true;
-    for(final path in originalPhotoPaths.difference(photoPaths.toSet())){try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}}
+    await ArchiveDb.instance._deletePhotoFiles(jsonEncode(removedPhotoPaths({...originalPhotoPaths,...newlyCreatedPhotoPaths},photoPaths)));
     if(mounted)Navigator.pop(context);
   }
 }

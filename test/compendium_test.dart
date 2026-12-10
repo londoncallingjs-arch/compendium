@@ -26,6 +26,20 @@ void main() {
     });
   });
 
+  group('backup and photo safety helpers', () {
+    test('accepts only COMPENDIUM backup documents with an entries list', () {
+      expect(isValidCompendiumBackup({'format':'COMPENDIUM_BACKUP','entries':[]}), isTrue);
+      expect(isValidCompendiumBackup({'format':'OTHER','entries':[]}), isFalse);
+      expect(isValidCompendiumBackup({'format':'COMPENDIUM_BACKUP','entries':{}}), isFalse);
+      expect(isValidCompendiumBackup(null), isFalse);
+    });
+
+    test('photo removal is staged and keeps paths still selected', () {
+      expect(removedPhotoPaths(['old-a.jpg','old-b.jpg'], ['old-b.jpg','new-c.jpg']), ['old-a.jpg']);
+      expect(removedPhotoPaths(['same.jpg'], ['same.jpg']), isEmpty);
+    });
+  });
+
   group('lunar phase calculation', () {
     test('returns normalized values for a known date', () {
       final phase = LunarPhaseData.calculate(DateTime.utc(2026, 12, 11));
