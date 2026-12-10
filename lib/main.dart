@@ -24,7 +24,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 10, onCreate: (db, v) async {
+    _db = await openDatabase(path, version: 11, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE entries(
         id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
         kind TEXT NOT NULL, category TEXT, body TEXT, notes TEXT, tags TEXT,
@@ -36,6 +36,8 @@ class ArchiveDb {
       await db.execute('''CREATE TABLE observations(id INTEGER PRIMARY KEY AUTOINCREMENT, observed_at TEXT NOT NULL, place TEXT, weather TEXT, condition TEXT, notes TEXT, plant_entry_id INTEGER, photos TEXT)''');
       await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
       await db.execute('''CREATE TABLE recipes(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,recipe_type TEXT NOT NULL,purpose TEXT,ingredients TEXT,method TEXT,preparation_time TEXT,steeping_time TEXT,shelf_life TEXT,storage TEXT,notes TEXT,sources TEXT,ingredient_entry_ids TEXT,created TEXT,updated TEXT)''');
+      await db.execute('''CREATE TABLE sources(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,source_type TEXT,author TEXT,year TEXT,url TEXT,tradition TEXT,locator TEXT,notes TEXT,original_text TEXT,created TEXT,updated TEXT)''');
+      await db.execute('''CREATE TABLE source_links(id INTEGER PRIMARY KEY AUTOINCREMENT,source_id INTEGER NOT NULL,target_type TEXT NOT NULL,target_id INTEGER NOT NULL,UNIQUE(source_id,target_type,target_id),FOREIGN KEY(source_id) REFERENCES sources(id) ON DELETE CASCADE)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
     }, onUpgrade: (db, oldVersion, newVersion) async {
       if (oldVersion < 2) {
@@ -74,6 +76,10 @@ class ArchiveDb {
       if (oldVersion < 10) {
         await db.execute('ALTER TABLE recipes ADD COLUMN ingredient_entry_ids TEXT');
       }
+      if (oldVersion < 11) {
+      await db.execute('''CREATE TABLE sources(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,source_type TEXT,author TEXT,year TEXT,url TEXT,tradition TEXT,locator TEXT,notes TEXT,original_text TEXT,created TEXT,updated TEXT)''');
+      await db.execute('''CREATE TABLE source_links(id INTEGER PRIMARY KEY AUTOINCREMENT,source_id INTEGER NOT NULL,target_type TEXT NOT NULL,target_id INTEGER NOT NULL,UNIQUE(source_id,target_type,target_id),FOREIGN KEY(source_id) REFERENCES sources(id) ON DELETE CASCADE)''');
+      }
     });
   }
   Database get db => _db!;
@@ -94,6 +100,35 @@ class ArchiveDb {
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {final clauses=<String>[];final args=<Object>[];if(type!=null){clauses.add('recipe_type=?');args.add(type);}if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR purpose LIKE ? OR ingredients LIKE ? OR notes LIKE ? OR sources LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(5,q));}return db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');}
   Future<int> saveRecipe(Map<String,Object?> values,{int? id}) async {values['updated']=DateTime.now().toIso8601String();if(id==null){values['created']=values['updated'];return db.insert('recipes',values);}await db.update('recipes',values,where:'id=?',whereArgs:[id]);return id;}
   Future<void> deleteRecipe(int id)=>db.delete('recipes',where:'id=?',whereArgs:[id]);
+  Future<List<Map<String,Object?>>> sources({String query=''}) async {
+    final q=query.trim();
+    return db.query('sources',where:q.isEmpty?null:'(title LIKE ? OR author LIKE ? OR tradition LIKE ? OR notes LIKE ? OR original_text LIKE ? OR url LIKE ?)',whereArgs:q.isEmpty?null:List.filled(6,'%$q%'),orderBy:'updated DESC');
+  }
+  Future<int> saveSource(Map<String,Object?> values,{int? id}) async {
+    values['updated']=DateTime.now().toIso8601String();
+    if(id==null){values['created']=values['updated'];return db.insert('sources',values);}
+    await db.update('sources',values,where:'id=?',whereArgs:[id]);return id;
+  }
+  Future<void> deleteSource(int id)=>db.delete('sources',where:'id=?',whereArgs:[id]);
+  Future<List<Map<String,Object?>>> sourceLinks(int id)=>db.query('source_links',where:'source_id=?',whereArgs:[id]);
+  Future<void> setSourceLinks(int id,List<Map<String,Object?>> targets) async {
+    await db.transaction((txn)async{
+      await txn.delete('source_links',where:'source_id=?',whereArgs:[id]);
+      for(final target in targets){
+        final type=target['target_type'],targetId=target['target_id'];
+        if((type=='entry'||type=='recipe')&&targetId is int)await txn.insert('source_links',{'source_id':id,'target_type':type,'target_id':targetId},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    });
+  }
+  Future<List<Map<String,Object?>>> linkedItemsForSource(int id) async {
+    final links=await sourceLinks(id);final result=<Map<String,Object?>>[];
+    for(final link in links){
+      final type=link['target_type'] as String,targetId=link['target_id'] as int;
+      final rows=await db.query(type=='entry'?'entries':'recipes',where:'id=?',whereArgs:[targetId],limit:1);
+      if(rows.isNotEmpty)result.add({'target_type':type,'target_id':targetId,'title':rows.first['title']??'','subtitle':type=='entry'?'Eintrag · ${rows.first['kind']??''}':'Rezept · ${rows.first['recipe_type']??''}'});
+    }
+    return result;
+  }
   Future<List<Map<String,Object?>>> recipesUsingEntry(int entryId) async {
     final rows=await db.query('recipes',orderBy:'updated DESC');
     return rows.where((row){
@@ -164,6 +199,7 @@ class ArchiveDb {
       'created':DateTime.now().toIso8601String(),
       'entries':rows,'links':await db.query('entry_links'),
       'observations':observationsRows,'recipes':await db.query('recipes'),
+      'sources':await db.query('sources'),'source_links':await db.query('source_links'),
       'photo_files':photoFiles
     });
   }
@@ -230,6 +266,21 @@ class ArchiveDb {
         }
       }
       if(decoded['recipes'] is List){for(final item in decoded['recipes']){if(item is! Map || item['title'] is! String || item['recipe_type'] is! String)continue;final row=Map<String,Object?>.from(item);final id=row.remove('id');if(id is int){await txn.insert('recipes',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);}else{await txn.insert('recipes',row,conflictAlgorithm:ConflictAlgorithm.replace);}}}
+      if(decoded['sources'] is List){
+        for(final item in decoded['sources']){
+          if(item is! Map || item['title'] is! String)continue;
+          final row=Map<String,Object?>.from(item);final id=row.remove('id');
+          if(id is int)await txn.insert('sources',{'id':id,...row},conflictAlgorithm:ConflictAlgorithm.replace);
+          else await txn.insert('sources',row,conflictAlgorithm:ConflictAlgorithm.replace);
+        }
+      }
+      if(decoded['source_links'] is List){
+        for(final item in decoded['source_links']){
+          if(item is! Map)continue;
+          final sid=item['source_id'],tid=item['target_id'],type=item['target_type'];
+          if(sid is int&&tid is int&&(type=='entry'||type=='recipe'))await txn.insert('source_links',{'source_id':sid,'target_type':type,'target_id':tid},conflictAlgorithm:ConflictAlgorithm.ignore);
+        }
+      }
       if(decoded['links'] is List){
         for(final link in decoded['links']){
           if(link is! Map)continue;
@@ -650,6 +701,8 @@ class _HomePageState extends State<HomePage> {
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Wissen')))),
           GrimoireTile(title:'Magisches\nJournal',icon:Icons.edit_note,
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JournalPage()))),
+          GrimoireTile(title:'Quellen- &\nÜberlieferungsarchiv',icon:Icons.library_books,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SourceArchivePage()))),
         ],
       ),
       const SizedBox(height:14),
@@ -1559,6 +1612,80 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Rezept speichern'))
   ])));
   Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?);if(mounted)Navigator.pop(context);}
+}
+
+class SourceArchivePage extends StatefulWidget {
+  const SourceArchivePage({super.key});
+  @override State<SourceArchivePage> createState()=>_SourceArchivePageState();
+}
+class _SourceArchivePageState extends State<SourceArchivePage>{
+  final search=TextEditingController();
+  late Future<List<Map<String,Object?>>> future=ArchiveDb.instance.sources();
+  @override void dispose(){search.dispose();super.dispose();}
+  void reload()=>setState(()=>future=ArchiveDb.instance.sources(query:search.text));
+  Future<void> openEditor([Map<String,Object?>? row])async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>SourceEditorPage(row:row)));reload();}
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Quellen & Überlieferungen'),actions:[IconButton(onPressed:()=>openEditor(),icon:const Icon(Icons.add))]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
+      Container(margin:const EdgeInsets.fromLTRB(14,14,14,10),padding:const EdgeInsets.all(15),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.55))),child:Row(children:[Icon(Icons.library_books,color:C.paleGold,size:30),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('QUELLEN · TRADITIONEN',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),Text('Bücher, Webseiten, Videos und überlieferte Fundstücke bewahren.',style:TextStyle(color:C.blue,fontSize:11))]))])),
+      Padding(padding:const EdgeInsets.fromLTRB(14,0,14,10),child:TextField(controller:search,onChanged:(_)=>reload(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Quellen durchsuchen ...'))),
+      Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
+        if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
+        final rows=snapshot.data!;
+        if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.auto_stories,color:C.gold,size:44),const SizedBox(height:12),Text(search.text.isEmpty?'Dein Quellenarchiv ist noch leer':'Keine Quellen gefunden',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),const SizedBox(height:7),Text('Lege Bücher, Webseiten, Videos, Transkripte oder mündliche Überlieferungen an.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),const SizedBox(height:14),FilledButton.icon(onPressed:()=>openEditor(),icon:const Icon(Icons.add),label:const Text('Erste Quelle anlegen'))])));
+        return ListView.builder(padding:const EdgeInsets.fromLTRB(14,3,14,20),itemCount:rows.length,itemBuilder:(context,index){final row=rows[index];final meta=[row['source_type'],row['author'],row['year'],row['tradition']].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · ');return Container(margin:const EdgeInsets.only(bottom:9),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),child:ListTile(leading:Icon(Icons.menu_book,color:C.paleGold),title:Text(row['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:17)),subtitle:Text(meta.isEmpty?'Quelle ohne weitere Angaben':meta,style:TextStyle(color:C.blue,fontSize:11)),onTap:()=>openEditor(row),trailing:Icon(Icons.edit_outlined,color:C.muted)));});
+      }))
+    ]))),
+    floatingActionButton:FloatingActionButton(onPressed:()=>openEditor(),backgroundColor:C.gold,foregroundColor:C.black,child:const Icon(Icons.add)));
+}
+class SourceEditorPage extends StatefulWidget{
+  final Map<String,Object?>? row;const SourceEditorPage({super.key,this.row});
+  @override State<SourceEditorPage> createState()=>_SourceEditorPageState();
+}
+class _SourceEditorPageState extends State<SourceEditorPage>{
+  late final title=TextEditingController(text:widget.row?['title'] as String? ?? '');
+  late final author=TextEditingController(text:widget.row?['author'] as String? ?? '');
+  late final year=TextEditingController(text:widget.row?['year'] as String? ?? '');
+  late final url=TextEditingController(text:widget.row?['url'] as String? ?? '');
+  late final tradition=TextEditingController(text:widget.row?['tradition'] as String? ?? '');
+  late final locator=TextEditingController(text:widget.row?['locator'] as String? ?? '');
+  late final notes=TextEditingController(text:widget.row?['notes'] as String? ?? '');
+  late final original=TextEditingController(text:widget.row?['original_text'] as String? ?? '');
+  late String sourceType=widget.row?['source_type'] as String? ?? 'Buch';
+  List<Map<String,Object?>> selectedTargets=[];
+  bool targetsLoaded=false;
+  final sourceTypes=['Buch','Webseite','Video','TikTok / Social Media','Transkript','Mündliche Überlieferung','Zeitschrift / Artikel','Sonstiges'];
+  @override void initState(){super.initState();_loadTargets();}
+  Future<void> _loadTargets()async{
+    final id=widget.row?['id'] as int?;if(id==null){targetsLoaded=true;return;}
+    final rows=await ArchiveDb.instance.linkedItemsForSource(id);
+    if(mounted)setState(()=>selectedTargets=rows.map((r)=>{'target_type':r['target_type'],'target_id':r['target_id'],'title':r['title'],'subtitle':r['subtitle']}).toList());targetsLoaded=true;
+  }
+  @override void dispose(){for(final c in [title,author,year,url,tradition,locator,notes,original]){c.dispose();}super.dispose();}
+  Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
+  Widget panel(String heading,String subtitle,IconData icon,List<Widget> children)=>Container(margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(heading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))]))]),const Divider(),...children]));
+  Future<void> chooseTargets()async{
+    final entries=await ArchiveDb.instance.all();final recipes=await ArchiveDb.instance.recipes();if(!mounted)return;
+    final selected=Set<String>.from(selectedTargets.map((v)=>'${v['target_type']}:${v['target_id']}'));
+    final result=await showDialog<List<String>>(context:context,builder:(dialogContext){var query='';return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(title:const Text('Einträge und Rezepte verknüpfen'),content:SizedBox(width:430,height:480,child:Column(children:[
+      TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Archiv durchsuchen ...'),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+      Expanded(child:ListView(children:[
+        Text('ARCHIVEINTRÄGE',style:TextStyle(color:C.gold,fontSize:11)),
+        ...entries.where((e)=>query.isEmpty||['title','category','kind'].any((k)=>((e[k] as String?)??'').toLowerCase().contains(query))).map((e){final id=e['id'] as int,key='entry:$id';return CheckboxListTile(value:selected.contains(key),title:Text(e['title'] as String),subtitle:Text('Eintrag · ${e['kind']}'),onChanged:(v)=>setDialogState(()=>v==true?selected.add(key):selected.remove(key)));}),
+        const Divider(),Text('REZEPTE',style:TextStyle(color:C.gold,fontSize:11)),
+        ...recipes.where((e)=>query.isEmpty||['title','recipe_type'].any((k)=>((e[k] as String?)??'').toLowerCase().contains(query))).map((e){final id=e['id'] as int,key='recipe:$id';return CheckboxListTile(value:selected.contains(key),title:Text(e['title'] as String),subtitle:Text('Rezept · ${e['recipe_type']}'),onChanged:(v)=>setDialogState(()=>v==true?selected.add(key):selected.remove(key)));})
+      ]))
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]));});
+    if(result!=null&&mounted){final all=[...entries.map((e)=>{'target_type':'entry','target_id':e['id'],'title':e['title'],'subtitle':'Eintrag · ${e['kind']}'}),...recipes.map((e)=>{'target_type':'recipe','target_id':e['id'],'title':e['title'],'subtitle':'Rezept · ${e['recipe_type']}'})];setState(()=>selectedTargets=all.where((v)=>result.contains('${v['target_type']}:${v['target_id']}')).toList());}
+  }
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neue Quelle':'Quelle bearbeiten'),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Quelle löschen?'),content:const Text('Die Quelle und ihre Verknüpfungen werden gelöscht.'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Löschen'))]));if(ok==true){await ArchiveDb.instance.deleteSource(widget.row!['id'] as int);if(mounted)Navigator.pop(context);}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
+    panel('Fundstelle','Was ist deine Quelle?',Icons.library_books,[field(title,'Titel / Bezeichnung *'),DropdownButtonFormField<String>(initialValue:sourceType,decoration:const InputDecoration(labelText:'Quellenart'),items:sourceTypes.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>sourceType=v??sourceType)),field(author,'Autor / Urheber / Kanal'),field(year,'Erscheinungsjahr / Datum'),field(url,'URL / Link'),field(locator,'Fundstelle: Seite, Kapitel, Abschnitt oder Zeitstempel'),field(tradition,'Tradition / Herkunft / kultureller Zusammenhang')]),
+    panel('Inhalt & eigene Einordnung','Was möchtest du daraus bewahren?',Icons.auto_stories,[field(notes,'Zusammenfassung / eigene Notizen / interessante Bedeutungen',lines:5),field(original,'Originaltext / Transkript / Zitat-Auszug',lines:8)]),
+    panel('Verknüpfungen','Eine Quelle kann mehreren Einträgen und Rezepten zugeordnet werden.',Icons.hub,[if(selectedTargets.isNotEmpty)Wrap(spacing:6,runSpacing:5,children:selectedTargets.map((v)=>InputChip(label:Text(v['title'] as String),onDeleted:()=>setState(()=>selectedTargets.removeWhere((x)=>x['target_type']==v['target_type']&&x['target_id']==v['target_id'])))).toList()),if(selectedTargets.isEmpty)Text('Noch keine Verknüpfungen ausgewählt.',style:TextStyle(color:C.blue,fontSize:12)),OutlinedButton.icon(onPressed:chooseTargets,icon:const Icon(Icons.add_link),label:Text('Einträge & Rezepte auswählen (${selectedTargets.length})'))]),
+    FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Quelle speichern'))
+  ]))),
+  );
+  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}final id=await ArchiveDb.instance.saveSource({'title':title.text.trim(),'source_type':sourceType,'author':author.text.trim(),'year':year.text.trim(),'url':url.text.trim(),'tradition':tradition.text.trim(),'locator':locator.text.trim(),'notes':notes.text,'original_text':original.text},id:widget.row?['id'] as int?);if(widget.row!=null&&!targetsLoaded)await _loadTargets();await ArchiveDb.instance.setSourceLinks(id,selectedTargets);if(mounted)Navigator.pop(context);}
 }
 
 class JournalPage extends StatefulWidget {
