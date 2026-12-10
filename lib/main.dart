@@ -1869,6 +1869,22 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   List<int> selectedEntryIds=[];
   late Future<List<Map<String,Object?>>> materialEntries=ArchiveDb.instance.all(kind:'Material');
   @override void initState(){super.initState();try{selectedEntryIds=(jsonDecode(widget.row?['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().toList();}catch(_){selectedEntryIds=[];}}
+  Future<void> addMissingToReplenishment(List<Map<String,Object?>> missing)async{
+    var added=0;
+    var alreadyListed=0;
+    for(final entry in missing){
+      final id=entry['id'] as int;
+      if((entry['reorder_needed'] as int? ?? 0)==1){alreadyListed++;continue;}
+      await ArchiveDb.instance.save({'reorder_needed':1},id:id);
+      added++;
+    }
+    if(!mounted)return;
+    setState(()=>materialEntries=ArchiveDb.instance.all(kind:'Material'));
+    final message=added==0
+      ? 'Alle fehlenden Zutaten stehen bereits auf deiner Nachfüllliste.'
+      : '$added ${added==1?'Zutat wurde':'Zutaten wurden'} zur Nachfüllliste hinzugefügt${alreadyListed>0?' · $alreadyListed bereits enthalten':''}.';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));
+  }
   Future<void> chooseMaterials()async{
     final entries=await materialEntries;
     if(!mounted)return;
@@ -1919,6 +1935,12 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
               if(missing.isNotEmpty)...[
                 Text('Fehlende Zutaten',style:TextStyle(color:C.paleGold,fontSize:12,fontWeight:FontWeight.w600)),
                 ...missing.map((e)=>Text('• ${e['title']} · ${e['inventory']}',style:TextStyle(color:const Color(0xFFE59A91),fontSize:11))),
+                const SizedBox(height:9),
+                SizedBox(width:double.infinity,child:OutlinedButton.icon(
+                  onPressed:()=>addMissingToReplenishment(missing),
+                  icon:const Icon(Icons.playlist_add),
+                  label:const Text('Fehlende Zutaten zur Nachfüllliste hinzufügen'),
+                )),
               ],
               if(unknown.isNotEmpty)...[
                 const SizedBox(height:5),Text('Noch prüfen',style:TextStyle(color:C.blue,fontSize:11,fontWeight:FontWeight.w600)),
