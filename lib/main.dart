@@ -2490,7 +2490,26 @@ class _SettingsPageState extends State<SettingsPage> {
   }
   Future<void> restore() async {
     final result=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['json']);
-    if(result==null || result.files.single.path==null)return;
+    if(result==null || result.files.single.path==null || !mounted)return;
+    final fileName=result.files.single.name;
+    final confirmed=await showDialog<bool>(
+      context:context,
+      builder:(dialogContext)=>AlertDialog(
+        backgroundColor:C.cardDeep,
+        title:Text('Backup wiederherstellen?',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont)),
+        content:Text(
+          'Die Sicherung „$fileName“ wird mit deinem aktuellen Archiv zusammengeführt. '
+          'Passende vorhandene Einträge, Rezepte und Quellen können dabei durch die Sicherungsdaten aktualisiert werden. '
+          'Nicht passende Inhalte bleiben erhalten. Möchtest du fortfahren?',
+          style:TextStyle(color:C.cream,height:1.45),
+        ),
+        actions:[
+          TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:Text('Abbrechen')),
+          FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:Text('Wiederherstellen')),
+        ],
+      ),
+    );
+    if(confirmed!=true || !mounted)return;
     setState(()=>busy=true);
     try {
       final raw=await File(result.files.single.path!).readAsString();
