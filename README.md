@@ -20,6 +20,9 @@ A private, local-first Flutter app for collecting and connecting knowledge about
 - Observation diary with dates, locations and photo attachments
 - Material usage history and replenishment list
 - JSON backup and restore, including supported photo attachments
+- Backup restore merges records by stable content identity and remaps local IDs before restoring links
+- Photo edits are staged until save; canceled edits preserve original files and discard newly copied files
+- Deleting archive records cleans up dependent usage, recipe/source links and unreferenced photos
 
 ## Data and privacy
 
@@ -43,4 +46,4 @@ These commands do not build an APK. APK creation is a separate, manual step and 
 flutter build apk --debug
 ```
 
-The repository's GitHub Actions workflows are manual-dispatch only. The Codemagic YAML defines a build workflow; account-level Codemagic trigger settings must be checked separately in Codemagic.
+The repository's GitHub Actions workflows are manual-dispatch only and run checks without building an APK. The Codemagic YAML defines a build workflow; account-level Codemagic trigger settings must be checked separately in Codemagic.

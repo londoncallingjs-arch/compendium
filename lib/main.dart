@@ -316,7 +316,7 @@ class ArchiveDb {
             final old=(jsonDecode(rawPhotos) as List).whereType<String>();
             row['photos']=jsonEncode(old.map((path)=>restoredPaths[path]).whereType<String>().toList());
           }catch(_){row['photos']='[]';}
-        }else if(rawPhotos is String&&photoFiles.isNotEmpty){row['photos']='[]';}
+        }else if(rawPhotos is String){row['photos']='[]';}
         return row;
       }).toList();
     }
@@ -347,19 +347,19 @@ class ArchiveDb {
       }
       for(final row in entryRows){
         if(row['title'] is! String||row['kind'] is! String)continue;
-        await merge('entries',row,['title','kind','category']);
+        await merge('entries',row,['title','kind','category','created']);
         count++;
       }
       if(decoded['recipes'] is List){
         for(final item in decoded['recipes']){
           if(item is! Map||item['title'] is! String||item['recipe_type'] is! String)continue;
-          await merge('recipes',Map<String,Object?>.from(item),['title','recipe_type']);
+          await merge('recipes',Map<String,Object?>.from(item),['title','recipe_type','created']);
         }
       }
       if(decoded['sources'] is List){
         for(final item in decoded['sources']){
           if(item is! Map||item['title'] is! String)continue;
-          await merge('sources',Map<String,Object?>.from(item),['title','url','author']);
+          await merge('sources',Map<String,Object?>.from(item),['title','url','author','created']);
         }
       }
       for(final row in observationRows){
