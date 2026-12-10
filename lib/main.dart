@@ -822,6 +822,10 @@ class _PlantIdentificationPageState extends State<PlantIdentificationPage> {
     final file=await picker.pickImage(source:ImageSource.gallery,imageQuality:90,maxWidth:2200);
     if(file!=null)setState((){selectedImage=file;savedPath=null;results=[];message='';});
   }
+  Future<void> _capture() async {
+    final file=await picker.pickImage(source:ImageSource.camera,imageQuality:90,maxWidth:2200);
+    if(file!=null)setState((){selectedImage=file;results=[];message='';});
+  }
   Future<void> _identify() async {
     if(selectedImage==null)return;
     final key=await ArchiveDb.instance.getSetting('plantnet_api_key');
@@ -866,7 +870,7 @@ class _PlantIdentificationPageState extends State<PlantIdentificationPage> {
       child:ListView(padding:const EdgeInsets.all(15),children:[
         archivePanel('Eine Pflanze erkennen','Wähle ein scharfes Foto der Pflanze aus',Icons.center_focus_strong,[
           if(selectedImage!=null)ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.file(File(selectedImage!.path),height:230,fit:BoxFit.contain)),
-          OutlinedButton.icon(onPressed:_choose,icon:const Icon(Icons.photo_library_outlined),label:Text(selectedImage==null?'Pflanzenfoto auswählen':'Anderes Foto auswählen')),
+          Row(children:[Expanded(child:OutlinedButton.icon(onPressed:_choose,icon:const Icon(Icons.photo_library_outlined),label:const Text('Galerie'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:_capture,icon:const Icon(Icons.camera_alt_outlined),label:const Text('Kamera')))]),
           FilledButton.icon(onPressed:selectedImage==null||loading?null:_identify,icon:const Icon(Icons.search),label:Text(loading?'Bestimme …':'Pflanze bestimmen')),
           if(loading)const LinearProgressIndicator(),
           if(message.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(message,style:TextStyle(color:C.blue,fontSize:12))),
