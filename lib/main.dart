@@ -1902,7 +1902,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
       if(selectedEntryIds.isNotEmpty)FutureBuilder<List<Map<String,Object?>>>(future:materialEntries,builder:(context,snapshot){
         final rows=snapshot.data??[];
         final selectedRows=rows.where((e)=>selectedEntryIds.contains(e['id'])).toList();
-        return Wrap(spacing:6,runSpacing:5,children:selectedRows.map((e)=>InputChip(label:Text(e['title'] as String),onDeleted:()=>setState(()=>selectedEntryIds.remove(e['id'] as int)))).toList());
+        return Wrap(spacing:6,runSpacing:5,children:selectedRows.map((e)=>InputChip(label:Text(e['title'] as String),onPressed:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:e)));if(mounted)setState((){});},onDeleted:()=>setState(()=>selectedEntryIds.remove(e['id'] as int)))).toList());
       }),
       OutlinedButton.icon(onPressed:chooseMaterials,icon:const Icon(Icons.library_add),label:const Text('Aus Materiallexikon auswählen')),
       field(ingredients,'Menge, Einheit und besondere Hinweise (z. B. 2 TL, getrocknet)',lines:5)
