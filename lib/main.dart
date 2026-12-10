@@ -120,6 +120,16 @@ class ArchiveDb {
       }
     });
   }
+  Future<List<Map<String,Object?>>> sourcesForTarget(String targetType,int targetId) async {
+    final links=await db.query('source_links',where:'target_type=? AND target_id=?',whereArgs:[targetType,targetId]);
+    final result=<Map<String,Object?>>[];
+    for(final link in links){
+      final rows=await db.query('sources',where:'id=?',whereArgs:[link['source_id']],limit:1);
+      if(rows.isNotEmpty)result.add(rows.first);
+    }
+    result.sort((a,b)=>((b['updated'] as String?)??'').compareTo((a['updated'] as String?)??''));
+    return result;
+  }
   Future<List<Map<String,Object?>>> linkedItemsForSource(int id) async {
     final links=await sourceLinks(id);final result=<Map<String,Object?>>[];
     for(final link in links){
@@ -1198,6 +1208,8 @@ class _EntryPageState extends State<EntryPage>{
   List<String> photoPaths=[];
   List<int> linkedIds=[];
   bool linksLoaded=false;
+  List<int> selectedSourceIds=[];
+  bool sourcesLoaded=false;
   late String inventory=widget.row?['inventory'] as String? ?? 'Unbekannt';
   late String status=widget.row?['status'] as String? ?? 'Gesammelt';
   late final book=TextEditingController(text:widget.row?['book'] as String? ?? '');
@@ -1205,7 +1217,35 @@ class _EntryPageState extends State<EntryPage>{
   late String kind=widget.row?['kind'] as String? ?? widget.initialKind ?? 'Wissen';
   late bool favorite=(widget.row?['favorite'] as int? ?? 0)==1;
   late bool transferred=(widget.row?['transferred'] as int? ??0)==1;
-  @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();}
+  @override void initState(){super.initState();_loadLinkedEntries();_loadPhotos();_loadLinkedSources();}
+  Future<void> _loadLinkedSources()async{
+    final id=widget.row?['id'] as int?;
+    if(id==null){sourcesLoaded=true;return;}
+    final rows=await ArchiveDb.instance.sourcesForTarget('entry',id);
+    if(mounted)setState(()=>selectedSourceIds=rows.map((r)=>r['id'] as int).toList());
+    sourcesLoaded=true;
+  }
+  Future<void> _chooseSources()async{
+    final rows=await ArchiveDb.instance.sources();
+    if(!mounted)return;
+    final selected=Set<int>.from(selectedSourceIds);
+    final result=await showDialog<List<int>>(context:context,builder:(dialogContext){
+      var query='';
+      return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(
+        title:const Text('Quellen zuordnen'),
+        content:SizedBox(width:420,height:460,child:Column(children:[
+          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Quellen durchsuchen ...'),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+          const SizedBox(height:8),
+          Expanded(child:ListView(children:rows.where((r)=>query.isEmpty||['title','author','tradition','source_type'].any((k)=>((r[k] as String?)??'').toLowerCase().contains(query))).map((r){
+            final id=r['id'] as int;
+            return CheckboxListTile(value:selected.contains(id),title:Text(r['title'] as String),subtitle:Text([r['source_type'],r['author'],r['tradition']].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · ')),onChanged:(v)=>setDialogState(()=>v==true?selected.add(id):selected.remove(id)));
+          }).toList()))
+        ])),
+        actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]
+      ));
+    });
+    if(result!=null&&mounted)setState(()=>selectedSourceIds=result);
+  }
   void _loadPhotos(){final raw=widget.row?['photos'] as String?;if(raw==null||raw.isEmpty)return;try{final decoded=jsonDecode(raw);if(decoded is List)photoPaths=decoded.whereType<String>().toList();}catch(_){photoPaths=[];}}
   Future<void> _addPhotos() async {
     try {
@@ -1388,6 +1428,22 @@ class _EntryPageState extends State<EntryPage>{
         ],
       ]),
       if(kind=='Material')_photoSection(),
+      if(widget.row!=null)
+        section('Quellen & Überlieferungen','Belege und Fundstellen, die zu diesem Eintrag gehören',Icons.library_books,[
+          FutureBuilder<List<Map<String,Object?>>>(future:ArchiveDb.instance.sourcesForTarget('entry',widget.row!['id'] as int),builder:(context,snapshot){
+            final linked=snapshot.data??[];
+            if(linked.isEmpty)return Text('Noch keine Quellen zugeordnet.',style:TextStyle(color:C.blue,fontSize:12));
+            return Column(children:linked.map((source)=>ListTile(
+              contentPadding:EdgeInsets.zero,
+              leading:Icon(Icons.menu_book,color:C.paleGold),
+              title:Text(source['title'] as String,style:TextStyle(color:C.paleGold)),
+              subtitle:Text([source['source_type'],source['author'],source['year'],source['locator']].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · '),maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11)),
+              trailing:Icon(Icons.open_in_new,color:C.muted,size:17),
+              onTap:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>SourceEditorPage(row:source)));if(mounted)setState((){});},
+            )).toList());
+          }),
+          OutlinedButton.icon(onPressed:_chooseSources,icon:const Icon(Icons.add_link),label:Text('Quellen zuordnen (${selectedSourceIds.length})'))
+        ]),
       section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
         field(body,'Magische Bedeutung / Symbolik / wofür es steht',lines:5),
         field(materials,_categoryLabel(category.text,'materials'),lines:4),
@@ -1482,6 +1538,10 @@ class _EntryPageState extends State<EntryPage>{
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
     final savedId=await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
     await ArchiveDb.instance.setLinks(savedId,linkedIds);
+    if(!sourcesLoaded)await _loadLinkedSources();
+    await ArchiveDb.instance.setSourceLinks(savedId,[
+      ...selectedSourceIds.map((id)=>{'target_type':'entry','target_id':savedId,'source_id':id})
+    ].map((v)=>{'target_type':'entry','target_id':savedId,'source_id':v['source_id']}).toList());
     if(mounted)Navigator.pop(context);
   }
 }
