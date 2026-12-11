@@ -24,6 +24,13 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     if(mounted)CompendiumWidgetService.instance.refresh();
   }
 
+  String _formattedTransferDate() {
+    final raw=recipe['transferred_at'] as String? ?? '';
+    final date=DateTime.tryParse(raw);
+    if(date==null)return raw;
+    return '${date.day.toString().padLeft(2,'0')}.${date.month.toString().padLeft(2,'0')}.${date.year}';
+  }
+
   Future<void> _transfer() async {
     book.text=recipe['physical_book'] as String? ?? '';
     page.text=recipe['physical_page'] as String? ?? '';
@@ -126,7 +133,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
         Expanded(child:TabBarView(children:[_overview(),_recipe(),_usage(),_sources()])),
         Container(margin:const EdgeInsets.fromLTRB(12,8,12,12),padding:const EdgeInsets.all(12),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold,width:1.4),boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.12),blurRadius:14)]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Row(children:[Icon(Icons.check_box_outlined,color:C.paleGold,size:22),const SizedBox(width:8),Expanded(child:Text('In mein physisches Grimoire übertragen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18,shadows:C.headingGlow))),IconButton(onPressed:_transfer,icon:const Icon(Icons.edit_outlined,color:C.gold),tooltip:'Übertragungsdaten bearbeiten')]),
-          Text(transferred?'Am: ${recipe['transferred_at']}  ·  Buch: ${recipe['physical_book']??'—'}  ·  Seite: ${recipe['physical_page']??'—'}':'Noch nicht übertragen · Tippe auf das Häkchen, um den Eintrag zu dokumentieren.',style:TextStyle(color:C.cream,fontSize:11)),
+          Text(transferred?'Am: ${_formattedTransferDate()}  ·  Buch: ${recipe['physical_book']??'—'}  ·  Seite: ${recipe['physical_page']??'—'}':'Noch nicht übertragen · Tippe auf das Häkchen, um den Eintrag zu dokumentieren.',style:TextStyle(color:C.cream,fontSize:11)),
           if((recipe['physical_note'] as String? ?? '').trim().isNotEmpty)Text(recipe['physical_note'] as String,style:TextStyle(color:C.blue,fontSize:11)),
           Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:_transfer,icon:Icon(transferred?Icons.edit:Icons.check,color:C.gold),label:Text(transferred?'Bearbeiten':'Übertragen'))),
         ])),
