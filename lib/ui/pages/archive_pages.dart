@@ -219,10 +219,8 @@ class _SettingsPageState extends State<SettingsPage> {
           SwitchListTile(
             contentPadding:EdgeInsets.zero,
             secondary:Icon(compendiumDarkMode.value ? Icons.dark_mode : Icons.light_mode,color:C.gold),
-            title:Text(compendiumDarkMode.value ? tr(compendiumDarkMode.value ? 'dark_mode' : 'light_mode')),
-            subtitle:Text(compendiumDarkMode.value
-              ? 'Schwarz · Mitternachtsblau · Antikgold'
-              : 'Warmes Pergament · Creme · sanftes Gold'),
+            title:Text(tr(compendiumDarkMode.value ? 'dark_mode' : 'light_mode')),
+            subtitle:Text(tr(compendiumDarkMode.value ? 'dark_palette' : 'light_palette')),
             value:compendiumDarkMode.value,
             activeColor:C.gold,
             onChanged:(value) async {
