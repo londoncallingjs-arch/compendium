@@ -83,6 +83,7 @@ class ArchiveSchema {
       'CREATE INDEX IF NOT EXISTS idx_sources_updated ON sources(updated DESC)',
       'CREATE INDEX IF NOT EXISTS idx_material_usage_entry_date ON material_usage(entry_id, used_at DESC)',
       'CREATE INDEX IF NOT EXISTS idx_source_links_target ON source_links(target_type, target_id)',
+      'CREATE INDEX IF NOT EXISTS idx_source_links_source ON source_links(source_id)',
       'CREATE INDEX IF NOT EXISTS idx_entry_links_source ON entry_links(source_id, target_id)',
     ]) {
       await executor.execute(statement);

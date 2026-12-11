@@ -12,7 +12,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 14, onConfigure: (db) async {
+    _db = await openDatabase(path, version: 15, onConfigure: (db) async {
       await db.execute('PRAGMA foreign_keys = ON');
     }, onCreate: (db, v) => ArchiveSchema.create(db),
     onUpgrade: (db, oldVersion, newVersion) =>
@@ -144,24 +144,29 @@ class ArchiveDb {
       }
     });
   }
-  Future<List<Map<String,Object?>>> sourcesForTarget(String targetType,int targetId) async {
-    final links=await db.query('source_links',where:'target_type=? AND target_id=?',whereArgs:[targetType,targetId]);
-    final result=<Map<String,Object?>>[];
-    for(final link in links){
-      final rows=await db.query('sources',where:'id=?',whereArgs:[link['source_id']],limit:1);
-      if(rows.isNotEmpty)result.add(rows.first);
-    }
-    result.sort((a,b)=>((b['updated'] as String?)??'').compareTo((a['updated'] as String?)??''));
-    return result;
+  Future<List<Map<String,Object?>>> sourcesForTarget(String targetType,int targetId) {
+    return db.rawQuery('''
+      SELECT s.*
+      FROM sources s
+      INNER JOIN source_links l ON l.source_id=s.id
+      WHERE l.target_type=? AND l.target_id=?
+      ORDER BY s.updated DESC
+    ''',[targetType,targetId]);
   }
-  Future<List<Map<String,Object?>>> linkedItemsForSource(int id) async {
-    final links=await sourceLinks(id);final result=<Map<String,Object?>>[];
-    for(final link in links){
-      final type=link['target_type'] as String,targetId=link['target_id'] as int;
-      final rows=await db.query(type=='entry'?'entries':'recipes',where:'id=?',whereArgs:[targetId],limit:1);
-      if(rows.isNotEmpty)result.add({'target_type':type,'target_id':targetId,'title':rows.first['title']??'','subtitle':type=='entry'?'Eintrag · ${rows.first['kind']??''}':'Rezept · ${rows.first['recipe_type']??''}'});
-    }
-    return result;
+  Future<List<Map<String,Object?>>> linkedItemsForSource(int id) {
+    return db.rawQuery('''
+      SELECT l.target_type,l.target_id,e.title,
+        ('Eintrag · ' || COALESCE(e.kind,'')) AS subtitle
+      FROM source_links l
+      INNER JOIN entries e ON l.target_type='entry' AND e.id=l.target_id
+      WHERE l.source_id=?
+      UNION ALL
+      SELECT l.target_type,l.target_id,r.title,
+        ('Rezept · ' || COALESCE(r.recipe_type,'')) AS subtitle
+      FROM source_links l
+      INNER JOIN recipes r ON l.target_type='recipe' AND r.id=l.target_id
+      WHERE l.source_id=?
+    ''',[id,id]);
   }
   Future<List<Map<String,Object?>>> recipesUsingEntry(int entryId) async {
     final rows=await db.query('recipes',orderBy:'updated DESC');
