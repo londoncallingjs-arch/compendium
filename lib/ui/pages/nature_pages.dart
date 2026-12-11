@@ -1,0 +1,182 @@
+part of '../../main.dart';
+
+class ObservationDiaryPage extends StatefulWidget {
+  const ObservationDiaryPage({super.key});
+  @override State<ObservationDiaryPage> createState()=>_ObservationDiaryPageState();
+}
+class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
+  final search=TextEditingController();
+  String filter='Alle';
+  late Future<List<Map<String,Object?>>> future=ObservationRepository.instance.observations();
+  void reload()=>setState(()=>future=ObservationRepository.instance.observations(query:search.text));
+  Future<void> open([Map<String,Object?>? row])async{
+    await Navigator.push(context,MaterialPageRoute(builder:(_)=>ObservationEditorPage(row:row)));
+    reload();
+  }
+  List<String> photoPaths(Map<String,Object?> row){
+    try{return (jsonDecode((row['photos'] as String?)??'[]') as List).whereType<String>().toList();}
+    catch(_){return <String>[];}
+  }
+  String monthLabel(String raw){
+    final date=DateTime.tryParse(raw);
+    if(date==null)return 'Ohne Datumsangabe';
+    const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    return '${months[date.month-1]} ${date.year}';
+  }
+  @override void dispose(){search.dispose();super.dispose();}
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Sammel- & Beobachtungstagebuch'),actions:[
+      IconButton(tooltip:'Neuer Fund',onPressed:()=>open(),icon:const Icon(Icons.add))
+    ]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
+        if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
+        final all=snapshot.data!;
+        final withPhotos=all.where((r)=>photoPaths(r).isNotEmpty).length;
+        final linked=all.where((r)=>r['plant_entry_id'] is int).length;
+        final rows=all.where((row){
+          final photos=photoPaths(row);
+          final hasLink=row['plant_entry_id'] is int;
+          final matchesFilter=filter=='Alle'||(filter=='Mit Fotos'&&photos.isNotEmpty)||(filter=='Verknüpft'&&hasLink)||(filter=='Nicht verknüpft'&&!hasLink);
+          return matchesFilter;
+        }).toList()
+          ..sort((a,b)=>((b['observed_at'] as String?)??'').compareTo((a['observed_at'] as String?)??''));
+        final grouped=<String,List<Map<String,Object?>>>{};
+        for(final row in rows){final key=monthLabel((row['observed_at'] as String?)??'');grouped.putIfAbsent(key,()=>[]).add(row);}
+        return ListView(padding:const EdgeInsets.fromLTRB(14,14,14,26),children:[
+          Container(padding:const EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
+            decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.5))),
+            child:Row(children:[
+              Icon(Icons.nature,color:C.paleGold,size:29),const SizedBox(width:11),
+              Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                Text('Deine Naturchronik',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
+                Text('${all.length} Treffer · $withPhotos mit Fotos · $linked verknüpft',style:TextStyle(color:C.blue,fontSize:11))
+              ]))
+            ])),
+          TextField(controller:search,onChanged:(_)=>reload(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Fundort, Wetter, Beschreibung suchen ...')),
+          const SizedBox(height:9),
+          Wrap(spacing:7,runSpacing:5,children:[
+            for(final item in ['Alle','Mit Fotos','Verknüpft','Nicht verknüpft'])
+              ChoiceChip(label:Text(item),selected:filter==item,onSelected:(_)=>setState(()=>filter=item))
+          ]),
+          const SizedBox(height:10),
+          if(rows.isEmpty)Padding(padding:const EdgeInsets.symmetric(vertical:38),child:Column(children:[
+            Icon(Icons.filter_list_off,color:C.gold,size:38),
+            const SizedBox(height:9),
+            Text(all.isEmpty?'Dein Sammel- und Beobachtungstagebuch beginnt hier':'Keine passenden Einträge gefunden',
+              style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),
+            const SizedBox(height:6),
+            Text(all.isEmpty?'Halte Pflanzenfunde, Materialien, Fundorte und Beobachtungen fest.':'Ändere den Suchbegriff oder wähle einen anderen Filter.',
+              textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
+            if(all.isEmpty)Padding(padding:const EdgeInsets.only(top:14),child:FilledButton.icon(onPressed:()=>open(),icon:const Icon(Icons.add),label:const Text('Ersten Fund dokumentieren')))
+          ])),
+          for(final group in grouped.entries)...[
+            Padding(padding:const EdgeInsets.fromLTRB(2,13,2,8),child:Row(children:[
+              Text(group.key.toUpperCase(),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,letterSpacing:1.1,fontSize:16)),
+              const SizedBox(width:9),Expanded(child:Divider(color:C.gold.withValues(alpha:.35)))
+            ])),
+            for(final row in group.value)
+              Builder(builder:(context){
+                final paths=photoPaths(row);
+                final rawDate=(row['observed_at'] as String?)??'';
+                final date=DateTime.tryParse(rawDate);
+                final dateLabel=date==null?rawDate:'${date.day.toString().padLeft(2,'0')}.${date.month.toString().padLeft(2,'0')}.${date.year}';
+                final place=(row['place'] as String?)?.trim()??'';
+                final condition=(row['condition'] as String?)?.trim()??'';
+                final weather=(row['weather'] as String?)?.trim()??'';
+                return Container(margin:const EdgeInsets.only(bottom:9),decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(14),border:Border.all(color:C.gold.withValues(alpha:.38))),
+                  child:ListTile(
+                    contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:5),
+                    leading:paths.isNotEmpty?ClipRRect(borderRadius:BorderRadius.circular(9),child:Image.file(File(paths.first),width:58,height:58,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Icon(Icons.eco,color:C.gold))):Icon(Icons.eco_outlined,color:C.paleGold,size:29),
+                    title:Text(place.isNotEmpty?place:'Fund ohne Ortsangabe',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18)),
+                    subtitle:Text([dateLabel,if(weather.isNotEmpty)weather,if(condition.isNotEmpty)condition].join(' · '),maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11)),
+                    trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+                      const Icon(Icons.chevron_right,color:C.gold),
+                      if(row['plant_entry_id'] is int)Icon(Icons.link,color:C.blue,size:14)
+                    ]),
+                    onTap:()=>open(row)
+                  ));
+              })
+          ]
+        ]);
+      })),
+    floatingActionButton:FloatingActionButton.extended(onPressed:()=>open(),backgroundColor:C.gold,foregroundColor:C.black,icon:const Icon(Icons.add),label:const Text('Fund festhalten')),
+  );
+}
+
+
+
+class MaterialLexiconPage extends StatefulWidget {
+  const MaterialLexiconPage({super.key});
+  @override State<MaterialLexiconPage> createState()=>_MaterialLexiconPageState();
+}
+class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
+  final search=TextEditingController();
+  String? selectedGroup;
+  late Future<List<Map<String,Object?>>> future=EntryRepository.instance.all(kind:'Material');
+  @override void dispose(){search.dispose();super.dispose();}
+  void reload()=>setState(()=>future=EntryRepository.instance.all(kind:'Material',query:search.text));
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Natur- & Materiallexikon'),actions:[
+      IconButton(tooltip:'Neuer Lexikon-Eintrag',onPressed:_create,icon:const Icon(Icons.add))
+    ]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(
+      begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:Column(children:[
+        Container(margin:const EdgeInsets.fromLTRB(14,14,14,10),padding:const EdgeInsets.all(15),
+          decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
+            borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.55))),
+          child:Row(children:[
+            Icon(Icons.local_florist,color:C.paleGold,size:30),const SizedBox(width:12),
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text('NATURA · MATERIA',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:22)),
+              Text('Pflanzen · Gewürze · Steine · Kerzenfarben und Naturmaterialien',style:TextStyle(color:C.blue,fontSize:11))
+            ]))
+          ])),
+        Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
+          controller:search,onChanged:(_)=>reload(),
+          decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Lexikon durchsuchen ...'))),
+        SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
+          children:[_groupChip('Alle',null),...materialGroups.map((g)=>_groupChip(g,g))])),
+        Expanded(child:FutureBuilder<List<Map<String,Object?>>>(
+          future:future,builder:(context,snapshot){
+            if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
+            final rows=snapshot.data!.where((e)=>selectedGroup==null||e['category']==selectedGroup).toList();
+            if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),
+              child:Column(mainAxisSize:MainAxisSize.min,children:[
+                Icon(Icons.spa_outlined,color:C.gold,size:44),const SizedBox(height:12),
+                Text(search.text.isEmpty?'Dein Lexikon ist noch leer':'Keine passenden Einträge gefunden',
+                  textAlign:TextAlign.center,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),
+                const SizedBox(height:6),
+                Text('Lege Pflanzen, Kräuter, Steine oder andere Materialien an und sammle dein Wissen an einem Ort.',
+                  textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
+                const SizedBox(height:14),
+                FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:const Text('Ersten Eintrag anlegen'))
+              ])));
+            return ListView.builder(padding:const EdgeInsets.fromLTRB(14,4,14,20),itemCount:rows.length,
+              itemBuilder:(context,index){
+                final row=rows[index];
+                final subtitle=[row['category'],row['botanical_name'],row['habitat']].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · ');
+                return Container(margin:const EdgeInsets.only(bottom:9),
+                  decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
+                    borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),
+                  child:ListTile(
+                    leading:Icon(Icons.eco_outlined,color:C.paleGold,size:26),
+                    title:Text(row['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:18)),
+                    subtitle:Text(subtitle.isEmpty?'Noch keine Kurzdetails':subtitle,style:TextStyle(color:C.blue,fontSize:11),maxLines:2,overflow:TextOverflow.ellipsis),
+                    trailing:Icon(Icons.chevron_right,color:C.gold),
+                    onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row))).then((_)=>reload()),
+                  ));
+              });
+          })),
+      ])),
+    floatingActionButton:FloatingActionButton.extended(onPressed:_create,backgroundColor:C.gold,foregroundColor:C.black,
+      icon:const Icon(Icons.add),label:const Text('Eintrag')),
+  );
+  Widget _groupChip(String label,String? value)=>Padding(padding:const EdgeInsets.only(right:6),
+    child:ChoiceChip(label:Text(label),selected:selectedGroup==value,onSelected:(_)=>setState(()=>selectedGroup=value)));
+  Future<void> _create()async{
+    await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage(initialKind:'Material')));
+    reload();
+  }
+}
