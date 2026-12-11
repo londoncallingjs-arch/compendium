@@ -5,6 +5,7 @@ import 'core/app_theme.dart';
 import 'core/app_language.dart';
 import 'data/archive_db.dart';
 import 'data/repositories.dart';
+import 'data/knowledge_repository.dart';
 import 'data/research_service.dart';
 import 'core/lunar_phase.dart';
 import 'ui/confirmations.dart';
