@@ -23,6 +23,7 @@ class ArchiveSchema {
       await seedFestivalTraditions(db);
       await createCollectionTables(db);
       await seedCollectionCategories(db);
+      await createMediaLibraryTables(db);
       await createPerformanceIndexes(db);
   }
 
@@ -86,6 +87,9 @@ class ArchiveSchema {
         await seedCollectionCategories(db);
         await db.execute("UPDATE entries SET inventory='Vorhanden' WHERE inventory='Besitze ich'");
         await db.execute("UPDATE entries SET inventory='Wunschliste' WHERE inventory='Möchte ich haben'");
+      }
+      if (oldVersion < 18) {
+        await createMediaLibraryTables(db);
       }
       // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
       await createPerformanceIndexes(db);
@@ -270,6 +274,33 @@ class ArchiveSchema {
       if(name==null||name.trim().isEmpty)continue;
       await db.insert('custom_categories',{'name':name.trim(),'description':'','is_custom':0,'created':now,'updated':now},conflictAlgorithm:ConflictAlgorithm.ignore);
     }
+  }
+
+  static Future<void> createMediaLibraryTables(DatabaseExecutor db) async {
+    for(final column in [
+      'best_time TEXT','moon_phase TEXT','weekday TEXT','festival TEXT',
+      'platform TEXT','creator TEXT','original_url TEXT','added_at TEXT',
+      'transcript TEXT','transferred_at TEXT','physical_note TEXT'
+    ]) {
+      try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}
+    }
+    await db.execute('''CREATE TABLE IF NOT EXISTS library_books(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL, author TEXT NOT NULL DEFAULT '',
+      file_path TEXT NOT NULL, file_type TEXT NOT NULL,
+      file_size INTEGER NOT NULL DEFAULT 0, modified_at TEXT,
+      indexed_at TEXT NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL,
+      UNIQUE(file_path)
+    )''');
+    await db.execute('''CREATE TABLE IF NOT EXISTS library_book_chunks(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      book_id INTEGER NOT NULL, chapter TEXT NOT NULL DEFAULT '',
+      page_number INTEGER, text_excerpt TEXT NOT NULL,
+      full_text TEXT NOT NULL,
+      FOREIGN KEY(book_id) REFERENCES library_books(id) ON DELETE CASCADE
+    )''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_library_chunks_book ON library_book_chunks(book_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_library_books_title ON library_books(title)');
   }
 
   static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
