@@ -21,38 +21,16 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
       default: return 'Wonach möchtest du suchen?';
     }
   }
-  String _resultUrl(String href){
-    if(href.startsWith('//'))href='https:$href';
-    final parsed=Uri.tryParse(href);
-    if(parsed==null)return '';
-    final value=parsed.queryParameters['uddg']??href;
-    final uri=Uri.tryParse(value);
-    return uri!=null&&(uri.scheme=='http'||uri.scheme=='https')&&uri.host.isNotEmpty?uri.toString():'';
-  }
   Future<void> searchOnline()async{
     final term=query.text.trim();
     if(term.isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Gib zuerst einen Suchbegriff ein.')));return;}
     setState(() { searching=true; error=''; results=[]; });
-    final lang=language=='Deutsch'?'German':'English';
-    final fullQuery='$topic $term witchcraft folklore magical practice $lang';
     try{
-      final uri=Uri.https('html.duckduckgo.com','/html/',{'q':fullQuery});
-      final response=await http.get(uri,headers:{
-        'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
-        'Accept':'text/html,application/xhtml+xml'
-      }).timeout(const Duration(seconds:20));
-      if(response.statusCode!=200)throw Exception('Suchdienst antwortet mit HTTP ${response.statusCode}.');
-      final document=html_parser.parse(response.body);
-      final found=<Map<String,String>>[];
-      for(final anchor in document.querySelectorAll('a.result__a')){
-        final title=anchor.text.trim();
-        final href=_resultUrl(anchor.attributes['href']??'');
-        final container=anchor.parent?.parent;
-        final snippet=(container?.querySelector('.result__snippet')?.text??'').trim();
-        if(title.isNotEmpty&&href.isNotEmpty&&!found.any((e)=>e['url']==href)){
-          found.add({'title':title,'url':href,'snippet':snippet});
-        }
-      }
+      final found=await ResearchService.search(
+        topic:topic,
+        term:term,
+        language:language,
+      );
       if(!mounted)return;
       setState(()=>results=found);
       if(found.isEmpty)setState(()=>error='Keine Treffer erhalten. Der Suchdienst kann die Anfrage begrenzen. Versuche einen anderen Suchbegriff.');
@@ -60,6 +38,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
       if(mounted)setState(()=>error='Die Suche hat nicht funktioniert: $e');
     }finally{if(mounted)setState(()=>searching=false);}
   }
+
   Future<void> saveResult(Map<String,String> result)async{
     final url=result['url']??'';
     final existing=await SourceRepository.instance.sources(query:url);
