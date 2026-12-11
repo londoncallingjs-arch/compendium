@@ -24,6 +24,7 @@ class ArchiveSchema {
       await createCollectionTables(db);
       await seedCollectionCategories(db);
       await createMediaLibraryTables(db);
+      await createPhysicalGrimoireColumns(db);
       await createPerformanceIndexes(db);
   }
 
@@ -90,6 +91,9 @@ class ArchiveSchema {
       }
       if (oldVersion < 18) {
         await createMediaLibraryTables(db);
+      }
+      if (oldVersion < 19) {
+        await createPhysicalGrimoireColumns(db);
       }
       // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
       await createPerformanceIndexes(db);
@@ -303,7 +307,13 @@ class ArchiveSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_library_books_title ON library_books(title)');
   }
 
-  static Future<void> createPhysicalGrimoireColumns(DatabaseExecutor db) async {\n    for (final column in ['physical_book TEXT','physical_page TEXT']) {\n      try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}\n    }\n  }\n\n  static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
+  static Future<void> createPhysicalGrimoireColumns(DatabaseExecutor db) async {
+    for (final column in ['physical_book TEXT','physical_page TEXT']) {
+      try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}
+    }
+  }
+
+  static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
     // These indexes accelerate the most common sort, filter and relationship lookups.
     for (final statement in [
       'CREATE INDEX IF NOT EXISTS idx_entries_kind_updated ON entries(kind, updated DESC)',
