@@ -152,8 +152,7 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(recipeImages!=null){
     if(recipeImages is! Map)return false;
     for(final item in recipeImages.entries){
-      if(item.key is! String || (item.key as String).isEmpty ||
-          !(item.key as String).startsWith('/') && !(item.key as String).contains(r'\\') ||
+      if(item.key is! String || (item.key as String).trim().isEmpty ||
           item.value is! String)return false;
       try{
         if(base64Decode(item.value as String).isEmpty)return false;
