@@ -20,7 +20,7 @@ class _LibraryPageState extends State<LibraryPage> {
     title.dispose();author.dispose();return result;
   }
   Future<void> _addBook()async{
-    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:true,withData:false,copyToCacheDirectory:true);
+    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:true,withData:false);
     if(picked==null)return;
     setState(()=>importing=true);
     try{
