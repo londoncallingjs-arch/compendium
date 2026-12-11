@@ -26,7 +26,7 @@ void main() {
     });
 
     test('entry states include ownership and grimoire transfer options', () {
-      expect(inventoryStates, containsAll(['Unbekannt', 'Besitze ich', 'Möchte ich haben']));
+      expect(inventoryStates, containsAll(['Unbekannt', 'Vorhanden', 'Wunschliste']));
       expect(entryStatuses, contains('Ins Grimoire übertragen'));
     });
   });
@@ -257,7 +257,7 @@ void main() {
       final broken = Map<String,Object?>.from(valid);
       broken['festival_material_links'] = [{'id':5,'festival_id':404,'entry_id':1}];
       expect(isValidCompendiumBackup(broken), isFalse);
-      final unsupported = Map<String,Object?>.from(valid)..['version']=4;
+      final unsupported = Map<String,Object?>.from(valid)..['version']=5;
       expect(isValidCompendiumBackup(unsupported), isFalse);
     });
   });
