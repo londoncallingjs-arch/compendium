@@ -1,5 +1,6 @@
 import 'archive_db.dart';
 import 'archive_schema.dart';
+import 'package:sqflite/sqflite.dart';
 
 class CollectionRepository {
   CollectionRepository._();
