@@ -176,7 +176,7 @@ void main() {
     test('rejects backup versions newer than the app supports', () {
       expect(isValidCompendiumBackup({
         'format':'COMPENDIUM_BACKUP',
-        'version':5,
+        'version':7,
         'entries':[],
       }), isFalse);
     });
@@ -292,6 +292,8 @@ void main() {
         'library_book_chunks':[{'id':3,'book_id':2,'chapter':'Kapitel 1','page_number':4,'text_excerpt':'Beifuß','full_text':'Beifuß ist eine Pflanze.'}],
       };
       expect(isValidCompendiumBackup(valid),isTrue);
+      final v6=Map<String,Object?>.from(valid)..['version']=6;
+      expect(isValidCompendiumBackup(v6),isTrue);
       final broken=Map<String,Object?>.from(valid)..['library_book_chunks']=[{'id':3,'book_id':99,'chapter':'Kapitel','page_number':1,'text_excerpt':'Text','full_text':'Text'}];
       expect(isValidCompendiumBackup(broken),isFalse);
       final unsupported=Map<String,Object?>.from(valid)..['version']=7;
