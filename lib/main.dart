@@ -126,6 +126,33 @@ class CompendiumApp extends StatelessWidget {
       outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(
         foregroundColor:C.paleGold,textStyle:GoogleFonts.montserrat(fontWeight:FontWeight.w500),side:BorderSide(color:C.gold),
         shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(22)))),
+      dialogTheme:DialogThemeData(
+        backgroundColor:C.panel,
+        surfaceTintColor:Colors.transparent,
+        titleTextStyle:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23),
+        contentTextStyle:TextStyle(color:C.cream,fontSize:14),
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19),
+          side:BorderSide(color:C.gold.withValues(alpha:.55)))),
+      popupMenuTheme:PopupMenuThemeData(
+        color:C.panel,
+        surfaceTintColor:Colors.transparent,
+        textStyle:TextStyle(color:C.cream,fontSize:14),
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14),
+          side:BorderSide(color:C.gold.withValues(alpha:.45)))),
+      bottomSheetTheme:BottomSheetThemeData(
+        backgroundColor:C.panel,
+        surfaceTintColor:Colors.transparent,
+        modalBackgroundColor:C.panel,
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(20)))),
+      progressIndicatorTheme:ProgressIndicatorThemeData(
+        color:C.paleGold,
+        linearTrackColor:C.blue.withValues(alpha:.2),
+        circularTrackColor:C.blue.withValues(alpha:.2)),
+      floatingActionButtonTheme:FloatingActionButtonThemeData(
+        backgroundColor:C.gold,
+        foregroundColor:isDark?C.black:Colors.white,
+        elevation:3,
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),
     );
   }
 }
