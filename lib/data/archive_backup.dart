@@ -33,7 +33,7 @@ Future<String> makeBackup() async {
     }
   }
   return const JsonEncoder.withIndent('  ').convert({
-    'format':'COMPENDIUM_BACKUP','version':2,
+    'format':'COMPENDIUM_BACKUP','version':3,
     'created':DateTime.now().toIso8601String(),
     'entries':rows,'links':await _db.query('entry_links'),
     'observations':observationsRows,'recipes':await _db.query('recipes'),
@@ -41,6 +41,10 @@ Future<String> makeBackup() async {
     'knowledge_claims':await _db.query('knowledge_claims'),
     'knowledge_claim_sources':await _db.query('knowledge_claim_sources'),
     'research_runs':await _db.query('research_runs'),
+    'festival_traditions':await _db.query('festival_traditions'),
+    'festivals':await _db.query('festivals'),
+    'festival_material_links':await _db.query('festival_material_links'),
+    'festival_source_links':await _db.query('festival_source_links'),
     'photo_files':photoFiles
   });
 }
@@ -111,7 +115,7 @@ Future<int> restoreBackup(String raw) async {
   final observationRows=prepareRows(decoded['observations']);
   var count=0;
   await _db.transaction((txn) async {
-    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{}, claimIds=<int,int>{};
+    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{}, claimIds=<int,int>{}, traditionIds=<int,int>{}, festivalIds=<int,int>{};
     Future<int> merge(String table,Map<String,Object?> original,List<String> keys) async {
       final row=Map<String,Object?>.from(original);
       final oldId=row.remove('id');
@@ -266,6 +270,51 @@ Future<int> restoreBackup(String raw) async {
           where:'entry_id=? AND query=? AND research_profile=? AND started=?',
           whereArgs:[row['entry_id'],row['query'],row['research_profile'],row['started']],limit:1);
         if(duplicate.isEmpty)await txn.insert('research_runs',row);
+      }
+    }
+    if(decoded['festival_traditions'] is List){
+      for(final item in decoded['festival_traditions']){
+        if(item is! Map||item['name'] is! String)continue;
+        final row=Map<String,Object?>.from(item)..remove('id');
+        final name=row['name'] as String;
+        final existing=await txn.query('festival_traditions',columns:['id'],where:'name=?',whereArgs:[name],limit:1);
+        final id=existing.isNotEmpty
+          ? existing.first['id'] as int
+          : await txn.insert('festival_traditions',row);
+        if(existing.isNotEmpty)await txn.update('festival_traditions',row,where:'id=?',whereArgs:[id]);
+        final oldId=item['id']; if(oldId is int)traditionIds[oldId]=id;
+      }
+    }
+    if(decoded['festivals'] is List){
+      for(final item in decoded['festivals']){
+        if(item is! Map)continue;
+        final row=Map<String,Object?>.from(item);
+        final oldId=row.remove('id'),oldTradition=row.remove('tradition_id');
+        if(oldTradition is! int||!traditionIds.containsKey(oldTradition)||row['name'] is! String)continue;
+        row['tradition_id']=traditionIds[oldTradition]!;
+        final existing=await txn.query('festivals',columns:['id'],
+          where:'name=? AND tradition_id=?',whereArgs:[row['name'],row['tradition_id']],limit:1);
+        final id=existing.isNotEmpty
+          ? existing.first['id'] as int
+          : await txn.insert('festivals',row);
+        if(existing.isNotEmpty)await txn.update('festivals',row,where:'id=?',whereArgs:[id]);
+        if(oldId is int)festivalIds[oldId]=id;
+      }
+    }
+    if(decoded['festival_material_links'] is List){
+      for(final item in decoded['festival_material_links']){
+        if(item is! Map)continue;
+        final oldFestival=item['festival_id'],oldEntry=item['entry_id'];
+        if(oldFestival is! int||oldEntry is! int||!festivalIds.containsKey(oldFestival)||!entryIds.containsKey(oldEntry))continue;
+        await txn.insert('festival_material_links',{'festival_id':festivalIds[oldFestival]!, 'entry_id':entryIds[oldEntry]!},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    }
+    if(decoded['festival_source_links'] is List){
+      for(final item in decoded['festival_source_links']){
+        if(item is! Map)continue;
+        final oldFestival=item['festival_id'],oldSource=item['source_id'];
+        if(oldFestival is! int||oldSource is! int||!festivalIds.containsKey(oldFestival)||!sourceIds.containsKey(oldSource))continue;
+        await txn.insert('festival_source_links',{'festival_id':festivalIds[oldFestival]!, 'source_id':sourceIds[oldSource]!},conflictAlgorithm:ConflictAlgorithm.ignore);
       }
     }
     if(decoded['source_links'] is List){
