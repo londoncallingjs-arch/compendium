@@ -37,7 +37,7 @@ class _ShellState extends State<Shell> {
   }
 
   @override void dispose(){_widgetClicks?.cancel();super.dispose();}
-  Widget _navIcon(IconData icon,bool selected)=>Container(width:38,height:34,alignment:Alignment.center,decoration:BoxDecoration(borderRadius:BorderRadius.circular(11),border:Border.all(color:C.gold.withValues(alpha:selected?.95:.42),width:selected?1.2:.7),gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),boxShadow:selected?[BoxShadow(color:C.gold.withValues(alpha:.14),blurRadius:7)]:const []),child:Icon(icon,color:selected?C.paleGold:C.blue,size:20));
+  Widget _navIcon(IconData icon,bool selected)=>Container(width:38,height:34,alignment:Alignment.center,decoration:BoxDecoration(borderRadius:BorderRadius.circular(11),border:Border.all(color:C.gold.withValues(alpha:selected ? .95 : .42),width:selected?1.2:.7),gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),boxShadow:selected?[BoxShadow(color:C.gold.withValues(alpha:.14),blurRadius:7)]:const []),child:Icon(icon,color:selected?C.paleGold:C.blue,size:20));
 
   @override Widget build(BuildContext context)=>Scaffold(
     body:SafeArea(child:IndexedStack(index:tab,children:[
