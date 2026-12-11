@@ -25,6 +25,7 @@ class _FestivalPageState extends State<FestivalPage> {
         if(selectedTradition!=null&&!traditions.any((t)=>t['id']==selectedTradition))selectedTradition=null;
         loading=false;
       });
+      CompendiumWidgetService.instance.refresh();
     }catch(e){
       if(mounted)setState(()=>loading=false);
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Feste konnten nicht geladen werden: $e')));
