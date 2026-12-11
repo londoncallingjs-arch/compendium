@@ -245,7 +245,7 @@ class _EntryPageState extends State<EntryPage>{
         child:Row(children:[
           Icon(Icons.menu_book,color:C.paleGold,size:30),SizedBox(width:12),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('Eintrag ins Grimoire',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
+            Text(tr('entry_grimoire'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
             Text(tr('entry_intro'),
               style:TextStyle(color:C.blue,fontSize:12)),
           ])),
