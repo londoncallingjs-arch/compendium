@@ -125,6 +125,6 @@ class _LibraryPageState extends State<LibraryPage> {
         Text('Internet-Treffer (${webHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
         ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'} · ${h['evidence_type']??'unclassified'}${(h['safety_flags']??'').isEmpty?'':' · Hinweis: '+h['safety_flags']!}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:const Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:const Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
       ],
-    ]))),
+    ])),
   );
 }
