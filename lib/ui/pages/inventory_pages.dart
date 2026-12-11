@@ -38,7 +38,7 @@ class _MaterialUsagePageState extends State<MaterialUsagePage> {
         TextField(controller:note,minLines:2,maxLines:4,decoration:InputDecoration(labelText:tr('note_optional'),hintText:tr('use_for'))),
         const SizedBox(height:10),
         FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:Text(tr('save_consumption'))),
-        const SizedBox(height:20),const OrnamentalDivider(),const SizedBox(height:12),
+        const SizedBox(height:20),OrnamentalDivider(),const SizedBox(height:12),
         Text(tr('past_consumption'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),
         FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
           if(snapshot.connectionState==ConnectionState.waiting)return const Padding(padding:EdgeInsets.all(16),child:Center(child:CircularProgressIndicator()));
