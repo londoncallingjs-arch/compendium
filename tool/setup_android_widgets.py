@@ -59,6 +59,10 @@ abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
                 setTextViewText(R.id.widget_moon_name, moon[0])
                 setTextViewText(R.id.widget_moon_percent, moon[1])
                 setTextViewText(R.id.widget_moon_age, moon[2])
+                setTextViewText(R.id.widget_moon_calendar_1, widgetData.getString("moon_calendar_1", "Neumond"))
+                setTextViewText(R.id.widget_moon_calendar_2, widgetData.getString("moon_calendar_2", "Erstes Viertel"))
+                setTextViewText(R.id.widget_moon_calendar_3, widgetData.getString("moon_calendar_3", "Vollmond"))
+                setTextViewText(R.id.widget_moon_calendar_4, widgetData.getString("moon_calendar_4", "Letztes Viertel"))
                 val today = SimpleDateFormat("yyyy-MM-dd", Locale.GERMANY).format(Date())
                 val nextFestival = (widgetData.getString("festival_schedule", "") ?: "").split(";").mapNotNull {{ item ->
                     val parts = item.split("|", limit = 2)
@@ -135,6 +139,22 @@ def widget_layout(kind: str) -> str:
     if not small:
         body += """
         <TextView android:id="@+id/widget_next_festival" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Nächstes Fest im Jahreskreis" android:textColor="#E7D09B" android:textSize="13sp" android:fontFamily="serif"/>
+        """
+    if not small and not medium:
+        body += """
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="7dp" android:background="#806E4A"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nächste Mondphasen" android:textColor="#E7D09B" android:textSize="13sp" android:layout_marginTop="5dp" android:fontFamily="serif"/>
+        <TextView android:id="@+id/widget_moon_calendar_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F1E8D8" android:textSize="11sp"/>
+        <TextView android:id="@+id/widget_moon_calendar_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F1E8D8" android:textSize="11sp"/>
+        <TextView android:id="@+id/widget_moon_calendar_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F1E8D8" android:textSize="11sp"/>
+        <TextView android:id="@+id/widget_moon_calendar_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F1E8D8" android:textSize="11sp"/>
+        """
+    else:
+        body += """
+        <TextView android:id="@+id/widget_moon_calendar_1" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_moon_calendar_2" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_moon_calendar_3" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_moon_calendar_4" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         """
     if medium:
         body += """
