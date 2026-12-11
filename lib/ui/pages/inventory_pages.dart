@@ -276,7 +276,7 @@ class _CollectionPageState extends State<CollectionPage>{
                 contentPadding:EdgeInsets.symmetric(horizontal:13,vertical:5),
                 leading:Icon((r['favorite'] as int? ?? 0)==1?Icons.star:Icons.menu_book,color:C.paleGold,size:25),
                 title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:17)),
-                subtitle:Text('\${r['kind']} · \${r['category']??''} · \${r['status']??'Gesammelt'}',
+                subtitle:Text("${r['kind']} · ${r['category']??''} · ${r['status']??'Gesammelt'}",
                   style:TextStyle(color:C.blue,fontSize:11)),
                 onTap:()=>_edit(r),
                 trailing:IconButton(icon:Icon(Icons.delete_outline,color:C.muted),onPressed:()async{
