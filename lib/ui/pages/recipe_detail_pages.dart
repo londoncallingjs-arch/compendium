@@ -206,7 +206,7 @@ class _PhysicalGrimoirePageState extends State<PhysicalGrimoirePage> {
             },
           ));
         }),
-      ];
+      ]);
     })),
   );
 }
