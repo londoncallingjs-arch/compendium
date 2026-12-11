@@ -34,7 +34,7 @@ class _SourceEditorPageState extends State<SourceEditorPage>{
     final entries=await EntryRepository.instance.all();final recipes=await RecipeRepository.instance.recipes();if(!mounted)return;
     final selected=Set<String>.from(selectedTargets.map((v)=>'${v['target_type']}:${v['target_id']}'));
     final result=await showDialog<List<String>>(context:context,builder:(dialogContext){var query='';return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(title:Text(tr('relationships')),content:SizedBox(width:430,height:480,child:Column(children:[
-      TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_archive_hint')),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+      TextField(decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_archive_hint')),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
       Expanded(child:ListView(children:[
         Text(tr('source_collection'),style:TextStyle(color:C.gold,fontSize:11)),
         ...entries.where((e)=>query.isEmpty||['title','category','kind'].any((k)=>((e[k] as String?)??'').toLowerCase().contains(query))).map((e){final id=e['id'] as int,key='entry:$id';return CheckboxListTile(value:selected.contains(key),title:Text(e['title'] as String),subtitle:Text('Eintrag · ${e['kind']}'),onChanged:(v)=>setDialogState(()=>v==true?selected.add(key):selected.remove(key)));}),

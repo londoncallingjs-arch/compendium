@@ -74,7 +74,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
       return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(
         title:Text(tr('choose_materials')),
         content:SizedBox(width:420,height:460,child:Column(children:[
-          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_materials')),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+          TextField(decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_materials')),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
           const SizedBox(height:8),
           Expanded(child:ListView(children:entries.where((e)=>query.isEmpty||['title','category','botanical_name'].any((k)=>((e[k] as String?)??'').toLowerCase().contains(query))).map((entry){
             final id=entry['id'] as int;
