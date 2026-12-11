@@ -33,7 +33,7 @@ Future<String> makeBackup() async {
     }
   }
   return const JsonEncoder.withIndent('  ').convert({
-    'format':'COMPENDIUM_BACKUP','version':3,
+    'format':'COMPENDIUM_BACKUP','version':4,
     'created':DateTime.now().toIso8601String(),
     'entries':rows,'links':await _db.query('entry_links'),
     'observations':observationsRows,'recipes':await _db.query('recipes'),
@@ -45,6 +45,9 @@ Future<String> makeBackup() async {
     'festivals':await _db.query('festivals'),
     'festival_material_links':await _db.query('festival_material_links'),
     'festival_source_links':await _db.query('festival_source_links'),
+    'collection_lists':await _db.query('collection_lists'),
+    'collection_list_entries':await _db.query('collection_list_entries'),
+    'custom_categories':await _db.query('custom_categories'),
     'photo_files':photoFiles
   });
 }
@@ -115,7 +118,7 @@ Future<int> restoreBackup(String raw) async {
   final observationRows=prepareRows(decoded['observations']);
   var count=0;
   await _db.transaction((txn) async {
-    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{}, claimIds=<int,int>{}, traditionIds=<int,int>{}, festivalIds=<int,int>{};
+    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{}, claimIds=<int,int>{}, traditionIds=<int,int>{}, festivalIds=<int,int>{}, listIds=<int,int>{};
     Future<int> merge(String table,Map<String,Object?> original,List<String> keys) async {
       final row=Map<String,Object?>.from(original);
       final oldId=row.remove('id');
@@ -315,6 +318,31 @@ Future<int> restoreBackup(String raw) async {
         final oldFestival=item['festival_id'],oldSource=item['source_id'];
         if(oldFestival is! int||oldSource is! int||!festivalIds.containsKey(oldFestival)||!sourceIds.containsKey(oldSource))continue;
         await txn.insert('festival_source_links',{'festival_id':festivalIds[oldFestival]!, 'source_id':sourceIds[oldSource]!},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    }
+    if(decoded['custom_categories'] is List){
+      for(final item in decoded['custom_categories']){
+        if(item is! Map||item['name'] is! String)continue;
+        final row=Map<String,Object?>.from(item)..remove('id');final name=(row['name'] as String).trim();if(name.isEmpty)continue;
+        final found=await txn.query('custom_categories',columns:['id'],where:'name=? COLLATE NOCASE',whereArgs:[name],limit:1);
+        if(found.isEmpty)await txn.insert('custom_categories',row);else await txn.update('custom_categories',row,where:'id=?',whereArgs:[found.first['id']]);
+      }
+    }
+    if(decoded['collection_lists'] is List){
+      for(final item in decoded['collection_lists']){
+        if(item is! Map||item['name'] is! String)continue;
+        final row=Map<String,Object?>.from(item)..remove('id');final name=(row['name'] as String).trim();if(name.isEmpty)continue;
+        final found=await txn.query('collection_lists',columns:['id'],where:'name=?',whereArgs:[name],limit:1);
+        final id=found.isEmpty?await txn.insert('collection_lists',row):found.first['id'] as int;
+        if(found.isNotEmpty)await txn.update('collection_lists',row,where:'id=?',whereArgs:[id]);
+        final old=item['id'];if(old is int)listIds[old]=id;
+      }
+    }
+    if(decoded['collection_list_entries'] is List){
+      for(final item in decoded['collection_list_entries']){
+        if(item is! Map)continue;final oldList=item['list_id'],oldEntry=item['entry_id'];
+        if(oldList is! int||oldEntry is! int||!listIds.containsKey(oldList)||!entryIds.containsKey(oldEntry))continue;
+        await txn.insert('collection_list_entries',{'list_id':listIds[oldList]!, 'entry_id':entryIds[oldEntry]!, 'added_at':item['added_at']??DateTime.now().toIso8601String()},conflictAlgorithm:ConflictAlgorithm.ignore);
       }
     }
     if(decoded['source_links'] is List){
