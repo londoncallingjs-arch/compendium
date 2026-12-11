@@ -45,7 +45,7 @@ class MediaRecipeService {
         creator=creator.isNotEmpty?creator:meta('og:site_name');
         if(uri.host.contains('youtube.com')||uri.host.contains('youtu.be')){
           try{
-            final match=RegExp(r'"playerCaptionsTracklistRenderer":(\\{.*?\\})[,}]',dotAll:true).firstMatch(response.body);
+            final match=RegExp(r'"playerCaptionsTracklistRenderer":(\{.*?\})[,}]',dotAll:true).firstMatch(response.body);
             if(match!=null){
               final parsed=jsonDecode(match.group(1)!) as Map<String,dynamic>;
               final tracks=(parsed['captionTracks'] as List?)??[];
