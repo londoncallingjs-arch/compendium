@@ -72,6 +72,8 @@ class _HomePageState extends State<HomePage> {
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JournalPage()))),
           GrimoireTile(title:tr('tile_sources'),icon:Icons.library_books,
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const SourceArchivePage()))),
+          GrimoireTile(title:'Feste & Jahreskreis',icon:Icons.wb_twilight,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const FestivalPage()))),
           GrimoireTile(title:tr('tile_research'),icon:Icons.travel_explore,
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const OnlineResearchPage()))),
         ],
