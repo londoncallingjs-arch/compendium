@@ -30,7 +30,7 @@ class _LibraryPageState extends State<LibraryPage> {
         final details=await _bookDetails(file.name);
         if(details==null)continue;
         try{
-          await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'');
+          await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'',storedReference:'picked://${Uri.encodeComponent(file.name)}#${file.size}');
         }finally{
           if(path.contains('/cache/')||path.contains('\\cache\\')){
             try{final temp=File(path);if(await temp.exists())await temp.delete();}catch(_){}
