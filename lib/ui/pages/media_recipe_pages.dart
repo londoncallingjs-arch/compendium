@@ -68,6 +68,17 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       if(mounted)setState(()=>busy=false);
     }
   }
+  Future<void> _structure()async{
+    if(transcript.text.trim().isEmpty)return;
+    setState(()=>busy=true);
+    try{
+      final data=await MediaRecipeService.instance.structureTranscript(transcript.text);
+      if(data['title']!.trim().isNotEmpty)title.text=data['title']!;
+      purpose.text=data['purpose']!;bestTime.text=data['best_time']!;moon.text=data['moon_phase']!;weekday.text=data['weekday']!;festival.text=data['festival']!;ingredients.text=data['ingredients']!;method.text=data['method']!;
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Rezeptfelder strukturiert. Bitte alles mit dem Original abgleichen.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
+    finally{if(mounted)setState(()=>busy=false);}
+  }
   Future<void> _chooseMaterials()async{
     final result=await showDialog<Set<int>>(context:context,builder:(ctx){final selected=Set<int>.from(selectedEntries);return StatefulBuilder(builder:(ctx,setLocal)=>AlertDialog(title:const Text('Bestandsmaterialien verknüpfen'),content:SizedBox(width:380,height:420,child:ListView(children:entries.map((e){final id=e['id'] as int;return CheckboxListTile(value:selected.contains(id),title:Text(e['title'] as String),subtitle:Text((e['category']??'').toString(),style:TextStyle(color:C.blue)),onChanged:(v)=>setLocal(()=>v==true?selected.add(id):selected.remove(id)));}).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,selected),child:const Text('Übernehmen'))]));});
     if(result!=null)setState(()=>selectedEntries=result);
@@ -123,6 +134,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:_chooseMaterials,icon:const Icon(Icons.inventory_2_outlined),label:Text('Bestand verknüpfen (${selectedEntries.length})'))),
       _field(method,'Strukturierte Schritt-für-Schritt-Anleitung',lines:5),
       _field(transcript,'Original-Transkript / erkannter Text',lines:6),
+      OutlinedButton.icon(onPressed:busy?null:_structure,icon:const Icon(Icons.auto_awesome),label:const Text('Mit KI in Rezeptfelder strukturieren (API-Kosten möglich)')),
       Text('Herkunft wird beim Speichern mit Datum, Plattform, Creator und Original-Link dokumentiert.',style:TextStyle(color:C.muted,fontSize:11)),
       const SizedBox(height:9),
       FilledButton.icon(onPressed:busy?null:_saveRecipe,icon:busy?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:const Text('Als Ritual-Rezept speichern')),
