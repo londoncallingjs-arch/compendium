@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'core/backup_validation.dart';
 import 'core/lunar_phase.dart';
+import 'ui/confirmations.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
@@ -605,20 +606,6 @@ class ArchiveDb {
   }
 }
 
-
-Future<bool> confirmPermanentDelete(BuildContext context,{required String title,required String message}) async {
-  return await showDialog<bool>(
-    context:context,
-    builder:(dialogContext)=>AlertDialog(
-      title:Text(title),
-      content:Text(message),
-      actions:[
-        TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('Abbrechen')),
-        FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('Endgültig löschen')),
-      ],
-    ),
-  )??false;
-}
 
 final ValueNotifier<bool> compendiumDarkMode = ValueNotifier<bool>(true);
 
