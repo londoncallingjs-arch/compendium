@@ -187,6 +187,38 @@ void main() {
     });
   });
 
+  group('intelligent research profiles', () {
+    test('provides all seven distinct specialist profiles', () {
+      expect(ResearchProfiles.all.map((profile) => profile.id).toSet(), {
+        'plants_herbs', 'stones_minerals', 'resins_incense', 'oils_salts',
+        'animal_materials', 'water_earth_found', 'folklore_symbolism',
+      });
+      expect(ResearchProfiles.all.every((profile) =>
+        profile.queryTerms.isNotEmpty && profile.safetyTerms.isNotEmpty), isTrue);
+    });
+
+    test('suggests a profile from material categories', () {
+      expect(ResearchProfiles.suggest('Pflanzen & Kräuter').id, 'plants_herbs');
+      expect(ResearchProfiles.suggest('Steine, Kristalle & Mineralien').id, 'stones_minerals');
+      expect(ResearchProfiles.suggest('Harze & Räucherstoffe').id, 'resins_incense');
+      expect(ResearchProfiles.suggest('Öle & Salze').id, 'oils_salts');
+      expect(ResearchProfiles.suggest('Federn & Knochen').id, 'animal_materials');
+      expect(ResearchProfiles.suggest('Wasser, Eis & Schnee').id, 'water_earth_found');
+    });
+
+    test('flags profile-specific hazards and keeps evidence labels conservative', () {
+      final plant = ResearchProfiles.byId('plants_herbs');
+      expect(ResearchService.safetyFlags(plant, 'Potentially toxic; avoid during pregnancy'),
+        containsAll(['toxic', 'pregnancy']));
+      expect(ResearchService.evidenceTypeFor(
+        plant, 'unknown.example', 'A traditional use described in folklore'),
+        'traditional');
+      expect(ResearchService.evidenceTypeFor(
+        plant, 'unknown.example', 'A claim without evidence'),
+        'unclassified');
+    });
+  });
+
   group('lunar phase calculation', () {
     test('returns normalized values for a known date', () {
       final phase = LunarPhaseData.calculate(DateTime.utc(2026, 12, 11));
