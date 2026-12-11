@@ -31,6 +31,24 @@ class _ShellState extends State<Shell> {
       case 'materials':
         Navigator.push(context,MaterialPageRoute(builder:(_)=>const MaterialLexiconPage()));
         break;
+      case 'recipes':
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const RecipePage()));
+        break;
+      case 'workshop':
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'DIY / Projekt')));
+        break;
+      case 'inventory':
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const StockOverviewPage()));
+        break;
+      case 'moon':
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const FestivalPage()));
+        break;
+      case 'collection':
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionManagementPage()));
+        break;
+      case 'physical':
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const PhysicalGrimoirePage()));
+        break;
       default:
         setState(()=>tab=0);
     }
