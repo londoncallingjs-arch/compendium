@@ -18,14 +18,18 @@ Future<String> makeBackup() async {
   for(final row in [...rows,...observationsRows]){
     final rawPhotos=row['photos'] as String?;
     if(rawPhotos==null||rawPhotos.isEmpty)continue;
-    try{
-      final paths=(jsonDecode(rawPhotos) as List).whereType<String>();
-      for(final path in paths){
-        if(photoFiles.containsKey(path))continue;
-        final file=File(path);
-        if(await file.exists())photoFiles[path]=base64Encode(await file.readAsBytes());
+    final decodedPaths=jsonDecode(rawPhotos);
+    if(decodedPaths is! List || decodedPaths.any((path)=>path is! String || path.isEmpty)){
+      throw const FormatException('Ein Fotoverweis im Archiv ist ungültig. Bitte prüfe die betroffenen Einträge vor dem Backup.');
+    }
+    for(final path in decodedPaths.cast<String>()){
+      if(photoFiles.containsKey(path))continue;
+      final file=File(path);
+      if(!await file.exists()){
+        throw StateError('Ein angehängtes Foto fehlt auf dem Gerät: ${p.basename(path)}. Das Backup wurde abgebrochen, damit kein unvollständiges Archiv entsteht.');
       }
-    }catch(_){}
+      photoFiles[path]=base64Encode(await file.readAsBytes());
+    }
   }
   return const JsonEncoder.withIndent('  ').convert({
     'format':'COMPENDIUM_BACKUP','version':2,
