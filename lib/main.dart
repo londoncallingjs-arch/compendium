@@ -914,7 +914,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
       setState(()=>photos.addAll(copied));_markDirty();
     }catch(e){
       if(mounted){
-        if(copied.isNotEmpty){setState(()=>photos.addAll(copied.where((path)=>!photos.contains(path)));_markDirty();}
+        if(copied.isNotEmpty){setState(()=>photos.addAll(copied.where((path)=>!photos.contains(path))));_markDirty();}
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Fotos konnten nicht vollständig hinzugefügt werden: '+e.toString())));
       }
     }
