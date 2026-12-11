@@ -21,6 +21,8 @@ class ArchiveSchema {
       await createKnowledgeTables(db);
       await createFestivalTables(db);
       await seedFestivalTraditions(db);
+      await createCollectionTables(db);
+      await seedCollectionCategories(db);
       await createPerformanceIndexes(db);
   }
 
@@ -78,6 +80,12 @@ class ArchiveSchema {
       if (oldVersion < 16) {
         await createFestivalTables(db);
         await seedFestivalTraditions(db);
+      }
+      if (oldVersion < 17) {
+        await createCollectionTables(db);
+        await seedCollectionCategories(db);
+        await db.execute("UPDATE entries SET inventory='Vorhanden' WHERE inventory='Besitze ich'");
+        await db.execute("UPDATE entries SET inventory='Wunschliste' WHERE inventory='Möchte ich haben'");
       }
       // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
       await createPerformanceIndexes(db);
@@ -229,6 +237,38 @@ class ArchiveSchema {
         'source_notes':'Einführende redaktionelle Orientierung; historische Aussagen und regionale Varianten bitte anhand eigener Quellen ergänzen.',
         'is_custom':0,'created':now,'updated':now,
       });
+    }
+  }
+
+  static Future<void> createCollectionTables(DatabaseExecutor db) async {
+    await db.execute('''CREATE TABLE IF NOT EXISTS collection_lists(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE,
+      description TEXT NOT NULL DEFAULT '', color_key TEXT NOT NULL DEFAULT 'gold',
+      created TEXT NOT NULL, updated TEXT NOT NULL
+    )''');
+    await db.execute('''CREATE TABLE IF NOT EXISTS collection_list_entries(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, list_id INTEGER NOT NULL,
+      entry_id INTEGER NOT NULL, added_at TEXT NOT NULL, UNIQUE(list_id,entry_id),
+      FOREIGN KEY(list_id) REFERENCES collection_lists(id) ON DELETE CASCADE,
+      FOREIGN KEY(entry_id) REFERENCES entries(id) ON DELETE CASCADE
+    )''');
+    await db.execute('''CREATE TABLE IF NOT EXISTS custom_categories(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+      description TEXT NOT NULL DEFAULT '', is_custom INTEGER NOT NULL DEFAULT 1,
+      created TEXT NOT NULL, updated TEXT NOT NULL
+    )''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_collection_list_entries_entry ON collection_list_entries(entry_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_collection_list_entries_list ON collection_list_entries(list_id,entry_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_custom_categories_name ON custom_categories(name)');
+  }
+
+  static Future<void> seedCollectionCategories(DatabaseExecutor db) async {
+    final now=DateTime.now().toIso8601String();
+    final rows=await db.rawQuery("SELECT DISTINCT TRIM(category) AS name FROM entries WHERE category IS NOT NULL AND TRIM(category)<>''");
+    for(final row in rows){
+      final name=row['name'] as String?;
+      if(name==null||name.trim().isEmpty)continue;
+      await db.insert('custom_categories',{'name':name.trim(),'description':'','is_custom':0,'created':now,'updated':now},conflictAlgorithm:ConflictAlgorithm.ignore);
     }
   }
 
