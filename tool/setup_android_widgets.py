@@ -242,6 +242,6 @@ for layout_file in (RES / "layout").glob("compendium_widget_*.xml"):
     if eb_font.exists():
         xml = xml.replace('android:fontFamily="serif"', 'android:fontFamily="@font/compendium_eb_garamond"')
     if cormorant_font.exists():
-        xml = xml.replace('android:textStyle="italic" android:gravity="center"/>',
-                          'android:textStyle="italic" android:fontFamily="@font/compendium_cormorant_italic" android:gravity="center"/>')
+        xml = xml.replace('android:fontFamily="@font/compendium_eb_garamond" android:textStyle="italic"',
+                          'android:fontFamily="@font/compendium_cormorant_italic" android:textStyle="italic"')
     layout_file.write_text(xml, encoding="utf-8")
