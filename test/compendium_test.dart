@@ -237,8 +237,9 @@ void main() {
         from: DateTime(2026, 12, 11),
       );
       expect(lunar, isNotNull);
-      expect(lunar!.isAfter(DateTime(2026, 12, 11)), isTrue);
-      expect(lunar.difference(DateTime(2026, 12, 11)).inDays, lessThan(31));
+      final nextLunar = lunar!;
+      expect(nextLunar.isAfter(DateTime(2026, 12, 11)), isTrue);
+      expect(nextLunar.difference(DateTime(2026, 12, 11)).inDays, lessThan(31));
     });
 
     test('validates festival traditions, dates and archive links in backups', () {
