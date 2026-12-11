@@ -93,7 +93,7 @@ class _StockOverviewPageState extends State<StockOverviewPage> {
               if((row['quantity'] as String? ?? '').trim().isNotEmpty)'Menge: ${row['quantity']}',
               if((row['reorder_note'] as String? ?? '').trim().isNotEmpty)'Nachfüllen: ${row['reorder_note']}',
             ].join(' · '),style:TextStyle(color:C.blue,fontSize:11)),
-            trailing:const Icon(Icons.chevron_right,color:C.muted),
+            trailing:Icon(Icons.chevron_right,color:C.muted),
             onTap:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));if(mounted)await refresh();},
           ))
         ]
