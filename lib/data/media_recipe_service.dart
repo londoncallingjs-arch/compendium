@@ -96,6 +96,8 @@ class MediaRecipeService {
     if(key==null||key.trim().isEmpty)throw StateError('Bitte hinterlege zuerst deinen Transkriptions-API-Key in den Video-Rezept-Einstellungen.');
     final file=File(path);
     if(!await file.exists())throw StateError('Die ausgewählte Mediendatei ist nicht mehr verfügbar.');
+    final size=await file.length();
+    if(size>25*1024*1024)throw StateError('Die Datei ist größer als 25 MB. Bitte kürze das Video oder wähle eine kleinere Audiodatei.');
     final uri=Uri.https('api.openai.com','/v1/audio/transcriptions');
     final request=http.MultipartRequest('POST',uri)
       ..headers['Authorization']='Bearer ${key.trim()}'
