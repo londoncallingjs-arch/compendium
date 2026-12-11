@@ -97,7 +97,10 @@ class _EntryPageState extends State<EntryPage>{
       setState(()=>photoPaths.addAll(copied));_markDirty();
     } catch(e) {
       if(mounted){
-        if(copied.isNotEmpty)setState(()=>photoPaths.addAll(copied.where((path)=>!photoPaths.contains(path))));
+        if(copied.isNotEmpty){
+          setState(()=>photoPaths.addAll(copied.where((path)=>!photoPaths.contains(path))));
+          _markDirty();
+        }
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Bilder konnten nicht vollständig hinzugefügt werden: '+e.toString())));
       }
     }
