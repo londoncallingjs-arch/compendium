@@ -117,13 +117,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Speichern fehlgeschlagen: $e')));}
     finally{if(mounted)setState(()=>busy=false);}
   }
-  Future<void> _transfer(Map<String,Object?> recipe)async{
-    physicalNote.text=recipe['physical_note'] as String? ?? '';
-    final note=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Ins physische Grimoire übertragen'),content:TextField(controller:physicalNote,maxLines:3,decoration:const InputDecoration(labelText:'Notiz / Seitenzahl im Buch')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,physicalNote.text),child:const Text('Übertragen'))]));
-    if(note==null)return;
-    await MediaRecipeService.instance.setPhysicalTransfer(recipe['id'] as int,transferred:true,note:note);
-    if(mounted)_load();
-  }
+  Future<void> _transfer(Map<String,Object?> recipe)async{\n    await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeDetailPage(recipe:recipe)));\n    await _load();\n  }
   Widget _field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(bottom:9),child:TextField(controller:c,maxLines:lines,decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('TikTok- & Video-Rezepte'),actions:[IconButton(tooltip:'API-Key',onPressed:_settings,icon:const Icon(Icons.key))]),
