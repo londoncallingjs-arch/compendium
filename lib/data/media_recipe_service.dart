@@ -60,7 +60,7 @@ class MediaRecipeService {
       if(response.statusCode==200){
         final doc=html_parser.parse(response.body);
         String meta(String property)=>doc.querySelector('meta[property="$property"]')?.attributes['content']??'';
-        title=title.isNotEmpty?title:(meta('og:title').isNotEmpty?meta('og:title'):doc.title??'');
+        title=title.isNotEmpty?title:(meta('og:title').isNotEmpty?meta('og:title'):doc.querySelector('title')?.text??'');
         description=meta('og:description');
         creator=creator.isNotEmpty?creator:meta('og:site_name');
         if(uri.host.contains('youtube.com')||uri.host.contains('youtu.be')){
