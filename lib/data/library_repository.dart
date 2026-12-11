@@ -44,7 +44,7 @@ class LibraryRepository {
   Future<List<_BookPage>> _extract(List<int> bytes,String type,{String? path}) async {
     if(type=='txt'){
       final text=utf8.decode(bytes,allowMalformed:true);
-      return _chunks(text,5000).asMap().entries.map((e)=>_BookPage('Text',e.key+1,e.value)).toList();
+      return _chunks(text,5000).asMap().entries.map((e)=>_BookPage('Text',null,e.value)).toList();
     }
     if(type=='pdf'){
       if(path==null)throw StateError('Für PDF-Textauslesung wird der lokale Dateipfad benötigt.');
@@ -62,7 +62,7 @@ class LibraryRepository {
       final text=doc.body?.text??doc.documentElement?.text??'';
       if(text.trim().isEmpty)continue;
       final chapter=p.basenameWithoutExtension(file.name);
-      result.addAll(_chunks(text,5000).asMap().entries.map((e)=>_BookPage(chapter,e.key+1,e.value)));
+      result.addAll(_chunks(text,5000).asMap().entries.map((e)=>_BookPage(chapter,null,e.value)));
     }
     return result;
   }
