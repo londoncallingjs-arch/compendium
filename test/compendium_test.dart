@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium/main.dart';
 import 'package:compendium/core/backup_validation.dart';
 import 'package:compendium/core/lunar_phase.dart';
+import 'package:compendium/data/festival_repository.dart';
 
 void main() {
   group('COMPENDIUM catalog', () {
@@ -216,6 +217,46 @@ void main() {
       expect(ResearchService.evidenceTypeFor(
         plant, 'unknown.example', 'A claim without evidence'),
         'unclassified');
+    });
+  });
+
+  group('festival calendar', () {
+    test('calculates approximate solar and lunar dates', () {
+      final solar = FestivalDateCalculator.nextOccurrence(
+        dateType: 'solar',
+        dateValue: 'Wintersonnenwende',
+        dateRule: 'Astronomischer Zeitpunkt der Wintersonnenwende',
+        from: DateTime(2026, 12, 22),
+      );
+      expect(solar, DateTime(2027, 12, 21));
+
+      final lunar = FestivalDateCalculator.nextOccurrence(
+        dateType: 'lunar',
+        dateValue: 'Neumond',
+        dateRule: 'Nächster Neumond',
+        from: DateTime(2026, 12, 11),
+      );
+      expect(lunar, isNotNull);
+      expect(lunar!.isAfter(DateTime(2026, 12, 11)), isTrue);
+      expect(lunar.difference(DateTime(2026, 12, 11)).inDays, lessThan(31));
+    });
+
+    test('validates festival traditions, dates and archive links in backups', () {
+      final valid = {
+        'format':'COMPENDIUM_BACKUP','version':3,
+        'entries':[{'id':1,'title':'Beifuß','kind':'Material'}],
+        'sources':[{'id':2,'title':'Regionalgeschichte'}],
+        'festival_traditions':[{'id':3,'name':'Nordisch','region':'Nordeuropa','description':'Tradition','created':'now','updated':'now'}],
+        'festivals':[{'id':4,'name':'Julfest','tradition_id':3,'region':'Nord','date_type':'solar','date_value':'Wintersonnenwende','date_rule':'Solstitium','customs':'Licht','seasonal_background':'Winter','historical_context':'Historisch belegt','source_notes':'Quelle','created':'now','updated':'now'}],
+        'festival_material_links':[{'id':5,'festival_id':4,'entry_id':1}],
+        'festival_source_links':[{'id':6,'festival_id':4,'source_id':2}],
+      };
+      expect(isValidCompendiumBackup(valid), isTrue);
+      final broken = Map<String,Object?>.from(valid);
+      broken['festival_material_links'] = [{'id':5,'festival_id':404,'entry_id':1}];
+      expect(isValidCompendiumBackup(broken), isFalse);
+      final unsupported = Map<String,Object?>.from(valid)..['version']=4;
+      expect(isValidCompendiumBackup(unsupported), isFalse);
     });
   });
 
