@@ -37,7 +37,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
       return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(
         title:Text(tr('assign_sources')),
         content:SizedBox(width:420,height:460,child:Column(children:[
-          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Quellen durchsuchen ...'),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+          TextField(decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Quellen durchsuchen ...'),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
           const SizedBox(height:8),
           Expanded(child:ListView(children:rows.where((r)=>query.isEmpty||['title','author','tradition','source_type'].any((k)=>((r[k] as String?)??'').toLowerCase().contains(query))).map((r){
             final id=r['id'] as int;
