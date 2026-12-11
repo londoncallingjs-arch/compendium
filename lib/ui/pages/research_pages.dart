@@ -41,7 +41,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
 
   Future<void> saveResult(Map<String,String> result)async{
     final url=result['url']??'';
-    final existing=await SourceRepository.instance.sources(query:url);
+    final existing=await SourceRepository.instance.sourcesByUrl(url);
     if(existing.any((e)=>e['url']==url)){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diese Quelle ist bereits im Quellenarchiv.')));
       return;
@@ -132,7 +132,7 @@ class _WebResearchReaderState extends State<WebResearchReader>{
       ..loadRequest(Uri.parse(widget.url));
   }
   Future<void> saveSource()async{
-    final existing=await SourceRepository.instance.sources(query:widget.url);
+    final existing=await SourceRepository.instance.sourcesByUrl(widget.url);
     if(existing.any((e)=>e['url']==widget.url)){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diese Quelle ist bereits gespeichert.')));
       return;

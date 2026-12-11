@@ -40,6 +40,7 @@ class SourceRepository {
   static final instance=SourceRepository._();
   ArchiveDb get _db=>ArchiveDb.instance;
   Future<List<Map<String,Object?>>> sources({String query=''})=>_db.sources(query:query);
+  Future<List<Map<String,Object?>>> sourcesByUrl(String url)=>_db.sourcesByUrl(url);
   Future<int> saveSource(Map<String,Object?> values,{int? id,List<Map<String,Object?>>? targets})=>_db.saveSource(values,id:id,targets:targets);
   Future<void> deleteSource(int id)=>_db.deleteSource(id);
   Future<List<Map<String,Object?>>> sourcesForTarget(String type,int id)=>_db.sourcesForTarget(type,id);

@@ -69,6 +69,8 @@ class ArchiveDb {
     final search=SearchQuery.contains(query,const ['title','author','tradition','notes','original_text','url']);
     return db.query('sources',where:search?.where,whereArgs:search?.arguments,orderBy:'updated DESC');
   }
+  Future<List<Map<String,Object?>>> sourcesByUrl(String url) =>
+      db.query('sources',where:'url = ?',whereArgs:[url],limit:1);
   Future<int> saveSource(Map<String,Object?> values,{int? id,List<Map<String,Object?>>? targets}) async {
     values['updated']=DateTime.now().toIso8601String();
     return db.transaction((txn)async{
