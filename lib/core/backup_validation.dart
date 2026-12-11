@@ -43,11 +43,36 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(sourceLinks is List && sourceLinks.any((item)=>
       item is! Map || (item['target_type']!='entry' && item['target_type']!='recipe')))return false;
   if(!validRows('material_usage',['used_at'],requiredInts:['entry_id']))return false;
+  final version=decoded['version'];
+  if(version is int && (version<1 || version>2))return false;
+
   final photos=decoded['photo_files'];
+  final photoMap=<String,String>{};
   if(photos!=null){
     if(photos is! Map)return false;
     for(final item in photos.entries){
       if(item.key is! String || (item.key as String).isEmpty || item.value is! String)return false;
+      photoMap[item.key as String]=item.value as String;
+    }
+  }
+
+  // Every photo path referenced by an archive row must have a matching,
+  // non-empty and decodable payload. Otherwise restore would silently drop it.
+  for(final section in ['entries','observations']){
+    final rows=decoded[section];
+    if(rows is! List)continue;
+    for(final row in rows){
+      if(row is! Map || row['photos'] is! String)continue;
+      final paths=jsonDecode(row['photos'] as String) as List;
+      for(final path in paths.cast<String>()){
+        final payload=photoMap[path];
+        if(payload==null)return false;
+        try{
+          if(base64Decode(payload).isEmpty)return false;
+        }catch(_){
+          return false;
+        }
+      }
     }
   }
   return true;

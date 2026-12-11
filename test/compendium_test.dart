@@ -72,6 +72,35 @@ void main() {
       }), isFalse);
     });
 
+    test('rejects backups with missing, empty or corrupt photo payloads', () {
+      const base={
+        'format':'COMPENDIUM_BACKUP',
+        'version':2,
+        'entries':[{'title':'Rose','kind':'Material','photos':'["/photos/rose.jpg"]'}],
+      };
+      expect(isValidCompendiumBackup(base), isFalse);
+      expect(isValidCompendiumBackup({
+        ...base,
+        'photo_files':{'/photos/rose.jpg':''},
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        ...base,
+        'photo_files':{'/photos/rose.jpg':'not-base64!'},
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        ...base,
+        'photo_files':{'/photos/rose.jpg':base64Encode([1,2,3])},
+      }), isTrue);
+    });
+
+    test('rejects backup versions newer than the app supports', () {
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'version':3,
+        'entries':[],
+      }), isFalse);
+    });
+
     test('photo removal is staged and keeps paths still selected', () {
       expect(removedPhotoPaths(['old-a.jpg','old-b.jpg'], ['old-b.jpg','new-c.jpg']), ['old-a.jpg']);
       expect(removedPhotoPaths(['same.jpg'], ['same.jpg']), isEmpty);
