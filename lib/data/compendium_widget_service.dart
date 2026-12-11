@@ -52,7 +52,7 @@ class CompendiumWidgetService {
     const months = {'januar':1,'februar':2,'märz':3,'maerz':3,'april':4,'mai':5,'juni':6,'juli':7,'august':8,'september':9,'oktober':10,'november':11,'dezember':12};
     for (final row in rows) {
       final raw = (row['date_value'] as String? ?? '').toLowerCase();
-      final match = RegExp(r'(\d{1,2})\.?\s*[-–/]?\s*([a-zäöü]+)').firstMatch(raw);
+      final match = RegExp(r'(\d{1,2})\.?\s*(?:[-–/]\s*\d{1,2}\.?)?\s*([a-zäöü]+)').firstMatch(raw);
       if (match == null) continue;
       final day = int.tryParse(match.group(1)!);
       final month = months[match.group(2)!];
