@@ -114,7 +114,7 @@ class ArchiveDb {
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {final clauses=<String>[];final args=<Object>[];if(type!=null){clauses.add('recipe_type=?');args.add(type);}if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR purpose LIKE ? OR ingredients LIKE ? OR notes LIKE ? OR sources LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(5,q));}return db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');}
   Future<int> saveRecipe(Map<String,Object?> values,{int? id,List<int>? sourceIds}) async {
     final rawIds=values['ingredient_entry_ids'];
-    final decoded=rawIds is String?jsonDecode(rawIds):<int>[];
+    final decoded = rawIds is String ? jsonDecode(rawIds) : <int>[];
     if(decoded is! List||decoded.any((value)=>value is! int))throw const FormatException('Ungültige Rezept-Zutaten.');
     final ingredientIds=decoded.cast<int>().toSet();
     return db.transaction((txn)async{
@@ -1519,6 +1519,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   late final Set<String> originalPhotos;
   final Set<String> newlyCreatedPhotos={};
   bool saved=false;
+  bool saving=false;
   late Future<List<Map<String,Object?>>> archiveEntries=ArchiveDb.instance.all(kind:'Material');
   @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}originalPhotos=Set<String>.from(photos);}
   @override void dispose(){
@@ -1552,10 +1553,18 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   }
   Future<void> removePhoto(String path)async{if(mounted)setState(()=>photos.remove(path));}
   Future<void> save()async{
-    await ArchiveDb.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
-    saved=true;
-    await ArchiveDb.instance._deletePhotoFiles(jsonEncode(removedPhotoPaths({...originalPhotos,...newlyCreatedPhotos},photos)));
-    if(mounted)Navigator.pop(context);
+    if(saving)return;
+    setState(()=>saving=true);
+    try{
+      await ArchiveDb.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
+      saved=true;
+      await ArchiveDb.instance._deletePhotoFiles(jsonEncode(removedPhotoPaths({...originalPhotos,...newlyCreatedPhotos},photos)));
+      if(mounted)Navigator.pop(context);
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Beobachtung konnte nicht gespeichert werden: $e')));
+    }finally{
+      if(mounted)setState(()=>saving=false);
+    }
   }
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>Scaffold(
@@ -1582,7 +1591,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
           ])).toList()),
           OutlinedButton.icon(onPressed:addPhotos,icon:const Icon(Icons.add_a_photo_outlined),label:const Text('Fotos hinzufügen')),
         ]),
-        FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Beobachtung speichern'))
+        FilledButton.icon(onPressed:saving?null:save,icon:saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:Text(saving?'Wird gespeichert ...':'Beobachtung speichern'))
       ])),
   );
 }
@@ -2420,9 +2429,10 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   late String type=widget.row?['recipe_type'] as String? ?? recipeTypes.first;
   List<int> selectedEntryIds=[];
   List<int> selectedSourceIds=[];
-  bool sourcesLoaded=false;
+  bool sourcesLoaded=false,saving=false;
+  late Future<void> sourcesLoadFuture;
   late Future<List<Map<String,Object?>>> materialEntries=ArchiveDb.instance.all(kind:'Material');
-  @override void initState(){super.initState();try{selectedEntryIds=(jsonDecode(widget.row?['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().toList();}catch(_){selectedEntryIds=[];}_loadLinkedSources();}
+  @override void initState(){super.initState();try{selectedEntryIds=(jsonDecode(widget.row?['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().toList();}catch(_){selectedEntryIds=[];}sourcesLoadFuture=_loadLinkedSources();}
   Future<void> _loadLinkedSources()async{
     final id=widget.row?['id'] as int?;
     if(id==null){sourcesLoaded=true;return;}
@@ -2542,9 +2552,23 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     panel('Herstellung','Schritt für Schritt dokumentieren',Icons.auto_awesome_motion,[field(method,type=='Spelljars'?'Herstellung / Befüllen / Verschließen / Aktivierung (Schichtaufbau optional)':'Herstellungsschritte / Reihenfolge / Hinweise',lines:8),field(preparation,'Vorbereitungs- oder Herstellungszeit'),field(steeping,type=='Öle'?'Ansatz- / Ziehzeit':'Trocken-, Reife- oder Ruhezeit')]),
     panel('Aufbewahrung','Haltbarkeit und Lagerung festhalten',Icons.inventory_2_outlined,[field(shelfLife,'Haltbarkeit / empfohlenes Verbrauchsdatum'),field(storage,'Aufbewahrung / Behälter / Lagerbedingungen',lines:3)]),
     panel('Überlieferung & Notizen','Eigene Bedeutungen und Quellen',Icons.auto_stories,[field(notes,'Persönliche Notizen / Traditionen / Symbolik',lines:5),field(sources,'Zusätzliche Quellenangaben / freie Links',lines:3),const SizedBox(height:8),Text('Verknüpfte Quellen aus deinem Quellenarchiv',style:TextStyle(color:C.paleGold,fontSize:13)),Text('Ordne Bücher, Webseiten, Videos und Überlieferungen direkt diesem Rezept zu.',style:TextStyle(color:C.blue,fontSize:11)),if(selectedSourceIds.isNotEmpty)FutureBuilder<List<Map<String,Object?>>>(future:ArchiveDb.instance.sources(),builder:(context,snapshot){final rows=snapshot.data??[];final chosen=rows.where((r)=>selectedSourceIds.contains(r['id'])).toList();return Wrap(spacing:6,runSpacing:5,children:chosen.map((r)=>InputChip(label:Text(r['title'] as String),onDeleted:()=>setState(()=>selectedSourceIds.remove(r['id'] as int)))).toList());}),if(selectedSourceIds.isEmpty)Text('Noch keine Archivquellen verknüpft.',style:TextStyle(color:C.muted,fontSize:11)),OutlinedButton.icon(onPressed:_chooseSources,icon:const Icon(Icons.library_add),label:Text('Quellenarchiv durchsuchen (${selectedSourceIds.length})'))]),
-    FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Rezept speichern'))
+    FilledButton.icon(onPressed:saving?null:save,icon:saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:Text(saving?'Wird gespeichert ...':'Rezept speichern'))
   ])));
-  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}final id=await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?);await ArchiveDb.instance.setSourcesForTarget('recipe',id,selectedSourceIds);if(mounted)Navigator.pop(context);}
+  Future<void> save()async{
+    if(saving)return;
+    if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Rezeptnamen eingeben.')));return;}
+    setState(()=>saving=true);
+    try{
+      await sourcesLoadFuture;
+      if(!mounted)return;
+      await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?,sourceIds:selectedSourceIds);
+      if(mounted)Navigator.pop(context);
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Rezept konnte nicht gespeichert werden: $e')));
+    }finally{
+      if(mounted)setState(()=>saving=false);
+    }
+  }
 }
 
 class SourceArchivePage extends StatefulWidget {
@@ -2586,9 +2610,10 @@ class _SourceEditorPageState extends State<SourceEditorPage>{
   late final original=TextEditingController(text:widget.row?['original_text'] as String? ?? '');
   late String sourceType=widget.row?['source_type'] as String? ?? 'Buch';
   List<Map<String,Object?>> selectedTargets=[];
-  bool targetsLoaded=false;
+  bool targetsLoaded=false,saving=false;
+  late Future<void> targetsLoadFuture;
   final sourceTypes=['Buch','Webseite','Video','TikTok / Social Media','Transkript','Mündliche Überlieferung','Zeitschrift / Artikel','Sonstiges'];
-  @override void initState(){super.initState();_loadTargets();}
+  @override void initState(){super.initState();targetsLoadFuture=_loadTargets();}
   Future<void> _loadTargets()async{
     final id=widget.row?['id'] as int?;if(id==null){targetsLoaded=true;return;}
     final rows=await ArchiveDb.instance.linkedItemsForSource(id);
@@ -2615,10 +2640,24 @@ class _SourceEditorPageState extends State<SourceEditorPage>{
     panel('Fundstelle','Was ist deine Quelle?',Icons.library_books,[field(title,'Titel / Bezeichnung *'),DropdownButtonFormField<String>(initialValue:sourceType,decoration:const InputDecoration(labelText:'Quellenart'),items:sourceTypes.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>sourceType=v??sourceType)),field(author,'Autor / Urheber / Kanal'),field(year,'Erscheinungsjahr / Datum'),field(url,'URL / Link'),field(locator,'Fundstelle: Seite, Kapitel, Abschnitt oder Zeitstempel'),field(tradition,'Tradition / Herkunft / kultureller Zusammenhang')]),
     panel('Inhalt & eigene Einordnung','Was möchtest du daraus bewahren?',Icons.auto_stories,[field(notes,'Zusammenfassung / eigene Notizen / interessante Bedeutungen',lines:5),field(original,'Originaltext / Transkript / Zitat-Auszug',lines:8)]),
     panel('Verknüpfungen','Eine Quelle kann mehreren Einträgen und Rezepten zugeordnet werden.',Icons.hub,[if(selectedTargets.isNotEmpty)Wrap(spacing:6,runSpacing:5,children:selectedTargets.map((v)=>InputChip(label:Text(v['title'] as String),onDeleted:()=>setState(()=>selectedTargets.removeWhere((x)=>x['target_type']==v['target_type']&&x['target_id']==v['target_id'])))).toList()),if(selectedTargets.isEmpty)Text('Noch keine Verknüpfungen ausgewählt.',style:TextStyle(color:C.blue,fontSize:12)),OutlinedButton.icon(onPressed:chooseTargets,icon:const Icon(Icons.add_link),label:Text('Einträge & Rezepte auswählen (${selectedTargets.length})'))]),
-    FilledButton.icon(onPressed:save,icon:const Icon(Icons.save),label:const Text('Quelle speichern'))
+    FilledButton.icon(onPressed:saving?null:save,icon:saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:Text(saving?'Wird gespeichert ...':'Quelle speichern'))
   ]))),
   );
-  Future<void> save()async{if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}final id=await ArchiveDb.instance.saveSource({'title':title.text.trim(),'source_type':sourceType,'author':author.text.trim(),'year':year.text.trim(),'url':url.text.trim(),'tradition':tradition.text.trim(),'locator':locator.text.trim(),'notes':notes.text,'original_text':original.text},id:widget.row?['id'] as int?);if(widget.row!=null&&!targetsLoaded)await _loadTargets();await ArchiveDb.instance.setSourceLinks(id,selectedTargets);if(mounted)Navigator.pop(context);}
+  Future<void> save()async{
+    if(saving)return;
+    if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
+    setState(()=>saving=true);
+    try{
+      await targetsLoadFuture;
+      if(!mounted)return;
+      await ArchiveDb.instance.saveSource({'title':title.text.trim(),'source_type':sourceType,'author':author.text.trim(),'year':year.text.trim(),'url':url.text.trim(),'tradition':tradition.text.trim(),'locator':locator.text.trim(),'notes':notes.text,'original_text':original.text},id:widget.row?['id'] as int?,targets:selectedTargets);
+      if(mounted)Navigator.pop(context);
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Quelle konnte nicht gespeichert werden: $e')));
+    }finally{
+      if(mounted)setState(()=>saving=false);
+    }
+  }
 }
 
 class JournalPage extends StatefulWidget {
