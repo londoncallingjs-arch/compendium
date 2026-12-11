@@ -1,6 +1,50 @@
 import 'package:sqflite/sqflite.dart';
 import 'archive_db.dart';
 
+class FestivalDateCalculator {
+  static const double _synodicMonth=29.530588853;
+  static final DateTime _knownNewMoon=DateTime.utc(2000,1,6,18,14);
+
+  /// Returns an approximate next occurrence for common solar and lunar rules.
+  /// Solar dates are calendar approximations; exact equinox/solstice times
+  /// vary by year and timezone. Lunar dates use a mean synodic month.
+  static DateTime? nextOccurrence({
+    required String dateType,
+    required String dateValue,
+    required String dateRule,
+    DateTime? from,
+  }) {
+    final now=from??DateTime.now();
+    final text='$dateValue $dateRule'.toLowerCase();
+    if(dateType=='lunar'){
+      final full=text.contains('vollmond')||text.contains('full moon');
+      final days=now.toUtc().difference(_knownNewMoon).inMinutes/1440.0;
+      var age=days%_synodicMonth;
+      if(age<0)age+=_synodicMonth;
+      var delta=full?(_synodicMonth/2-age):(_synodicMonth-age);
+      if(delta<0.25)delta+=_synodicMonth;
+      return now.add(Duration(minutes:(delta*1440).round()));
+    }
+    if(dateType=='solar'){
+      DateTime? candidate;
+      if(text.contains('wintersonnenwende')||text.contains('winter solstice'))candidate=DateTime(now.year,12,21);
+      else if(text.contains('sommersonnenwende')||text.contains('summer solstice'))candidate=DateTime(now.year,6,21);
+      else if(text.contains('frühlings')||text.contains('spring equinox'))candidate=DateTime(now.year,3,20);
+      else if(text.contains('herbst')||text.contains('autumn equinox')||text.contains('fall equinox'))candidate=DateTime(now.year,9,22);
+      if(candidate==null)return null;
+      if(!candidate.isAfter(DateTime(now.year,now.month,now.day))) {
+        final nextYear=now.year+1;
+        if(candidate.month==12)candidate=DateTime(nextYear,12,21);
+        else if(candidate.month==6)candidate=DateTime(nextYear,6,21);
+        else if(candidate.month==3)candidate=DateTime(nextYear,3,20);
+        else candidate=DateTime(nextYear,9,22);
+      }
+      return candidate;
+    }
+    return null;
+  }
+}
+
 class FestivalRepository {
   FestivalRepository._();
   static final instance=FestivalRepository._();
