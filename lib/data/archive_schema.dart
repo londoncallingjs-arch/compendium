@@ -280,7 +280,7 @@ class ArchiveSchema {
     for(final column in [
       'best_time TEXT','moon_phase TEXT','weekday TEXT','festival TEXT',
       'platform TEXT','creator TEXT','original_url TEXT','added_at TEXT',
-      'transcript TEXT','transferred_at TEXT','physical_note TEXT'
+      'transcript TEXT','transferred_at TEXT','physical_note TEXT',\n      'physical_book TEXT','physical_page TEXT'
     ]) {
       try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}
     }
