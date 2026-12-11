@@ -123,8 +123,8 @@ class _JournalPageState extends State<JournalPage> {
         ]);
       })),
   );
-  Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage(initialKind:'Journal')));setState((){});}
-  Future<void> _edit(Map<String,Object?> row)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));setState((){});}
+  Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage(initialKind:'Journal')));setState((){});CompendiumWidgetService.instance.refresh();}
+  Future<void> _edit(Map<String,Object?> row)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));setState((){});CompendiumWidgetService.instance.refresh();}
 }
 
 class SettingsPage extends StatefulWidget {
