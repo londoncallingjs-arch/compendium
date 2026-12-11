@@ -43,6 +43,9 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(sourceLinks is List && sourceLinks.any((item)=>
       item is! Map || (item['target_type']!='entry' && item['target_type']!='recipe')))return false;
   if(!validRows('material_usage',['used_at'],requiredInts:['entry_id']))return false;
+  if(!validRows('knowledge_claims',['claim_type','claim_text','evidence_type','confidence','review_status','language','created','updated'],requiredInts:['entry_id']))return false;
+  if(!validRows('knowledge_claim_sources',['created'],requiredInts:['claim_id','source_id']))return false;
+  if(!validRows('research_runs',['query','research_profile','status','started'],requiredInts:['entry_id']))return false;
   final version=decoded['version'];
   if(version is int && (version<1 || version>2))return false;
 
@@ -63,6 +66,7 @@ bool isValidCompendiumBackup(dynamic decoded) {
   final entryIds=idsFor('entries');
   final recipeIds=idsFor('recipes');
   final sourceIds=idsFor('sources');
+  final knowledgeClaimIds=idsFor('knowledge_claims');
 
   bool referencesExist(String section,String field,Set<int>? validIds) {
     final rows=decoded[section];
@@ -93,6 +97,15 @@ bool isValidCompendiumBackup(dynamic decoded) {
     }
   }
   if(!referencesExist('material_usage','entry_id',entryIds))return false;
+  if(!referencesExist('knowledge_claims','entry_id',entryIds))return false;
+  if(!referencesExist('research_runs','entry_id',entryIds))return false;
+  final claimSources=decoded['knowledge_claim_sources'];
+  if(claimSources is List){
+    for(final link in claimSources){
+      if(link is! Map || knowledgeClaimIds==null || sourceIds==null ||
+          !knowledgeClaimIds.contains(link['claim_id']) || !sourceIds.contains(link['source_id']))return false;
+    }
+  }
 
   final observations=decoded['observations'];
   if(observations is List){
