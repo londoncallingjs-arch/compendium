@@ -19,6 +19,9 @@ dependencies:
   webview_flutter: ^4.8.0
   html: ^0.15.4
   http: ^1.2.2
+  archive: ^3.6.1
+  syncfusion_flutter_pdf: ^28.2.12
+  flutter_secure_storage: ^9.2.4
 dev_dependencies:
   flutter_test:
     sdk: flutter
