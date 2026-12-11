@@ -1,7 +1,84 @@
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' as html_parser;
 
-/// Performs the external web search and normalizes result URLs.
+/// Seven domain-specific research profiles. Each profile adds its own query
+/// vocabulary, source preferences and safety rules to the common search flow.
+class ResearchProfile {
+  final String id;
+  final String label;
+  final List<String> queryTerms;
+  final List<String> preferredDomains;
+  final List<String> safetyTerms;
+  const ResearchProfile({
+    required this.id,
+    required this.label,
+    required this.queryTerms,
+    this.preferredDomains = const [],
+    this.safetyTerms = const [],
+  });
+}
+
+class ResearchProfiles {
+  static const all = <ResearchProfile>[
+    ResearchProfile(
+      id: 'plants_herbs', label: 'Pflanzen & Kräuter',
+      queryTerms: ['botanical name', 'plant identification', 'traditional uses', 'toxicity', 'contraindications'],
+      preferredDomains: ['powo.science.kew.org', 'plants.usda.gov', 'ema.europa.eu', 'pubmed.ncbi.nlm.nih.gov'],
+      safetyTerms: ['toxic', 'poisonous', 'pregnancy', 'contraindication', 'liver', 'kidney', 'allergy'],
+    ),
+    ResearchProfile(
+      id: 'stones_minerals', label: 'Steine & Mineralien',
+      queryTerms: ['mineral composition', 'geology', 'physical properties', 'traditional symbolism', 'dust hazard'],
+      preferredDomains: ['mindat.org', 'geology.com', 'webmineral.com'],
+      safetyTerms: ['silica', 'asbestos', 'lead', 'mercury', 'radioactive', 'dust', 'fibrous'],
+    ),
+    ResearchProfile(
+      id: 'resins_incense', label: 'Harze & Räucherstoffe',
+      queryTerms: ['botanical origin', 'resin chemistry', 'traditional incense', 'smoke safety', 'allergens'],
+      preferredDomains: ['pubmed.ncbi.nlm.nih.gov', 'ema.europa.eu', 'powo.science.kew.org'],
+      safetyTerms: ['smoke', 'asthma', 'irritant', 'allergen', 'toxic', 'ventilation', 'pregnancy'],
+    ),
+    ResearchProfile(
+      id: 'oils_salts', label: 'Öle & Salze',
+      queryTerms: ['composition', 'chemical safety', 'dermal irritation', 'ingestion risk', 'traditional uses'],
+      preferredDomains: ['pubmed.ncbi.nlm.nih.gov', 'ema.europa.eu', 'echa.europa.eu'],
+      safetyTerms: ['undiluted', 'photosensitivity', 'ingestion', 'irritation', 'corrosive', 'essential oil', 'pregnancy'],
+    ),
+    ResearchProfile(
+      id: 'animal_materials', label: 'Tierische Materialien',
+      queryTerms: ['species identification', 'legal protection', 'zoonosis', 'ethical sourcing', 'folklore'],
+      preferredDomains: ['cites.org', 'bfn.de', 'iucnredlist.org'],
+      safetyTerms: ['protected species', 'endangered', 'pathogen', 'zoonosis', 'biohazard', 'illegal trade'],
+    ),
+    ResearchProfile(
+      id: 'water_earth_found', label: 'Wasser, Erde & Fundstoffe',
+      queryTerms: ['environmental contamination', 'microbiology', 'sampling safety', 'local folklore', 'handling precautions'],
+      preferredDomains: ['umweltbundesamt.de', 'who.int', 'echa.europa.eu'],
+      safetyTerms: ['bacteria', 'parasite', 'sewage', 'heavy metal', 'contamination', 'mold', 'chemical'],
+    ),
+    ResearchProfile(
+      id: 'folklore_symbolism', label: 'Folklore & Symbolik',
+      queryTerms: ['folklore', 'ethnography', 'historical sources', 'regional traditions', 'cultural context'],
+      preferredDomains: ['britannica.com', 'archive.org', 'gutenberg.org', 'journals.openedition.org'],
+      safetyTerms: ['cultural appropriation', 'closed practice', 'misattributed', 'modern invention'],
+    ),
+  ];
+
+  static ResearchProfile byId(String id) =>
+      all.firstWhere((profile) => profile.id == id, orElse: () => all.last);
+
+  static ResearchProfile suggest(String category, {String title = ''}) {
+    final text = '$category $title'.toLowerCase();
+    if (text.contains('kräuter') || text.contains('pflanz') || text.contains('blüte') || text.contains('wurzel') || text.contains('gewürz')) return all[0];
+    if (text.contains('stein') || text.contains('kristall') || text.contains('mineral')) return all[1];
+    if (text.contains('harz') || text.contains('räucher') || text.contains('rauch') || text.contains('weihrauch')) return all[2];
+    if (text.contains('öl') || text.contains('salz')) return all[3];
+    if (text.contains('tier') || text.contains('feder') || text.contains('knochen') || text.contains('fell') || text.contains('insek')) return all[4];
+    if (text.contains('wasser') || text.contains('erde') || text.contains('fund') || text.contains('sand') || text.contains('schlamm')) return all[5];
+    return all[6];
+  }
+}
+
 class ResearchService {
   ResearchService._();
 
@@ -11,44 +88,94 @@ class ResearchService {
     if (parsed == null) return '';
     final value = parsed.queryParameters['uddg'] ?? href;
     final uri = Uri.tryParse(value);
-    return uri != null &&
-            (uri.scheme == 'http' || uri.scheme == 'https') &&
-            uri.host.isNotEmpty
-        ? uri.toString()
-        : '';
+    return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty ? uri.toString() : '';
   }
 
+  static String _host(String url) => Uri.tryParse(url)?.host.toLowerCase() ?? '';
+
+  static String _queryFor(ResearchProfile profile, String term, String language) {
+    final lang = language == 'Deutsch' ? 'German' : 'English';
+    final safety = profile.id == 'folklore_symbolism'
+        ? 'historical sources regional context'
+        : 'safety toxicology hazards';
+    final domains = profile.preferredDomains.take(3).map((d) => 'site:$d').join(' OR ');
+    return '${term.trim()} ${profile.queryTerms.join(' ')} $safety $lang ${domains.isEmpty ? '' : '($domains)'}';
+  }
+
+  static List<String> safetyFlags(ResearchProfile profile, String text) {
+    final lower = text.toLowerCase();
+    final flags = <String>[];
+    for (final term in profile.safetyTerms) {
+      if (lower.contains(term.toLowerCase()) && !flags.contains(term)) flags.add(term);
+    }
+    return flags;
+  }
+
+  static String evidenceTypeFor(ResearchProfile profile, String host, String text) {
+    if (profile.id == 'folklore_symbolism') return 'historical';
+    if (host.contains('pubmed') || host.contains('ema.europa') ||
+        host.contains('echa.europa') || host.contains('who.int') ||
+        host.contains('umweltbundesamt')) return 'scientific';
+    if (host.contains('cites.org') || host.contains('bfn.de') ||
+        host.contains('iucnredlist')) return 'historical';
+    if (text.toLowerCase().contains('traditional') ||
+        text.toLowerCase().contains('tradition') ||
+        text.toLowerCase().contains('folklore')) return 'traditional';
+    return 'unclassified';
+  }
+
+  static Future<List<Map<String, String>>> searchProfile({
+    required String term,
+    required ResearchProfile profile,
+    String language = 'Deutsch',
+  }) async {
+    if (term.trim().isEmpty) return [];
+    final query = _queryFor(profile, term, language);
+    final uri = Uri.https('html.duckduckgo.com', '/html/', {'q': query});
+    final response = await http.get(uri, headers: {
+      'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml',
+    }).timeout(const Duration(seconds: 25));
+    if (response.statusCode != 200) {
+      throw Exception('Suchdienst antwortet mit HTTP ${response.statusCode}.');
+    }
+    final document = html_parser.parse(response.body);
+    final found = <Map<String, String>>[];
+    for (final anchor in document.querySelectorAll('a.result__a')) {
+      final title = anchor.text.trim();
+      final url = _resultUrl(anchor.attributes['href'] ?? '');
+      final container = anchor.parent?.parent;
+      final snippet = (container?.querySelector('.result__snippet')?.text ?? '').trim();
+      if (title.isEmpty || url.isEmpty || found.any((item) => item['url'] == url)) continue;
+      final host = _host(url);
+      final combined = '$title $snippet';
+      final flags = safetyFlags(profile, combined);
+      final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
+      found.add({
+        'title': title, 'url': url, 'snippet': snippet,
+        'profile': profile.id, 'profile_label': profile.label,
+        'evidence_type': evidenceTypeFor(profile, host, combined),
+        'confidence': preferred ? 'moderate' : 'limited',
+        'safety_flags': flags.join(', '),
+        'safety_review': flags.isEmpty ? 'needs_review' : 'safety_attention',
+        'preferred_source': preferred ? 'true' : 'false',
+        'host': host,
+      });
+    }
+    // Preferred domain results appear first without hiding less-established sources.
+    found.sort((a, b) => (b['preferred_source'] == 'true' ? 1 : 0)
+        .compareTo(a['preferred_source'] == 'true' ? 1 : 0));
+    return found.take(12).toList();
+  }
+
+  /// Backwards-compatible search used by the general online research page.
   static Future<List<Map<String, String>>> search({
     required String topic,
     required String term,
     required String language,
   }) async {
-    final lang = language == 'Deutsch' ? 'German' : 'English';
-    final fullQuery = '$topic $term witchcraft folklore magical practice $lang';
-    final uri = Uri.https('html.duckduckgo.com', '/html/', {'q': fullQuery});
-    final response = await http.get(uri, headers: {
-      'User-Agent':
-          'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
-      'Accept': 'text/html,application/xhtml+xml',
-    }).timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) {
-      throw Exception('Suchdienst antwortet mit HTTP ${response.statusCode}.');
-    }
-
-    final document = html_parser.parse(response.body);
-    final found = <Map<String, String>>[];
-    for (final anchor in document.querySelectorAll('a.result__a')) {
-      final title = anchor.text.trim();
-      final href = _resultUrl(anchor.attributes['href'] ?? '');
-      final container = anchor.parent?.parent;
-      final snippet =
-          (container?.querySelector('.result__snippet')?.text ?? '').trim();
-      if (title.isNotEmpty &&
-          href.isNotEmpty &&
-          !found.any((entry) => entry['url'] == href)) {
-        found.add({'title': title, 'url': href, 'snippet': snippet});
-      }
-    }
-    return found;
+    final profile = ResearchProfiles.suggest(topic, title: term);
+    return searchProfile(term: term, profile: profile, language: language);
   }
 }
