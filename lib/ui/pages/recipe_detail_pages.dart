@@ -50,6 +50,20 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Im physischen Grimoire vermerkt.')));
   }
 
+  Widget _recipeImage() {
+    final path = (recipe['image_asset'] as String? ?? '').trim();
+    final fallback = CustomPaint(painter: BotanicalRecipePainter(),child:Center(child:Icon(Icons.local_florist,color:C.paleGold,size:42)));
+    Widget image;
+    if (path.isEmpty) {
+      image = Image.asset('assets/illustrations/recipes/default_recipe.png',fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
+    } else if (path.startsWith('assets/')) {
+      image = Image.asset(path,fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
+    } else {
+      image = Image.file(File(path),fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
+    }
+    return ClipRRect(borderRadius:BorderRadius.circular(14),child:image);
+  }
+
   Widget _section(String title,String content,IconData icon,{String? subtitle})=>Container(
     margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(14),
     decoration:BoxDecoration(
@@ -119,7 +133,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       appBar:AppBar(title:const Text('Ritual'),actions:[IconButton(tooltip:'Bearbeiten',onPressed:_edit,icon:const Icon(Icons.edit_outlined)),const Icon(Icons.auto_awesome,color:C.gold)]),
       body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(14,12,14,10),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Container(width:116,height:128,decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold,width:1.2)),child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.asset((recipe['image_asset'] as String? ?? '').trim().isEmpty?'assets/illustrations/recipes/default_recipe.png':recipe['image_asset'] as String,fit:BoxFit.cover,errorBuilder:(context,error,stack)=>CustomPaint(painter:BotanicalRecipePainter(),child:Center(child:Icon(Icons.local_florist,color:C.paleGold,size:42)))))),
+          Container(width:116,height:128,decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold,width:1.2)),child:_recipeImage()),
           const SizedBox(width:13),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(recipe['recipe_type'] as String? ?? 'Ritual',style:TextStyle(color:C.blue,fontSize:12,letterSpacing:1.4)),
