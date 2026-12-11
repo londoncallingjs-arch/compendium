@@ -274,7 +274,7 @@ fonts = {
 }
 for filename, url in fonts.items():
     target = font_dir / filename
-    if not target.exists():
+    if not target.is_file() or target.stat().st_size == 0:
         try:
             request = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
             with urllib.request.urlopen(request, timeout=25) as response:
@@ -312,9 +312,9 @@ cormorant_font = font_dir / "compendium_cormorant_italic.ttf"
 eb_font = font_dir / "compendium_eb_garamond.ttf"
 for layout_file in (RES / "layout").glob("compendium_widget_*.xml"):
     xml = layout_file.read_text(encoding="utf-8")
-    if eb_font.exists():
+    if eb_font.is_file() and eb_font.stat().st_size > 0:
         xml = xml.replace('android:fontFamily="serif"', 'android:fontFamily="@font/compendium_eb_garamond"')
-    if cormorant_font.exists():
+    if cormorant_font.is_file() and cormorant_font.stat().st_size > 0:
         xml = xml.replace('android:fontFamily="@font/compendium_eb_garamond" android:textStyle="italic"',
                           'android:fontFamily="@font/compendium_cormorant_italic" android:textStyle="italic"')
     layout_file.write_text(xml, encoding="utf-8")
