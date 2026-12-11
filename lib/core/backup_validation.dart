@@ -46,8 +46,12 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(!validRows('knowledge_claims',['claim_type','claim_text','evidence_type','confidence','review_status','language','created','updated'],requiredInts:['entry_id']))return false;
   if(!validRows('knowledge_claim_sources',['created'],requiredInts:['claim_id','source_id']))return false;
   if(!validRows('research_runs',['query','research_profile','status','started'],requiredInts:['entry_id']))return false;
+  if(!validRows('festival_traditions',['name','region','description','created','updated']))return false;
+  if(!validRows('festivals',['name','region','date_type','date_value','date_rule','customs','seasonal_background','historical_context','source_notes','created','updated'],requiredInts:['tradition_id']))return false;
+  if(!validRows('festival_material_links',[],requiredInts:['festival_id','entry_id']))return false;
+  if(!validRows('festival_source_links',[],requiredInts:['festival_id','source_id']))return false;
   final version=decoded['version'];
-  if(version is int && (version<1 || version>2))return false;
+  if(version is int && (version<1 || version>3))return false;
 
   // Resolve every relationship against IDs contained in this same backup.
   // Import must never silently discard a broken link or attach it to a
@@ -67,6 +71,8 @@ bool isValidCompendiumBackup(dynamic decoded) {
   final recipeIds=idsFor('recipes');
   final sourceIds=idsFor('sources');
   final knowledgeClaimIds=idsFor('knowledge_claims');
+  final festivalTraditionIds=idsFor('festival_traditions');
+  final festivalIds=idsFor('festivals');
 
   bool referencesExist(String section,String field,Set<int>? validIds) {
     final rows=decoded[section];
@@ -99,6 +105,11 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(!referencesExist('material_usage','entry_id',entryIds))return false;
   if(!referencesExist('knowledge_claims','entry_id',entryIds))return false;
   if(!referencesExist('research_runs','entry_id',entryIds))return false;
+  if(!referencesExist('festivals','tradition_id',festivalTraditionIds))return false;
+  if(!referencesExist('festival_material_links','festival_id',festivalIds))return false;
+  if(!referencesExist('festival_material_links','entry_id',entryIds))return false;
+  if(!referencesExist('festival_source_links','festival_id',festivalIds))return false;
+  if(!referencesExist('festival_source_links','source_id',sourceIds))return false;
   final claimSources=decoded['knowledge_claim_sources'];
   if(claimSources is List){
     for(final link in claimSources){
