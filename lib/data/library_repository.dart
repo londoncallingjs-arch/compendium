@@ -58,7 +58,7 @@ class LibraryRepository {
       }finally{document.dispose();}
     }
     final archive=ZipDecoder().decodeBytes(bytes);
-    final htmlFiles=archive.files.where((f)=>f.isFile&&f.name.toLowerCase().endsWith(('.xhtml','.html','.htm'))).toList();
+    final htmlFiles=archive.files.where((f)=>f.isFile&&['.xhtml','.html','.htm'].any((ext)=>f.name.toLowerCase().endsWith(ext))).toList();
     final result=<_BookPage>[];
     for(final file in htmlFiles){
       final content=file.content;
