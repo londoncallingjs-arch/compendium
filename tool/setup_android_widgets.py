@@ -218,8 +218,20 @@ for filename, url in fonts.items():
             with urllib.request.urlopen(request, timeout=25) as response:
                 target.write_bytes(response.read())
         except Exception as error:
-            print(f"Font download skipped for {filename}: {error}")
-print("Configured three Compendium Android home-screen widget sizes.")
+            print(f"Font download failed for {filename}: {error}")
+            raise SystemExit("Compendium widgets require the exact Cormorant Garamond and EB Garamond font files.")
+if not all((font_dir / name).exists() for name in fonts):
+    raise SystemExit("Required Grimoire font resources are missing; refusing a mismatched widget font fallback.")
+license_dir = ROOT / "assets" / "fonts"
+license_dir.mkdir(parents=True, exist_ok=True)
+for family in ("cormorantgaramond", "ebgaramond"):
+    license_url = "https://raw.githubusercontent.com/google/fonts/main/ofl/" + family + "/OFL.txt"
+    license_path = license_dir / (family + "_OFL.txt")
+    if not license_path.exists():
+        request = urllib.request.Request(license_url, headers={"User-Agent":"Mozilla/5.0"})
+        with urllib.request.urlopen(request, timeout=25) as response:
+            license_path.write_bytes(response.read())
+print("Configured three Compendium Android home-screen widget sizes with the Grimoire fonts.")
 
 # Use the exact Grimoire serif families in the native widget when the font files
 # are reachable during the Codemagic scaffold step; keep Android serif fallback otherwise.
