@@ -76,13 +76,13 @@ class _EntryPageState extends State<EntryPage>{
   }
   void _loadPhotos(){final raw=widget.row?['photos'] as String?;if(raw==null||raw.isEmpty)return;try{final decoded=jsonDecode(raw);if(decoded is List)photoPaths=decoded.whereType<String>().toList();}catch(_){photoPaths=[];}}
   Future<void> _addPhotos() async {
+    final copied=<String>[];
     try {
       final selected=await imagePicker.pickMultiImage(imageQuality:88,maxWidth:2200);
       if(selected.isEmpty)return;
       final root=await getApplicationDocumentsDirectory();
       final folder=Directory(p.join(root.path,'plant_photos'));
       if(!await folder.exists())await folder.create(recursive:true);
-      final copied=<String>[];
       for(var i=0;i<selected.length;i++){
         final ext=p.extension(selected[i].path).isEmpty?'.jpg':p.extension(selected[i].path);
         final target=p.join(folder.path,'photo_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+i.toString()+ext);
