@@ -10,6 +10,8 @@ import 'data/festival_repository.dart';
 import 'data/collection_repository.dart';
 import 'data/media_recipe_service.dart';
 import 'data/library_repository.dart';
+import 'data/compendium_widget_service.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'data/research_service.dart';
 import 'core/lunar_phase.dart';
@@ -41,13 +43,14 @@ part 'ui/pages/collection_management_pages.dart';
 part 'ui/pages/media_recipe_pages.dart';
 part 'ui/pages/library_pages.dart';
 part 'ui/pages/archive_pages.dart';
+part 'ui/pages/recipe_detail_pages.dart';
 part 'ui/app_shell.dart';
 part 'ui/shared_widgets.dart';
 part 'ui/home_page.dart';
 
-void main() async {
+final ValueNotifier<String?> compendiumPendingWidgetRoute = ValueNotifier<String?>(null);\n\nvoid main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ArchiveDb.instance.init();
+  await ArchiveDb.instance.init();\n  try { compendiumPendingWidgetRoute.value = (await HomeWidget.initiallyLaunchedFromHomeWidget())?.toString(); } catch (_) {}
   compendiumDarkMode.value = await ArchiveSettingsRepository.instance.loadDarkMode();
   compendiumLanguage.value = await ArchiveSettingsRepository.instance.getSetting('app_language').then((v)=>v=='en'?'en':'de');
   runApp(const CompendiumApp());
