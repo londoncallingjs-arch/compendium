@@ -105,7 +105,7 @@ class ArchiveSchema {
       created TEXT NOT NULL,
       UNIQUE(claim_id,source_id,locator),
       FOREIGN KEY(claim_id) REFERENCES knowledge_claims(id) ON DELETE CASCADE,
-      FOREIGN KEY(source_id) REFERENCES sources(id) ON DELETE RESTRICT
+      FOREIGN KEY(source_id) REFERENCES sources(id) ON DELETE CASCADE
     )''');
     await db.execute('''CREATE TABLE IF NOT EXISTS research_runs(
       id INTEGER PRIMARY KEY AUTOINCREMENT,
