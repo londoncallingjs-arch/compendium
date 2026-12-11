@@ -31,5 +31,5 @@ class C {
   static Color get cardDeep => dark ? const Color(0xFF090F1B) : const Color(0xFFF0E3CA);
   static Color get pageTop => dark ? const Color(0xFF0D1727) : const Color(0xFFF7EEDC);
   static String get headingFont => GoogleFonts.cormorantGaramond(fontStyle:FontStyle.italic).fontFamily ?? 'Cormorant Garamond';
-  static List<Shadow> get headingGlow => [Shadow(color:gold.withValues(alpha:dark?.62:.28),blurRadius:dark?7:2,offset:Offset.zero)];
+  static List<Shadow> get headingGlow => [Shadow(color:gold.withValues(alpha:dark ? .62 : .28),blurRadius:dark?7:2,offset:Offset.zero)];
 }
