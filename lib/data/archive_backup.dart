@@ -38,6 +38,9 @@ Future<String> makeBackup() async {
     'entries':rows,'links':await _db.query('entry_links'),
     'observations':observationsRows,'recipes':await _db.query('recipes'),
     'sources':await _db.query('sources'),'source_links':await _db.query('source_links'),'material_usage':await _db.query('material_usage'),
+    'knowledge_claims':await _db.query('knowledge_claims'),
+    'knowledge_claim_sources':await _db.query('knowledge_claim_sources'),
+    'research_runs':await _db.query('research_runs'),
     'photo_files':photoFiles
   });
 }
@@ -108,7 +111,7 @@ Future<int> restoreBackup(String raw) async {
   final observationRows=prepareRows(decoded['observations']);
   var count=0;
   await _db.transaction((txn) async {
-    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{};
+    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{}, claimIds=<int,int>{};
     Future<int> merge(String table,Map<String,Object?> original,List<String> keys) async {
       final row=Map<String,Object?>.from(original);
       final oldId=row.remove('id');
@@ -215,6 +218,54 @@ Future<int> restoreBackup(String raw) async {
         if(oldA is! int||oldB is! int||!entryIds.containsKey(oldA)||!entryIds.containsKey(oldB))continue;
         final a=entryIds[oldA]!,b=entryIds[oldB]!;
         if(a!=b)await txn.insert('entry_links',{'source_id':a,'target_id':b},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    }
+    if(decoded['knowledge_claims'] is List){
+      for(final item in decoded['knowledge_claims']){
+        if(item is! Map)continue;
+        final row=Map<String,Object?>.from(item);
+        final oldId=row.remove('id'),oldEntry=row['entry_id'];
+        if(oldEntry is! int||!entryIds.containsKey(oldEntry)||row['claim_type'] is! String||row['claim_text'] is! String)continue;
+        row['entry_id']=entryIds[oldEntry]!;
+        final duplicate=await txn.query('knowledge_claims',columns:['id'],
+          where:'entry_id=? AND claim_type=? AND claim_text=? AND evidence_type=?',
+          whereArgs:[row['entry_id'],row['claim_type'],row['claim_text'],row['evidence_type']??'unclassified'],limit:1);
+        final int newId;
+        if(duplicate.isNotEmpty){
+          newId=duplicate.first['id'] as int;
+          await txn.update('knowledge_claims',row,where:'id=?',whereArgs:[newId]);
+        }else{
+          newId=await txn.insert('knowledge_claims',row);
+        }
+        if(oldId is int)claimIds[oldId]=newId;
+      }
+    }
+    if(decoded['knowledge_claim_sources'] is List){
+      for(final item in decoded['knowledge_claim_sources']){
+        if(item is! Map)continue;
+        final oldClaim=item['claim_id'],oldSource=item['source_id'];
+        if(oldClaim is! int||oldSource is! int||!claimIds.containsKey(oldClaim)||!sourceIds.containsKey(oldSource))continue;
+        final row=<String,Object?>{
+          'claim_id':claimIds[oldClaim]!,
+          'source_id':sourceIds[oldSource]!,
+          'locator':item['locator'],
+          'supporting_note':item['supporting_note'],
+          'created':item['created']??DateTime.now().toIso8601String(),
+        };
+        await txn.insert('knowledge_claim_sources',row,conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    }
+    if(decoded['research_runs'] is List){
+      for(final item in decoded['research_runs']){
+        if(item is! Map)continue;
+        final row=Map<String,Object?>.from(item)..remove('id');
+        final oldEntry=row['entry_id'];
+        if(oldEntry is! int||!entryIds.containsKey(oldEntry)||row['query'] is! String||row['research_profile'] is! String)continue;
+        row['entry_id']=entryIds[oldEntry]!;
+        final duplicate=await txn.query('research_runs',columns:['id'],
+          where:'entry_id=? AND query=? AND research_profile=? AND started=?',
+          whereArgs:[row['entry_id'],row['query'],row['research_profile'],row['started']],limit:1);
+        if(duplicate.isEmpty)await txn.insert('research_runs',row);
       }
     }
     if(decoded['source_links'] is List){
