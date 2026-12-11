@@ -12,7 +12,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
   void _reload(){setState((){_entries=EntryRepository.instance.all();_links=EntryRepository.instance.allLinks();});}
   @override void dispose(){search.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Wissenslandkarte'),actions:[IconButton(onPressed:_reload,icon:const Icon(Icons.refresh))]),
+    appBar:AppBar(title:Text(tr('knowledge_map')),actions:[IconButton(onPressed:_reload,icon:const Icon(Icons.refresh))]),
     body:FutureBuilder<List<Map<String,Object?>>>(
       future:_entries,builder:(context,entrySnap){
         if(!entrySnap.hasData)return const Center(child:CircularProgressIndicator());
@@ -34,7 +34,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
             return Column(children:[
               Padding(padding:const EdgeInsets.fromLTRB(13,10,13,7),child:TextField(
                 controller:search,onChanged:(_)=>setState((){}),
-                decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Wissensnetz durchsuchen ...'))),
+                decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_knowledge')))),
               SizedBox(height:42,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
                 children:['Alle',...kinds.where((k)=>k!='Import'&&k!='Journal')].map((k)=>Padding(
                   padding:const EdgeInsets.only(right:6),
@@ -42,7 +42,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
               Expanded(child:LayoutBuilder(builder:(context,constraints){
                 final size=Size(constraints.maxWidth,constraints.maxHeight);
                 final c=Offset(size.width/2,size.height/2);
-                if(entries.isEmpty)return Center(child:Text('Keine passenden Einträge im Wissensnetz.',style:TextStyle(color:C.blue)));
+                if(entries.isEmpty)return Center(child:Text(tr('no_knowledge'),style:TextStyle(color:C.blue)));
                 return InteractiveViewer(minScale:.65,maxScale:2.8,boundaryMargin:const EdgeInsets.all(180),
                   child:SizedBox(width:size.width,height:size.height,child:Stack(children:[
                     Positioned.fill(child:CustomPaint(painter:KnowledgeLinksPainter(
@@ -69,7 +69,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                       }),
                     if(visibleLinks.isEmpty)Positioned(left:12,right:12,bottom:15,child:Container(padding:const EdgeInsets.all(12),
                       decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(12),border:Border.all(color:C.gold.withValues(alpha:.4))),
-                      child:Text('Tippe einen Eintrag an und verbinde ihn im Abschnitt „Wissensnetz“ mit anderen Einträgen.',
+                      child:Text(tr('knowledge_tip'),
                         textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12))))
                   ])));
               })),

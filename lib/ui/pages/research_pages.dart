@@ -46,7 +46,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diese Quelle ist bereits im Quellenarchiv.')));
       return;
     }
-    await SourceRepository.instance.saveSource({'title':result['title']??'Online-Fundstück','source_type':'Webseite','url':url,'tradition':topic,'locator':'Online-Recherche','notes':result['snippet']??'','original_text':result['snippet']??''});
+    await SourceRepository.instance.saveSource({'title':result['title']??'Online-Fundstück','source_type':'Webseite','url':url,'tradition':topic,'locator':tr('online_research'),'notes':result['snippet']??'','original_text':result['snippet']??''});
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Fundstück im Quellenarchiv gespeichert.')));
   }
   Future<void> openResult(Map<String,String> result)async{
@@ -65,25 +65,25 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
       ]))]),const Divider(),...children
     ]));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Online-Recherche')),
+    appBar:AppBar(title:Text(tr('online_research'))),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:const EdgeInsets.all(14),children:[
         Container(padding:const EdgeInsets.all(17),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),borderRadius:BorderRadius.circular(18),border:Border.all(color:C.gold.withValues(alpha:.55))),
           child:Column(children:[
             Icon(Icons.travel_explore,color:C.paleGold,size:34),const SizedBox(height:8),
-            Text('Wissen aus dem Netz entdecken',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
+            Text(tr('discover_web'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
             const SizedBox(height:5),
-            Text('Suchergebnisse erscheinen direkt hier. Öffne Fundstücke in der integrierten Leseseite und speichere interessante Quellen in deinem Archiv.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12,height:1.4))
+            Text(tr('research_intro'),textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12,height:1.4))
           ])),
         const SizedBox(height:14),
         panel('Deine Suche','Wähle einen Bereich und gib einen Begriff ein.',Icons.search,[
-          DropdownButtonFormField<String>(initialValue:topic,decoration:const InputDecoration(labelText:'Themenbereich'),items:topics.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic)),
+          DropdownButtonFormField<String>(initialValue:topic,decoration:InputDecoration(labelText:tr('topic_area')),items:topics.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic)),
           const SizedBox(height:10),
-          TextField(controller:query,textInputAction:TextInputAction.search,onSubmitted:(_)=>searchOnline(),decoration:InputDecoration(labelText:'Suchbegriff',hintText:topicHint,prefixIcon:const Icon(Icons.auto_awesome))),
+          TextField(controller:query,textInputAction:TextInputAction.search,onSubmitted:(_)=>searchOnline(),decoration:InputDecoration(labelText:tr('search_term'),hintText:topicHint,prefixIcon:const Icon(Icons.auto_awesome))),
           const SizedBox(height:12),
           DropdownButtonFormField<String>(initialValue:language,decoration:const InputDecoration(labelText:'Sprache'),items:const [DropdownMenuItem(value:'Deutsch',child:Text('Deutsch')),DropdownMenuItem(value:'English',child:Text('English'))],onChanged:(v)=>setState(()=>language=v??language)),
           const SizedBox(height:12),
-          SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:searching?null:searchOnline,icon:searching?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search),label:Text(searching?'Suche läuft ...':'Im Archivnetz suchen')))
+          SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:searching?null:searchOnline,icon:searching?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search),label:Text(searching?tr('searching'):tr('search_archive_net'))))
         ]),
         if(searching)const Padding(padding:EdgeInsets.all(18),child:Center(child:CircularProgressIndicator())),
         if(error.isNotEmpty)Container(margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(12)),child:Text(error,style:TextStyle(color:C.cream,fontSize:12))),
@@ -98,7 +98,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
             Text(Uri.parse(result['url']!).host,style:TextStyle(color:C.blue,fontSize:10)),
             const SizedBox(height:5),
             Row(children:[
-              Expanded(child:OutlinedButton.icon(onPressed:()=>openResult(result),icon:const Icon(Icons.chrome_reader_mode_outlined),label:const Text('Lesen'))),
+              Expanded(child:OutlinedButton.icon(onPressed:()=>openResult(result),icon:const Icon(Icons.chrome_reader_mode_outlined),label:Text(tr('read')))),
               const SizedBox(width:8),
               IconButton(tooltip:'Im Quellenarchiv speichern',onPressed:()=>saveResult(result),icon:Icon(Icons.bookmark_add_outlined,color:C.paleGold))
             ])
@@ -143,7 +143,7 @@ class _WebResearchReaderState extends State<WebResearchReader>{
       final textValue=extracted is String?extracted:extracted.toString();
       if(textValue.trim().isNotEmpty)pageText=textValue.trim().substring(0,textValue.trim().length>50000?50000:textValue.trim().length);
     }catch(_){}
-    await SourceRepository.instance.saveSource({'title':widget.title,'source_type':'Webseite','url':widget.url,'tradition':widget.topic,'locator':'Online-Recherche','notes':widget.snippet,'original_text':pageText});
+    await SourceRepository.instance.saveSource({'title':widget.title,'source_type':'Webseite','url':widget.url,'tradition':widget.topic,'locator':tr('online_research'),'notes':widget.snippet,'original_text':pageText});
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pageText.length>widget.snippet.length?'Quelle und Webseiten-Text im Quellenarchiv gespeichert.':'Quelle mit Suchausschnitt gespeichert.')));
   }
   @override Widget build(BuildContext context)=>Scaffold(
@@ -160,7 +160,7 @@ class _ImportPageState extends State<ImportPage>{
   final title=TextEditingController(),source=TextEditingController(),original=TextEditingController();
   @override void dispose(){title.dispose();source.dispose();original.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text('Magischer Import')),
+    appBar:AppBar(title:Text(tr('magical_import'))),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
@@ -171,9 +171,9 @@ class _ImportPageState extends State<ImportPage>{
           child:Column(children:[
             Icon(Icons.auto_stories,color:C.paleGold,size:34),
             SizedBox(height:8),
-            Text('Wissen bewahren',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:24)),
+            Text(tr('preserve_knowledge'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:24)),
             SizedBox(height:5),
-            Text('Originaltexte, Transkripte und Fundstücke an einem sicheren Ort sammeln.',
+            Text(tr('import_intro'),
               textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
             SizedBox(height:10),const OrnamentalDivider(),
           ])),
@@ -182,14 +182,14 @@ class _ImportPageState extends State<ImportPage>{
           decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
             color:C.panel,border:Border.all(color:C.gold.withValues(alpha:.4))),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('Neue Quelle',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:20)),
+            Text(tr('new_source'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:20)),
             const SizedBox(height:8),
-            TextField(controller:title,decoration:const InputDecoration(labelText:'Titel')),
+            TextField(controller:title,decoration:InputDecoration(labelText:tr('title_label'))),
             const SizedBox(height:10),
-            TextField(controller:source,decoration:const InputDecoration(labelText:'Quelle / Link')),
+            TextField(controller:source,decoration:InputDecoration(labelText:tr('source_link'))),
             const SizedBox(height:10),
             TextField(controller:original,minLines:10,maxLines:18,
-              decoration:const InputDecoration(labelText:'Originaltext / Transkript',alignLabelWithHint:true)),
+              decoration:InputDecoration(labelText:tr('original_text'),alignLabelWithHint:true)),
             const SizedBox(height:14),
             SizedBox(width:double.infinity,child:FilledButton.icon(
               onPressed:()async{
@@ -198,7 +198,7 @@ class _ImportPageState extends State<ImportPage>{
                   'favorite':0,'transferred':0,'book':'','page':''});
                 title.clear();source.clear();original.clear();
                 if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Import gespeichert.')));
-              },icon:const Icon(Icons.save),label:const Text('Im Archiv bewahren'))),
+              },icon:const Icon(Icons.save),label:Text(tr('save_to_archive')))),
           ])),
       ])),
   );
