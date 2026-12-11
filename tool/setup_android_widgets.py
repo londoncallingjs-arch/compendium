@@ -1,0 +1,172 @@
+from pathlib import Path
+import re
+import urllib.request
+
+ROOT = Path("android/app/src/main")
+MANIFEST = ROOT / "AndroidManifest.xml"
+KOTLIN_ROOT = ROOT / "kotlin"
+RES = ROOT / "res"
+
+def write(path: Path, content: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content.strip() + "\n", encoding="utf-8")
+
+main_activity = next(KOTLIN_ROOT.rglob("MainActivity.kt"), None)
+if main_activity is None:
+    raise SystemExit("MainActivity.kt not found after Flutter Android scaffold generation.")
+match = re.search(r"^package\s+([A-Za-z0-9_.]+)", main_activity.read_text(encoding="utf-8"), re.M)
+if not match:
+    raise SystemExit("Could not determine Android application package from MainActivity.kt.")
+package = match.group(1)
+package_dir = main_activity.parent
+
+kotlin = f"""
+package {package}
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.SharedPreferences
+import android.net.Uri
+import android.widget.RemoteViews
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
+import es.antonborri.home_widget.HomeWidgetProvider
+
+abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
+    abstract fun layoutResource(): Int
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences) {{
+        appWidgetIds.forEach {{ widgetId ->
+            val views = RemoteViews(context.packageName, layoutResource()).apply {{
+                setTextViewText(R.id.widget_moon_name, widgetData.getString("moon_name", "Mondphase"))
+                setTextViewText(R.id.widget_moon_percent, widgetData.getString("moon_percent", "Daten werden geladen"))
+                setTextViewText(R.id.widget_moon_age, widgetData.getString("moon_age", ""))
+                setTextViewText(R.id.widget_next_festival, widgetData.getString("next_festival", "Jahreskreis"))
+                setTextViewText(R.id.widget_journal_title, widgetData.getString("journal_title", "Dein Journal"))
+                setTextViewText(R.id.widget_journal_preview, widgetData.getString("journal_preview", "Tippe hier für eine neue Notiz."))
+                setTextViewText(R.id.widget_favorite_one, widgetData.getString("favorite_one", "Noch keine Favoriten"))
+                setTextViewText(R.id.widget_favorite_two, widgetData.getString("favorite_two", ""))
+                val appIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
+                setOnClickPendingIntent(R.id.widget_root, appIntent)
+                val journalIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://journal"))
+                setOnClickPendingIntent(R.id.widget_note, journalIntent)
+            }}
+            appWidgetManager.updateAppWidget(widgetId, views)
+        }}
+    }}
+}}
+
+class CompendiumSmallWidgetProvider : CompendiumBaseWidgetProvider() {{
+    override fun layoutResource() = R.layout.compendium_widget_small
+}}
+class CompendiumMediumWidgetProvider : CompendiumBaseWidgetProvider() {{
+    override fun layoutResource() = R.layout.compendium_widget_medium
+}}
+class CompendiumLargeWidgetProvider : CompendiumBaseWidgetProvider() {{
+    override fun layoutResource() = R.layout.compendium_widget_large
+}}
+"""
+write(package_dir / "CompendiumWidgetProvider.kt", kotlin)
+
+background = """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="135" android:startColor="#172943" android:endColor="#070A10"/>
+    <corners android:radius="18dp"/>
+    <stroke android:width="1dp" android:color="#C9A86A"/>
+</shape>
+"""
+write(RES / "drawable" / "compendium_widget_background.xml", background)
+
+def widget_layout(kind: str) -> str:
+    small = kind == "small"
+    medium = kind == "medium"
+    title = "Mond & Schnellzugriff" if small else ("Mein Grimoire" if medium else "Das magische Archiv")
+    body = """
+        <TextView android:id="@+id/widget_moon_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Zunehmender Mond" android:textColor="#E7D09B" android:textSize="19sp" android:textStyle="italic" android:fontFamily="serif"/>
+        <TextView android:id="@+id/widget_moon_percent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="72 % beleuchtet" android:textColor="#F1E8D8" android:textSize="13sp" android:fontFamily="serif"/>
+    """
+    if not small:
+        body += """
+        <TextView android:id="@+id/widget_next_festival" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Nächstes Fest im Jahreskreis" android:textColor="#E7D09B" android:textSize="13sp" android:fontFamily="serif"/>
+        """
+    if not small and not medium:
+        body += """
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:background="#806E4A"/>
+        <LinearLayout android:id="@+id/widget_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="7dp" android:background="#201B2430">
+            <TextView android:id="@+id/widget_journal_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Dein Journal" android:textColor="#E7D09B" android:textSize="16sp" android:textStyle="italic" android:fontFamily="serif"/>
+            <TextView android:id="@+id/widget_journal_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tippe hier, um eine Notiz zu schreiben." android:textColor="#F1E8D8" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" android:fontFamily="serif"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="♡ Favoriten" android:textColor="#E7D09B" android:textSize="13sp" android:fontFamily="serif"/>
+        <TextView android:id="@+id/widget_favorite_one" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Noch keine Favoriten" android:textColor="#F1E8D8" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/widget_favorite_two" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F1E8D8" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
+        """
+    if small:
+        body += """
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="⌕   Grimoire öffnen" android:textColor="#E7D09B" android:textSize="13sp" android:fontFamily="serif"/>
+        """
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp" android:background="@drawable/compendium_widget_background">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="{title}" android:textColor="#E7D09B" android:textSize="16sp"
+        android:fontFamily="serif" android:textStyle="italic" android:gravity="center"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="☾   ✦   ❧   ✦   ☽" android:textColor="#C9A86A" android:textSize="12sp" android:gravity="center"/>
+    {body}
+</LinearLayout>
+"""
+
+for kind in ("small", "medium", "large"):
+    write(RES / "layout" / f"compendium_widget_{kind}.xml", widget_layout(kind))
+    write(RES / "xml" / f"compendium_widget_{kind}_info.xml", f"""<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="{110 if kind == 'small' else 180 if kind == 'medium' else 250}dp"
+    android:minHeight="{90 if kind == 'small' else 120 if kind == 'medium' else 220}dp"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/compendium_widget_{kind}"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"/>
+""")
+
+manifest = MANIFEST.read_text(encoding="utf-8")
+receiver_block = ""
+for kind, cls in (("small","CompendiumSmallWidgetProvider"),("medium","CompendiumMediumWidgetProvider"),("large","CompendiumLargeWidgetProvider")):
+    receiver_block += f"""
+        <receiver android:name="{package}.{cls}" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/compendium_widget_{kind}_info" />
+        </receiver>
+"""
+if "CompendiumSmallWidgetProvider" not in manifest:
+    manifest = manifest.replace("</application>", receiver_block + "\n    </application>", 1)
+if "compendium://journal" not in manifest:
+    activity_close = manifest.find("</activity>")
+    if activity_close < 0:
+        raise SystemExit("MainActivity closing tag not found in AndroidManifest.xml.")
+    deep_link = """
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="compendium" />
+            </intent-filter>
+"""
+    manifest = manifest[:activity_close] + deep_link + manifest[activity_close:]
+MANIFEST.write_text(manifest, encoding="utf-8")
+
+# Package the same serif family names in Android resources for widget typography.
+font_dir = RES / "font"
+font_dir.mkdir(parents=True, exist_ok=True)
+fonts = {
+    "compendium_cormorant_italic.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf",
+    "compendium_eb_garamond.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf",
+}
+for filename, url in fonts.items():
+    target = font_dir / filename
+    if not target.exists():
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+            with urllib.request.urlopen(request, timeout=25) as response:
+                target.write_bytes(response.read())
+        except Exception as error:
+            print(f"Font download skipped for {filename}: {error}")
+print("Configured three Compendium Android home-screen widget sizes.")
