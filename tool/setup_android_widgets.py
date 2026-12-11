@@ -143,7 +143,6 @@ def widget_layout(kind: str) -> str:
         <TextView android:id="@+id/widget_favorite_one" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         <TextView android:id="@+id/widget_favorite_two" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         <FrameLayout android:id="@+id/widget_note" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="⌕   Grimoire öffnen" android:textColor="#E7D09B" android:textSize="13sp" android:fontFamily="serif"/>
         """
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
