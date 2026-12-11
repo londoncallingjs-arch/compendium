@@ -162,7 +162,7 @@ for kind in ("small", "medium", "large"):
     write(RES / "xml" / f"compendium_widget_{kind}_info.xml", f"""<?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="{110 if kind == 'small' else 180 if kind == 'medium' else 250}dp"
-    android:minHeight="{90 if kind == 'small' else 120 if kind == 'medium' else 220}dp"
+    android:minHeight="{130 if kind == 'small' else 160 if kind == 'medium' else 260}dp"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/compendium_widget_{kind}"
     android:resizeMode="horizontal|vertical"
