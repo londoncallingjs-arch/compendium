@@ -60,16 +60,16 @@ class _EntryPageState extends State<EntryPage>{
     final result=await showDialog<List<int>>(context:context,builder:(dialogContext){
       var query='';
       return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(
-        title:const Text('Quellen zuordnen'),
+        title:Text(tr('assign_sources')),
         content:SizedBox(width:420,height:460,child:Column(children:[
-          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Quellen durchsuchen ...'),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_sources')),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
           const SizedBox(height:8),
           Expanded(child:ListView(children:rows.where((r)=>query.isEmpty||['title','author','tradition','source_type'].any((k)=>((r[k] as String?)??'').toLowerCase().contains(query))).map((r){
             final id=r['id'] as int;
             return CheckboxListTile(value:selected.contains(id),title:Text(r['title'] as String),subtitle:Text([r['source_type'],r['author'],r['tradition']].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · ')),onChanged:(v)=>setDialogState(()=>v==true?selected.add(id):selected.remove(id)));
           }).toList()))
         ])),
-        actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]
+        actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:Text(tr('cancel'))),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]
       ));
     });
     if(result!=null&&mounted){setState(()=>selectedSourceIds=result);_markDirty();}
@@ -236,7 +236,7 @@ class _EntryPageState extends State<EntryPage>{
     ]),
   );
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(
-    appBar:AppBar(title:Text(widget.row==null?'Neuer Eintrag':'Eintrag bearbeiten')),
+    appBar:AppBar(title:Text(widget.row==null?tr('new_entry'):tr('edit_entry'))),
     body:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
       Container(padding:EdgeInsets.all(16),margin:const EdgeInsets.only(bottom:15),
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
@@ -246,17 +246,17 @@ class _EntryPageState extends State<EntryPage>{
           Icon(Icons.menu_book,color:C.paleGold,size:30),SizedBox(width:12),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('Eintrag ins Grimoire',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
-            Text('Sammle Wissen, halte Details fest und verbinde Zusammenhänge.',
+            Text(tr('entry_intro'),
               style:TextStyle(color:C.blue,fontSize:12)),
           ])),
         ])),
       section('Grunddaten','Was möchtest du archivieren?',Icons.auto_awesome,[
-        DropdownButtonFormField<String>(initialValue:kind,decoration:const InputDecoration(labelText:'Eintragstyp'),
+        DropdownButtonFormField<String>(initialValue:kind,decoration:InputDecoration(labelText:tr('entry_type')),
           items:kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k))).toList(),onChanged:(v){setState(()=>kind=v??kind);_markDirty();}),
         field(title,'Titel *'),
         if(kind=='Material') ...[
           DropdownButtonFormField<String>(initialValue:materialGroups.contains(category.text)?category.text:null,
-            decoration:const InputDecoration(labelText:'Materialgruppe'),
+            decoration:InputDecoration(labelText:tr('material_group')),
             items:materialGroups.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
             onChanged:(v){setState(()=>category.text=v??category.text);_markDirty();}),
           field(category,'Eigene Kategorie / genauer Typ'),
@@ -275,7 +275,7 @@ class _EntryPageState extends State<EntryPage>{
         section('Quellen & Überlieferungen','Belege und Fundstellen, die zu diesem Eintrag gehören',Icons.library_books,[
           FutureBuilder<List<Map<String,Object?>>>(future:SourceRepository.instance.sourcesForTarget('entry',widget.row!['id'] as int),builder:(context,snapshot){
             final linked=snapshot.data??[];
-            if(linked.isEmpty)return Text('Noch keine Quellen zugeordnet.',style:TextStyle(color:C.blue,fontSize:12));
+            if(linked.isEmpty)return Text(tr('no_sources_assigned'),style:TextStyle(color:C.blue,fontSize:12));
             return Column(children:linked.map((source)=>ListTile(
               contentPadding:EdgeInsets.zero,
               leading:Icon(Icons.menu_book,color:C.paleGold),
@@ -296,17 +296,17 @@ class _EntryPageState extends State<EntryPage>{
       ]),
       if(kind=='Material'&&widget.row!=null)
         section('Verbrauchshistorie','Dokumentiere, wann und wie viel du verwendest',Icons.history,[
-          OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>MaterialUsagePage(entryId:widget.row!['id'] as int,title:title.text))),icon:const Icon(Icons.history),label:const Text('Verbrauch anzeigen und eintragen')),
+          OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>MaterialUsagePage(entryId:widget.row!['id'] as int,title:title.text))),icon:const Icon(Icons.history),label:Text(tr('usage_history_action'))),
         ]),
       section('Mein Bestand','Was ist vorhanden und wo liegt es?',Icons.inventory_2_outlined,[
         field(quantity,'Vorhandene Menge (z. B. 2 Gläser, ca. 50 g, 3 Stück)'),
         field(storageLocation,'Aufbewahrungsort'),
-        SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Auf die Nachfüll- / Sammelliste setzen'),subtitle:const Text('Markieren, wenn du es wieder besorgen oder sammeln möchtest.'),value:reorderNeeded,onChanged:(v){setState(()=>reorderNeeded=v);_markDirty();}),
+        SwitchListTile(contentPadding:EdgeInsets.zero,title:Text(tr('restock_action')),subtitle:Text(tr('restock_help')),value:reorderNeeded,onChanged:(v){setState(()=>reorderNeeded=v);_markDirty();}),
         if(reorderNeeded)field(reorderNote,'Was und wie viel soll nachgefüllt werden?'),
-        DropdownButtonFormField<String>(initialValue:inventory,decoration:const InputDecoration(labelText:'Materialbestand'),
+        DropdownButtonFormField<String>(initialValue:inventory,decoration:InputDecoration(labelText:tr('material_stock')),
           items:inventoryStates.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
           onChanged:(v){setState(()=>inventory=v??inventory);_markDirty();}),
-        DropdownButtonFormField<String>(initialValue:status,decoration:const InputDecoration(labelText:'Bearbeitungsstatus'),
+        DropdownButtonFormField<String>(initialValue:status,decoration:InputDecoration(labelText:tr('edit_status')),
           items:entryStatuses.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
           onChanged:(v){setState(()=>status=v??status);_markDirty();}),
       ]),
@@ -339,9 +339,9 @@ class _EntryPageState extends State<EntryPage>{
                     final temp=Set<int>.from(linkedIds);
                     return StatefulBuilder(builder:(ctx,setDialog)=>AlertDialog(
                       backgroundColor:C.panel,
-                      title:Text('Einträge verbinden',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic)),
+                      title:Text(tr('connect_entries'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic)),
                       content:SizedBox(width:double.maxFinite,height:360,child:candidates.isEmpty
-                        ?const Center(child:Text('Lege zuerst weitere Einträge an.'))
+                        ?const Center(child:Text(tr('create_more_entries')))
                         :ListView(children:candidates.map((e){
                           final id=e['id'] as int;
                           return CheckboxListTile(
@@ -351,7 +351,7 @@ class _EntryPageState extends State<EntryPage>{
                             onChanged:(v)=>setDialog(()=>v==true?temp.add(id):temp.remove(id)));
                         }).toList())),
                       actions:[
-                        TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),
+                        TextButton(onPressed:()=>Navigator.pop(ctx),child:Text(tr('cancel'))),
                         FilledButton(onPressed:()=>Navigator.pop(ctx,temp.toList()),child:const Text('Übernehmen'))
                       ]));
                   });
@@ -364,7 +364,7 @@ class _EntryPageState extends State<EntryPage>{
                 return Chip(label:Text(match.first['title'] as String),
                   onDeleted:(){setState(()=>linkedIds.remove(id));_markDirty();});
               }).toList()),
-              if(linkedIds.isEmpty)Padding(padding:EdgeInsets.only(top:8),child:Text('Noch keine direkten Verknüpfungen.',style:TextStyle(color:C.blue,fontSize:12)))
+              if(linkedIds.isEmpty)Padding(padding:EdgeInsets.only(top:8),child:Text(tr('no_links'),style:TextStyle(color:C.blue,fontSize:12)))
             ]);
           }),
       ]),
@@ -375,12 +375,12 @@ class _EntryPageState extends State<EntryPage>{
         field(sources,'Quellen / Links',lines:3),
       ]),
       section('Dein physisches Grimoire','Markiere, was du bereits übertragen hast',Icons.bookmark_added_outlined,[
-        SwitchListTile(title:const Text('Favorit'),value:favorite,onChanged:(v){setState(()=>favorite=v);_markDirty();}),
-        SwitchListTile(title:const Text('Ins physische Grimoire übertragen'),value:transferred,onChanged:(v){setState(()=>transferred=v);_markDirty();}),
+        SwitchListTile(title:Text(tr('favorite')),value:favorite,onChanged:(v){setState(()=>favorite=v);_markDirty();}),
+        SwitchListTile(title:Text(tr('transfer_grimoire')),value:transferred,onChanged:(v){setState(()=>transferred=v);_markDirty();}),
         if(transferred)...[field(book,'Welches Buch?'),field(page,'Seite')],
       ]),
       const SizedBox(height:4),
-      FilledButton.icon(onPressed:saving?null:_save,icon:saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:Text(saving?'Wird gespeichert ...':'Im Grimoire speichern')),
+      FilledButton.icon(onPressed:saving?null:_save,icon:saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:Text(saving?'Wird gespeichert ...':tr('save_entry'))),
     ])));
   Future<void> _save()async{
     if(saving)return;
