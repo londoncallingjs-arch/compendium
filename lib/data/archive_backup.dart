@@ -1,0 +1,211 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+import '../core/backup_validation.dart';
+
+/// Handles portable archive export and restore independently of database setup.
+class ArchiveBackupService {
+  ArchiveBackupService(this._db);
+
+  final Database _db;
+
+Future<String> makeBackup() async {
+  final rows=await _db.query('entries',orderBy:'id ASC');
+  final observationsRows=await _db.query('observations',orderBy:'id ASC');
+  final photoFiles=<String,String>{};
+  for(final row in [...rows,...observationsRows]){
+    final rawPhotos=row['photos'] as String?;
+    if(rawPhotos==null||rawPhotos.isEmpty)continue;
+    try{
+      final paths=(jsonDecode(rawPhotos) as List).whereType<String>();
+      for(final path in paths){
+        if(photoFiles.containsKey(path))continue;
+        final file=File(path);
+        if(await file.exists())photoFiles[path]=base64Encode(await file.readAsBytes());
+      }
+    }catch(_){}
+  }
+  return const JsonEncoder.withIndent('  ').convert({
+    'format':'COMPENDIUM_BACKUP','version':2,
+    'created':DateTime.now().toIso8601String(),
+    'entries':rows,'links':await _db.query('entry_links'),
+    'observations':observationsRows,'recipes':await _db.query('recipes'),
+    'sources':await _db.query('sources'),'source_links':await _db.query('source_links'),'material_usage':await _db.query('material_usage'),
+    'photo_files':photoFiles
+  });
+}
+
+Future<int> restoreBackup(String raw) async {
+  final decoded=jsonDecode(raw);
+  if(!isValidCompendiumBackup(decoded)) {
+    throw const FormatException('Das ist keine COMPENDIUM-Sicherungsdatei.');
+  }
+  final photoFiles=decoded['photo_files'] is Map
+    ? Map<String,dynamic>.from(decoded['photo_files'] as Map) : <String,dynamic>{};
+  // Decode every image before writing anything. A corrupt image must not
+  // leave half of the backup's photos on disk.
+  final referencedPhotoPaths=<String>{};
+  for(final section in ['entries','observations']){
+    final rows=decoded[section];
+    if(rows is! List)continue;
+    for(final row in rows){
+      if(row is! Map||row['photos'] is! String)continue;
+      final paths=jsonDecode(row['photos'] as String) as List;
+      referencedPhotoPaths.addAll(paths.cast<String>());
+    }
+  }
+  final decodedPhotoBytes=<String,List<int>>{};
+  for(final item in photoFiles.entries){
+    if(!referencedPhotoPaths.contains(item.key))continue;
+    try{
+      final bytes=base64Decode(item.value as String);
+      if(bytes.isEmpty)throw const FormatException('Leere Bilddatei.');
+      decodedPhotoBytes[item.key]=bytes;
+    }on FormatException{
+      throw FormatException('Ein Foto in der Sicherung ist beschädigt: ${item.key}');
+    }
+  }
+  final restoredPaths=<String,String>{};
+  final createdPhotoPaths=<String>[];
+  try{
+  if(decodedPhotoBytes.isNotEmpty){
+    final root=await getApplicationDocumentsDirectory();
+    final folder=Directory(p.join(root.path,'restored_photos'));
+    await folder.create(recursive:true);
+    for(final item in decodedPhotoBytes.entries){
+      final oldName=p.basename(item.key);
+      final safeName=oldName.isEmpty?'photo.jpg':oldName;
+      final target=p.join(folder.path,DateTime.now().microsecondsSinceEpoch.toString()+'_'+restoredPaths.length.toString()+'_'+safeName);
+      // Track the path before writing so even a partial write is cleaned up.
+      createdPhotoPaths.add(target);
+      await File(target).writeAsBytes(item.value,flush:true);
+      restoredPaths[item.key]=target;
+    }
+  }
+  List<Map<String,Object?>> prepareRows(dynamic source){
+    if(source is! List)return <Map<String,Object?>>[];
+    return source.whereType<Map>().map((item){
+      final row=Map<String,Object?>.from(item);
+      final rawPhotos=row['photos'];
+      if(rawPhotos is String&&restoredPaths.isNotEmpty){
+        try{
+          final old=(jsonDecode(rawPhotos) as List).whereType<String>();
+          row['photos']=jsonEncode(old.map((path)=>restoredPaths[path]).whereType<String>().toList());
+        }catch(_){row['photos']='[]';}
+      }else if(rawPhotos is String){row['photos']='[]';}
+      return row;
+    }).toList();
+  }
+  final entryRows=prepareRows(decoded['entries']);
+  final observationRows=prepareRows(decoded['observations']);
+  var count=0;
+  await _db.transaction((txn) async {
+    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{};
+    Future<int> merge(String table,Map<String,Object?> original,List<String> keys) async {
+      final row=Map<String,Object?>.from(original);
+      final oldId=row.remove('id');
+      final clauses=<String>[],args=<Object?>[];
+      for(final key in keys){clauses.add("COALESCE($key,'')=?");args.add(row[key]??'');}
+      final existing=await txn.query(table,columns:['id'],where:clauses.join(' AND '),whereArgs:args,limit:1);
+      final int id;
+      if(existing.isNotEmpty){
+        id=existing.first['id'] as int;
+        await txn.update(table,row,where:'id=?',whereArgs:[id]);
+      }else{
+        id=await txn.insert(table,row);
+      }
+      if(oldId is int){
+        if(table=='entries')entryIds[oldId]=id;
+        if(table=='recipes')recipeIds[oldId]=id;
+        if(table=='sources')sourceIds[oldId]=id;
+      }
+      return id;
+    }
+    for(final row in entryRows){
+      if(row['title'] is! String||row['kind'] is! String)continue;
+      await merge('entries',row,['title','kind','category','created']);
+      count++;
+    }
+    if(decoded['recipes'] is List){
+      for(final item in decoded['recipes']){
+        if(item is! Map||item['title'] is! String||item['recipe_type'] is! String)continue;
+        await merge('recipes',Map<String,Object?>.from(item),['title','recipe_type','created']);
+      }
+    }
+    if(decoded['sources'] is List){
+      for(final item in decoded['sources']){
+        if(item is! Map||item['title'] is! String)continue;
+        await merge('sources',Map<String,Object?>.from(item),['title','url','author','created']);
+      }
+    }
+    for(final row in observationRows){
+      if(row['observed_at'] is! String)continue;
+      final copy=Map<String,Object?>.from(row)..remove('id');
+      final oldPlantEntry=copy['plant_entry_id'];
+      if(oldPlantEntry is int){
+        // Never leave a restored observation pointing at an unrelated local ID.
+        copy['plant_entry_id']=entryIds[oldPlantEntry];
+      }else{
+        copy['plant_entry_id']=null;
+      }
+      final where="COALESCE(observed_at,'')=? AND COALESCE(place,'')=? AND COALESCE(condition,'')=? AND COALESCE(notes,'')=?";
+      final args=[row['observed_at']??'',row['place']??'',row['condition']??'',row['notes']??''];
+      final existing=await txn.query('observations',columns:['id'],where:where,whereArgs:args,limit:1);
+      if(existing.isEmpty){await txn.insert('observations',copy);}
+      else{await txn.update('observations',copy,where:'id=?',whereArgs:[existing.first['id']]);}
+    }
+    for(final recipeId in recipeIds.values.toSet()){
+      final rows=await txn.query('recipes',columns:['id','ingredient_entry_ids'],where:'id=?',whereArgs:[recipeId],limit:1);
+      if(rows.isEmpty)continue;
+      try{
+        final old=(jsonDecode(rows.first['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>();
+        final mapped=old.map((id)=>entryIds[id]).whereType<int>().toSet().toList();
+        await txn.update('recipes',{'ingredient_entry_ids':jsonEncode(mapped)},where:'id=?',whereArgs:[recipeId]);
+      }catch(_){}
+    }
+    if(decoded['material_usage'] is List){
+      for(final item in decoded['material_usage']){
+        if(item is! Map)continue;
+        final row=Map<String,Object?>.from(item), oldEntry=row['entry_id'];
+        if(oldEntry is! int||!entryIds.containsKey(oldEntry)||row['used_at'] is! String)continue;
+        final mappedEntry=entryIds[oldEntry]!;
+        final duplicate=await txn.query('material_usage',columns:['id'],where:"entry_id=? AND used_at=? AND COALESCE(amount,'')=? AND COALESCE(note,'')=?",whereArgs:[mappedEntry,row['used_at'],row['amount']??'',row['note']??''],limit:1);
+        if(duplicate.isEmpty){row.remove('id');row['entry_id']=mappedEntry;await txn.insert('material_usage',row);}
+      }
+    }
+    if(decoded['links'] is List){
+      for(final item in decoded['links']){
+        if(item is! Map)continue;
+        final oldA=item['source_id'],oldB=item['target_id'];
+        if(oldA is! int||oldB is! int||!entryIds.containsKey(oldA)||!entryIds.containsKey(oldB))continue;
+        final a=entryIds[oldA]!,b=entryIds[oldB]!;
+        if(a!=b)await txn.insert('entry_links',{'source_id':a,'target_id':b},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    }
+    if(decoded['source_links'] is List){
+      for(final item in decoded['source_links']){
+        if(item is! Map)continue;
+        final oldSource=item['source_id'],oldTarget=item['target_id'],type=item['target_type'];
+        if(oldSource is! int||oldTarget is! int||!sourceIds.containsKey(oldSource))continue;
+        final target=type=='entry'?entryIds[oldTarget]:type=='recipe'?recipeIds[oldTarget]:null;
+        if(target==null)continue;
+        await txn.insert('source_links',{'source_id':sourceIds[oldSource]!, 'target_type':type, 'target_id':target},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    }
+  });
+  return count;
+  } catch (_) {
+    // If the database import or any file operation fails, remove only the
+    // files created by this restore attempt and keep the original archive intact.
+    for(final path in createdPhotoPaths){
+      try{
+        final file=File(path);
+        if(await file.exists())await file.delete();
+      }catch(_){}
+    }
+    rethrow;
+  }
+}
+}
