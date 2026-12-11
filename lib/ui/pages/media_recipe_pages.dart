@@ -41,8 +41,9 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       final data=await MediaRecipeService.instance.fetchVideoMetadata(link.text);
       title.text=data['title']??title.text;creator.text=data['creator']??creator.text;platform=data['platform']??platform;
       final description=data['description']??'';
-      if(description.isNotEmpty&&transcript.text.trim().isEmpty)transcript.text=description;
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(description.isEmpty?'Videodaten geladen. Untertitel waren öffentlich nicht verfügbar.':'Beschreibung geladen. Bitte prüfe, ob ein vollständiges Transkript vorliegt.')));
+      final captions=data['captions']??'';
+      if(transcript.text.trim().isEmpty)transcript.text=captions.isNotEmpty?captions:description;
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(captions.isNotEmpty?'Öffentlich verfügbare Untertitel geladen. Bitte prüfen.':description.isEmpty?'Videodaten geladen. Untertitel/Beschreibung waren öffentlich nicht verfügbar.':'Beschreibung geladen; keine Untertitel verfügbar.')));
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
     finally{if(mounted)setState(()=>busy=false);}
   }
