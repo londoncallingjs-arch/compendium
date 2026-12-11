@@ -7,7 +7,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final search=TextEditingController();
-  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);CompendiumWidgetService.instance.refresh();}
+  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
   @override void dispose(){WidgetsBinding.instance.removeObserver(this);search.dispose();super.dispose();}
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed)CompendiumWidgetService.instance.refresh();}
 
