@@ -106,6 +106,18 @@ background = """<?xml version="1.0" encoding="utf-8"?>
 """
 write(RES / "drawable" / "compendium_widget_background.xml", background)
 
+botanical_divider = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="18dp"
+    android:viewportWidth="96" android:viewportHeight="18">
+    <path android:fillColor="#00000000" android:strokeColor="#C9A86A" android:strokeWidth="1.1"
+        android:pathData="M3,14 C25,1 68,1 93,14"/>
+    <path android:fillColor="#00000000" android:strokeColor="#C9A86A" android:strokeWidth="1"
+        android:pathData="M24,8 C15,0 10,2 12,8 C16,12 21,11 24,8 M37,5 C31,0 27,2 29,7 C32,10 35,9 37,5 M72,8 C81,0 86,2 84,8 C80,12 75,11 72,8 M59,5 C65,0 69,2 67,7 C64,10 61,9 59,5"/>
+</vector>
+"""
+write(RES / "drawable" / "compendium_botanical_divider.xml", botanical_divider)
+
 def widget_layout(kind: str) -> str:
     small = kind == "small"
     medium = kind == "medium"
@@ -159,6 +171,7 @@ def widget_layout(kind: str) -> str:
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="{title}" android:textColor="#E7D09B" android:textSize="16sp"
         android:fontFamily="serif" android:textStyle="italic" android:gravity="center"/>
+    <ImageView android:layout_width="82dp" android:layout_height="16dp" android:layout_gravity="center" android:src="@drawable/compendium_botanical_divider" android:contentDescription="@null"/>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="☾   ✦   ❧   ✦   ☽" android:textColor="#C9A86A" android:textSize="12sp" android:gravity="center"/>
     {body}
