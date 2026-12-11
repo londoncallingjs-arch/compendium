@@ -207,7 +207,7 @@ if "compendium://journal" not in manifest:
         raise SystemExit("MainActivity closing tag not found in AndroidManifest.xml.")
     deep_link = """
             <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
+                <action android:name="es.antonborri.home_widget.action.LAUNCH" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="compendium" />
