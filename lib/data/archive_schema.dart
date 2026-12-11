@@ -69,10 +69,8 @@ class ArchiveSchema {
       if (oldVersion < 13) {
         await db.execute('''CREATE TABLE material_usage(id INTEGER PRIMARY KEY AUTOINCREMENT,entry_id INTEGER NOT NULL,used_at TEXT NOT NULL,amount TEXT,note TEXT,created TEXT)''');
       }
-      if (oldVersion < 14) {
-        await createPerformanceIndexes(db);
-      }
-    await createPerformanceIndexes(db);
+      // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
+      await createPerformanceIndexes(db);
   }
 
   static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
