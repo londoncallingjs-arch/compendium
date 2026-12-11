@@ -68,7 +68,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     await _transcribePath(video.path);
   }
   Future<void> _transcribe()async{
-    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['mp4','webm','m4a','mp3','wav'],allowMultiple:false,withData:false,withReadStream:false,copyToCacheDirectory:true,dialogTitle:'Video oder Audiodatei auswählen');
+    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['mp4','webm','m4a','mp3','wav'],allowMultiple:false,withData:false,withReadStream:false,dialogTitle:'Video oder Audiodatei auswählen');
     if(picked==null||picked.files.isEmpty)return;
     final path=picked.files.single.path;
     if(path==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die ausgewählte Datei konnte nicht geöffnet werden.')));return;}
