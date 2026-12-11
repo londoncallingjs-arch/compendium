@@ -71,7 +71,8 @@ class GrimoireTile extends StatelessWidget {
           border:Border.all(color:C.gold.withValues(alpha:.8),width:1.15),
           boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.35),blurRadius:12,offset:Offset(0,5))]),
         child:Stack(children:[
-          Positioned.fill(child:CustomPaint(painter:TileFiligreePainter())),\n          Positioned.fill(child:CustomPaint(painter:BotanicalCornerPainter())),
+          Positioned.fill(child:CustomPaint(painter:TileFiligreePainter())),
+          Positioned.fill(child:CustomPaint(painter:BotanicalCornerPainter())),
           Positioned(top:7,left:0,right:0,child:Center(
             child:Text('✧  ❧  ✧',style:TextStyle(color:C.gold.withValues(alpha:.72),fontSize:11)))),
           Center(child:Padding(
@@ -109,7 +110,22 @@ class TileFiligreePainter extends CustomPainter {
   @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
 
-class BotanicalCornerPainter extends CustomPainter {\n  @override void paint(Canvas canvas,Size size){\n    final stem=Paint()..color=C.gold.withValues(alpha:.42)..style=PaintingStyle.stroke..strokeWidth=1;\n    final leaf=Paint()..color=(C.dark?const Color(0xFF758A70):const Color(0xFF8C9A70)).withValues(alpha:.42);\n    for(final corner in [Offset(0,0),Offset(size.width,0),Offset(0,size.height),Offset(size.width,size.height)]){\n      final sx=corner.dx==0?1.0:-1.0,sy=corner.dy==0?1.0:-1.0;\n      final start=Offset(corner.dx+sx*9,corner.dy+sy*18);\n      final end=Offset(corner.dx+sx*30,corner.dy+sy*38);\n      canvas.drawLine(start,end,stem);\n      for(var i=0;i<3;i++){final t=.35+i*.22;final p=Offset(start.dx+(end.dx-start.dx)*t,start.dy+(end.dy-start.dy)*t);canvas.save();canvas.translate(p.dx,p.dy);canvas.rotate(sx*sy*.65);canvas.drawOval(Rect.fromCenter(center:Offset.zero,width:6,height:13),leaf);canvas.restore();}\n    }\n  }\n  @override bool shouldRepaint(covariant BotanicalCornerPainter oldDelegate)=>false;\n}\n\nclass NightGardenPainter extends CustomPainter {
+class BotanicalCornerPainter extends CustomPainter {
+  @override void paint(Canvas canvas,Size size){
+    final stem=Paint()..color=C.gold.withValues(alpha:.42)..style=PaintingStyle.stroke..strokeWidth=1;
+    final leaf=Paint()..color=(C.dark?const Color(0xFF758A70):const Color(0xFF8C9A70)).withValues(alpha:.42);
+    for(final corner in [Offset(0,0),Offset(size.width,0),Offset(0,size.height),Offset(size.width,size.height)]){
+      final sx=corner.dx==0?1.0:-1.0,sy=corner.dy==0?1.0:-1.0;
+      final start=Offset(corner.dx+sx*9,corner.dy+sy*18);
+      final end=Offset(corner.dx+sx*30,corner.dy+sy*38);
+      canvas.drawLine(start,end,stem);
+      for(var i=0;i<3;i++){final t=.35+i*.22;final p=Offset(start.dx+(end.dx-start.dx)*t,start.dy+(end.dy-start.dy)*t);canvas.save();canvas.translate(p.dx,p.dy);canvas.rotate(sx*sy*.65);canvas.drawOval(Rect.fromCenter(center:Offset.zero,width:6,height:13),leaf);canvas.restore();}
+    }
+  }
+  @override bool shouldRepaint(covariant BotanicalCornerPainter oldDelegate)=>false;
+}
+
+class NightGardenPainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size) {
     final rect=Offset.zero&size;
     canvas.drawRect(rect,Paint()..shader=LinearGradient(
