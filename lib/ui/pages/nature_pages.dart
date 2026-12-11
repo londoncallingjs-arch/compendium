@@ -53,7 +53,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
                 Text('${all.length} Treffer · $withPhotos mit Fotos · $linked verknüpft',style:TextStyle(color:C.blue,fontSize:11))
               ]))
             ])),
-          TextField(controller:search,onChanged:(_)=>reload(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_observations'))),
+          TextField(controller:search,onChanged:(_)=>reload(),decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_observations'))),
           const SizedBox(height:9),
           Wrap(spacing:7,runSpacing:5,children:[
             for(final item in ['Alle','Mit Fotos','Verknüpft','Nicht verknüpft'])
@@ -135,7 +135,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
           ])),
         Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
           controller:search,onChanged:(_)=>reload(),
-          decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_lexicon')))),
+          decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_lexicon')))),
         SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
           children:[_groupChip('Alle',null),...materialGroups.map((g)=>_groupChip(g,g))])),
         Expanded(child:FutureBuilder<List<Map<String,Object?>>>(

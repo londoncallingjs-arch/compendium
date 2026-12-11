@@ -34,7 +34,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
             return Column(children:[
               Padding(padding:const EdgeInsets.fromLTRB(13,10,13,7),child:TextField(
                 controller:search,onChanged:(_)=>setState((){}),
-                decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_knowledge')))),
+                decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_knowledge')))),
               SizedBox(height:42,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
                 children:['Alle',...kinds.where((k)=>k!='Import'&&k!='Journal')].map((k)=>Padding(
                   padding:const EdgeInsets.only(right:6),

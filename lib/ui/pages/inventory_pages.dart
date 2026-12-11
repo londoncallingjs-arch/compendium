@@ -110,7 +110,7 @@ class _StockOverviewPageState extends State<StockOverviewPage> {
         final depleted=all.where((e)=>e['inventory']=='Aufgebraucht').toList();
         final low=all.where((e)=>e['inventory']=='Teilweise vorhanden').toList();
         final refill=all.where((e)=>(e['reorder_needed'] as int? ?? 0)==1).toList();
-        final owned=all.where((e)=>e['inventory']==tr('owned')).toList();
+        final owned=all.where((e)=>e['inventory']=='Besitze ich').toList();
         return ListView(padding:const EdgeInsets.all(14),children:[
           Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.5))),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -249,14 +249,14 @@ class _CollectionPageState extends State<CollectionPage>{
             ]),
             const SizedBox(height:7),
             DropdownButtonFormField<String?>(initialValue:kind,decoration:InputDecoration(labelText:tr('category_label')),
-              items:[const DropdownMenuItem(value:null,child:Text(tr('all_areas'))),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
+              items:[DropdownMenuItem(value:null,child:Text(tr('all_areas'))),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
               onChanged:(v)=>setState(()=>kind=v)),
           ]))),
         Expanded(child:FutureBuilder(future:EntryRepository.instance.all(kind:kind,query:q.text),builder:(context,s){
           if(!s.hasData)return const Center(child:CircularProgressIndicator());
           final filtered=s.data!.where((r)=>
             (!favoritesOnly || (r['favorite'] as int? ?? 0)==1) &&
-            (!ownedOnly || r['inventory']==tr('owned')) &&
+            (!ownedOnly || r['inventory']=='Besitze ich') &&
             (!wantedOnly || r['inventory']=='Möchte ich haben') &&
             (!transferredOnly || (r['transferred'] as int? ?? 0)==1)).toList();
           if(filtered.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(28),
