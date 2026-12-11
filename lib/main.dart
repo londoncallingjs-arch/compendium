@@ -112,32 +112,38 @@ class ArchiveDb {
     await db.insert('app_settings',{'setting_key':key,'setting_value':value},conflictAlgorithm:ConflictAlgorithm.replace);
   }
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {final clauses=<String>[];final args=<Object>[];if(type!=null){clauses.add('recipe_type=?');args.add(type);}if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR purpose LIKE ? OR ingredients LIKE ? OR notes LIKE ? OR sources LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(5,q));}return db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');}
-  Future<int> saveRecipe(Map<String,Object?> values,{int? id}) async {
+  Future<int> saveRecipe(Map<String,Object?> values,{int? id,List<int>? sourceIds}) async {
     final rawIds=values['ingredient_entry_ids'];
-    if(rawIds is String){
-      final decoded=jsonDecode(rawIds);
-      if(decoded is! List||decoded.any((value)=>value is! int))throw const FormatException('Ungültige Rezept-Zutaten.');
-      final ids=decoded.cast<int>().toSet();
-      await db.transaction((txn)async{
-        for(final entryId in ids){
-          final found=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[entryId],limit:1);
-          if(found.isEmpty)throw StateError('Eine verknüpfte Rezept-Zutat existiert nicht mehr.');
+    final decoded=rawIds is String?jsonDecode(rawIds):<int>[];
+    if(decoded is! List||decoded.any((value)=>value is! int))throw const FormatException('Ungültige Rezept-Zutaten.');
+    final ingredientIds=decoded.cast<int>().toSet();
+    return db.transaction((txn)async{
+      for(final entryId in ingredientIds){
+        final found=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[entryId],limit:1);
+        if(found.isEmpty)throw StateError('Eine verknüpfte Rezept-Zutat existiert nicht mehr.');
+      }
+      values['ingredient_entry_ids']=jsonEncode(ingredientIds.toList());
+      values['updated']=DateTime.now().toIso8601String();
+      final int savedId;
+      if(id==null){values['created']=values['updated'];savedId=await txn.insert('recipes',values);}
+      else{
+        final changed=await txn.update('recipes',values,where:'id=?',whereArgs:[id]);
+        if(changed==0)throw StateError('Das Rezept existiert nicht mehr.');
+        savedId=id;
+      }
+      if(sourceIds!=null){
+        final uniqueSources=sourceIds.toSet();
+        for(final sourceId in uniqueSources){
+          final source=await txn.query('sources',columns:['id'],where:'id=?',whereArgs:[sourceId],limit:1);
+          if(source.isEmpty)throw StateError('Eine verknüpfte Quelle existiert nicht mehr.');
         }
-        values['ingredient_entry_ids']=jsonEncode(ids.toList());
-        values['updated']=DateTime.now().toIso8601String();
-        if(id==null){values['created']=values['updated'];id=await txn.insert('recipes',values);}
-        else{
-          final changed=await txn.update('recipes',values,where:'id=?',whereArgs:[id]);
-          if(changed==0)throw StateError('Das Rezept existiert nicht mehr.');
+        await txn.delete('source_links',where:"target_type='recipe' AND target_id=?",whereArgs:[savedId]);
+        for(final sourceId in uniqueSources){
+          await txn.insert('source_links',{'source_id':sourceId,'target_type':'recipe','target_id':savedId},conflictAlgorithm:ConflictAlgorithm.ignore);
         }
-      });
-      return id!;
-    }
-    values['updated']=DateTime.now().toIso8601String();
-    if(id==null){values['created']=values['updated'];return db.insert('recipes',values);}
-    final changed=await db.update('recipes',values,where:'id=?',whereArgs:[id]);
-    if(changed==0)throw StateError('Das Rezept existiert nicht mehr.');
-    return id;
+      }
+      return savedId;
+    });
   }
   Future<void> deleteRecipe(int id) async {
     await db.transaction((txn) async {
@@ -149,10 +155,34 @@ class ArchiveDb {
     final q=query.trim();
     return db.query('sources',where:q.isEmpty?null:'(title LIKE ? OR author LIKE ? OR tradition LIKE ? OR notes LIKE ? OR original_text LIKE ? OR url LIKE ?)',whereArgs:q.isEmpty?null:List.filled(6,'%$q%'),orderBy:'updated DESC');
   }
-  Future<int> saveSource(Map<String,Object?> values,{int? id}) async {
+  Future<int> saveSource(Map<String,Object?> values,{int? id,List<Map<String,Object?>>? targets}) async {
     values['updated']=DateTime.now().toIso8601String();
-    if(id==null){values['created']=values['updated'];return db.insert('sources',values);}
-    await db.update('sources',values,where:'id=?',whereArgs:[id]);return id;
+    return db.transaction((txn)async{
+      final int savedId;
+      if(id==null){values['created']=values['updated'];savedId=await txn.insert('sources',values);}
+      else{
+        final changed=await txn.update('sources',values,where:'id=?',whereArgs:[id]);
+        if(changed==0)throw StateError('Die Quelle existiert nicht mehr.');
+        savedId=id;
+      }
+      if(targets!=null){
+        final normalized=<String,int>{};
+        for(final target in targets){
+          final type=target['target_type'],targetId=target['target_id'];
+          if((type!='entry'&&type!='recipe')||targetId is! int)throw const FormatException('Ungültige Quellen-Verknüpfung.');
+          final table=type=='entry'?'entries':'recipes';
+          final found=await txn.query(table,columns:['id'],where:'id=?',whereArgs:[targetId],limit:1);
+          if(found.isEmpty)throw StateError('Ein verknüpfter Eintrag existiert nicht mehr.');
+          normalized['$type:$targetId']=targetId;
+        }
+        await txn.delete('source_links',where:'source_id=?',whereArgs:[savedId]);
+        for(final key in normalized.keys){
+          final split=key.split(':');
+          await txn.insert('source_links',{'source_id':savedId,'target_type':split[0],'target_id':normalized[key]},conflictAlgorithm:ConflictAlgorithm.ignore);
+        }
+      }
+      return savedId;
+    });
   }
   Future<void> deleteSource(int id) async {
     await db.transaction((txn) async {
