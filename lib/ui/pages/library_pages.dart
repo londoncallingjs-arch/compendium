@@ -1,0 +1,130 @@
+part of '../../main.dart';
+
+class LibraryPage extends StatefulWidget {
+  const LibraryPage({super.key});
+  @override State<LibraryPage> createState()=>_LibraryPageState();
+}
+class _LibraryPageState extends State<LibraryPage> {
+  final query=TextEditingController();
+  String mode='both',topic='Folklore & Überlieferungen';
+  bool searching=false,importing=false;
+  List<Map<String,Object?>> books=[],localHits=[];
+  List<Map<String,String>> webHits=[];
+  String error='';
+  @override void initState(){super.initState();_loadBooks();}
+  @override void dispose(){query.dispose();super.dispose();}
+  Future<void> _loadBooks()async{final rows=await LibraryRepository.instance.books();if(mounted)setState(()=>books=rows);}
+  Future<Map<String,String>?> _bookDetails(String suggested)async{
+    final title=TextEditingController(text:p.basenameWithoutExtension(suggested)),author=TextEditingController();
+    final result=await showDialog<Map<String,String>>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Buchdaten'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:title,decoration:const InputDecoration(labelText:'Buchtitel')),TextField(controller:author,decoration:const InputDecoration(labelText:'Autor:in'))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,{'title':title.text,'author':author.text}),child:const Text('Indexieren'))]));
+    title.dispose();author.dispose();return result;
+  }
+  Future<void> _addBook()async{
+    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:true,withData:false,copyToCacheDirectory:false);
+    if(picked==null)return;
+    setState(()=>importing=true);
+    try{
+      for(final file in picked.files){
+        final path=file.path;
+        if(path==null)continue;
+        final details=await _bookDetails(file.name);
+        if(details==null)continue;
+        await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'');
+      }
+      await _loadBooks();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bücher wurden indexiert. Die Originaldateien bleiben an ihrem Speicherort.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Buchimport fehlgeschlagen: $e')));}
+    finally{if(mounted)setState(()=>importing=false);}
+  }
+  Future<void> _addFolder()async{
+    final folder=await FilePicker.platform.getDirectoryPath(dialogTitle:'Ordner mit Grimoire-Büchern auswählen');
+    if(folder==null)return;
+    setState(()=>importing=true);
+    try{
+      final files=Directory(folder).list(recursive:true,followLinks:false);
+      await for(final entity in files){
+        if(entity is! File)continue;
+        final ext=p.extension(entity.path).toLowerCase();
+        if(!['.pdf','.epub','.txt'].contains(ext))continue;
+        await LibraryRepository.instance.importBook(entity.path);
+      }
+      await _loadBooks();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ordnerindexierung abgeschlossen. Originaldateien bleiben unverändert.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ordner konnte nicht indexiert werden: $e')));}
+    finally{if(mounted)setState(()=>importing=false);}
+  }
+  Future<void> _search()async{
+    final term=query.text.trim();if(term.isEmpty)return;
+    setState((){searching=true;error='';localHits=[];webHits=[];});
+    try{
+      if(mode!='web')localHits=await LibraryRepository.instance.searchBooks(term);
+      if(mode!='local')webHits=await ResearchService.search(topic:topic,term:term,language:compendiumLanguage.value=='en'?'English':'Deutsch');
+    }catch(e){error=e.toString();}
+    if(mounted)setState(()=>searching=false);
+  }
+  Future<void> _saveLocal(Map<String,Object?> hit)async{
+    await LibraryRepository.instance.saveBookHit(hit);
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchfund als Quelle im Quellenarchiv gespeichert.')));
+  }
+  Future<void> _saveWebToRecipe(Map<String,String> hit)async{
+    final recipes=await RecipeRepository.instance.recipes();
+    if(!mounted)return;
+    final id=await showDialog<int>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Internet-Quelle einem Ritual zuordnen'),content:SizedBox(width:360,child:ListView(shrinkWrap:true,children:recipes.map((r)=>ListTile(title:Text(r['title'] as String),onTap:()=>Navigator.pop(ctx,r['id'] as int))).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen'))]));
+    if(id==null)return;
+    final url=hit['url']??'';
+    final existing=await SourceRepository.instance.sourcesByUrl(url);
+    final targets=[{'target_type':'recipe','target_id':id}];
+    if(existing.isEmpty){
+      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':topic,'locator':hit['profile_label']??'Recherche','notes':'Vertrauens-Einstufung: ${hit['confidence']??'limited'} · Evidenz: ${hit['evidence_type']??'unclassified'} · Sicherheitsmarker: ${hit['safety_flags']??'keine'} · ${hit['snippet']??''}','original_text':hit['snippet']??''},targets:targets);
+    }else{
+      final sourceId=existing.first['id'] as int;
+      final current=await SourceRepository.instance.sourcesForTarget('recipe',id);
+      if(!current.any((s)=>s['id']==sourceId)){
+        final links=await SourceRepository.instance.sourcesForTarget('recipe',id);
+        await ArchiveDb.instance.setSourcesForTarget('recipe',id,[...links.map((s)=>s['id'] as int),sourceId]);
+      }
+    }
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Internet-Quelle am Ritual gespeichert.')));
+  }
+  Future<void> _saveWeb(Map<String,String> hit)async{
+    final url=hit['url']??'';
+    final existing=await SourceRepository.instance.sourcesByUrl(url);
+    if(existing.isEmpty){
+      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':topic,'locator':hit['profile_label']??'Recherche','notes':'Vertrauens-Einstufung: ${hit['confidence']??'limited'} · Evidenz: ${hit['evidence_type']??'unclassified'} · Sicherheitsmarker: ${hit['safety_flags']??'keine'} · ${hit['snippet']??''}','original_text':hit['snippet']??''});
+    }
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Internetfund mit URL und Recherche-Einstufung gespeichert.')));
+  }
+  Future<void> _saveToRecipe(Map<String,Object?> hit)async{
+    final recipes=await RecipeRepository.instance.recipes();
+    if(!mounted)return;
+    final id=await showDialog<int>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Quelle einem Rezept zuordnen'),content:SizedBox(width:360,child:ListView(shrinkWrap:true,children:recipes.map((r)=>ListTile(title:Text(r['title'] as String),onTap:()=>Navigator.pop(ctx,r['id'] as int))).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen'))]));
+    if(id!=null){await LibraryRepository.instance.saveBookHit(hit,targetType:'recipe',targetId:id);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchfund als Rezeptquelle verknüpft.')));}
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Bibliothek & Recherche'),actions:[IconButton(tooltip:'Ordner verbinden',onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open)),IconButton(tooltip:'Bücher hinzufügen',onPressed:importing?null:_addBook,icon:const Icon(Icons.add_to_photos))]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
+      Text('Deine lokale Bibliothek',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
+      Text('PDF, EPUB und TXT werden lokal indexiert. Die Originaldateien werden nicht in den App-Speicher kopiert; gespeichert werden nur Metadaten und durchsuchbarer Text.',style:TextStyle(color:C.blue,fontSize:12)),
+      const SizedBox(height:8),
+      Row(children:[Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addBook,icon:const Icon(Icons.library_add),label:const Text('Dateien hinzufügen'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open),label:const Text('Ordner verbinden')))]),
+      if(books.isNotEmpty)ExpansionTile(title:Text('Verknüpfte Bücher (${books.length})'),children:books.map((b)=>ListTile(leading:const Icon(Icons.menu_book,color:C.gold),title:Text(b['title'] as String),subtitle:Text('${b['author']??''} · ${b['file_type']} · Indexiert ${b['indexed_at']}',style:TextStyle(color:C.blue,fontSize:10)))).toList()),
+      const Divider(height:28),
+      Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
+      TextField(controller:query,onSubmitted:(_)=>_search(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Ritual, Kraut, Fluch oder Thema')),
+      const SizedBox(height:9),
+      SegmentedButton<String>(segments:const [ButtonSegment(value:'local',label:Text('Nur meine Bücher')),ButtonSegment(value:'web',label:Text('Nur Internet')),ButtonSegment(value:'both',label:Text('Beides'))],selected:{mode},onSelectionChanged:(v)=>setState(()=>mode=v.first)),
+      if(mode!='local')Padding(padding:const EdgeInsets.only(top:8),child:DropdownButtonFormField<String>(value:topic,decoration:const InputDecoration(labelText:'Rechercheprofil'),items:const ['Rituale','Flüche','Kräuter & Materialien','Folklore & Überlieferungen','Steine & Mineralien','Öle & Salze'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic))),
+      const SizedBox(height:8),
+      FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
+      if(error.isNotEmpty)Padding(padding:const EdgeInsets.all(8),child:Text(error,style:TextStyle(color:C.gold))),
+      if(localHits.isNotEmpty)...[
+        Text('Treffer aus deinen Büchern (${localHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+        ...localHits.map((h)=>Card(child:ExpansionTile(title:Text(h['book_title'] as String,style:TextStyle(color:C.paleGold)),subtitle:Text('${h['chapter']??''} · ${h['page_number']==null?'':('Seite '+h['page_number'].toString())}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['text_excerpt'] as String)),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveLocal(h),icon:const Icon(Icons.bookmark_add),label:const Text('Als Quelle speichern')),TextButton.icon(onPressed:()=>_saveToRecipe(h),icon:const Icon(Icons.receipt_long),label:const Text('An Rezept hängen'))])]))),
+      ],
+      if(webHits.isNotEmpty)...[
+        Text('Internet-Treffer (${webHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+        ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'} · ${h['evidence_type']??'unclassified'}${(h['safety_flags']??'').isEmpty?'':' · Hinweis: '+h['safety_flags']!}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:const Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:const Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
+      ],
+    ])),
+  );
+}
