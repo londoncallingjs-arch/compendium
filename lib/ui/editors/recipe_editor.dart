@@ -20,16 +20,16 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   List<int> selectedSourceIds=[];
   bool saving=false;
   late Future<void> sourcesLoadFuture;
-  late Future<List<Map<String,Object?>>> materialEntries=ArchiveDb.instance.all(kind:'Material');
+  late Future<List<Map<String,Object?>>> materialEntries=EntryRepository.instance.all(kind:'Material');
   @override void initState(){super.initState();try{selectedEntryIds=(jsonDecode(widget.row?['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().toList();}catch(_){selectedEntryIds=[];}sourcesLoadFuture=_loadLinkedSources();}
   Future<void> _loadLinkedSources()async{
     final id=widget.row?['id'] as int?;
     if(id==null)return;
-    final rows=await ArchiveDb.instance.sourcesForTarget('recipe',id);
+    final rows=await SourceRepository.instance.sourcesForTarget('recipe',id);
     if(mounted)setState(()=>selectedSourceIds=rows.map((r)=>r['id'] as int).toList());
   }
   Future<void> _chooseSources()async{
-    final rows=await ArchiveDb.instance.sources();
+    final rows=await SourceRepository.instance.sources();
     if(!mounted)return;
     final selected=Set<int>.from(selectedSourceIds);
     final result=await showDialog<List<int>>(context:context,builder:(dialogContext){
@@ -55,11 +55,11 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     for(final entry in missing){
       final id=entry['id'] as int;
       if((entry['reorder_needed'] as int? ?? 0)==1){alreadyListed++;continue;}
-      await ArchiveDb.instance.save({'reorder_needed':1},id:id);
+      await EntryRepository.instance.save({'reorder_needed':1},id:id);
       added++;
     }
     if(!mounted)return;
-    setState(()=>materialEntries=ArchiveDb.instance.all(kind:'Material'));
+    setState(()=>materialEntries=EntryRepository.instance.all(kind:'Material'));
     final message=added==0
       ? 'Alle fehlenden Zutaten stehen bereits auf deiner Nachfüllliste.'
       : '$added ${added==1?'Zutat wurde':'Zutaten wurden'} zur Nachfüllliste hinzugefügt${alreadyListed>0?' · $alreadyListed bereits enthalten':''}.';
@@ -89,7 +89,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   @override void dispose(){for(final c in [title,purpose,ingredients,method,preparation,steeping,shelfLife,storage,notes,sources]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:11),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,onChanged:(_)=>_markDirty(),decoration:InputDecoration(labelText:label)));
   Widget panel(String heading,String subtitle,IconData icon,List<Widget> children)=>Container(margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(heading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))]))]),const Divider(),...children]));
-  @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neues Rezept':'Rezept bearbeiten'),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await confirmPermanentDelete(context,title:'Rezept löschen?',message:'Das Rezept und seine Quellenverknüpfungen werden dauerhaft gelöscht.');if(ok&&mounted){await ArchiveDb.instance.deleteRecipe(widget.row!['id'] as int);if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
+  @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neues Rezept':'Rezept bearbeiten'),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await confirmPermanentDelete(context,title:'Rezept löschen?',message:'Das Rezept und seine Quellenverknüpfungen werden dauerhaft gelöscht.');if(ok&&mounted){await RecipeRepository.instance.deleteRecipe(widget.row!['id'] as int);if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
     panel('Grunddaten','Art und Zweck deiner Mischung',Icons.auto_awesome,[DropdownButtonFormField<String>(initialValue:type,decoration:const InputDecoration(labelText:'Rezeptbereich'),items:recipeTypes.map((t)=>DropdownMenuItem(value:t,child:Text(t))).toList(),onChanged:(v){setState(()=>type=v??type);_markDirty();}),field(title,'Rezeptname *'),field(purpose,'Wofür ist das Rezept gedacht? / Bedeutung und Zuordnung',lines:3)]),
     panel('Zutaten','Mengen, Einheiten und Bestandteile',Icons.spa_outlined,[
       Text('Lexikon-Zutaten',style:TextStyle(color:C.paleGold,fontSize:14)),
@@ -102,7 +102,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
         final missing=selectedRows.where((e)=>e['inventory']=='Aufgebraucht'||e['inventory']=='Möchte ich haben').toList();
         final unknown=selectedRows.where((e)=>e['inventory']==null||e['inventory']=='Unbekannt').toList();
         return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Wrap(spacing:6,runSpacing:5,children:selectedRows.map((e)=>InputChip(label:Text(e['title'] as String),onPressed:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:e)));if(mounted)setState(()=>materialEntries=ArchiveDb.instance.all(kind:'Material'));},onDeleted:(){setState(()=>selectedEntryIds.remove(e['id'] as int));_markDirty();})).toList()),
+          Wrap(spacing:6,runSpacing:5,children:selectedRows.map((e)=>InputChip(label:Text(e['title'] as String),onPressed:()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:e)));if(mounted)setState(()=>materialEntries=EntryRepository.instance.all(kind:'Material'));},onDeleted:(){setState(()=>selectedEntryIds.remove(e['id'] as int));_markDirty();})).toList()),
           const SizedBox(height:10),
           Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.3))),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -139,7 +139,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     ]),
     panel('Herstellung','Schritt für Schritt dokumentieren',Icons.auto_awesome_motion,[field(method,type=='Spelljars'?'Herstellung / Befüllen / Verschließen / Aktivierung (Schichtaufbau optional)':'Herstellungsschritte / Reihenfolge / Hinweise',lines:8),field(preparation,'Vorbereitungs- oder Herstellungszeit'),field(steeping,type=='Öle'?'Ansatz- / Ziehzeit':'Trocken-, Reife- oder Ruhezeit')]),
     panel('Aufbewahrung','Haltbarkeit und Lagerung festhalten',Icons.inventory_2_outlined,[field(shelfLife,'Haltbarkeit / empfohlenes Verbrauchsdatum'),field(storage,'Aufbewahrung / Behälter / Lagerbedingungen',lines:3)]),
-    panel('Überlieferung & Notizen','Eigene Bedeutungen und Quellen',Icons.auto_stories,[field(notes,'Persönliche Notizen / Traditionen / Symbolik',lines:5),field(sources,'Zusätzliche Quellenangaben / freie Links',lines:3),const SizedBox(height:8),Text('Verknüpfte Quellen aus deinem Quellenarchiv',style:TextStyle(color:C.paleGold,fontSize:13)),Text('Ordne Bücher, Webseiten, Videos und Überlieferungen direkt diesem Rezept zu.',style:TextStyle(color:C.blue,fontSize:11)),if(selectedSourceIds.isNotEmpty)FutureBuilder<List<Map<String,Object?>>>(future:ArchiveDb.instance.sources(),builder:(context,snapshot){final rows=snapshot.data??[];final chosen=rows.where((r)=>selectedSourceIds.contains(r['id'])).toList();return Wrap(spacing:6,runSpacing:5,children:chosen.map((r)=>InputChip(label:Text(r['title'] as String),onDeleted:(){setState(()=>selectedSourceIds.remove(r['id'] as int));_markDirty();})).toList());}),if(selectedSourceIds.isEmpty)Text('Noch keine Archivquellen verknüpft.',style:TextStyle(color:C.muted,fontSize:11)),OutlinedButton.icon(onPressed:_chooseSources,icon:const Icon(Icons.library_add),label:Text('Quellenarchiv durchsuchen (${selectedSourceIds.length})'))]),
+    panel('Überlieferung & Notizen','Eigene Bedeutungen und Quellen',Icons.auto_stories,[field(notes,'Persönliche Notizen / Traditionen / Symbolik',lines:5),field(sources,'Zusätzliche Quellenangaben / freie Links',lines:3),const SizedBox(height:8),Text('Verknüpfte Quellen aus deinem Quellenarchiv',style:TextStyle(color:C.paleGold,fontSize:13)),Text('Ordne Bücher, Webseiten, Videos und Überlieferungen direkt diesem Rezept zu.',style:TextStyle(color:C.blue,fontSize:11)),if(selectedSourceIds.isNotEmpty)FutureBuilder<List<Map<String,Object?>>>(future:SourceRepository.instance.sources(),builder:(context,snapshot){final rows=snapshot.data??[];final chosen=rows.where((r)=>selectedSourceIds.contains(r['id'])).toList();return Wrap(spacing:6,runSpacing:5,children:chosen.map((r)=>InputChip(label:Text(r['title'] as String),onDeleted:(){setState(()=>selectedSourceIds.remove(r['id'] as int));_markDirty();})).toList());}),if(selectedSourceIds.isEmpty)Text('Noch keine Archivquellen verknüpft.',style:TextStyle(color:C.muted,fontSize:11)),OutlinedButton.icon(onPressed:_chooseSources,icon:const Icon(Icons.library_add),label:Text('Quellenarchiv durchsuchen (${selectedSourceIds.length})'))]),
     FilledButton.icon(onPressed:saving?null:save,icon:saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:Text(saving?'Wird gespeichert ...':'Rezept speichern'))
   ]))));
   Future<void> save()async{
@@ -149,7 +149,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     try{
       await sourcesLoadFuture;
       if(!mounted)return;
-      await ArchiveDb.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?,sourceIds:selectedSourceIds);
+      await RecipeRepository.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?,sourceIds:selectedSourceIds);
       _hasUnsavedChanges=false;
       if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}
     }catch(e){

@@ -50,11 +50,11 @@ class _EntryPageState extends State<EntryPage>{
   Future<void> _loadLinkedSources()async{
     final id=widget.row?['id'] as int?;
     if(id==null)return;
-    final rows=await ArchiveDb.instance.sourcesForTarget('entry',id);
+    final rows=await SourceRepository.instance.sourcesForTarget('entry',id);
     if(mounted)setState(()=>selectedSourceIds=rows.map((r)=>r['id'] as int).toList());
   }
   Future<void> _chooseSources()async{
-    final rows=await ArchiveDb.instance.sources();
+    final rows=await SourceRepository.instance.sources();
     if(!mounted)return;
     final selected=Set<int>.from(selectedSourceIds);
     final result=await showDialog<List<int>>(context:context,builder:(dialogContext){
@@ -114,7 +114,7 @@ class _EntryPageState extends State<EntryPage>{
   Future<void> _loadLinkedEntries() async {
     final id=widget.row?['id'] as int?;
     if(id==null){linksLoaded=true;return;}
-    final rows=await ArchiveDb.instance.linksFor(id);
+    final rows=await EntryRepository.instance.linksFor(id);
     if(mounted)setState(()=>linkedIds=rows.map((e)=>e['id'] as int).toList());
     linksLoaded=true;
   }
@@ -273,7 +273,7 @@ class _EntryPageState extends State<EntryPage>{
       if(kind=='Material')_photoSection(),
       if(widget.row!=null)
         section('Quellen & Überlieferungen','Belege und Fundstellen, die zu diesem Eintrag gehören',Icons.library_books,[
-          FutureBuilder<List<Map<String,Object?>>>(future:ArchiveDb.instance.sourcesForTarget('entry',widget.row!['id'] as int),builder:(context,snapshot){
+          FutureBuilder<List<Map<String,Object?>>>(future:SourceRepository.instance.sourcesForTarget('entry',widget.row!['id'] as int),builder:(context,snapshot){
             final linked=snapshot.data??[];
             if(linked.isEmpty)return Text('Noch keine Quellen zugeordnet.',style:TextStyle(color:C.blue,fontSize:12));
             return Column(children:linked.map((source)=>ListTile(
@@ -312,7 +312,7 @@ class _EntryPageState extends State<EntryPage>{
       ]),
       if(kind=='Material'&&widget.row!=null)
         section('In welchen Rezepten kommt es vor?','Verknüpfte Rezepte aus deiner Rezeptverwaltung',Icons.menu_book,[
-          FutureBuilder<List<Map<String,Object?>>>(future:ArchiveDb.instance.recipesUsingEntry(widget.row!['id'] as int),builder:(context,snapshot){
+          FutureBuilder<List<Map<String,Object?>>>(future:EntryRepository.instance.recipesUsingEntry(widget.row!['id'] as int),builder:(context,snapshot){
             if(snapshot.connectionState==ConnectionState.waiting)return const LinearProgressIndicator();
             final recipes=snapshot.data??[];
             if(recipes.isEmpty)return Text('Dieser Eintrag ist noch keiner Rezeptur zugeordnet.',style:TextStyle(color:C.blue,fontSize:12));
@@ -328,7 +328,7 @@ class _EntryPageState extends State<EntryPage>{
         ]),
       section('Wissensnetz','Verbinde diesen Eintrag mit anderen Archiv-Einträgen',Icons.hub,[
         FutureBuilder<List<Map<String,Object?>>>(
-          future: ArchiveDb.instance.all(),
+          future: EntryRepository.instance.all(),
           builder:(context,snapshot){
             if(!snapshot.hasData)return const LinearProgressIndicator();
             final candidates=snapshot.data!.where((e)=>e['id']!=widget.row?['id']).toList();
@@ -390,10 +390,10 @@ class _EntryPageState extends State<EntryPage>{
       if(widget.row!=null&&!linksLoaded)await _loadLinkedEntries();
       await sourcesLoadFuture;
       if(!mounted)return;
-      final savedId=await ArchiveDb.instance.saveEntryWithLinks({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'reorder_needed':reorderNeeded?1:0,'reorder_note':reorderNote.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?,linkedEntryIds:linkedIds,sourceIds:selectedSourceIds);
+      final savedId=await EntryRepository.instance.saveEntryWithLinks({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'reorder_needed':reorderNeeded?1:0,'reorder_note':reorderNote.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?,linkedEntryIds:linkedIds,sourceIds:selectedSourceIds);
       saved=true;
       _hasUnsavedChanges=false;
-      await ArchiveDb.instance._deletePhotoFiles(jsonEncode(removedPhotoPaths({...originalPhotoPaths,...newlyCreatedPhotoPaths},photoPaths)));
+      await PhotoRepository.instance.deleteUnusedPhotos(jsonEncode(removedPhotoPaths({...originalPhotoPaths,...newlyCreatedPhotoPaths},photoPaths)));
       if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}
     }catch(e){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Eintrag konnte nicht vollständig gespeichert werden: $e')));

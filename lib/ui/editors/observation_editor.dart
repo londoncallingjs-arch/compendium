@@ -21,7 +21,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   final Set<String> newlyCreatedPhotos={};
   bool saved=false;
   bool saving=false;
-  late Future<List<Map<String,Object?>>> archiveEntries=ArchiveDb.instance.all(kind:'Material');
+  late Future<List<Map<String,Object?>>> archiveEntries=EntryRepository.instance.all(kind:'Material');
   @override void initState(){super.initState();plantId=widget.row?['plant_entry_id'] as int?;try{photos=(jsonDecode(widget.row?['photos'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){photos=[];}originalPhotos=Set<String>.from(photos);}
   @override void dispose(){
     for(final c in [place,weather,condition,notes]){c.dispose();}
@@ -57,10 +57,10 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
     if(saving)return;
     setState(()=>saving=true);
     try{
-      await ArchiveDb.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
+      await ObservationRepository.instance.saveObservation({'observed_at':observedAt.toIso8601String().substring(0,10),'place':place.text.trim(),'weather':weather.text.trim(),'condition':condition.text.trim(),'notes':notes.text.trim(),'plant_entry_id':plantId,'photos':jsonEncode(photos)},id:widget.row?['id'] as int?);
       saved=true;
       _hasUnsavedChanges=false;
-      await ArchiveDb.instance._deletePhotoFiles(jsonEncode(removedPhotoPaths({...originalPhotos,...newlyCreatedPhotos},photos)));
+      await PhotoRepository.instance.deleteUnusedPhotos(jsonEncode(removedPhotoPaths({...originalPhotos,...newlyCreatedPhotos},photos)));
       if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}
     }catch(e){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Beobachtung konnte nicht gespeichert werden: $e')));
@@ -71,7 +71,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,onChanged:(_)=>_markDirty(),decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(
     appBar:AppBar(title:Text(widget.row==null?'Neuer Sammel- oder Beobachtungseintrag':'Eintrag bearbeiten'),actions:[
-      if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final confirmed=await confirmPermanentDelete(context,title:'Beobachtung löschen?',message:'Die Beobachtung und ihre nicht anderweitig verwendeten Fotos werden dauerhaft gelöscht.');if(!confirmed||!mounted)return;await ArchiveDb.instance.deleteObservation(widget.row!['id'] as int);if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}})
+      if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final confirmed=await confirmPermanentDelete(context,title:'Beobachtung löschen?',message:'Die Beobachtung und ihre nicht anderweitig verwendeten Fotos werden dauerhaft gelöscht.');if(!confirmed||!mounted)return;await ObservationRepository.instance.deleteObservation(widget.row!['id'] as int);if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}})
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:const EdgeInsets.all(14),children:[

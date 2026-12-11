@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'core/backup_validation.dart';
 import 'data/archive_db.dart';
+import 'data/repositories.dart';
 import 'core/lunar_phase.dart';
 import 'ui/confirmations.dart';
 import 'dart:convert';
@@ -26,7 +27,7 @@ part 'ui/editors/source_editor.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ArchiveDb.instance.init();
-  compendiumDarkMode.value = await ArchiveDb.instance.loadDarkMode();
+  compendiumDarkMode.value = await ArchiveSettingsRepository.instance.loadDarkMode();
   runApp(const CompendiumApp());
 }
 
@@ -469,14 +470,14 @@ class _MaterialUsagePageState extends State<MaterialUsagePage> {
   final amount=TextEditingController(),note=TextEditingController();
   DateTime usedAt=DateTime.now();
   late Future<List<Map<String,Object?>>> future;
-  @override void initState(){super.initState();future=ArchiveDb.instance.usageForEntry(widget.entryId);}
+  @override void initState(){super.initState();future=MaterialUsageRepository.instance.usageForEntry(widget.entryId);}
   @override void dispose(){amount.dispose();note.dispose();super.dispose();}
-  Future<void> refresh()async{setState(()=>future=ArchiveDb.instance.usageForEntry(widget.entryId));}
+  Future<void> refresh()async{setState(()=>future=MaterialUsageRepository.instance.usageForEntry(widget.entryId));}
   Future<void> add()async{
     if(amount.text.trim().isEmpty&&note.text.trim().isEmpty){
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte Menge oder Notiz eintragen.')));return;
     }
-    await ArchiveDb.instance.addUsage(widget.entryId,amount:amount.text.trim(),note:note.text.trim(),usedAt:usedAt.toIso8601String());
+    await MaterialUsageRepository.instance.addUsage(widget.entryId,amount:amount.text.trim(),note:note.text.trim(),usedAt:usedAt.toIso8601String());
     amount.clear();note.clear();await refresh();
   }
   String dateLabel(String raw){final d=DateTime.tryParse(raw)?.toLocal();if(d==null)return raw;return '${d.day.toString().padLeft(2,'0')}.${d.month.toString().padLeft(2,'0')}.${d.year}';}
@@ -512,7 +513,7 @@ class _MaterialUsagePageState extends State<MaterialUsagePage> {
             trailing:IconButton(tooltip:'Verbrauchseintrag löschen',icon:const Icon(Icons.delete_outline),onPressed:()async{
               final confirmed=await confirmPermanentDelete(context,title:'Verbrauch löschen?',message:'Dieser Eintrag wird dauerhaft aus deinem Verbrauchsverlauf entfernt.');
               if(!confirmed||!mounted)return;
-              await ArchiveDb.instance.deleteUsage(row['id'] as int);
+              await MaterialUsageRepository.instance.deleteUsage(row['id'] as int);
               if(mounted)await refresh();
             }),
           ))).toList());
@@ -530,7 +531,7 @@ class _StockOverviewPageState extends State<StockOverviewPage> {
   late Future<List<Map<String,Object?>>> future;
   @override void initState(){super.initState();future=_load();}
   Future<List<Map<String,Object?>>> _load() async {
-    final rows=await ArchiveDb.instance.all(kind:'Material');
+    final rows=await EntryRepository.instance.all(kind:'Material');
     return rows;
   }
   Future<void> refresh()async{setState(()=>future=_load());}
@@ -610,12 +611,12 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
   late Future<List<Map<String,Object?>>> future;
   @override void initState(){super.initState();future=_load();}
   Future<List<Map<String,Object?>>> _load() async {
-    final rows=await ArchiveDb.instance.all();
+    final rows=await EntryRepository.instance.all();
     return rows.where((row)=>(row['reorder_needed'] as int? ?? 0)==1).toList();
   }
   Future<void> _refresh() async {setState(()=>future=_load());}
   Future<void> _markDone(Map<String,Object?> row) async {
-    await ArchiveDb.instance.save({'reorder_needed':0,'inventory':'Besitze ich'},id:row['id'] as int);
+    await EntryRepository.instance.save({'reorder_needed':0,'inventory':'Besitze ich'},id:row['id'] as int);
     await _refresh();
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text("${row['title']??'Material'}: als vorhanden markiert.")));
   }
@@ -712,7 +713,7 @@ class _CollectionPageState extends State<CollectionPage>{
               items:[const DropdownMenuItem(value:null,child:Text('Alle Bereiche')),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
               onChanged:(v)=>setState(()=>kind=v)),
           ]))),
-        Expanded(child:FutureBuilder(future:ArchiveDb.instance.all(kind:kind,query:q.text),builder:(context,s){
+        Expanded(child:FutureBuilder(future:EntryRepository.instance.all(kind:kind,query:q.text),builder:(context,s){
           if(!s.hasData)return const Center(child:CircularProgressIndicator());
           final filtered=s.data!.where((r)=>
             (!favoritesOnly || (r['favorite'] as int? ?? 0)==1) &&
@@ -742,7 +743,7 @@ class _CollectionPageState extends State<CollectionPage>{
                 trailing:IconButton(icon:Icon(Icons.delete_outline,color:C.muted),onPressed:()async{
                   final confirmed=await confirmPermanentDelete(context,title:'Eintrag löschen?',message:'„${r['title']}“ und seine zugehörigen Verknüpfungen werden dauerhaft gelöscht. Beobachtungsnotizen bleiben erhalten.');
                   if(!confirmed||!mounted)return;
-                  await ArchiveDb.instance.delete(r['id'] as int);
+                  await EntryRepository.instance.delete(r['id'] as int);
                   if(mounted)setState((){});
                 }),
               ))).toList());
@@ -772,8 +773,8 @@ class ObservationDiaryPage extends StatefulWidget {
 class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
   final search=TextEditingController();
   String filter='Alle';
-  late Future<List<Map<String,Object?>>> future=ArchiveDb.instance.observations();
-  void reload()=>setState(()=>future=ArchiveDb.instance.observations(query:search.text));
+  late Future<List<Map<String,Object?>>> future=ObservationRepository.instance.observations();
+  void reload()=>setState(()=>future=ObservationRepository.instance.observations(query:search.text));
   Future<void> open([Map<String,Object?>? row])async{
     await Navigator.push(context,MaterialPageRoute(builder:(_)=>ObservationEditorPage(row:row)));
     reload();
@@ -878,9 +879,9 @@ class MaterialLexiconPage extends StatefulWidget {
 class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
   final search=TextEditingController();
   String? selectedGroup;
-  late Future<List<Map<String,Object?>>> future=ArchiveDb.instance.all(kind:'Material');
+  late Future<List<Map<String,Object?>>> future=EntryRepository.instance.all(kind:'Material');
   @override void dispose(){search.dispose();super.dispose();}
-  void reload()=>setState(()=>future=ArchiveDb.instance.all(kind:'Material',query:search.text));
+  void reload()=>setState(()=>future=EntryRepository.instance.all(kind:'Material',query:search.text));
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Natur- & Materiallexikon'),actions:[
       IconButton(tooltip:'Neuer Lexikon-Eintrag',onPressed:_create,icon:const Icon(Icons.add))
@@ -951,11 +952,11 @@ class KnowledgeMapPage extends StatefulWidget {
   @override State<KnowledgeMapPage> createState()=>_KnowledgeMapPageState();
 }
 class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
-  late Future<List<Map<String,Object?>>> _entries=ArchiveDb.instance.all();
-  late Future<List<Map<String,Object?>>> _links=ArchiveDb.instance.allLinks();
+  late Future<List<Map<String,Object?>>> _entries=EntryRepository.instance.all();
+  late Future<List<Map<String,Object?>>> _links=EntryRepository.instance.allLinks();
   final search=TextEditingController();
   String selectedKind='Alle';
-  void _reload(){setState((){_entries=ArchiveDb.instance.all();_links=ArchiveDb.instance.allLinks();});}
+  void _reload(){setState((){_entries=EntryRepository.instance.all();_links=EntryRepository.instance.allLinks();});}
   @override void dispose(){search.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Wissenslandkarte'),actions:[IconButton(onPressed:_reload,icon:const Icon(Icons.refresh))]),
@@ -1112,12 +1113,12 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
   }
   Future<void> saveResult(Map<String,String> result)async{
     final url=result['url']??'';
-    final existing=await ArchiveDb.instance.sources(query:url);
+    final existing=await SourceRepository.instance.sources(query:url);
     if(existing.any((e)=>e['url']==url)){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diese Quelle ist bereits im Quellenarchiv.')));
       return;
     }
-    await ArchiveDb.instance.saveSource({'title':result['title']??'Online-Fundstück','source_type':'Webseite','url':url,'tradition':topic,'locator':'Online-Recherche','notes':result['snippet']??'','original_text':result['snippet']??''});
+    await SourceRepository.instance.saveSource({'title':result['title']??'Online-Fundstück','source_type':'Webseite','url':url,'tradition':topic,'locator':'Online-Recherche','notes':result['snippet']??'','original_text':result['snippet']??''});
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Fundstück im Quellenarchiv gespeichert.')));
   }
   Future<void> openResult(Map<String,String> result)async{
@@ -1203,7 +1204,7 @@ class _WebResearchReaderState extends State<WebResearchReader>{
       ..loadRequest(Uri.parse(widget.url));
   }
   Future<void> saveSource()async{
-    final existing=await ArchiveDb.instance.sources(query:widget.url);
+    final existing=await SourceRepository.instance.sources(query:widget.url);
     if(existing.any((e)=>e['url']==widget.url)){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Diese Quelle ist bereits gespeichert.')));
       return;
@@ -1214,7 +1215,7 @@ class _WebResearchReaderState extends State<WebResearchReader>{
       final textValue=extracted is String?extracted:extracted.toString();
       if(textValue.trim().isNotEmpty)pageText=textValue.trim().substring(0,textValue.trim().length>50000?50000:textValue.trim().length);
     }catch(_){}
-    await ArchiveDb.instance.saveSource({'title':widget.title,'source_type':'Webseite','url':widget.url,'tradition':widget.topic,'locator':'Online-Recherche','notes':widget.snippet,'original_text':pageText});
+    await SourceRepository.instance.saveSource({'title':widget.title,'source_type':'Webseite','url':widget.url,'tradition':widget.topic,'locator':'Online-Recherche','notes':widget.snippet,'original_text':pageText});
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(pageText.length>widget.snippet.length?'Quelle und Webseiten-Text im Quellenarchiv gespeichert.':'Quelle mit Suchausschnitt gespeichert.')));
   }
   @override Widget build(BuildContext context)=>Scaffold(
@@ -1264,7 +1265,7 @@ class _ImportPageState extends State<ImportPage>{
             const SizedBox(height:14),
             SizedBox(width:double.infinity,child:FilledButton.icon(
               onPressed:()async{
-                await ArchiveDb.instance.save({'title':title.text.trim().isEmpty?'Import':title.text.trim(),
+                await EntryRepository.instance.save({'title':title.text.trim().isEmpty?'Import':title.text.trim(),
                   'kind':'Import','category':'','body':original.text,'notes':'','tags':'','sources':source.text,
                   'favorite':0,'transferred':0,'book':'','page':''});
                 title.clear();source.clear();original.clear();
@@ -1280,8 +1281,8 @@ const recipeTypes=['Öle','Salze','Räuchermischungen','Spelljars'];
 class RecipePage extends StatefulWidget{const RecipePage({super.key});@override State<RecipePage> createState()=>_RecipePageState();}
 class _RecipePageState extends State<RecipePage>{
   final search=TextEditingController();String? selectedType;
-  late Future<List<Map<String,Object?>>> future=ArchiveDb.instance.recipes();
-  void reload()=>setState(()=>future=ArchiveDb.instance.recipes(type:selectedType,query:search.text));
+  late Future<List<Map<String,Object?>>> future=RecipeRepository.instance.recipes();
+  void reload()=>setState(()=>future=RecipeRepository.instance.recipes(type:selectedType,query:search.text));
   Future<void> open([Map<String,Object?>? row])async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeEditorPage(row:row)));reload();}
   @override void dispose(){search.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Rezeptverwaltung'),actions:[IconButton(onPressed:()=>open(),icon:const Icon(Icons.add))]),
@@ -1300,9 +1301,9 @@ class SourceArchivePage extends StatefulWidget {
 }
 class _SourceArchivePageState extends State<SourceArchivePage>{
   final search=TextEditingController();
-  late Future<List<Map<String,Object?>>> future=ArchiveDb.instance.sources();
+  late Future<List<Map<String,Object?>>> future=SourceRepository.instance.sources();
   @override void dispose(){search.dispose();super.dispose();}
-  void reload()=>setState(()=>future=ArchiveDb.instance.sources(query:search.text));
+  void reload()=>setState(()=>future=SourceRepository.instance.sources(query:search.text));
   Future<void> openEditor([Map<String,Object?>? row])async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>SourceEditorPage(row:row)));reload();}
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Quellen & Überlieferungen'),actions:[IconButton(onPressed:()=>openEditor(),icon:const Icon(Icons.add))]),
@@ -1331,7 +1332,7 @@ class _JournalPageState extends State<JournalPage> {
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
-      child:FutureBuilder(future:ArchiveDb.instance.all(kind:'Journal'),builder:(context,s){
+      child:FutureBuilder(future:EntryRepository.instance.all(kind:'Journal'),builder:(context,s){
         if(!s.hasData)return Center(child:CircularProgressIndicator());
         final rows=s.data!;
         if(rows.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(25),
@@ -1376,7 +1377,7 @@ class _JournalPageState extends State<JournalPage> {
               trailing:IconButton(icon:Icon(Icons.delete_outline,color:C.muted),onPressed:()async{
                 final confirmed=await confirmPermanentDelete(context,title:'Journaleintrag löschen?',message:'„${r['title']}“ wird dauerhaft aus deinem Journal gelöscht.');
                 if(!confirmed||!mounted)return;
-                await ArchiveDb.instance.delete(r['id'] as int);
+                await EntryRepository.instance.delete(r['id'] as int);
                 if(mounted)setState((){});
               }),
             ))),
@@ -1399,7 +1400,7 @@ class _SettingsPageState extends State<SettingsPage> {
     try {
       final dir=await getApplicationDocumentsDirectory();
       final file=File('${dir.path}/COMPENDIUM_Backup_${DateTime.now().toIso8601String().substring(0,10)}.json');
-      await file.writeAsString(await ArchiveDb.instance.makeBackup());
+      await file.writeAsString(await ArchiveSettingsRepository.instance.makeBackup());
       await Share.shareXFiles([XFile(file.path)],text:'COMPENDIUM Datensicherung');
       if(mounted)setState(()=>message='Sicherungsdatei wurde erstellt.');
     } catch(e) { if(mounted)setState(()=>message='Sicherung fehlgeschlagen: $e'); }
@@ -1430,7 +1431,7 @@ class _SettingsPageState extends State<SettingsPage> {
     setState(()=>busy=true);
     try {
       final raw=await File(result.files.single.path!).readAsString();
-      final count=await ArchiveDb.instance.restoreBackup(raw);
+      final count=await ArchiveSettingsRepository.instance.restoreBackup(raw);
       if(mounted)setState(()=>message='$count Einträge wurden wiederhergestellt bzw. ergänzt.');
     } catch(e) { if(mounted)setState(()=>message='Wiederherstellung fehlgeschlagen: $e'); }
     finally { if(mounted)setState(()=>busy=false); }
@@ -1476,7 +1477,7 @@ class _SettingsPageState extends State<SettingsPage> {
             value:compendiumDarkMode.value,
             activeColor:C.gold,
             onChanged:(value) async {
-              await ArchiveDb.instance.saveDarkMode(value);
+              await ArchiveSettingsRepository.instance.saveDarkMode(value);
               compendiumDarkMode.value=value;
             },
           ),

@@ -358,6 +358,8 @@ class ArchiveDb {
     });
     if(rows.isNotEmpty)await _deletePhotoFiles(rows.first['photos'] as String?);
   }
+  Future<void> deletePhotoFiles(String? raw) => _deletePhotoFiles(raw);
+
   Future<void> _deletePhotoFiles(String? raw) async {
     if(raw==null||raw.isEmpty)return;
     try{
