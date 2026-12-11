@@ -50,6 +50,7 @@ class KnowledgeRepository {
     final text=claimText.trim();
     if(text.isEmpty) throw const FormatException('Eine Wissensaussage darf nicht leer sein.');
     final uniqueSources=sourceIds.toSet();
+    if(uniqueSources.isEmpty) throw const FormatException('Bitte verknüpfe mindestens eine Quelle mit der Wissensaussage.');
     final now=DateTime.now().toIso8601String();
     return _archive.db.transaction((txn) async {
       final entry=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[entryId],limit:1);
