@@ -33,7 +33,7 @@ Future<String> makeBackup() async {
     }
   }
   return const JsonEncoder.withIndent('  ').convert({
-    'format':'COMPENDIUM_BACKUP','version':4,
+    'format':'COMPENDIUM_BACKUP','version':5,
     'created':DateTime.now().toIso8601String(),
     'entries':rows,'links':await _db.query('entry_links'),
     'observations':observationsRows,'recipes':await _db.query('recipes'),
@@ -48,6 +48,8 @@ Future<String> makeBackup() async {
     'collection_lists':await _db.query('collection_lists'),
     'collection_list_entries':await _db.query('collection_list_entries'),
     'custom_categories':await _db.query('custom_categories'),
+    'library_books':await _db.query('library_books'),
+    'library_book_chunks':await _db.query('library_book_chunks'),
     'photo_files':photoFiles
   });
 }
@@ -118,7 +120,7 @@ Future<int> restoreBackup(String raw) async {
   final observationRows=prepareRows(decoded['observations']);
   var count=0;
   await _db.transaction((txn) async {
-    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{}, claimIds=<int,int>{}, traditionIds=<int,int>{}, festivalIds=<int,int>{}, listIds=<int,int>{};
+    final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{}, claimIds=<int,int>{}, traditionIds=<int,int>{}, festivalIds=<int,int>{}, listIds=<int,int>{}, bookIds=<int,int>{};
     Future<int> merge(String table,Map<String,Object?> original,List<String> keys) async {
       final row=Map<String,Object?>.from(original);
       final oldId=row.remove('id');
@@ -345,6 +347,30 @@ Future<int> restoreBackup(String raw) async {
         if(item is! Map)continue;final oldList=item['list_id'],oldEntry=item['entry_id'];
         if(oldList is! int||oldEntry is! int||!listIds.containsKey(oldList)||!entryIds.containsKey(oldEntry))continue;
         await txn.insert('collection_list_entries',{'list_id':listIds[oldList]!, 'entry_id':entryIds[oldEntry]!, 'added_at':item['added_at']??DateTime.now().toIso8601String()},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    }
+    if(decoded['library_books'] is List){
+      for(final item in decoded['library_books']){
+        if(item is! Map||item['title'] is! String||item['file_type'] is! String)continue;
+        final row=Map<String,Object?>.from(item)..remove('id');
+        final title=(row['title'] as String).trim();
+        if(title.isEmpty)continue;
+        // The source file is never embedded in the backup; only its reference and text index travel.
+        final found=await txn.query('library_books',columns:['id'],where:'title=? AND author=? AND file_type=?',whereArgs:[title,row['author']??'',row['file_type']],limit:1);
+        final id=found.isEmpty?await txn.insert('library_books',row):found.first['id'] as int;
+        if(found.isNotEmpty)await txn.update('library_books',row,where:'id=?',whereArgs:[id]);
+        final old=item['id'];if(old is int)bookIds[old]=id;
+      }
+    }
+    if(decoded['library_book_chunks'] is List){
+      for(final item in decoded['library_book_chunks']){
+        if(item is! Map)continue;
+        final oldBook=item['book_id'];
+        if(oldBook is! int||!bookIds.containsKey(oldBook)||item['full_text'] is! String)continue;
+        final row=Map<String,Object?>.from(item)..remove('id');
+        row['book_id']=bookIds[oldBook]!;
+        final duplicate=await txn.query('library_book_chunks',columns:['id'],where:'book_id=? AND chapter=? AND page_number IS ? AND text_excerpt=?',whereArgs:[row['book_id'],row['chapter'],row['page_number'],row['text_excerpt']],limit:1);
+        if(duplicate.isEmpty)await txn.insert('library_book_chunks',row);
       }
     }
     if(decoded['source_links'] is List){
