@@ -160,7 +160,9 @@ Future<int> restoreBackup(String raw) async {
     final imagePath=row['image_asset'];
     if(imagePath is String && restoredRecipeImagePaths.containsKey(imagePath)){
       row['image_asset']=restoredRecipeImagePaths[imagePath];
-    }else if(imagePath is String && recipeImageFiles.containsKey(imagePath)){
+    }else if(imagePath is String && imagePath.isNotEmpty && !imagePath.startsWith('assets/')){
+      // Older v7 exports may contain an absolute device-local path but no
+      // embedded image payload. Never restore that unusable path on a new device.
       row['image_asset']=null;
     }
     return row;
