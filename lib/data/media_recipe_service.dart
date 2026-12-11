@@ -150,6 +150,8 @@ class MediaRecipeService {
     await ArchiveDb.instance.db.update('recipes',{
       'transferred_at':transferred?DateTime.now().toIso8601String():null,
       'physical_note':note.trim(),
+      'physical_book':book.trim(),
+      'physical_page':page.trim(),
       'updated':DateTime.now().toIso8601String(),
     },where:'id=?',whereArgs:[id]);
   }
