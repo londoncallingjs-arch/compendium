@@ -29,6 +29,46 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     final rows=await SourceRepository.instance.sourcesForTarget('recipe',id);
     if(mounted)setState(()=>selectedSourceIds=rows.map((r)=>r['id'] as int).toList());
   }
+  Future<void> _chooseRecipeImage() async {
+    final choice = await showModalBottomSheet<String>(context: context, builder: (ctx) => SafeArea(
+      child: Wrap(children: [
+        ListTile(leading: const Icon(Icons.photo_library_outlined), title: const Text('Eigenes Foto aus der Galerie'), onTap: () => Navigator.pop(ctx, 'gallery')),
+        ListTile(leading: const Icon(Icons.local_florist_outlined), title: const Text('Hinterlegte Illustration auswählen'), onTap: () => Navigator.pop(ctx, 'illustrations')),
+        ListTile(leading: const Icon(Icons.delete_outline), title: const Text('Bild entfernen'), onTap: () => Navigator.pop(ctx, 'remove')),
+      ]),
+    ));
+    if (choice == null || !mounted) return;
+    if (choice == 'remove') {
+      setState(() => imageAsset.clear()); _markDirty(); return;
+    }
+    if (choice == 'illustrations') {
+      const assets = <String>[
+        'assets/illustrations/recipes/rose_oil.png',
+        'assets/illustrations/recipes/lavender_sachet.png',
+        'assets/illustrations/recipes/herbal_bath.png',
+        'assets/illustrations/recipes/default_recipe.png',
+      ];
+      final selected = await showDialog<String>(context: context, builder: (ctx) => SimpleDialog(
+        title: const Text('Grimoire-Illustrationen'),
+        children: assets.map((asset) => SimpleDialogOption(
+          onPressed: () => Navigator.pop(ctx, asset),
+          child: Row(children: [const Icon(Icons.spa_outlined, color: Colors.amber), const SizedBox(width: 10), Expanded(child: Text(asset.split('/').last.replaceAll('_', ' ')))]),
+        )).toList(),
+      ));
+      if (selected != null && mounted) { setState(() => imageAsset.text = selected); _markDirty(); }
+      return;
+    }
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 88, maxWidth: 1800);
+    if (picked == null || !mounted) return;
+    final directory = await getApplicationDocumentsDirectory();
+    final folder = Directory(p.join(directory.path, 'recipe_images'));
+    await folder.create(recursive: true);
+    final extension = p.extension(picked.path).isEmpty ? '.jpg' : p.extension(picked.path);
+    final target = p.join(folder.path, 'recipe_${DateTime.now().microsecondsSinceEpoch}$extension');
+    await File(picked.path).copy(target);
+    if (mounted) { setState(() => imageAsset.text = target); _markDirty(); }
+  }
+
   Future<void> _chooseSources()async{
     final rows=await SourceRepository.instance.sources();
     if(!mounted)return;
@@ -91,7 +131,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:11),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,onChanged:(_)=>_markDirty(),decoration:InputDecoration(labelText:label)));
   Widget panel(String heading,String subtitle,IconData icon,List<Widget> children)=>Container(margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(heading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))]))]),const Divider(),...children]));
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(appBar:AppBar(title:Text(widget.row==null?tr('new_recipe'):tr('edit_recipe')),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await confirmPermanentDelete(context,title:'Rezept löschen?',message:'Das Rezept und seine Quellenverknüpfungen werden dauerhaft gelöscht.');if(ok&&mounted){await RecipeRepository.instance.deleteRecipe(widget.row!['id'] as int);if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
-    panel(tr('recipe_basics'),tr('blend_purpose'),Icons.auto_awesome,[DropdownButtonFormField<String>(initialValue:type,decoration:InputDecoration(labelText:tr('recipe_area')),items:recipeTypes.map((t)=>DropdownMenuItem(value:t,child:Text(t))).toList(),onChanged:(v){setState(()=>type=v??type);_markDirty();}),field(title,tr('recipe_name')),field(imageAsset,'Illustrationsdatei (z. B. assets/illustrations/recipes/rose_oil.png)'),field(purpose,'Wofür ist das Rezept gedacht? / Bedeutung und Zuordnung',lines:3)]),
+    panel(tr('recipe_basics'),tr('blend_purpose'),Icons.auto_awesome,[DropdownButtonFormField<String>(initialValue:type,decoration:InputDecoration(labelText:tr('recipe_area')),items:recipeTypes.map((t)=>DropdownMenuItem(value:t,child:Text(t))).toList(),onChanged:(v){setState(()=>type=v??type);_markDirty();}),field(title,tr('recipe_name')),Container(margin:const EdgeInsets.only(top:10),padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.35))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Rezeptbild',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:17)),if(imageAsset.text.trim().isNotEmpty)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Text(imageAsset.text.split('/').last,style:TextStyle(color:C.blue,fontSize:11))),Wrap(spacing:8,children:[OutlinedButton.icon(onPressed:_chooseRecipeImage,icon:const Icon(Icons.add_photo_alternate_outlined),label:const Text('Bild auswählen')),if(imageAsset.text.trim().isNotEmpty)TextButton.icon(onPressed:(){setState(()=>imageAsset.clear());_markDirty();},icon:const Icon(Icons.delete_outline),label:const Text('Entfernen'))])])),field(purpose,'Wofür ist das Rezept gedacht? / Bedeutung und Zuordnung',lines:3)]),
     panel('Zutaten','Mengen, Einheiten und Bestandteile',Icons.spa_outlined,[
       Text(tr('lexicon_ingredients'),style:TextStyle(color:C.paleGold,fontSize:14)),
       Text('Wähle vorhandene Pflanzen, Gewürze, Öle, Salze, Steine oder andere Materialien aus deinem Archiv.',style:TextStyle(color:C.blue,fontSize:11)),
