@@ -175,7 +175,7 @@ void main() {
     test('rejects backup versions newer than the app supports', () {
       expect(isValidCompendiumBackup({
         'format':'COMPENDIUM_BACKUP',
-        'version':3,
+        'version':4,
         'entries':[],
       }), isFalse);
     });
