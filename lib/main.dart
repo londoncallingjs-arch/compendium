@@ -30,6 +30,7 @@ part 'ui/pages/inventory_pages.dart';
 part 'ui/pages/nature_pages.dart';
 part 'ui/pages/knowledge_pages.dart';
 part 'ui/pages/research_pages.dart';
+part 'ui/pages/knowledge_enrichment_page.dart';
 part 'ui/pages/archive_pages.dart';
 part 'ui/app_shell.dart';
 part 'ui/shared_widgets.dart';
