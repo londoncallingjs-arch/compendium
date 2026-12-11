@@ -48,11 +48,15 @@ part 'ui/app_shell.dart';
 part 'ui/shared_widgets.dart';
 part 'ui/home_page.dart';
 
-final ValueNotifier<String?> compendiumPendingWidgetRoute = ValueNotifier<String?>(null);\n\nvoid main() async {
+final ValueNotifier<String?> compendiumPendingWidgetRoute = ValueNotifier<String?>(null);
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ArchiveDb.instance.init();\n  try { compendiumPendingWidgetRoute.value = (await HomeWidget.initiallyLaunchedFromHomeWidget())?.toString(); } catch (_) {}
+  await ArchiveDb.instance.init();
+  try { compendiumPendingWidgetRoute.value = (await HomeWidget.initiallyLaunchedFromHomeWidget())?.toString(); } catch (_) {}
   compendiumDarkMode.value = await ArchiveSettingsRepository.instance.loadDarkMode();
   compendiumLanguage.value = await ArchiveSettingsRepository.instance.getSetting('app_language').then((v)=>v=='en'?'en':'de');
+  await CompendiumWidgetService.instance.refresh();
   runApp(const CompendiumApp());
 }
 
