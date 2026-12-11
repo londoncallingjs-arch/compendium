@@ -66,6 +66,8 @@ class _HomePageState extends State<HomePage> {
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'DIY / Projekt')))),
           GrimoireTile(title:'Wissen',icon:Icons.menu_book,
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Wissen')))),
+          GrimoireTile(title:'Wissens-\nlandkarte',icon:Icons.hub,
+            onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const KnowledgeMapPage()))),
           GrimoireTile(title:'Magisches\nJournal',icon:Icons.edit_note,
             onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const JournalPage()))),
           GrimoireTile(title:'Quellen- &\nÜberlieferungsarchiv',icon:Icons.library_books,
