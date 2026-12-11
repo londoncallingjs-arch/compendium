@@ -2429,16 +2429,15 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   late String type=widget.row?['recipe_type'] as String? ?? recipeTypes.first;
   List<int> selectedEntryIds=[];
   List<int> selectedSourceIds=[];
-  bool sourcesLoaded=false,saving=false;
+  bool saving=false;
   late Future<void> sourcesLoadFuture;
   late Future<List<Map<String,Object?>>> materialEntries=ArchiveDb.instance.all(kind:'Material');
   @override void initState(){super.initState();try{selectedEntryIds=(jsonDecode(widget.row?['ingredient_entry_ids'] as String? ?? '[]') as List).whereType<int>().toList();}catch(_){selectedEntryIds=[];}sourcesLoadFuture=_loadLinkedSources();}
   Future<void> _loadLinkedSources()async{
     final id=widget.row?['id'] as int?;
-    if(id==null){sourcesLoaded=true;return;}
+    if(id==null)return;
     final rows=await ArchiveDb.instance.sourcesForTarget('recipe',id);
     if(mounted)setState(()=>selectedSourceIds=rows.map((r)=>r['id'] as int).toList());
-    sourcesLoaded=true;
   }
   Future<void> _chooseSources()async{
     final rows=await ArchiveDb.instance.sources();
@@ -2610,14 +2609,14 @@ class _SourceEditorPageState extends State<SourceEditorPage>{
   late final original=TextEditingController(text:widget.row?['original_text'] as String? ?? '');
   late String sourceType=widget.row?['source_type'] as String? ?? 'Buch';
   List<Map<String,Object?>> selectedTargets=[];
-  bool targetsLoaded=false,saving=false;
+  bool saving=false;
   late Future<void> targetsLoadFuture;
   final sourceTypes=['Buch','Webseite','Video','TikTok / Social Media','Transkript','Mündliche Überlieferung','Zeitschrift / Artikel','Sonstiges'];
   @override void initState(){super.initState();targetsLoadFuture=_loadTargets();}
   Future<void> _loadTargets()async{
-    final id=widget.row?['id'] as int?;if(id==null){targetsLoaded=true;return;}
+    final id=widget.row?['id'] as int?;if(id==null)return;
     final rows=await ArchiveDb.instance.linkedItemsForSource(id);
-    if(mounted)setState(()=>selectedTargets=rows.map((r)=>{'target_type':r['target_type'],'target_id':r['target_id'],'title':r['title'],'subtitle':r['subtitle']}).toList());targetsLoaded=true;
+    if(mounted)setState(()=>selectedTargets=rows.map((r)=>{'target_type':r['target_type'],'target_id':r['target_id'],'title':r['title'],'subtitle':r['subtitle']}).toList());
   }
   @override void dispose(){for(final c in [title,author,year,url,tradition,locator,notes,original]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
