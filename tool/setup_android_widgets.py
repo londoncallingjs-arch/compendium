@@ -77,12 +77,23 @@ abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
                 setOnClickPendingIntent(R.id.widget_root, appIntent)
                 val journalIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://journal"))
                 setOnClickPendingIntent(R.id.widget_note, journalIntent)
-                val ritualIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://rituals"))
-                val materialIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://materials"))
-                val quickJournalIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://journal"))
-                setOnClickPendingIntent(R.id.widget_quick_ritual, ritualIntent)
-                setOnClickPendingIntent(R.id.widget_quick_material, materialIntent)
-                setOnClickPendingIntent(R.id.widget_quick_journal, quickJournalIntent)
+                val quickRoutes = mapOf(
+                    R.id.widget_quick_ritual to "rituals",
+                    R.id.widget_quick_material to "materials",
+                    R.id.widget_quick_journal to "journal",
+                    R.id.widget_quick_recipes to "recipes",
+                    R.id.widget_quick_workshop to "workshop",
+                    R.id.widget_quick_inventory to "inventory",
+                    R.id.widget_quick_moon to "moon",
+                    R.id.widget_quick_collection to "collection",
+                    R.id.widget_quick_physical to "physical"
+                )
+                quickRoutes.forEach { (viewId, route) ->
+                    val intent = HomeWidgetLaunchIntent.getActivity(
+                        context, MainActivity::class.java, Uri.parse("compendium://$route")
+                    )
+                    setOnClickPendingIntent(viewId, intent)
+                }
             }}
             appWidgetManager.updateAppWidget(widgetId, views)
         }}
@@ -134,6 +145,22 @@ def widget_layout(kind: str) -> str:
             <TextView android:id="@+id/widget_quick_ritual" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="✧ Rituale" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
             <TextView android:id="@+id/widget_quick_material" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="❧ Material" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
             <TextView android:id="@+id/widget_quick_journal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="♡ Journal" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+        """
+    if not small and not medium:
+        body += """
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+            <TextView android:id="@+id/widget_quick_recipes" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="✿ Rezepte" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+            <TextView android:id="@+id/widget_quick_workshop" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="⚒ Werkstatt" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+            <TextView android:id="@+id/widget_quick_inventory" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="▣ Inventar" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+            <TextView android:id="@+id/widget_quick_moon" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="☾ Mond" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+            <TextView android:id="@+id/widget_quick_collection" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="❖ Sammlung" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+            <TextView android:id="@+id/widget_quick_physical" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="▤ Physisch" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+        </LinearLayout>
+        """
+    if not small:
+        body += """
         </LinearLayout>
     """
     if not small:
@@ -249,21 +276,32 @@ for filename, url in fonts.items():
         try:
             request = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
             with urllib.request.urlopen(request, timeout=25) as response:
-                target.write_bytes(response.read())
+                payload = response.read()
+            if not payload:
+                raise ValueError("empty font response")
+            target.write_bytes(payload)
         except Exception as error:
-            print(f"Font download failed for {filename}: {error}")
-            raise SystemExit("Compendium widgets require the exact Cormorant Garamond and EB Garamond font files.")
-if not all((font_dir / name).exists() for name in fonts):
-    raise SystemExit("Required Grimoire font resources are missing; refusing a mismatched widget font fallback.")
+            # A failed/partial font download must never stop Android scaffold generation.
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass
+            print(f"Font download unavailable for {filename}; Android serif fallback will be used: {error}")
+available_fonts = {name: (font_dir / name).is_file() and (font_dir / name).stat().st_size > 0 for name in fonts}
+if not all(available_fonts.values()):
+    print("One or more Grimoire fonts are unavailable; continuing with the built-in Android serif font.")
 license_dir = ROOT / "assets" / "fonts"
 license_dir.mkdir(parents=True, exist_ok=True)
 for family in ("cormorantgaramond", "ebgaramond"):
     license_url = "https://raw.githubusercontent.com/google/fonts/main/ofl/" + family + "/OFL.txt"
     license_path = license_dir / (family + "_OFL.txt")
     if not license_path.exists():
-        request = urllib.request.Request(license_url, headers={"User-Agent":"Mozilla/5.0"})
-        with urllib.request.urlopen(request, timeout=25) as response:
-            license_path.write_bytes(response.read())
+        try:
+            request = urllib.request.Request(license_url, headers={"User-Agent":"Mozilla/5.0"})
+            with urllib.request.urlopen(request, timeout=25) as response:
+                license_path.write_bytes(response.read())
+        except Exception as error:
+            print(f"Font license download unavailable for {family}; continuing: {error}")
 print("Configured three Compendium Android home-screen widget sizes with the Grimoire fonts.")
 
 # Use the exact Grimoire serif families in the native widget when the font files
