@@ -13,7 +13,7 @@ class LibraryRepository {
   static final instance=LibraryRepository._();
   Future<List<Map<String,Object?>>> books()=>ArchiveDb.instance.db.query('library_books',orderBy:'title COLLATE NOCASE');
 
-  Future<int> importBook(String path,{String title='',String author=''}) async {
+  Future<int> importBook(String path,{String title='',String author='',String? storedReference}) async {
     final file=File(path);
     if(!await file.exists())throw StateError('Die Buchdatei ist nicht mehr erreichbar.');
     final ext=p.extension(path).toLowerCase().replaceFirst('.','');
@@ -23,9 +23,10 @@ class LibraryRepository {
     if(pages.isEmpty)throw const FormatException('In der Datei wurde kein durchsuchbarer Text gefunden.');
     final now=DateTime.now().toIso8601String();
     final cleanTitle=title.trim().isEmpty?p.basenameWithoutExtension(path):title.trim();
+    final reference=storedReference??path;
     return ArchiveDb.instance.db.transaction((txn)async{
-      final found=await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[path],limit:1);
-      final values=<String,Object?>{'title':cleanTitle,'author':author.trim(),'file_path':path,'file_type':ext,'file_size':bytes.length,'indexed_at':now,'updated':now};
+      final found=await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[reference],limit:1);
+      final values=<String,Object?>{'title':cleanTitle,'author':author.trim(),'file_path':reference,'file_type':ext,'file_size':bytes.length,'indexed_at':now,'updated':now};
       final int id;
       if(found.isEmpty){id=await txn.insert('library_books',{...values,'created':now});}
       else{id=found.first['id'] as int;await txn.update('library_books',values,where:'id=?',whereArgs:[id]);await txn.delete('library_book_chunks',where:'book_id=?',whereArgs:[id]);}
