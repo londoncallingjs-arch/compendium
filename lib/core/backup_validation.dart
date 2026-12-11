@@ -53,8 +53,10 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(!validRows('collection_lists',['name','description','created','updated']))return false;
   if(!validRows('collection_list_entries',['added_at'],requiredInts:['list_id','entry_id']))return false;
   if(!validRows('custom_categories',['name','description','created','updated']))return false;
+  if(!validRows('library_books',['title','author','file_path','file_type','indexed_at','created','updated']))return false;
+  if(!validRows('library_book_chunks',['chapter','text_excerpt','full_text'],requiredInts:['book_id']))return false;
   final version=decoded['version'];
-  if(version is int && (version<1 || version>4))return false;
+  if(version is int && (version<1 || version>5))return false;
 
   // Resolve every relationship against IDs contained in this same backup.
   // Import must never silently discard a broken link or attach it to a
@@ -77,6 +79,7 @@ bool isValidCompendiumBackup(dynamic decoded) {
   final festivalTraditionIds=idsFor('festival_traditions');
   final festivalIds=idsFor('festivals');
   final collectionListIds=idsFor('collection_lists');
+  final libraryBookIds=idsFor('library_books');
 
   bool referencesExist(String section,String field,Set<int>? validIds) {
     final rows=decoded[section];
@@ -116,6 +119,7 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(!referencesExist('festival_source_links','source_id',sourceIds))return false;
   if(!referencesExist('collection_list_entries','list_id',collectionListIds))return false;
   if(!referencesExist('collection_list_entries','entry_id',entryIds))return false;
+  if(!referencesExist('library_book_chunks','book_id',libraryBookIds))return false;
   final claimSources=decoded['knowledge_claim_sources'];
   if(claimSources is List){
     for(final link in claimSources){
