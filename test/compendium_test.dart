@@ -175,7 +175,7 @@ void main() {
     test('rejects backup versions newer than the app supports', () {
       expect(isValidCompendiumBackup({
         'format':'COMPENDIUM_BACKUP',
-        'version':4,
+        'version':5,
         'entries':[],
       }), isFalse);
     });
@@ -258,6 +258,23 @@ void main() {
       expect(isValidCompendiumBackup(broken), isFalse);
       final unsupported = Map<String,Object?>.from(valid)..['version']=4;
       expect(isValidCompendiumBackup(unsupported), isFalse);
+    });
+  });
+
+  group('extended collection management', () {
+    test('validates collection lists, categories and entry membership in backup v4', () {
+      final valid={'format':'COMPENDIUM_BACKUP','version':4,
+        'entries':[{'id':1,'title':'Beifuß','kind':'Material','category':'Kräuter','inventory':'Vorhanden'}],
+        'collection_lists':[{'id':2,'name':'Sommerkräuter','description':'Zum Sammeln','created':'now','updated':'now'}],
+        'collection_list_entries':[{'id':3,'list_id':2,'entry_id':1,'added_at':'now'}],
+        'custom_categories':[{'id':4,'name':'Wildkräuter','description':'','is_custom':1,'created':'now','updated':'now'}]};
+      expect(isValidCompendiumBackup(valid),isTrue);
+      final broken=Map<String,Object?>.from(valid)..['collection_list_entries']=[{'id':3,'list_id':99,'entry_id':1,'added_at':'now'}];
+      expect(isValidCompendiumBackup(broken),isFalse);
+      final brokenEntry=Map<String,Object?>.from(valid)..['collection_list_entries']=[{'id':3,'list_id':2,'entry_id':99,'added_at':'now'}];
+      expect(isValidCompendiumBackup(brokenEntry),isFalse);
+      final unsupported=Map<String,Object?>.from(valid)..['version']=5;
+      expect(isValidCompendiumBackup(unsupported),isFalse);
     });
   });
 
