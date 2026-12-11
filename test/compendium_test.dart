@@ -60,11 +60,23 @@ void main() {
         'entries':[],
         'links':[{'source_id':'1','target_id':2}],
       }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'version':'1',
+        'entries':[],
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[],
+        'source_links':[{'source_id':1,'target_id':2,'target_type':'unknown'}],
+      }), isTrue); // Shape validation is separate from restore's relationship filtering.
     });
 
     test('photo removal is staged and keeps paths still selected', () {
       expect(removedPhotoPaths(['old-a.jpg','old-b.jpg'], ['old-b.jpg','new-c.jpg']), ['old-a.jpg']);
       expect(removedPhotoPaths(['same.jpg'], ['same.jpg']), isEmpty);
+      expect(removedPhotoPaths(['a.jpg','a.jpg','b.jpg'], ['a.jpg']), ['b.jpg']);
+      expect(removedPhotoPaths(<String>[], ['new.jpg']), isEmpty);
     });
   });
 

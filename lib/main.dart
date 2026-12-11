@@ -1097,7 +1097,12 @@ class _MaterialUsagePageState extends State<MaterialUsagePage> {
             leading:Icon(Icons.remove_circle_outline,color:C.paleGold),
             title:Text((row['amount'] as String? ?? '').trim().isEmpty?'Verbrauch':row['amount'] as String,style:TextStyle(color:C.paleGold)),
             subtitle:Text('${dateLabel(row['used_at'] as String)}${(row['note'] as String? ?? '').trim().isEmpty?'':' · ${row['note']}'}',style:TextStyle(color:C.blue,fontSize:12)),
-            trailing:IconButton(tooltip:'Eintrag löschen',icon:const Icon(Icons.delete_outline),onPressed:()async{await ArchiveDb.instance.deleteUsage(row['id'] as int);await refresh();}),
+            trailing:IconButton(tooltip:'Verbrauchseintrag löschen',icon:const Icon(Icons.delete_outline),onPressed:()async{
+              final confirmed=await confirmPermanentDelete(context,title:'Verbrauch löschen?',message:'Dieser Eintrag wird dauerhaft aus deinem Verbrauchsverlauf entfernt.');
+              if(!confirmed||!mounted)return;
+              await ArchiveDb.instance.deleteUsage(row['id'] as int);
+              if(mounted)await refresh();
+            }),
           ))).toList());
         })
       ])
