@@ -33,12 +33,29 @@ import es.antonborri.home_widget.HomeWidgetProvider
 
 abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
     abstract fun layoutResource(): Int
+    private fun currentMoon(): Array<String> {
+        val jd = System.currentTimeMillis() / 86400000.0 + 2440587.5
+        val d = jd - 2451545.0
+        fun rad(v: Double) = v * Math.PI / 180.0
+        fun norm(v: Double) = ((v % 360.0) + 360.0) % 360.0
+        val D = norm(297.8501921 + 12.190749117 * d)
+        val M = norm(357.5291092 + 0.98560028 * d)
+        val mp = norm(134.9633964 + 13.06499295 * d)
+        val correction = 6.289 * kotlin.math.sin(rad(mp)) - 2.100 * kotlin.math.sin(rad(M)) + 1.274 * kotlin.math.sin(rad(2 * D - mp)) + 0.658 * kotlin.math.sin(rad(2 * D)) + 0.214 * kotlin.math.sin(rad(2 * mp)) + 0.110 * kotlin.math.sin(rad(D))
+        val elongation = norm(D + correction)
+        val illumination = ((1 - kotlin.math.cos(rad(elongation))) / 2 * 100).toInt()
+        val age = elongation / 360.0 * 29.530588853
+        val names = listOf("Neumond", "Zunehmende Sichel", "Erstes Viertel", "Zunehmender Mond", "Vollmond", "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel")
+        val phaseIndex = (kotlin.math.round(elongation / 45.0).toInt()) % 8
+        return arrayOf(names[phaseIndex], String.format("%d %% beleuchtet", illumination), String.format("Mondalter %.1f Tage", age))
+    }
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences) {{
         appWidgetIds.forEach {{ widgetId ->
             val views = RemoteViews(context.packageName, layoutResource()).apply {{
-                setTextViewText(R.id.widget_moon_name, widgetData.getString("moon_name", "Mondphase"))
-                setTextViewText(R.id.widget_moon_percent, widgetData.getString("moon_percent", "Daten werden geladen"))
-                setTextViewText(R.id.widget_moon_age, widgetData.getString("moon_age", ""))
+                val moon = currentMoon()
+                setTextViewText(R.id.widget_moon_name, moon[0])
+                setTextViewText(R.id.widget_moon_percent, moon[1])
+                setTextViewText(R.id.widget_moon_age, moon[2])
                 setTextViewText(R.id.widget_next_festival, widgetData.getString("next_festival", "Jahreskreis"))
                 setTextViewText(R.id.widget_journal_title, widgetData.getString("journal_title", "Dein Journal"))
                 setTextViewText(R.id.widget_journal_preview, widgetData.getString("journal_preview", "Tippe hier für eine neue Notiz."))
@@ -185,3 +202,16 @@ for filename, url in fonts.items():
         except Exception as error:
             print(f"Font download skipped for {filename}: {error}")
 print("Configured three Compendium Android home-screen widget sizes.")
+
+# Use the exact Grimoire serif families in the native widget when the font files
+# are reachable during the Codemagic scaffold step; keep Android serif fallback otherwise.
+cormorant_font = font_dir / "compendium_cormorant_italic.ttf"
+eb_font = font_dir / "compendium_eb_garamond.ttf"
+for layout_file in (RES / "layout").glob("compendium_widget_*.xml"):
+    xml = layout_file.read_text(encoding="utf-8")
+    if eb_font.exists():
+        xml = xml.replace('android:fontFamily="serif"', 'android:fontFamily="@font/compendium_eb_garamond"')
+    if cormorant_font.exists():
+        xml = xml.replace('android:textStyle="italic" android:gravity="center"/>',
+                          'android:textStyle="italic" android:fontFamily="@font/compendium_cormorant_italic" android:gravity="center"/>')
+    layout_file.write_text(xml, encoding="utf-8")
