@@ -33,7 +33,7 @@ import es.antonborri.home_widget.HomeWidgetProvider
 
 abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
     abstract fun layoutResource(): Int
-    private fun currentMoon(): Array<String> {
+    private fun currentMoon(): Array<String> {{
         val jd = System.currentTimeMillis() / 86400000.0 + 2440587.5
         val d = jd - 2451545.0
         fun rad(v: Double) = v * Math.PI / 180.0
@@ -48,7 +48,7 @@ abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
         val names = listOf("Neumond", "Zunehmende Sichel", "Erstes Viertel", "Zunehmender Mond", "Vollmond", "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel")
         val phaseIndex = (kotlin.math.round(elongation / 45.0).toInt()) % 8
         return arrayOf(names[phaseIndex], String.format("%d %% beleuchtet", illumination), String.format("Mondalter %.1f Tage", age))
-    }
+    }}
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences) {{
         appWidgetIds.forEach {{ widgetId ->
             val views = RemoteViews(context.packageName, layoutResource()).apply {{
@@ -99,6 +99,7 @@ def widget_layout(kind: str) -> str:
     body = """
         <TextView android:id="@+id/widget_moon_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Zunehmender Mond" android:textColor="#E7D09B" android:textSize="19sp" android:textStyle="italic" android:fontFamily="serif"/>
         <TextView android:id="@+id/widget_moon_percent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="72 % beleuchtet" android:textColor="#F1E8D8" android:textSize="13sp" android:fontFamily="serif"/>
+        <TextView android:id="@+id/widget_moon_age" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mondalter" android:textColor="#9AABC0" android:textSize="10sp" android:fontFamily="serif"/>
     """
     if not small:
         body += """
