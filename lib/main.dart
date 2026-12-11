@@ -260,6 +260,39 @@ class ArchiveDb {
     await db.update('entries',m,where:'id=?',whereArgs:[id]);
     return id;
   }
+  Future<int> saveEntryWithLinks(Map<String,Object?> values,{int? id,required List<int> linkedEntryIds,required List<int> sourceIds})async{
+    values['updated']=DateTime.now().toIso8601String();
+    return db.transaction((txn)async{
+      final int savedId;
+      if(id==null){
+        values['created']=values['updated'];
+        savedId=await txn.insert('entries',values);
+      }else{
+        final changed=await txn.update('entries',values,where:'id=?',whereArgs:[id]);
+        if(changed==0)throw StateError('Der Archiveintrag existiert nicht mehr.');
+        savedId=id;
+      }
+      final targets=linkedEntryIds.where((value)=>value!=savedId).toSet();
+      for(final targetId in targets){
+        final target=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[targetId],limit:1);
+        if(target.isEmpty)throw StateError('Ein verknüpfter Archiveintrag existiert nicht mehr.');
+      }
+      final uniqueSources=sourceIds.toSet();
+      for(final sourceId in uniqueSources){
+        final source=await txn.query('sources',columns:['id'],where:'id=?',whereArgs:[sourceId],limit:1);
+        if(source.isEmpty)throw StateError('Eine verknüpfte Quelle existiert nicht mehr.');
+      }
+      await txn.delete('entry_links',where:'source_id=? OR target_id=?',whereArgs:[savedId,savedId]);
+      for(final targetId in targets){
+        await txn.insert('entry_links',{'source_id':savedId,'target_id':targetId},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+      await txn.delete('source_links',where:"target_type='entry' AND target_id=?",whereArgs:[savedId]);
+      for(final sourceId in uniqueSources){
+        await txn.insert('source_links',{'source_id':sourceId,'target_type':'entry','target_id':savedId},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+      return savedId;
+    });
+  }
   Future<void> delete(int id) async {
     final rows=await db.query('entries',columns:['photos'],where:'id=?',whereArgs:[id],limit:1);
     await db.transaction((txn) async {
@@ -1732,6 +1765,7 @@ class _EntryPageState extends State<EntryPage>{
   late final Set<String> originalPhotoPaths;
   final Set<String> newlyCreatedPhotoPaths={};
   bool saved=false;
+  bool saving=false;
   List<int> linkedIds=[];
   bool linksLoaded=false;
   List<int> selectedSourceIds=[];
@@ -2077,18 +2111,25 @@ class _EntryPageState extends State<EntryPage>{
         if(transferred)...[field(book,'Welches Buch?'),field(page,'Seite')],
       ]),
       const SizedBox(height:4),
-      FilledButton.icon(onPressed:_save,icon:const Icon(Icons.save),label:const Text('Im Grimoire speichern')),
+      FilledButton.icon(onPressed:saving?null:_save,icon:saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:Text(saving?'Wird gespeichert ...':'Im Grimoire speichern')),
     ]));
   Future<void> _save()async{
-    if(widget.row!=null&&!linksLoaded)await _loadLinkedEntries();
+    if(saving)return;
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
-    final savedId=await ArchiveDb.instance.save({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'reorder_needed':reorderNeeded?1:0,'reorder_note':reorderNote.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?);
-    await ArchiveDb.instance.setLinks(savedId,linkedIds);
-    await sourcesLoadFuture;
-    await ArchiveDb.instance.setSourcesForTarget('entry',savedId,selectedSourceIds);
-    saved=true;
-    await ArchiveDb.instance._deletePhotoFiles(jsonEncode(removedPhotoPaths({...originalPhotoPaths,...newlyCreatedPhotoPaths},photoPaths)));
-    if(mounted)Navigator.pop(context);
+    setState(()=>saving=true);
+    try{
+      if(widget.row!=null&&!linksLoaded)await _loadLinkedEntries();
+      await sourcesLoadFuture;
+      if(!mounted)return;
+      final savedId=await ArchiveDb.instance.saveEntryWithLinks({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'reorder_needed':reorderNeeded?1:0,'reorder_note':reorderNote.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?,linkedEntryIds:linkedIds,sourceIds:selectedSourceIds);
+      saved=true;
+      await ArchiveDb.instance._deletePhotoFiles(jsonEncode(removedPhotoPaths({...originalPhotoPaths,...newlyCreatedPhotoPaths},photoPaths)));
+      if(mounted)Navigator.pop(context);
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Eintrag konnte nicht vollständig gespeichert werden: $e')));
+    }finally{
+      if(mounted)setState(()=>saving=false);
+    }
   }
 }
 
