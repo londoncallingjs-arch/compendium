@@ -66,7 +66,7 @@ class ArchiveDb {
     });
   }
   Future<List<Map<String,Object?>>> sources({String query=''}) async {
-    final search=SearchQuery.contains(query,const ['title','author','tradition','notes','original_text','url']);
+    final search=SearchQuery.contains(query,const ['title','source_type','author','year','url','tradition','locator','notes','original_text']);
     return db.query('sources',where:search?.where,whereArgs:search?.arguments,orderBy:'updated DESC');
   }
   Future<List<Map<String,Object?>>> sourcesByUrl(String url) =>
