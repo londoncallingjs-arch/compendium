@@ -1,9 +1,7 @@
 import 'dart:convert';
 import 'archive_backup.dart';
+import 'photo_storage.dart';
 import 'archive_schema.dart';
-import 'dart:io';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import '../core/search_query.dart';
 
@@ -194,7 +192,7 @@ class ArchiveDb {
   Future<void> deleteObservation(int id) async {
     final rows=await db.query('observations',columns:['photos'],where:'id=?',whereArgs:[id],limit:1);
     await db.delete('observations',where:'id=?',whereArgs:[id]);
-    if(rows.isNotEmpty)await _deletePhotoFiles(rows.first['photos'] as String?);
+    if(rows.isNotEmpty)await PhotoStorageService(db).deleteUnusedPhotos(rows.first['photos'] as String?);
   }
   Future<List<Map<String,Object?>>> all({String? kind, String query = ''}) async {
     final clauses=<String>[]; final args=<Object?>[];
@@ -262,36 +260,10 @@ class ArchiveDb {
       }
       await txn.delete('entries',where:'id=?',whereArgs:[id]);
     });
-    if(rows.isNotEmpty)await _deletePhotoFiles(rows.first['photos'] as String?);
+    if(rows.isNotEmpty)await PhotoStorageService(db).deleteUnusedPhotos(rows.first['photos'] as String?);
   }
-  Future<void> deletePhotoFiles(String? raw) => _deletePhotoFiles(raw);
+  Future<void> deletePhotoFiles(String? raw) => PhotoStorageService(db).deleteUnusedPhotos(raw);
 
-  Future<void> _deletePhotoFiles(String? raw) async {
-    if(raw==null||raw.isEmpty)return;
-    try{
-      final candidates=(jsonDecode(raw) as List).whereType<String>().toSet();
-      final referenced=<String>{};
-      for(final table in ['entries','observations']){
-        final rows=await db.query(table,columns:['photos']);
-        for(final row in rows){
-          try{referenced.addAll((jsonDecode(row['photos'] as String? ?? '[]') as List).whereType<String>());}catch(_){}
-        }
-      }
-      // Only delete files inside Compendium-managed photo folders. A corrupt
-      // or manually edited database must never make cleanup delete arbitrary files.
-      final documents=await getApplicationDocumentsDirectory();
-      final managedRoots=['plant_photos','observation_photos','restored_photos']
-        .map((name)=>p.normalize(p.absolute(p.join(documents.path,name)))).toList();
-      for(final path in candidates.difference(referenced)){
-        try{
-          final normalized=p.normalize(p.absolute(path));
-          if(!managedRoots.any((root)=>p.isWithin(root,normalized)))continue;
-          final file=File(normalized);
-          if(await file.exists())await file.delete();
-        }catch(_){}
-      }
-    }catch(_){}
-  }
   Future<List<Map<String,Object?>>> usageForEntry(int entryId)=>db.query('material_usage',where:'entry_id=?',whereArgs:[entryId],orderBy:'used_at DESC,id DESC');
   Future<int> addUsage(int entryId,{required String amount,required String note,required String usedAt})async{
     return db.transaction((txn)async{

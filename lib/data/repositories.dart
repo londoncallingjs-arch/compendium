@@ -1,4 +1,5 @@
 import 'archive_db.dart';
+import 'photo_storage.dart';
 import 'package:sqflite/sqflite.dart';
 
 class EntryRepository {
@@ -94,5 +95,5 @@ class PhotoRepository {
   PhotoRepository._();
   static final instance=PhotoRepository._();
   ArchiveDb get _db=>ArchiveDb.instance;
-  Future<void> deleteUnusedPhotos(String? raw)=>_db.deletePhotoFiles(raw);
+  Future<void> deleteUnusedPhotos(String? raw)=>PhotoStorageService(_db.db).deleteUnusedPhotos(raw);
 }
