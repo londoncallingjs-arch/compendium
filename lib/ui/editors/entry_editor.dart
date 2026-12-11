@@ -290,6 +290,20 @@ class _EntryPageState extends State<EntryPage>{
           }),
           OutlinedButton.icon(onPressed:_chooseSources,icon:const Icon(Icons.add_link),label:Text('Quellen zuordnen (${selectedSourceIds.length})'))
         ]),
+      if(widget.row!=null)
+        section('Intelligente Wissensanreicherung','Sieben spezialisierte Rechercheprofile finden Quellen und speichern belegte Aussagen direkt am Eintrag.',Icons.auto_awesome,[
+          Text('Die Recherche unterscheidet wissenschaftliche Fakten, historische Belege und traditionelle Überlieferungen. Jeder Fund bleibt zunächst ungeprüft.',style:TextStyle(color:C.blue,fontSize:12,height:1.4)),
+          const SizedBox(height:8),
+          SizedBox(width:double.infinity,child:FilledButton.tonalIcon(
+            onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>KnowledgeEnrichmentPage(
+              entryId:widget.row!['id'] as int,
+              entryTitle:title.text.trim(),
+              category:category.text.trim(),
+            ))).then((_){if(mounted)setState((){});}),
+            icon:const Icon(Icons.travel_explore),
+            label:const Text('Wissen recherchieren & Quellen verknüpfen'),
+          )),
+        ]),
       section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
         field(body,'Magische Bedeutung / Symbolik / wofür es steht',lines:5),
         field(materials,_categoryLabel(category.text,'materials'),lines:4),
