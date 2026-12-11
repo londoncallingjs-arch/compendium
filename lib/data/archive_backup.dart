@@ -356,7 +356,7 @@ Future<int> restoreBackup(String raw) async {
         final title=(row['title'] as String).trim();
         if(title.isEmpty)continue;
         // The source file is never embedded in the backup; only its reference and text index travel.
-        final found=await txn.query('library_books',columns:['id'],where:'title=? AND author=? AND file_type=?',whereArgs:[title,row['author']??'',row['file_type']],limit:1);
+        final found=await txn.query('library_books',columns:['id'],where:'file_path=? OR (title=? AND author=? AND file_type=?)',whereArgs:[row['file_path'],title,row['author']??'',row['file_type']],limit:1);
         final id=found.isEmpty?await txn.insert('library_books',row):found.first['id'] as int;
         if(found.isNotEmpty)await txn.update('library_books',row,where:'id=?',whereArgs:[id]);
         final old=item['id'];if(old is int)bookIds[old]=id;
