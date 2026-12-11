@@ -73,7 +73,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       if((recipe['shelf_life'] as String? ?? '').trim().isNotEmpty)'Haltbarkeit: ${recipe['shelf_life']}',
       if((recipe['storage'] as String? ?? '').trim().isNotEmpty)'Lagerung: ${recipe['storage']}',
       if((recipe['notes'] as String? ?? '').trim().isNotEmpty)recipe['notes'] as String,
-    ].join('\n'),Icons.spa_outlined),
+    ].join('\n'),Icons.spa),
   ]);
 
   Widget _recipe()=>ListView(padding:const EdgeInsets.all(14),children:[
@@ -138,7 +138,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 class BotanicalRecipePainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size) {
     final paint=Paint()..color=C.gold.withValues(alpha:.7)..style=PaintingStyle.stroke..strokeWidth=1.1;
-    final leaf=Paint()..color=C.dark?C.gold.withValues(alpha:.72):C.warmGlow.withValues(alpha:.72);
+    final leaf=Paint()..color=(C.dark ? C.gold.withValues(alpha:.72) : C.warmGlow.withValues(alpha:.72));
     for(var i=0;i<5;i++){
       final x=size.width*(.18+i*.16);
       final y=size.height*(.25+(i.isEven?.08:-.06));
