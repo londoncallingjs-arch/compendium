@@ -51,7 +51,7 @@ class LibraryRepository {
       try{
         final result=<_BookPage>[];
         for(var i=0;i<document.pages.count;i++){
-          final text=document.pages[i].extractText();
+          final text=PdfTextExtractor(document).extractText(startPageIndex:i,endPageIndex:i);
           if(text.trim().isNotEmpty)result.add(_BookPage('Seite ${i+1}',i+1,text));
         }
         return result;
