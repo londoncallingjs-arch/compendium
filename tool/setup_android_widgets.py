@@ -65,6 +65,12 @@ abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
                 setOnClickPendingIntent(R.id.widget_root, appIntent)
                 val journalIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://journal"))
                 setOnClickPendingIntent(R.id.widget_note, journalIntent)
+                val ritualIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://rituals"))
+                val materialIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://materials"))
+                val quickJournalIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse("compendium://journal"))
+                setOnClickPendingIntent(R.id.widget_quick_ritual, ritualIntent)
+                setOnClickPendingIntent(R.id.widget_quick_material, materialIntent)
+                setOnClickPendingIntent(R.id.widget_quick_journal, quickJournalIntent)
             }}
             appWidgetManager.updateAppWidget(widgetId, views)
         }}
@@ -100,6 +106,11 @@ def widget_layout(kind: str) -> str:
         <TextView android:id="@+id/widget_moon_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Zunehmender Mond" android:textColor="#E7D09B" android:textSize="19sp" android:textStyle="italic" android:fontFamily="serif"/>
         <TextView android:id="@+id/widget_moon_percent" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="72 % beleuchtet" android:textColor="#F1E8D8" android:textSize="13sp" android:fontFamily="serif"/>
         <TextView android:id="@+id/widget_moon_age" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mondalter" android:textColor="#9AABC0" android:textSize="10sp" android:fontFamily="serif"/>
+        <LinearLayout android:id="@+id/widget_quick_access" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="6dp">
+            <TextView android:id="@+id/widget_quick_ritual" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="✧ Rituale" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+            <TextView android:id="@+id/widget_quick_material" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="❧ Material" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+            <TextView android:id="@+id/widget_quick_journal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="♡ Journal" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
+        </LinearLayout>
     """
     if not small:
         body += """
