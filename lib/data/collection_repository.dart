@@ -1,4 +1,5 @@
 import 'archive_db.dart';
+import 'archive_schema.dart';
 
 class CollectionRepository {
   CollectionRepository._();
