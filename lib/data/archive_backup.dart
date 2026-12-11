@@ -153,6 +153,8 @@ Future<int> restoreBackup(String raw) async {
     }
     for(final row in entryRows){
       if(row['title'] is! String||row['kind'] is! String)continue;
+      if(row['inventory']=='Besitze ich')row['inventory']='Vorhanden';
+      if(row['inventory']=='Möchte ich haben')row['inventory']='Wunschliste';
       await merge('entries',row,['title','kind','category','created']);
       count++;
     }
