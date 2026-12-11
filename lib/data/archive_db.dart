@@ -3,6 +3,7 @@ import 'archive_backup.dart';
 import 'photo_storage.dart';
 import 'archive_schema.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart' as p;
 import '../core/search_query.dart';
 
 class ArchiveDb {
@@ -262,7 +263,6 @@ class ArchiveDb {
     });
     if(rows.isNotEmpty)await PhotoStorageService(db).deleteUnusedPhotos(rows.first['photos'] as String?);
   }
-  Future<void> deletePhotoFiles(String? raw) => PhotoStorageService(db).deleteUnusedPhotos(raw);
 
   Future<List<Map<String,Object?>>> usageForEntry(int entryId)=>db.query('material_usage',where:'entry_id=?',whereArgs:[entryId],orderBy:'used_at DESC,id DESC');
   Future<int> addUsage(int entryId,{required String amount,required String note,required String usedAt})async{
