@@ -9,7 +9,7 @@ class _ShellState extends State<Shell> {
     bottomNavigationBar:NavigationBar(
       height:72,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),
       backgroundColor:C.navy,indicatorColor:C.gold.withValues(alpha:.17),
-      destinations:const[
+      destinations:[
         NavigationDestination(icon:Icon(Icons.nightlight_round),label:tr('nav_start')),
         NavigationDestination(icon:Icon(Icons.menu_book),label:tr('nav_collection')),
         NavigationDestination(icon:Icon(Icons.download),label:tr('nav_import')),
