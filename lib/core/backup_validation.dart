@@ -56,7 +56,7 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(!validRows('library_books',['title','author','file_path','file_type','indexed_at','created','updated']))return false;
   if(!validRows('library_book_chunks',['chapter','text_excerpt','full_text'],requiredInts:['book_id']))return false;
   final version=decoded['version'];
-  if(version is int && (version<1 || version>5))return false;
+  if(version is int && (version<1 || version>6))return false;
 
   // Resolve every relationship against IDs contained in this same backup.
   // Import must never silently discard a broken link or attach it to a
