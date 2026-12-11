@@ -6,7 +6,7 @@ class _RecipePageState extends State<RecipePage>{
   final search=TextEditingController();String? selectedType;
   late Future<List<Map<String,Object?>>> future=RecipeRepository.instance.recipes();
   void reload()=>setState(()=>future=RecipeRepository.instance.recipes(type:selectedType,query:search.text));
-  Future<void> open([Map<String,Object?>? row])async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeEditorPage(row:row)));reload();}
+  Future<void> open([Map<String,Object?>? row])async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>row==null?const RecipeEditorPage():RecipeDetailPage(recipe:row)));reload();}
   @override void dispose(){search.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(tr('recipe_plural')),actions:[IconButton(onPressed:()=>open(),icon:const Icon(Icons.add))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
