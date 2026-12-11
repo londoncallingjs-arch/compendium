@@ -1,0 +1,1 @@
+Lege hier eigene Rezeptmotive als PNG-Dateien ab. In der Rezeptbearbeitung kann der Asset-Pfad eingetragen werden, zum Beispiel assets/illustrations/recipes/rose_oil.png. Ohne Bildpfad wird default_recipe.png versucht und anschließend die botanische Vektorillustration angezeigt.
