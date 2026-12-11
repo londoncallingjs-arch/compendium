@@ -148,6 +148,21 @@ bool isValidCompendiumBackup(dynamic decoded) {
     }
   }
 
+  final recipeImages=decoded['recipe_image_files'];
+  if(recipeImages!=null){
+    if(recipeImages is! Map)return false;
+    for(final item in recipeImages.entries){
+      if(item.key is! String || (item.key as String).isEmpty ||
+          !(item.key as String).startsWith('/') && !(item.key as String).contains(r'\\') ||
+          item.value is! String)return false;
+      try{
+        if(base64Decode(item.value as String).isEmpty)return false;
+      }catch(_){
+        return false;
+      }
+    }
+  }
+
   final photos=decoded['photo_files'];
   final photoMap=<String,String>{};
   if(photos!=null){
