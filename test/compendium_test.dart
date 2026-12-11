@@ -278,7 +278,7 @@ void main() {
       expect(isValidCompendiumBackup(broken),isFalse);
       final brokenEntry=Map<String,Object?>.from(valid)..['collection_list_entries']=[{'id':3,'list_id':2,'entry_id':99,'added_at':'now'}];
       expect(isValidCompendiumBackup(brokenEntry),isFalse);
-      final unsupported=Map<String,Object?>.from(valid)..['version']=5;
+      final unsupported=Map<String,Object?>.from(valid)..['version']=6;
       expect(isValidCompendiumBackup(unsupported),isFalse);
     });
   });
