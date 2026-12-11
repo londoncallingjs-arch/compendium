@@ -5,7 +5,7 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(decoded['version']!=null && decoded['version'] is! int)return false;
   bool validRows(String key,List<String> requiredStrings,{List<String> requiredInts=const []}) {
     final value=decoded[key];
-    if(value==null)return true; // Older backup versions may omit later sections.
+    if(value==null)return true;
     if(value is! List)return false;
     for(final item in value){
       if(item is! Map)return false;
@@ -46,6 +46,74 @@ bool isValidCompendiumBackup(dynamic decoded) {
   final version=decoded['version'];
   if(version is int && (version<1 || version>2))return false;
 
+  // Resolve every relationship against IDs contained in this same backup.
+  // Import must never silently discard a broken link or attach it to a
+  // coincidentally matching ID in the destination database.
+  Set<int>? idsFor(String section) {
+    final rows=decoded[section];
+    if(rows==null)return null;
+    if(rows is! List)return null;
+    final ids=<int>{};
+    for(final row in rows){
+      if(row is! Map || row['id'] is! int)return null;
+      if(!ids.add(row['id'] as int))return null;
+    }
+    return ids;
+  }
+  final entryIds=idsFor('entries');
+  final recipeIds=idsFor('recipes');
+  final sourceIds=idsFor('sources');
+
+  bool referencesExist(String section,String field,Set<int>? validIds) {
+    final rows=decoded[section];
+    if(rows==null)return true;
+    if(rows is! List)return false;
+    for(final row in rows){
+      if(row is! Map)return false;
+      final id=row[field];
+      if(id is! int || validIds==null || !validIds.contains(id))return false;
+    }
+    return true;
+  }
+
+  final links=decoded['links'];
+  if(links is List){
+    for(final link in links){
+      if(link is! Map || entryIds==null ||
+          !entryIds.contains(link['source_id']) ||
+          !entryIds.contains(link['target_id']) ||
+          link['source_id']==link['target_id'])return false;
+    }
+  }
+  if(sourceLinks is List){
+    for(final link in sourceLinks){
+      if(link is! Map || sourceIds==null || !sourceIds.contains(link['source_id']))return false;
+      final targetIds=link['target_type']=='entry'?entryIds:recipeIds;
+      if(targetIds==null || !targetIds.contains(link['target_id']))return false;
+    }
+  }
+  if(!referencesExist('material_usage','entry_id',entryIds))return false;
+
+  final observations=decoded['observations'];
+  if(observations is List){
+    for(final observation in observations){
+      if(observation is! Map)return false;
+      final plantId=observation['plant_entry_id'];
+      if(plantId!=null && (plantId is! int || entryIds==null || !entryIds.contains(plantId)))return false;
+    }
+  }
+  final recipes=decoded['recipes'];
+  if(recipes is List){
+    for(final recipe in recipes){
+      if(recipe is! Map || recipe['ingredient_entry_ids']==null)continue;
+      if(recipe['ingredient_entry_ids'] is! String)return false;
+      try{
+        final ids=jsonDecode(recipe['ingredient_entry_ids'] as String);
+        if(ids is! List || ids.any((id)=>id is! int || entryIds==null || !entryIds.contains(id)))return false;
+      }catch(_){return false;}
+    }
+  }
+
   final photos=decoded['photo_files'];
   final photoMap=<String,String>{};
   if(photos!=null){
@@ -55,9 +123,6 @@ bool isValidCompendiumBackup(dynamic decoded) {
       photoMap[item.key as String]=item.value as String;
     }
   }
-
-  // Every photo path referenced by an archive row must have a matching,
-  // non-empty and decodable payload. Otherwise restore would silently drop it.
   for(final section in ['entries','observations']){
     final rows=decoded[section];
     if(rows is! List)continue;

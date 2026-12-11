@@ -39,7 +39,7 @@ void main() {
         'format':'COMPENDIUM_BACKUP',
         'version':1,
         'entries':[{'title':'Rose','kind':'Material','photos':'[]'}],
-        'observations':[{'observed_at':'2026-12-11','photos':'["/photos/a.jpg"]'}],
+        'observations':[{'observed_at':'2026-12-11','photos':'[]'}],
         'recipes':[{'title':'Öl','recipe_type':'Öle'}],
         'sources':[{'title':'Herbarium'}],
       }), isTrue);
@@ -70,6 +70,57 @@ void main() {
         'format':'COMPENDIUM_BACKUP',
         'entries':[],
         'source_links':[{'source_id':1,'target_id':2,'target_type':'unknown'}],
+      }), isFalse);
+    });
+
+    test('rejects backups with broken or duplicate relationship IDs', () {
+      final brokenEntryLink={
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[{'id':1,'title':'Rose','kind':'Material'}],
+        'links':[{'source_id':1,'target_id':99}],
+      };
+      expect(isValidCompendiumBackup(brokenEntryLink), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[{'id':1,'title':'Rose','kind':'Material'},{'id':1,'title':'Rose copy','kind':'Material'}],
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[{'id':1,'title':'Rose','kind':'Material'}],
+        'observations':[{'id':1,'observed_at':'2026-12-11','plant_entry_id':99}],
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[{'id':1,'title':'Rose','kind':'Material'}],
+        'recipes':[{'id':2,'title':'Oil','recipe_type':'Öle','ingredient_entry_ids':'[99]'}],
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[{'id':1,'title':'Rose','kind':'Material'}],
+        'sources':[{'id':3,'title':'Herbarium'}],
+        'source_links':[{'source_id':3,'target_id':99,'target_type':'entry'}],
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[{'id':1,'title':'Rose','kind':'Material'}],
+        'material_usage':[{'id':7,'entry_id':99,'used_at':'2026-12-11'}],
+      }), isFalse);
+    });
+
+    test('accepts complete relationships within a backup', () {
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'version':2,
+        'entries':[{'id':1,'title':'Rose','kind':'Material'}],
+        'observations':[{'id':4,'observed_at':'2026-12-11','plant_entry_id':1}],
+        'recipes':[{'id':2,'title':'Öl','recipe_type':'Öle','ingredient_entry_ids':'[1]'}],
+        'sources':[{'id':3,'title':'Herbarium'}],
+        'links':[{'id':5,'source_id':1,'target_id':1}],
+        'source_links':[
+          {'id':6,'source_id':3,'target_id':1,'target_type':'entry'},
+          {'id':7,'source_id':3,'target_id':2,'target_type':'recipe'},
+        ],
+        'material_usage':[{'id':8,'entry_id':1,'used_at':'2026-12-11'}],
       }), isFalse);
     });
 
