@@ -110,7 +110,7 @@ class _StockOverviewPageState extends State<StockOverviewPage> {
         final depleted=all.where((e)=>e['inventory']=='Aufgebraucht').toList();
         final low=all.where((e)=>e['inventory']=='Teilweise vorhanden').toList();
         final refill=all.where((e)=>(e['reorder_needed'] as int? ?? 0)==1).toList();
-        final owned=all.where((e)=>e['inventory']=='Besitze ich').toList();
+        final owned=all.where((e)=>e['inventory']=='Vorhanden').toList();
         return ListView(padding:const EdgeInsets.all(14),children:[
           Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.5))),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -155,7 +155,7 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
   }
   Future<void> _refresh() async {setState(()=>future=_load());}
   Future<void> _markDone(Map<String,Object?> row) async {
-    await EntryRepository.instance.save({'reorder_needed':0,'inventory':'Besitze ich'},id:row['id'] as int);
+    await EntryRepository.instance.save({'reorder_needed':0,'inventory':'Vorhanden'},id:row['id'] as int);
     await _refresh();
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text("${row['title']??'Material'}: als vorhanden markiert.")));
   }
