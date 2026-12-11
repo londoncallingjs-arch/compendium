@@ -28,6 +28,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 import android.widget.RemoteViews
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
 
@@ -56,7 +59,12 @@ abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
                 setTextViewText(R.id.widget_moon_name, moon[0])
                 setTextViewText(R.id.widget_moon_percent, moon[1])
                 setTextViewText(R.id.widget_moon_age, moon[2])
-                setTextViewText(R.id.widget_next_festival, widgetData.getString("next_festival", "Jahreskreis"))
+                val today = SimpleDateFormat("yyyy-MM-dd", Locale.GERMANY).format(Date())
+                val nextFestival = (widgetData.getString("festival_schedule", "") ?: "").split(";").mapNotNull {{ item ->
+                    val parts = item.split("|", limit = 2)
+                    if (parts.size == 2 && parts[0] >= today) parts[0] to parts[1] else null
+                }}.minByOrNull {{ it.first }}
+                setTextViewText(R.id.widget_next_festival, nextFestival?.second ?: widgetData.getString("next_festival", "Jahreskreis"))
                 setTextViewText(R.id.widget_journal_title, widgetData.getString("journal_title", "Dein Journal"))
                 setTextViewText(R.id.widget_journal_preview, widgetData.getString("journal_preview", "Tippe hier für eine neue Notiz."))
                 setTextViewText(R.id.widget_favorite_one, widgetData.getString("favorite_one", "Noch keine Favoriten"))
