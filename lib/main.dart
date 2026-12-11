@@ -112,7 +112,33 @@ class ArchiveDb {
     await db.insert('app_settings',{'setting_key':key,'setting_value':value},conflictAlgorithm:ConflictAlgorithm.replace);
   }
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {final clauses=<String>[];final args=<Object>[];if(type!=null){clauses.add('recipe_type=?');args.add(type);}if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR purpose LIKE ? OR ingredients LIKE ? OR notes LIKE ? OR sources LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(5,q));}return db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');}
-  Future<int> saveRecipe(Map<String,Object?> values,{int? id}) async {values['updated']=DateTime.now().toIso8601String();if(id==null){values['created']=values['updated'];return db.insert('recipes',values);}await db.update('recipes',values,where:'id=?',whereArgs:[id]);return id;}
+  Future<int> saveRecipe(Map<String,Object?> values,{int? id}) async {
+    final rawIds=values['ingredient_entry_ids'];
+    if(rawIds is String){
+      final decoded=jsonDecode(rawIds);
+      if(decoded is! List||decoded.any((value)=>value is! int))throw const FormatException('Ungültige Rezept-Zutaten.');
+      final ids=decoded.cast<int>().toSet();
+      await db.transaction((txn)async{
+        for(final entryId in ids){
+          final found=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[entryId],limit:1);
+          if(found.isEmpty)throw StateError('Eine verknüpfte Rezept-Zutat existiert nicht mehr.');
+        }
+        values['ingredient_entry_ids']=jsonEncode(ids.toList());
+        values['updated']=DateTime.now().toIso8601String();
+        if(id==null){values['created']=values['updated'];id=await txn.insert('recipes',values);}
+        else{
+          final changed=await txn.update('recipes',values,where:'id=?',whereArgs:[id]);
+          if(changed==0)throw StateError('Das Rezept existiert nicht mehr.');
+        }
+      });
+      return id!;
+    }
+    values['updated']=DateTime.now().toIso8601String();
+    if(id==null){values['created']=values['updated'];return db.insert('recipes',values);}
+    final changed=await db.update('recipes',values,where:'id=?',whereArgs:[id]);
+    if(changed==0)throw StateError('Das Rezept existiert nicht mehr.');
+    return id;
+  }
   Future<void> deleteRecipe(int id) async {
     await db.transaction((txn) async {
       await txn.delete('source_links',where:"target_type='recipe' AND target_id=?",whereArgs:[id]);
@@ -204,8 +230,18 @@ class ArchiveDb {
   }
   Future<List<Map<String,Object?>>> observations() => db.query('observations',orderBy:'observed_at DESC');
   Future<int> saveObservation(Map<String,Object?> values,{int? id}) async {
-    if(id==null)return db.insert('observations',values);
-    await db.update('observations',values,where:'id=?',whereArgs:[id]);return id;
+    return db.transaction((txn)async{
+      final plantId=values['plant_entry_id'];
+      if(plantId!=null){
+        if(plantId is! int)throw const FormatException('Ungültige Verknüpfung zum Materialeintrag.');
+        final plant=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[plantId],limit:1);
+        if(plant.isEmpty)throw StateError('Der verknüpfte Materialeintrag existiert nicht mehr.');
+      }
+      if(id==null)return txn.insert('observations',values);
+      final changed=await txn.update('observations',values,where:'id=?',whereArgs:[id]);
+      if(changed==0)throw StateError('Die Beobachtung existiert nicht mehr.');
+      return id;
+    });
   }
   Future<void> deleteObservation(int id) async {
     final rows=await db.query('observations',columns:['photos'],where:'id=?',whereArgs:[id],limit:1);
@@ -270,7 +306,13 @@ class ArchiveDb {
     }catch(_){}
   }
   Future<List<Map<String,Object?>>> usageForEntry(int entryId)=>db.query('material_usage',where:'entry_id=?',whereArgs:[entryId],orderBy:'used_at DESC,id DESC');
-  Future<int> addUsage(int entryId,{required String amount,required String note,required String usedAt})=>db.insert('material_usage',{'entry_id':entryId,'amount':amount,'note':note,'used_at':usedAt,'created':DateTime.now().toIso8601String()});
+  Future<int> addUsage(int entryId,{required String amount,required String note,required String usedAt})async{
+    return db.transaction((txn)async{
+      final entry=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[entryId],limit:1);
+      if(entry.isEmpty)throw StateError('Der Materialeintrag existiert nicht mehr.');
+      return txn.insert('material_usage',{'entry_id':entryId,'amount':amount,'note':note,'used_at':usedAt,'created':DateTime.now().toIso8601String()});
+    });
+  }
   Future<void> deleteUsage(int id)=>db.delete('material_usage',where:'id=?',whereArgs:[id]);
   Future<List<Map<String,Object?>>> linksFor(int id) async {
     return db.rawQuery('''SELECT e.* FROM entries e INNER JOIN entry_links l ON
@@ -279,8 +321,15 @@ class ArchiveDb {
   }
   Future<void> setLinks(int id, List<int> targets) async {
     await db.transaction((txn) async {
+      final source=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[id],limit:1);
+      if(source.isEmpty)throw StateError('Der Archiveintrag existiert nicht mehr.');
+      final uniqueTargets=targets.where((value)=>value!=id).toSet();
+      for(final targetId in uniqueTargets){
+        final target=await txn.query('entries',columns:['id'],where:'id=?',whereArgs:[targetId],limit:1);
+        if(target.isEmpty)throw StateError('Ein verknüpfter Archiveintrag existiert nicht mehr.');
+      }
       await txn.delete('entry_links',where:'source_id=? OR target_id=?',whereArgs:[id,id]);
-      for(final target in targets.where((v)=>v!=id).toSet()) {
+      for(final target in uniqueTargets) {
         await txn.insert('entry_links',{'source_id':id,'target_id':target},
           conflictAlgorithm:ConflictAlgorithm.ignore);
       }
