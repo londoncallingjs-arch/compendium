@@ -4,14 +4,38 @@ class Shell extends StatefulWidget { const Shell({super.key}); @override State<S
 class _ShellState extends State<Shell> {
   int tab=0;
   StreamSubscription<Uri?>? _widgetClicks;
+
   @override void initState(){
     super.initState();
     final pending=compendiumPendingWidgetRoute.value;
-    if(pending!=null&&pending.toLowerCase().contains('journal'))tab=3;
+    if(pending!=null){
+      WidgetsBinding.instance.addPostFrameCallback((_){
+        final uri=Uri.tryParse(pending);
+        if(uri!=null)_handleWidgetRoute(uri);
+      });
+    }
     _widgetClicks=HomeWidget.widgetClicked.listen((uri){
-      if(uri!=null&&(uri.host=='journal'||uri.path.toLowerCase().contains('journal'))&&mounted)setState(()=>tab=3);
+      if(uri!=null)_handleWidgetRoute(uri);
     });
   }
+
+  void _handleWidgetRoute(Uri uri){
+    if(!mounted)return;
+    switch(uri.host.toLowerCase()){
+      case 'journal':
+        setState(()=>tab=3);
+        break;
+      case 'rituals':
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'Ritual')));
+        break;
+      case 'materials':
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const MaterialLexiconPage()));
+        break;
+      default:
+        setState(()=>tab=0);
+    }
+  }
+
   @override void dispose(){_widgetClicks?.cancel();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(
     body:SafeArea(child:IndexedStack(index:tab,children:[
