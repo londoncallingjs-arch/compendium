@@ -944,7 +944,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
       child:ListView(padding:const EdgeInsets.all(14),children:[
         archivePanel('Sammeln & Beobachten','Datum, Fundort und Umstände festhalten',Icons.nature_people,[
           ListTile(contentPadding:EdgeInsets.zero,leading:Icon(Icons.calendar_month,color:C.gold),title:Text('Datum: ${observedAt.day.toString().padLeft(2,'0')}.${observedAt.month.toString().padLeft(2,'0')}.${observedAt.year}'),
-            onTap:()async{final picked=await showDatePicker(context:context,initialDate:observedAt,firstDate:DateTime(1900),lastDate:DateTime(2100));if(picked!=null)setState(()=>observedAt=picked);_markDirty();}),
+            onTap:()async{final picked=await showDatePicker(context:context,initialDate:observedAt,firstDate:DateTime(1900),lastDate:DateTime(2100));if(picked!=null){setState(()=>observedAt=picked);_markDirty();}}),
           field(place,'Fundort / Standort / Sammelstelle'),field(weather,'Wetter / Umgebung / Bedingungen'),field(condition,'Fundbeschreibung / Zustand / Erscheinungsbild'),
           FutureBuilder<List<Map<String,Object?>>>(future:archiveEntries,builder:(context,snapshot){
             final options=snapshot.data??[];
@@ -1244,7 +1244,7 @@ class _EntryPageState extends State<EntryPage>{
       }
     }
   }
-  Future<void> _removePhoto(String path) async {if(mounted)setState(()=>photoPaths.remove(path));_markDirty();}
+  Future<void> _removePhoto(String path) async {if(mounted){setState(()=>photoPaths.remove(path));_markDirty();}}
   Widget _photoSection()=>section('Bilder & Beobachtungen','Eigene Fotos dauerhaft im lokalen Archiv speichern',Icons.photo_library_outlined,[
     if(photoPaths.isNotEmpty)Wrap(spacing:9,runSpacing:9,children:photoPaths.map((path)=>Stack(children:[
       ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.file(File(path),width:104,height:104,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(width:104,height:104,color:C.panel,child:Icon(Icons.broken_image,color:C.muted)))),
@@ -1834,7 +1834,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
         actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]
       ));
     });
-    if(result!=null&&mounted)setState(()=>selectedSourceIds=result);_markDirty();
+    if(result!=null&&mounted){setState(()=>selectedSourceIds=result);_markDirty();}
   }
   Future<void> addMissingToReplenishment(List<Map<String,Object?>> missing)async{
     var added=0;

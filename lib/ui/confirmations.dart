@@ -40,7 +40,7 @@ class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
   @override
   void didUpdateWidget(covariant UnsavedChangesGuard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.hasUnsavedChanges) _allowPop = true;
+    if (widget.hasUnsavedChanges != oldWidget.hasUnsavedChanges) _allowPop = !widget.hasUnsavedChanges;
   }
   @override
   Widget build(BuildContext context) => PopScope(
