@@ -88,12 +88,12 @@ abstract class CompendiumBaseWidgetProvider : HomeWidgetProvider() {{
                     R.id.widget_quick_collection to "collection",
                     R.id.widget_quick_physical to "physical"
                 )
-                quickRoutes.forEach { (viewId, route) ->
+                quickRoutes.forEach {{ (viewId, route) ->
                     val intent = HomeWidgetLaunchIntent.getActivity(
                         context, MainActivity::class.java, Uri.parse("compendium://$route")
                     )
                     setOnClickPendingIntent(viewId, intent)
-                }
+                }}
             }}
             appWidgetManager.updateAppWidget(widgetId, views)
         }}
