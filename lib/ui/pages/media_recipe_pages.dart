@@ -156,6 +156,8 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
         if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
         if(rows.isEmpty)return Text('Noch keine passenden Rezepte.',style:TextStyle(color:C.muted));
         return Column(children:rows.map((r)=>Card(child:ExpansionTile(title:Text(r['title'] as String,style:TextStyle(color:C.paleGold)),subtitle:Text('${r['platform']??'Quelle unbekannt'} · ${r['creator']??''}',style:TextStyle(color:C.blue,fontSize:11)),children:[
+          ListTile(leading:const Icon(Icons.auto_stories),title:const Text('Vollständige Grimoire-Ansicht öffnen'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeDetailPage(recipe:r)))),
+          
           if((r['purpose'] as String? ?? '').isNotEmpty)ListTile(title:const Text('Intention'),subtitle:Text(r['purpose'] as String)),
           if((r['best_time'] as String? ?? '').isNotEmpty)ListTile(title:const Text('Bester Zeitpunkt'),subtitle:Text([r['best_time'],r['moon_phase'],r['weekday'],r['festival']].where((x)=>x!=null&&x.toString().isNotEmpty).join(' · '))),
           ListTile(title:const Text('Zutaten / Materialien'),subtitle:Text(r['ingredients'] as String? ?? '')),
