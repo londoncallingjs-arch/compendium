@@ -18,7 +18,7 @@ class ArchiveSchema {
       await db.execute('''CREATE TABLE source_links(id INTEGER PRIMARY KEY AUTOINCREMENT,source_id INTEGER NOT NULL,target_type TEXT NOT NULL,target_id INTEGER NOT NULL,UNIQUE(source_id,target_type,target_id),FOREIGN KEY(source_id) REFERENCES sources(id) ON DELETE CASCADE)''');
       await db.execute('''CREATE TABLE material_usage(id INTEGER PRIMARY KEY AUTOINCREMENT,entry_id INTEGER NOT NULL,used_at TEXT NOT NULL,amount TEXT,note TEXT,created TEXT)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
-      await _createPerformanceIndexes(db);
+      await createPerformanceIndexes(db);
   }
 
   static Future<void> upgrade(Database db, int oldVersion, int newVersion) async {
@@ -70,7 +70,7 @@ class ArchiveSchema {
         await db.execute('''CREATE TABLE material_usage(id INTEGER PRIMARY KEY AUTOINCREMENT,entry_id INTEGER NOT NULL,used_at TEXT NOT NULL,amount TEXT,note TEXT,created TEXT)''');
       }
       if (oldVersion < 14) {
-        await _createPerformanceIndexes(db);
+        await createPerformanceIndexes(db);
       }
     await createPerformanceIndexes(db);
   }
