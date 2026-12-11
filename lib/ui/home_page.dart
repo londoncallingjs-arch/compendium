@@ -96,11 +96,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ]),
       _chamber('Natur & Aufzeichnungen','Beobachtungen und persönliche Chronik',Icons.nature_outlined,[
         _link('Beobachtungstagebuch',Icons.nature_people_outlined,()=>open(const ObservationDiaryPage())),
-        _link('Magisches Journal',Icons.edit_note,()=>open(const JournalPage())),
       ]),
       _chamber('Werkstatt & Sammlung','Importe und besondere Sammlungen',Icons.inventory_2_outlined,[
         _link('Video-Rezepte',Icons.video_library_outlined,()=>open(const MediaRecipePage())),
-        _link('Neuen Eintrag anlegen',Icons.add_circle_outline,()=>open(const EntryPage())),
         _link('Import & Wiederherstellung',Icons.download,()=>open(const ImportPage())),
         _link('Nachfüllliste',Icons.shopping_basket_outlined,()=>open(const ReplenishmentPage())),
       ]),
