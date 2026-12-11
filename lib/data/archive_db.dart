@@ -12,7 +12,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 15, onConfigure: (db) async {
+    _db = await openDatabase(path, version: 14, onConfigure: (db) async {
       await db.execute('PRAGMA foreign_keys = ON');
     }, onCreate: (db, v) => ArchiveSchema.create(db),
     onUpgrade: (db, oldVersion, newVersion) =>
@@ -155,18 +155,17 @@ class ArchiveDb {
   }
   Future<List<Map<String,Object?>>> linkedItemsForSource(int id) {
     return db.rawQuery('''
-      SELECT l.target_type,l.target_id,e.title,
-        ('Eintrag · ' || COALESCE(e.kind,'')) AS subtitle
+      SELECT l.target_type,l.target_id,
+        CASE WHEN l.target_type='entry' THEN e.title ELSE r.title END AS title,
+        CASE WHEN l.target_type='entry'
+          THEN ('Eintrag · ' || COALESCE(e.kind,''))
+          ELSE ('Rezept · ' || COALESCE(r.recipe_type,'')) END AS subtitle
       FROM source_links l
-      INNER JOIN entries e ON l.target_type='entry' AND e.id=l.target_id
+      LEFT JOIN entries e ON l.target_type='entry' AND e.id=l.target_id
+      LEFT JOIN recipes r ON l.target_type='recipe' AND r.id=l.target_id
       WHERE l.source_id=?
-      UNION ALL
-      SELECT l.target_type,l.target_id,r.title,
-        ('Rezept · ' || COALESCE(r.recipe_type,'')) AS subtitle
-      FROM source_links l
-      INNER JOIN recipes r ON l.target_type='recipe' AND r.id=l.target_id
-      WHERE l.source_id=?
-    ''',[id,id]);
+      ORDER BY l.id ASC
+    ''',[id]);
   }
   Future<List<Map<String,Object?>>> recipesUsingEntry(int entryId) async {
     final rows=await db.query('recipes',orderBy:'updated DESC');
