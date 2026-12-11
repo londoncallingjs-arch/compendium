@@ -6,6 +6,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   bool _skipUnsavedGuard = false;
   void _markDirty() { if (!_hasUnsavedChanges) setState(() => _hasUnsavedChanges = true); }
   late final title=TextEditingController(text:widget.row?['title'] as String? ?? '');
+  late final imageAsset=TextEditingController(text:widget.row?['image_asset'] as String? ?? '');
   late final purpose=TextEditingController(text:widget.row?['purpose'] as String? ?? '');
   late final ingredients=TextEditingController(text:widget.row?['ingredients'] as String? ?? '');
   late final method=TextEditingController(text:widget.row?['method'] as String? ?? '');
@@ -86,11 +87,11 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     });
     if(result!=null&&mounted){setState(()=>selectedEntryIds=result);_markDirty();}
   }
-  @override void dispose(){for(final c in [title,purpose,ingredients,method,preparation,steeping,shelfLife,storage,notes,sources]){c.dispose();}super.dispose();}
+  @override void dispose(){for(final c in [title,imageAsset,purpose,ingredients,method,preparation,steeping,shelfLife,storage,notes,sources]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:11),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,onChanged:(_)=>_markDirty(),decoration:InputDecoration(labelText:label)));
   Widget panel(String heading,String subtitle,IconData icon,List<Widget> children)=>Container(margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(heading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))]))]),const Divider(),...children]));
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(appBar:AppBar(title:Text(widget.row==null?tr('new_recipe'):tr('edit_recipe')),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await confirmPermanentDelete(context,title:'Rezept löschen?',message:'Das Rezept und seine Quellenverknüpfungen werden dauerhaft gelöscht.');if(ok&&mounted){await RecipeRepository.instance.deleteRecipe(widget.row!['id'] as int);if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
-    panel(tr('recipe_basics'),tr('blend_purpose'),Icons.auto_awesome,[DropdownButtonFormField<String>(initialValue:type,decoration:InputDecoration(labelText:tr('recipe_area')),items:recipeTypes.map((t)=>DropdownMenuItem(value:t,child:Text(t))).toList(),onChanged:(v){setState(()=>type=v??type);_markDirty();}),field(title,tr('recipe_name')),field(purpose,'Wofür ist das Rezept gedacht? / Bedeutung und Zuordnung',lines:3)]),
+    panel(tr('recipe_basics'),tr('blend_purpose'),Icons.auto_awesome,[DropdownButtonFormField<String>(initialValue:type,decoration:InputDecoration(labelText:tr('recipe_area')),items:recipeTypes.map((t)=>DropdownMenuItem(value:t,child:Text(t))).toList(),onChanged:(v){setState(()=>type=v??type);_markDirty();}),field(title,tr('recipe_name')),field(imageAsset,'Illustrationsdatei (z. B. assets/illustrations/recipes/rose_oil.png)'),field(purpose,'Wofür ist das Rezept gedacht? / Bedeutung und Zuordnung',lines:3)]),
     panel('Zutaten','Mengen, Einheiten und Bestandteile',Icons.spa_outlined,[
       Text(tr('lexicon_ingredients'),style:TextStyle(color:C.paleGold,fontSize:14)),
       Text('Wähle vorhandene Pflanzen, Gewürze, Öle, Salze, Steine oder andere Materialien aus deinem Archiv.',style:TextStyle(color:C.blue,fontSize:11)),
@@ -149,7 +150,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     try{
       await sourcesLoadFuture;
       if(!mounted)return;
-      await RecipeRepository.instance.saveRecipe({'title':title.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?,sourceIds:selectedSourceIds);
+      await RecipeRepository.instance.saveRecipe({'title':title.text.trim(),'image_asset':imageAsset.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?,sourceIds:selectedSourceIds);
       _hasUnsavedChanges=false;
       if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}
     }catch(e){
