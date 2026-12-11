@@ -136,6 +136,7 @@ write(RES / "drawable" / "compendium_botanical_divider.xml", botanical_divider)
 def widget_layout(kind: str) -> str:
     small = kind == "small"
     medium = kind == "medium"
+    large = kind == "large"
     title = "Mond & Schnellzugriff" if small else ("Mein Grimoire" if medium else "Das magische Archiv")
     body = """
         <TextView android:id="@+id/widget_moon_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Zunehmender Mond" android:textColor="#E7D09B" android:textSize="19sp" android:textStyle="italic" android:fontFamily="serif"/>
@@ -145,8 +146,9 @@ def widget_layout(kind: str) -> str:
             <TextView android:id="@+id/widget_quick_ritual" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="✧ Rituale" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
             <TextView android:id="@+id/widget_quick_material" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="❧ Material" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
             <TextView android:id="@+id/widget_quick_journal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="♡ Journal" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
-        """
-    if not small and not medium:
+        </LinearLayout>
+    """
+    if large:
         body += """
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
             <TextView android:id="@+id/widget_quick_recipes" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="✿ Rezepte" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
@@ -159,15 +161,24 @@ def widget_layout(kind: str) -> str:
             <TextView android:id="@+id/widget_quick_physical" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="▤ Physisch" android:textColor="#E7D09B" android:textSize="10sp" android:gravity="center" android:fontFamily="serif"/>
         </LinearLayout>
         """
-    if not small:
+    else:
         body += """
-        </LinearLayout>
-    """
+        <TextView android:id="@+id/widget_quick_recipes" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_quick_workshop" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_quick_inventory" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_quick_moon" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_quick_collection" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_quick_physical" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        """
     if not small:
         body += """
         <TextView android:id="@+id/widget_next_festival" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Nächstes Fest im Jahreskreis" android:textColor="#E7D09B" android:textSize="13sp" android:fontFamily="serif"/>
         """
-    if not small and not medium:
+    else:
+        body += """
+        <TextView android:id="@+id/widget_next_festival" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        """
+    if large:
         body += """
         <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="7dp" android:background="#806E4A"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nächste Mondphasen" android:textColor="#E7D09B" android:textSize="13sp" android:layout_marginTop="5dp" android:fontFamily="serif"/>
@@ -183,15 +194,7 @@ def widget_layout(kind: str) -> str:
         <TextView android:id="@+id/widget_moon_calendar_3" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         <TextView android:id="@+id/widget_moon_calendar_4" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         """
-    if medium:
-        body += """
-        <TextView android:id="@+id/widget_journal_title" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
-        <TextView android:id="@+id/widget_journal_preview" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
-        <TextView android:id="@+id/widget_favorite_one" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
-        <TextView android:id="@+id/widget_favorite_two" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
-        <FrameLayout android:id="@+id/widget_note" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
-        """
-    if not small and not medium:
+    if large:
         body += """
         <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:background="#806E4A"/>
         <LinearLayout android:id="@+id/widget_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="7dp" android:background="#201B2430">
@@ -202,9 +205,8 @@ def widget_layout(kind: str) -> str:
         <TextView android:id="@+id/widget_favorite_one" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Noch keine Favoriten" android:textColor="#F1E8D8" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
         <TextView android:id="@+id/widget_favorite_two" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#F1E8D8" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
         """
-    if small:
+    else:
         body += """
-        <TextView android:id="@+id/widget_next_festival" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         <TextView android:id="@+id/widget_journal_title" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         <TextView android:id="@+id/widget_journal_preview" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         <TextView android:id="@+id/widget_favorite_one" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
