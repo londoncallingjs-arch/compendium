@@ -104,7 +104,7 @@ class _FestivalPageState extends State<FestivalPage> {
                   Row(children:[
                     Expanded(child:Text(festival['name'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20))),
                     if((festival['is_custom'] as int? ?? 0)==1)const Chip(label:Text('Eigenes Fest')),
-                    const Icon(Icons.chevron_right,color:C.gold),
+                    Icon(Icons.chevron_right,color:C.gold),
                   ]),
                   Text(festival['tradition_name'] as String,style:TextStyle(color:C.blue,fontSize:11)),
                   const SizedBox(height:5),
@@ -163,11 +163,11 @@ class _FestivalDetailPageState extends State<FestivalDetailPage> {
         _section('Quellenhinweise',f['source_notes'] as String,Icons.menu_book),
         if(materials.isNotEmpty)...[
           Text('Verknüpfte Archivmaterialien',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
-          ...materials.map((m)=>ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.eco,color:C.gold),title:Text(m['title'] as String,style:TextStyle(color:C.cream)),subtitle:Text('${m['kind']} · ${m['category']??''}',style:TextStyle(color:C.blue,fontSize:11)))),
+          ...materials.map((m)=>ListTile(contentPadding:EdgeInsets.zero,leading:Icon(Icons.eco,color:C.gold),title:Text(m['title'] as String,style:TextStyle(color:C.cream)),subtitle:Text('${m['kind']} · ${m['category']??''}',style:TextStyle(color:C.blue,fontSize:11)))),
         ],
         if(sources.isNotEmpty)...[
           Text('Quellen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
-          ...sources.map((s)=>ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.menu_book,color:C.gold),title:Text(s['title'] as String,style:TextStyle(color:C.cream)),subtitle:Text('${s['author']??''} · ${s['year']??''}',style:TextStyle(color:C.blue,fontSize:11)))),
+          ...sources.map((s)=>ListTile(contentPadding:EdgeInsets.zero,leading:Icon(Icons.menu_book,color:C.gold),title:Text(s['title'] as String,style:TextStyle(color:C.cream)),subtitle:Text('${s['author']??''} · ${s['year']??''}',style:TextStyle(color:C.blue,fontSize:11)))),
         ],
         const SizedBox(height:10),
         FilledButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>FestivalEditorPage(festivalId:widget.festivalId))).then((_)=>_load()),icon:const Icon(Icons.edit),label:const Text('Fest bearbeiten')),
