@@ -15,7 +15,18 @@ class ArchiveBackupService {
 Future<String> makeBackup() async {
   final rows=await _db.query('entries',orderBy:'id ASC');
   final observationsRows=await _db.query('observations',orderBy:'id ASC');
+  final recipeRows=await _db.query('recipes',orderBy:'id ASC');
   final photoFiles=<String,String>{};
+  final recipeImageFiles=<String,String>{};
+  for(final recipe in recipeRows){
+    final imagePath=recipe['image_asset'] as String?;
+    if(imagePath==null||imagePath.isEmpty||imagePath.startsWith('assets/'))continue;
+    final file=File(imagePath);
+    if(!await file.exists()){
+      throw StateError('Ein Rezeptbild fehlt auf dem Gerät: ${p.basename(imagePath)}. Das Backup wurde abgebrochen, damit kein unvollständiges Archiv entsteht.');
+    }
+    recipeImageFiles[imagePath]=base64Encode(await file.readAsBytes());
+  }
   for(final row in [...rows,...observationsRows]){
     final rawPhotos=row['photos'] as String?;
     if(rawPhotos==null||rawPhotos.isEmpty)continue;
@@ -36,7 +47,7 @@ Future<String> makeBackup() async {
     'format':'COMPENDIUM_BACKUP','version':7,
     'created':DateTime.now().toIso8601String(),
     'entries':rows,'links':await _db.query('entry_links'),
-    'observations':observationsRows,'recipes':await _db.query('recipes'),
+    'observations':observationsRows,'recipes':recipeRows,'recipe_image_files':recipeImageFiles,
     'sources':await _db.query('sources'),'source_links':await _db.query('source_links'),'material_usage':await _db.query('material_usage'),
     'knowledge_claims':await _db.query('knowledge_claims'),
     'knowledge_claim_sources':await _db.query('knowledge_claim_sources'),
@@ -61,6 +72,8 @@ Future<int> restoreBackup(String raw) async {
   }
   final photoFiles=decoded['photo_files'] is Map
     ? Map<String,dynamic>.from(decoded['photo_files'] as Map) : <String,dynamic>{};
+  final recipeImageFiles=decoded['recipe_image_files'] is Map
+    ? Map<String,dynamic>.from(decoded['recipe_image_files'] as Map) : <String,dynamic>{};
   // Decode every image before writing anything. A corrupt image must not
   // leave half of the backup's photos on disk.
   final referencedPhotoPaths=<String>{};
@@ -84,7 +97,18 @@ Future<int> restoreBackup(String raw) async {
       throw FormatException('Ein Foto in der Sicherung ist beschädigt: ${item.key}');
     }
   }
+  final decodedRecipeImageBytes=<String,List<int>>{};
+  for(final item in recipeImageFiles.entries){
+    try{
+      final bytes=base64Decode(item.value as String);
+      if(bytes.isEmpty)throw const FormatException('Leere Bilddatei.');
+      decodedRecipeImageBytes[item.key]=bytes;
+    }on FormatException{
+      throw FormatException('Ein Rezeptbild in der Sicherung ist beschädigt: ${item.key}');
+    }
+  }
   final restoredPaths=<String,String>{};
+  final restoredRecipeImagePaths=<String,String>{};
   final createdPhotoPaths=<String>[];
   final replacedPhotoReferences=<String?>[];
   try{
@@ -100,6 +124,19 @@ Future<int> restoreBackup(String raw) async {
       createdPhotoPaths.add(target);
       await File(target).writeAsBytes(item.value,flush:true);
       restoredPaths[item.key]=target;
+    }
+  }
+  if(decodedRecipeImageBytes.isNotEmpty){
+    final root=await getApplicationDocumentsDirectory();
+    final folder=Directory(p.join(root.path,'recipe_images'));
+    await folder.create(recursive:true);
+    for(final item in decodedRecipeImageBytes.entries){
+      final oldName=p.basename(item.key);
+      final safeName=oldName.isEmpty?'recipe.jpg':oldName;
+      final target=p.join(folder.path,'restored_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+restoredRecipeImagePaths.length.toString()+'_'+safeName);
+      createdPhotoPaths.add(target);
+      await File(target).writeAsBytes(item.value,flush:true);
+      restoredRecipeImagePaths[item.key]=target;
     }
   }
   List<Map<String,Object?>> prepareRows(dynamic source){
@@ -118,6 +155,16 @@ Future<int> restoreBackup(String raw) async {
   }
   final entryRows=prepareRows(decoded['entries']);
   final observationRows=prepareRows(decoded['observations']);
+  final recipeRowsToRestore=(decoded['recipes'] is List ? decoded['recipes'] as List : const []).whereType<Map>().map((item){
+    final row=Map<String,Object?>.from(item);
+    final imagePath=row['image_asset'];
+    if(imagePath is String && restoredRecipeImagePaths.containsKey(imagePath)){
+      row['image_asset']=restoredRecipeImagePaths[imagePath];
+    }else if(imagePath is String && recipeImageFiles.containsKey(imagePath)){
+      row['image_asset']=null;
+    }
+    return row;
+  }).toList();
   var count=0;
   await _db.transaction((txn) async {
     final entryIds=<int,int>{}, recipeIds=<int,int>{}, sourceIds=<int,int>{}, claimIds=<int,int>{}, traditionIds=<int,int>{}, festivalIds=<int,int>{}, listIds=<int,int>{}, bookIds=<int,int>{};
@@ -160,11 +207,9 @@ Future<int> restoreBackup(String raw) async {
       await merge('entries',row,['title','kind','category','created']);
       count++;
     }
-    if(decoded['recipes'] is List){
-      for(final item in decoded['recipes']){
-        if(item is! Map||item['title'] is! String||item['recipe_type'] is! String)continue;
-        await merge('recipes',Map<String,Object?>.from(item),['title','recipe_type','created']);
-      }
+    for(final item in recipeRowsToRestore){
+      if(item['title'] is! String||item['recipe_type'] is! String)continue;
+      await merge('recipes',item,['title','recipe_type','created']);
     }
     if(decoded['sources'] is List){
       for(final item in decoded['sources']){
