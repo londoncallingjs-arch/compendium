@@ -56,8 +56,8 @@ class MoonDiskPainter extends CustomPainter {
 }
 
 class GrimoireTile extends StatelessWidget {
-  final String title; final IconData icon; final VoidCallback onTap;
-  const GrimoireTile({super.key,required this.title,required this.icon,required this.onTap});
+  final String title; final IconData icon; final VoidCallback onTap; final String? imageAsset;
+  const GrimoireTile({super.key,required this.title,required this.icon,required this.onTap,this.imageAsset});
   @override Widget build(BuildContext context)=>Material(
     color:Colors.transparent,
     child:InkWell(
@@ -78,7 +78,7 @@ class GrimoireTile extends StatelessWidget {
           Center(child:Padding(
             padding:EdgeInsets.symmetric(horizontal:6,vertical:18),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
-              Icon(icon,color:C.paleGold,size:32),
+              if(imageAsset==null)Icon(icon,color:C.paleGold,size:32) else SizedBox(width:58,height:58,child:Image.asset(imageAsset!,fit:BoxFit.contain,errorBuilder:(context,error,stack)=>Icon(icon,color:C.paleGold,size:32))),
               SizedBox(height:12),
               Text(title,textAlign:TextAlign.center,
                 style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:14,
