@@ -25,7 +25,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
   }
   @override void dispose(){search.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Sammel- & Beobachtungstagebuch'),actions:[
+    appBar:AppBar(title:Text(tr('observation_diary')),actions:[
       IconButton(tooltip:'Neuer Fund',onPressed:()=>open(),icon:const Icon(Icons.add))
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
@@ -49,11 +49,11 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
             child:Row(children:[
               Icon(Icons.nature,color:C.paleGold,size:29),const SizedBox(width:11),
               Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                Text('Deine Naturchronik',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
+                Text(tr('nature_chronicle'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
                 Text('${all.length} Treffer · $withPhotos mit Fotos · $linked verknüpft',style:TextStyle(color:C.blue,fontSize:11))
               ]))
             ])),
-          TextField(controller:search,onChanged:(_)=>reload(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Fundort, Wetter, Beschreibung suchen ...')),
+          TextField(controller:search,onChanged:(_)=>reload(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_observations'))),
           const SizedBox(height:9),
           Wrap(spacing:7,runSpacing:5,children:[
             for(final item in ['Alle','Mit Fotos','Verknüpft','Nicht verknüpft'])
@@ -68,7 +68,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
             const SizedBox(height:6),
             Text(all.isEmpty?'Halte Pflanzenfunde, Materialien, Fundorte und Beobachtungen fest.':'Ändere den Suchbegriff oder wähle einen anderen Filter.',
               textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
-            if(all.isEmpty)Padding(padding:const EdgeInsets.only(top:14),child:FilledButton.icon(onPressed:()=>open(),icon:const Icon(Icons.add),label:const Text('Ersten Fund dokumentieren')))
+            if(all.isEmpty)Padding(padding:const EdgeInsets.only(top:14),child:FilledButton.icon(onPressed:()=>open(),icon:const Icon(Icons.add),label:Text(tr('first_observation'))))
           ])),
           for(final group in grouped.entries)...[
             Padding(padding:const EdgeInsets.fromLTRB(2,13,2,8),child:Row(children:[
@@ -100,7 +100,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
           ]
         ]);
       })),
-    floatingActionButton:FloatingActionButton.extended(onPressed:()=>open(),backgroundColor:C.gold,foregroundColor:C.black,icon:const Icon(Icons.add),label:const Text('Fund festhalten')),
+    floatingActionButton:FloatingActionButton.extended(onPressed:()=>open(),backgroundColor:C.gold,foregroundColor:C.black,icon:const Icon(Icons.add),label:Text(tr('record_finding'))),
   );
 }
 
@@ -117,7 +117,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
   @override void dispose(){search.dispose();super.dispose();}
   void reload()=>setState(()=>future=EntryRepository.instance.all(kind:'Material',query:search.text));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Natur- & Materiallexikon'),actions:[
+    appBar:AppBar(title:Text(tr('material_lexicon')),actions:[
       IconButton(tooltip:'Neuer Lexikon-Eintrag',onPressed:_create,icon:const Icon(Icons.add))
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
@@ -135,7 +135,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
           ])),
         Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
           controller:search,onChanged:(_)=>reload(),
-          decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Lexikon durchsuchen ...'))),
+          decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_lexicon')))),
         SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
           children:[_groupChip('Alle',null),...materialGroups.map((g)=>_groupChip(g,g))])),
         Expanded(child:FutureBuilder<List<Map<String,Object?>>>(
@@ -151,7 +151,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
                 Text('Lege Pflanzen, Kräuter, Steine oder andere Materialien an und sammle dein Wissen an einem Ort.',
                   textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
                 const SizedBox(height:14),
-                FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:const Text('Ersten Eintrag anlegen'))
+                FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:Text(tr('first_entry')))
               ])));
             return ListView.builder(padding:const EdgeInsets.fromLTRB(14,4,14,20),itemCount:rows.length,
               itemBuilder:(context,index){

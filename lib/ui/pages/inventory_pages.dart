@@ -21,30 +21,30 @@ class _MaterialUsagePageState extends State<MaterialUsagePage> {
   }
   String dateLabel(String raw){final d=DateTime.tryParse(raw)?.toLocal();if(d==null)return raw;return '${d.day.toString().padLeft(2,'0')}.${d.month.toString().padLeft(2,'0')}.${d.year}';}
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Verbrauchshistorie')),
+    appBar:AppBar(title:Text(tr('consumption_history'))),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:const EdgeInsets.all(15),children:[
         Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.5))),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(widget.title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
-            const SizedBox(height:5),Text('Halte fest, wann und wie viel du verbrauchst.',style:TextStyle(color:C.blue,fontSize:12)),
+            const SizedBox(height:5),Text(tr('consumption_intro'),style:TextStyle(color:C.blue,fontSize:12)),
           ])),
         const SizedBox(height:14),
-        Text('Verbrauch eintragen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),
-        TextField(controller:amount,decoration:const InputDecoration(labelText:'Verbrauchte Menge (z. B. 10 g, 2 Stück, ein Glas)')),
+        Text(tr('record_consumption'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),
+        TextField(controller:amount,decoration:InputDecoration(labelText:tr('amount_used'))),
         const SizedBox(height:9),
         OutlinedButton.icon(onPressed:()async{final picked=await showDatePicker(context:context,initialDate:usedAt,firstDate:DateTime(2000),lastDate:DateTime.now().add(const Duration(days:365)));if(picked!=null&&mounted)setState(()=>usedAt=picked);},icon:const Icon(Icons.calendar_today),label:Text('Datum: ${dateLabel(usedAt.toIso8601String())}')),
         const SizedBox(height:9),
-        TextField(controller:note,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Notiz (optional)',hintText:'Wofür verwendet? Besonderheiten?')),
+        TextField(controller:note,minLines:2,maxLines:4,decoration:InputDecoration(labelText:tr('note_optional'),hintText:tr('use_for'))),
         const SizedBox(height:10),
-        FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:const Text('Verbrauch speichern')),
+        FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:Text(tr('save_consumption'))),
         const SizedBox(height:20),const OrnamentalDivider(),const SizedBox(height:12),
-        Text('Bisheriger Verbrauch',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),
+        Text(tr('past_consumption'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),
         FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
           if(snapshot.connectionState==ConnectionState.waiting)return const Padding(padding:EdgeInsets.all(16),child:Center(child:CircularProgressIndicator()));
           if(snapshot.hasError)return Text('Verlauf konnte nicht geladen werden: ${snapshot.error}');
           final rows=snapshot.data??[];
-          if(rows.isEmpty)return Padding(padding:const EdgeInsets.symmetric(vertical:18),child:Text('Noch kein Verbrauch dokumentiert.',style:TextStyle(color:C.blue)));
+          if(rows.isEmpty)return Padding(padding:const EdgeInsets.symmetric(vertical:18),child:Text(tr('no_consumption'),style:TextStyle(color:C.blue)));
           return Column(children:rows.map((row)=>Card(child:ListTile(
             leading:Icon(Icons.remove_circle_outline,color:C.paleGold),
             title:Text((row['amount'] as String? ?? '').trim().isEmpty?'Verbrauch':row['amount'] as String,style:TextStyle(color:C.paleGold)),
@@ -101,7 +101,7 @@ class _StockOverviewPageState extends State<StockOverviewPage> {
     );
   }
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Vorratsübersicht'),actions:[IconButton(tooltip:'Aktualisieren',onPressed:refresh,icon:const Icon(Icons.refresh))]),
+    appBar:AppBar(title:Text(tr('stock_overview')),actions:[IconButton(tooltip:'Aktualisieren',onPressed:refresh,icon:const Icon(Icons.refresh))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
         if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
@@ -110,11 +110,11 @@ class _StockOverviewPageState extends State<StockOverviewPage> {
         final depleted=all.where((e)=>e['inventory']=='Aufgebraucht').toList();
         final low=all.where((e)=>e['inventory']=='Teilweise vorhanden').toList();
         final refill=all.where((e)=>(e['reorder_needed'] as int? ?? 0)==1).toList();
-        final owned=all.where((e)=>e['inventory']=='Besitze ich').toList();
+        final owned=all.where((e)=>e['inventory']==tr('owned')).toList();
         return ListView(padding:const EdgeInsets.all(14),children:[
           Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.5))),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text('Dein Materialvorrat',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:24)),
+              Text(tr('your_stock'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:24)),
               const SizedBox(height:4),Text('${all.length} Materialien im Lexikon',style:TextStyle(color:C.blue,fontSize:12)),
               const SizedBox(height:13),
               Wrap(spacing:8,runSpacing:8,children:[
@@ -155,12 +155,12 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
   }
   Future<void> _refresh() async {setState(()=>future=_load());}
   Future<void> _markDone(Map<String,Object?> row) async {
-    await EntryRepository.instance.save({'reorder_needed':0,'inventory':'Besitze ich'},id:row['id'] as int);
+    await EntryRepository.instance.save({'reorder_needed':0,'inventory':tr('owned')},id:row['id'] as int);
     await _refresh();
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text("${row['title']??'Material'}: als vorhanden markiert.")));
   }
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Nachfüll- & Sammelliste'),actions:[
+    appBar:AppBar(title:Text(tr('restock_list')),actions:[
       IconButton(tooltip:'Aktualisieren',onPressed:_refresh,icon:const Icon(Icons.refresh))
     ]),
     body:Container(
@@ -172,7 +172,7 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
         if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
           Icon(Icons.inventory_2_outlined,color:C.gold,size:48),
           const SizedBox(height:12),
-          Text('Alles auf Vorrat?',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
+          Text(tr('all_in_stock'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
           const SizedBox(height:6),
           Text('Hier erscheinen Materialien, die du im Eintrag auf deine Nachfüll- oder Sammelliste gesetzt hast.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:13)),
         ])));
@@ -227,7 +227,7 @@ class _CollectionPageState extends State<CollectionPage>{
         Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
       ])),Text('✧  ☾  ✧',style:TextStyle(color:C.gold,fontSize:16))]));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text('Meine Sammlung'),actions:[IconButton(tooltip:'Wissenslandkarte',onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const KnowledgeMapPage())),icon:const Icon(Icons.hub)),IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
+    appBar:AppBar(title:Text(tr('collection')),actions:[IconButton(tooltip:'Wissenslandkarte',onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const KnowledgeMapPage())),icon:const Icon(Icons.hub)),IconButton(onPressed:_new,icon:const Icon(Icons.add))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,
       colors:[C.pageTop,C.black])),
@@ -242,28 +242,28 @@ class _CollectionPageState extends State<CollectionPage>{
               decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Archiv durchsuchen')),
             const SizedBox(height:8),
             Wrap(spacing:6,runSpacing:4,children:[
-              FilterChip(label:const Text('Favoriten'),selected:favoritesOnly,onSelected:(v)=>setState(()=>favoritesOnly=v)),
-              FilterChip(label:const Text('Besitze ich'),selected:ownedOnly,onSelected:(v)=>setState(()=>ownedOnly=v)),
-              FilterChip(label:const Text('Wunschliste'),selected:wantedOnly,onSelected:(v)=>setState(()=>wantedOnly=v)),
-              FilterChip(label:const Text('Im Grimoire'),selected:transferredOnly,onSelected:(v)=>setState(()=>transferredOnly=v)),
+              FilterChip(label:Text(tr('favorites')),selected:favoritesOnly,onSelected:(v)=>setState(()=>favoritesOnly=v)),
+              FilterChip(label:Text(tr('owned')),selected:ownedOnly,onSelected:(v)=>setState(()=>ownedOnly=v)),
+              FilterChip(label:Text(tr('wishlist')),selected:wantedOnly,onSelected:(v)=>setState(()=>wantedOnly=v)),
+              FilterChip(label:Text(tr('in_grimoire')),selected:transferredOnly,onSelected:(v)=>setState(()=>transferredOnly=v)),
             ]),
             const SizedBox(height:7),
-            DropdownButtonFormField<String?>(initialValue:kind,decoration:const InputDecoration(labelText:'Bereich'),
-              items:[const DropdownMenuItem(value:null,child:Text('Alle Bereiche')),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
+            DropdownButtonFormField<String?>(initialValue:kind,decoration:InputDecoration(labelText:tr('category_label')),
+              items:[const DropdownMenuItem(value:null,child:Text(tr('all_areas'))),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
               onChanged:(v)=>setState(()=>kind=v)),
           ]))),
         Expanded(child:FutureBuilder(future:EntryRepository.instance.all(kind:kind,query:q.text),builder:(context,s){
           if(!s.hasData)return const Center(child:CircularProgressIndicator());
           final filtered=s.data!.where((r)=>
             (!favoritesOnly || (r['favorite'] as int? ?? 0)==1) &&
-            (!ownedOnly || r['inventory']=='Besitze ich') &&
+            (!ownedOnly || r['inventory']==tr('owned')) &&
             (!wantedOnly || r['inventory']=='Möchte ich haben') &&
             (!transferredOnly || (r['transferred'] as int? ?? 0)==1)).toList();
           if(filtered.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(28),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
               Icon(Icons.auto_stories,color:C.gold,size:42),SizedBox(height:12),
-              Text('Noch keine passenden Einträge',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:18)),
-              SizedBox(height:6),const Text('Passe deine Filter an oder lege einen neuen Eintrag an.',
+              Text(tr('no_matching_entries'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:18)),
+              SizedBox(height:6),Text(tr('adjust_filters'),
                 textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
             ])));
           return ListView(padding:EdgeInsets.fromLTRB(14,0,14,18),
