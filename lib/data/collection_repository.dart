@@ -1,4 +1,3 @@
-import 'package:sqflite/sqflite.dart';
 import 'archive_db.dart';
 
 class CollectionRepository {
@@ -15,7 +14,7 @@ class CollectionRepository {
     final changed=await _archive.db.update('collection_lists',values,where:'id=?',whereArgs:[id]);
     if(changed==0)throw StateError('Die Liste existiert nicht mehr.'); return id;
   }
-  Future<void> deleteList(int id)=>_archive.db.delete('collection_lists',where:'id=?',whereArgs:[id]);
+  Future<void> deleteList(int id) async { await _archive.db.delete('collection_lists',where:'id=?',whereArgs:[id]); }
   Future<int> saveCategory({int? id,required String name,String description=''}) async {
     final clean=name.trim(); if(clean.isEmpty)throw const FormatException('Bitte gib der Kategorie einen Namen.');
     final now=DateTime.now().toIso8601String(), values={'name':clean,'description':description.trim(),'is_custom':1,'updated':now};
