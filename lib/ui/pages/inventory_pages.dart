@@ -289,8 +289,8 @@ class _CollectionPageState extends State<CollectionPage>{
         })),
       ])),
   );
-  Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage()));setState((){});}
-  Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));setState((){});}
+  Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage()));setState((){});CompendiumWidgetService.instance.refresh();}
+  Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));setState((){});CompendiumWidgetService.instance.refresh();}
 }
 
 Widget archivePanel(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
