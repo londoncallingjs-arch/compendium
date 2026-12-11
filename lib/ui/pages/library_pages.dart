@@ -14,6 +14,11 @@ class _LibraryPageState extends State<LibraryPage> {
   @override void initState(){super.initState();_loadBooks();}
   @override void dispose(){query.dispose();super.dispose();}
   Future<void> _loadBooks()async{final rows=await LibraryRepository.instance.books();if(mounted)setState(()=>books=rows);}
+  Future<Map<String,String>?> _bookDetails(String suggested)async{
+    final title=TextEditingController(text:p.basenameWithoutExtension(suggested)),author=TextEditingController();
+    final result=await showDialog<Map<String,String>>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Buchdaten'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:title,decoration:const InputDecoration(labelText:'Buchtitel')),TextField(controller:author,decoration:const InputDecoration(labelText:'Autor:in'))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,{'title':title.text,'author':author.text}),child:const Text('Indexieren'))]));
+    title.dispose();author.dispose();return result;
+  }
   Future<void> _addBook()async{
     final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:true,withData:false,copyToCacheDirectory:false);
     if(picked==null)return;
@@ -22,11 +27,30 @@ class _LibraryPageState extends State<LibraryPage> {
       for(final file in picked.files){
         final path=file.path;
         if(path==null)continue;
-        await LibraryRepository.instance.importBook(path,title:p.basenameWithoutExtension(file.name));
+        final details=await _bookDetails(file.name);
+        if(details==null)continue;
+        await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'');
       }
       await _loadBooks();
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bücher wurden indexiert. Die Originaldateien bleiben an ihrem Speicherort.')));
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Buchimport fehlgeschlagen: $e')));}
+    finally{if(mounted)setState(()=>importing=false);}
+  }
+  Future<void> _addFolder()async{
+    final folder=await FilePicker.platform.getDirectoryPath(dialogTitle:'Ordner mit Grimoire-Büchern auswählen');
+    if(folder==null)return;
+    setState(()=>importing=true);
+    try{
+      final files=Directory(folder).list(recursive:true,followLinks:false);
+      await for(final entity in files){
+        if(entity is! File)continue;
+        final ext=p.extension(entity.path).toLowerCase();
+        if(!['.pdf','.epub','.txt'].contains(ext))continue;
+        await LibraryRepository.instance.importBook(entity.path);
+      }
+      await _loadBooks();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ordnerindexierung abgeschlossen. Originaldateien bleiben unverändert.')));
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ordner konnte nicht indexiert werden: $e')));}
     finally{if(mounted)setState(()=>importing=false);}
   }
   Future<void> _search()async{
@@ -77,12 +101,12 @@ class _LibraryPageState extends State<LibraryPage> {
     if(id!=null){await LibraryRepository.instance.saveBookHit(hit,targetType:'recipe',targetId:id);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchfund als Rezeptquelle verknüpft.')));}
   }
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Bibliothek & Recherche'),actions:[IconButton(tooltip:'Bücher hinzufügen',onPressed:importing?null:_addBook,icon:const Icon(Icons.add_to_photos))]),
+    appBar:AppBar(title:const Text('Bibliothek & Recherche'),actions:[IconButton(tooltip:'Ordner verbinden',onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open)),IconButton(tooltip:'Bücher hinzufügen',onPressed:importing?null:_addBook,icon:const Icon(Icons.add_to_photos))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
       Text('Deine lokale Bibliothek',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
       Text('PDF, EPUB und TXT werden lokal indexiert. Die Originaldateien werden nicht in den App-Speicher kopiert; gespeichert werden nur Metadaten und durchsuchbarer Text.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:8),
-      OutlinedButton.icon(onPressed:importing?null:_addBook,icon:importing?const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.library_add),label:Text('Bücher / Dateien hinzufügen (${books.length})')),
+      Row(children:[Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addBook,icon:const Icon(Icons.library_add),label:const Text('Dateien hinzufügen'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open),label:const Text('Ordner verbinden')))]),
       if(books.isNotEmpty)ExpansionTile(title:Text('Verknüpfte Bücher (${books.length})'),children:books.map((b)=>ListTile(leading:const Icon(Icons.menu_book,color:C.gold),title:Text(b['title'] as String),subtitle:Text('${b['author']??''} · ${b['file_type']} · Indexiert ${b['indexed_at']}',style:TextStyle(color:C.blue,fontSize:10)))).toList()),
       const Divider(height:28),
       Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
