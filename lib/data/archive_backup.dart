@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import '../core/backup_validation.dart';
+import 'photo_storage.dart';
 
 /// Handles portable archive export and restore independently of database setup.
 class ArchiveBackupService {
@@ -73,6 +74,7 @@ Future<int> restoreBackup(String raw) async {
   }
   final restoredPaths=<String,String>{};
   final createdPhotoPaths=<String>[];
+  final replacedPhotoReferences=<String?>[];
   try{
   if(decodedPhotoBytes.isNotEmpty){
     final root=await getApplicationDocumentsDirectory();
@@ -111,11 +113,23 @@ Future<int> restoreBackup(String raw) async {
       final row=Map<String,Object?>.from(original);
       final oldId=row.remove('id');
       final clauses=<String>[],args=<Object?>[];
-      for(final key in keys){clauses.add("COALESCE($key,'')=?");args.add(row[key]??'');}
+      for(final key in keys){
+        final value=row[key];
+        if(value==null){
+          clauses.add('$key IS NULL');
+        }else{
+          clauses.add('$key=?');
+          args.add(value);
+        }
+      }
       final existing=await txn.query(table,columns:['id'],where:clauses.join(' AND '),whereArgs:args,limit:1);
       final int id;
       if(existing.isNotEmpty){
         id=existing.first['id'] as int;
+        if(table=='entries'){
+          final previous=await txn.query(table,columns:['photos'],where:'id=?',whereArgs:[id],limit:1);
+          if(previous.isNotEmpty)replacedPhotoReferences.add(previous.first['photos'] as String?);
+        }
         await txn.update(table,row,where:'id=?',whereArgs:[id]);
       }else{
         id=await txn.insert(table,row);
@@ -157,8 +171,14 @@ Future<int> restoreBackup(String raw) async {
       final where="COALESCE(observed_at,'')=? AND COALESCE(place,'')=? AND COALESCE(weather,'')=? AND COALESCE(condition,'')=? AND COALESCE(notes,'')=?";
       final args=[row['observed_at']??'',row['place']??'',row['weather']??'',row['condition']??'',row['notes']??''];
       final existing=await txn.query('observations',columns:['id'],where:where,whereArgs:args,limit:1);
-      if(existing.isEmpty){await txn.insert('observations',copy);}
-      else{await txn.update('observations',copy,where:'id=?',whereArgs:[existing.first['id']]);}
+      if(existing.isEmpty){
+        await txn.insert('observations',copy);
+      }else{
+        final existingId=existing.first['id'];
+        final previous=await txn.query('observations',columns:['photos'],where:'id=?',whereArgs:[existingId],limit:1);
+        if(previous.isNotEmpty)replacedPhotoReferences.add(previous.first['photos'] as String?);
+        await txn.update('observations',copy,where:'id=?',whereArgs:[existingId]);
+      }
     }
     for(final recipeId in recipeIds.values.toSet()){
       final rows=await txn.query('recipes',columns:['id','ingredient_entry_ids'],where:'id=?',whereArgs:[recipeId],limit:1);
@@ -199,6 +219,12 @@ Future<int> restoreBackup(String raw) async {
       }
     }
   });
+  // Replaced photos are removed only after the database transaction commits;
+  // the storage service checks every remaining reference before deleting files.
+  final photoStorage=PhotoStorageService(_db);
+  for(final rawPhotos in replacedPhotoReferences){
+    await photoStorage.deleteUnusedPhotos(rawPhotos);
+  }
   return count;
   } catch (_) {
     // If the database import or any file operation fails, remove only the
