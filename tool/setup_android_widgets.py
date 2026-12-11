@@ -162,9 +162,9 @@ for kind in ("small", "medium", "large"):
 
 manifest = MANIFEST.read_text(encoding="utf-8")
 receiver_block = ""
-for kind, cls in (("small","CompendiumSmallWidgetProvider"),("medium","CompendiumMediumWidgetProvider"),("large","CompendiumLargeWidgetProvider")):
+for kind, cls, label in (("small","CompendiumSmallWidgetProvider","Compendium · Klein"),("medium","CompendiumMediumWidgetProvider","Compendium · Mittel"),("large","CompendiumLargeWidgetProvider","Compendium · Groß")):
     receiver_block += f"""
-        <receiver android:name="{package}.{cls}" android:label="Compendium · Grimoire-Seite" android:exported="true">
+        <receiver android:name="{package}.{cls}" android:label="{label}" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/compendium_widget_{kind}_info" />
         </receiver>
