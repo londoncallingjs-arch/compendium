@@ -130,7 +130,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     final transferred=(recipe['transferred_at'] as String? ?? '').isNotEmpty;
     final id=recipe['id'] as int;
     return DefaultTabController(length:4,child:Scaffold(
-      appBar:AppBar(title:const Text('Ritual'),actions:[IconButton(tooltip:'Bearbeiten',onPressed:_edit,icon:const Icon(Icons.edit_outlined)),const Icon(Icons.auto_awesome,color:C.gold)]),
+      appBar:AppBar(title:const Text('Ritual'),actions:[IconButton(tooltip:'Bearbeiten',onPressed:_edit,icon:Icon(Icons.edit_outlined)),Icon(Icons.auto_awesome,color:C.gold)]),
       body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(14,12,14,10),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Container(width:116,height:128,decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold,width:1.2)),child:_recipeImage()),
@@ -146,7 +146,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
         TabBar(isScrollable:true,tabAlignment:TabAlignment.center,indicatorColor:C.gold,labelColor:C.paleGold,unselectedLabelColor:C.blue,labelStyle:TextStyle(fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:16),tabs:const [Tab(text:'Überblick'),Tab(text:'Rezept'),Tab(text:'Verwendung'),Tab(text:'Quellen')]),
         Expanded(child:TabBarView(children:[_overview(),_recipe(),_usage(),_sources()])),
         Container(margin:const EdgeInsets.fromLTRB(12,8,12,12),padding:const EdgeInsets.all(12),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold,width:1.4),boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.12),blurRadius:14)]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Row(children:[Icon(Icons.check_box_outlined,color:C.paleGold,size:22),const SizedBox(width:8),Expanded(child:Text('In mein physisches Grimoire übertragen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18,shadows:C.headingGlow))),IconButton(onPressed:_transfer,icon:const Icon(Icons.edit_outlined,color:C.gold),tooltip:'Übertragungsdaten bearbeiten')]),
+          Row(children:[Icon(Icons.check_box_outlined,color:C.paleGold,size:22),const SizedBox(width:8),Expanded(child:Text('In mein physisches Grimoire übertragen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18,shadows:C.headingGlow))),IconButton(onPressed:_transfer,icon:Icon(Icons.edit_outlined,color:C.gold),tooltip:'Übertragungsdaten bearbeiten')]),
           Text(transferred?'Am: ${_formattedTransferDate()}  ·  Buch: ${recipe['physical_book']??'—'}  ·  Seite: ${recipe['physical_page']??'—'}':'Noch nicht übertragen · Tippe auf das Häkchen, um den Eintrag zu dokumentieren.',style:TextStyle(color:C.cream,fontSize:11)),
           if((recipe['physical_note'] as String? ?? '').trim().isNotEmpty)Text(recipe['physical_note'] as String,style:TextStyle(color:C.blue,fontSize:11)),
           Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:_transfer,icon:Icon(transferred?Icons.edit:Icons.check,color:C.gold),label:Text(transferred?'Bearbeiten':'Übertragen'))),
@@ -219,7 +219,7 @@ class _PhysicalGrimoirePageState extends State<PhysicalGrimoirePage> {
             leading:Icon(isRecipe?Icons.spa_outlined:Icons.menu_book,color:C.paleGold),
             title:Text(row['title'] as String? ?? 'Ohne Titel',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18)),
             subtitle:Text(detail.isEmpty?'Übertragen':detail,style:TextStyle(color:C.blue,fontSize:11)),
-            trailing:const Icon(Icons.chevron_right,color:C.gold),
+            trailing:Icon(Icons.chevron_right,color:C.gold),
             onTap:()async{
               if(isRecipe)await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeDetailPage(recipe:row)));
               else await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));
