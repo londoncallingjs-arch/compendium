@@ -25,6 +25,7 @@ class ArchiveSchema {
       await seedCollectionCategories(db);
       await createMediaLibraryTables(db);
       await createPhysicalGrimoireColumns(db);
+      await createRecipeIllustrationColumn(db);
       await createPerformanceIndexes(db);
   }
 
@@ -94,6 +95,9 @@ class ArchiveSchema {
       }
       if (oldVersion < 19) {
         await createPhysicalGrimoireColumns(db);
+      }
+      if (oldVersion < 20) {
+        await createRecipeIllustrationColumn(db);
       }
       // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
       await createPerformanceIndexes(db);
@@ -311,6 +315,10 @@ class ArchiveSchema {
     for (final column in ['physical_book TEXT','physical_page TEXT']) {
       try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}
     }
+  }
+
+  static Future<void> createRecipeIllustrationColumn(DatabaseExecutor db) async {
+    try { await db.execute('ALTER TABLE recipes ADD COLUMN image_asset TEXT'); } catch (_) {}
   }
 
   static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
