@@ -150,8 +150,8 @@ Future<int> restoreBackup(String raw) async {
       }else{
         copy['plant_entry_id']=null;
       }
-      final where="COALESCE(observed_at,'')=? AND COALESCE(place,'')=? AND COALESCE(condition,'')=? AND COALESCE(notes,'')=?";
-      final args=[row['observed_at']??'',row['place']??'',row['condition']??'',row['notes']??''];
+      final where="COALESCE(observed_at,'')=? AND COALESCE(place,'')=? AND COALESCE(weather,'')=? AND COALESCE(condition,'')=? AND COALESCE(notes,'')=?";
+      final args=[row['observed_at']??'',row['place']??'',row['weather']??'',row['condition']??'',row['notes']??''];
       final existing=await txn.query('observations',columns:['id'],where:where,whereArgs:args,limit:1);
       if(existing.isEmpty){await txn.insert('observations',copy);}
       else{await txn.update('observations',copy,where:'id=?',whereArgs:[existing.first['id']]);}

@@ -69,7 +69,7 @@ void main() {
         'format':'COMPENDIUM_BACKUP',
         'entries':[],
         'source_links':[{'source_id':1,'target_id':2,'target_type':'unknown'}],
-      }), isTrue); // Shape validation is separate from restore's relationship filtering.
+      }), isFalse);
     });
 
     test('photo removal is staged and keeps paths still selected', () {

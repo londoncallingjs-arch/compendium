@@ -39,6 +39,9 @@ bool isValidCompendiumBackup(dynamic decoded) {
   if(!validRows('sources',['title']))return false;
   if(!validRows('links',[],requiredInts:['source_id','target_id']))return false;
   if(!validRows('source_links',['target_type'],requiredInts:['source_id','target_id']))return false;
+  final sourceLinks=decoded['source_links'];
+  if(sourceLinks is List && sourceLinks.any((item)=>
+      item is! Map || (item['target_type']!='entry' && item['target_type']!='recipe')))return false;
   if(!validRows('material_usage',['used_at'],requiredInts:['entry_id']))return false;
   final photos=decoded['photo_files'];
   if(photos!=null){
