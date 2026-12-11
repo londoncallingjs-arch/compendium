@@ -773,7 +773,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
   final search=TextEditingController();
   String filter='Alle';
   late Future<List<Map<String,Object?>>> future=ArchiveDb.instance.observations();
-  void reload()=>setState(()=>future=ArchiveDb.instance.observations());
+  void reload()=>setState(()=>future=ArchiveDb.instance.observations(query:search.text));
   Future<void> open([Map<String,Object?>? row])async{
     await Navigator.push(context,MaterialPageRoute(builder:(_)=>ObservationEditorPage(row:row)));
     reload();
@@ -799,13 +799,11 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
         final all=snapshot.data!;
         final withPhotos=all.where((r)=>photoPaths(r).isNotEmpty).length;
         final linked=all.where((r)=>r['plant_entry_id'] is int).length;
-        final query=search.text.trim().toLowerCase();
         final rows=all.where((row){
           final photos=photoPaths(row);
           final hasLink=row['plant_entry_id'] is int;
           final matchesFilter=filter=='Alle'||(filter=='Mit Fotos'&&photos.isNotEmpty)||(filter=='Verknüpft'&&hasLink)||(filter=='Nicht verknüpft'&&!hasLink);
-          final searchable=['place','weather','condition','notes','observed_at'].map((key)=>(row[key] as String?)??'').join(' ').toLowerCase();
-          return matchesFilter&&(query.isEmpty||searchable.contains(query));
+          return matchesFilter;
         }).toList()
           ..sort((a,b)=>((b['observed_at'] as String?)??'').compareTo((a['observed_at'] as String?)??''));
         final grouped=<String,List<Map<String,Object?>>>{};
@@ -817,10 +815,10 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
               Icon(Icons.nature,color:C.paleGold,size:29),const SizedBox(width:11),
               Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text('Deine Naturchronik',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
-                Text('${all.length} Einträge · $withPhotos mit Fotos · $linked verknüpft',style:TextStyle(color:C.blue,fontSize:11))
+                Text('${all.length} Treffer · $withPhotos mit Fotos · $linked verknüpft',style:TextStyle(color:C.blue,fontSize:11))
               ]))
             ])),
-          TextField(controller:search,onChanged:(_)=>setState((){}),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Fundort, Wetter, Beschreibung suchen ...')),
+          TextField(controller:search,onChanged:(_)=>reload(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Fundort, Wetter, Beschreibung suchen ...')),
           const SizedBox(height:9),
           Wrap(spacing:7,runSpacing:5,children:[
             for(final item in ['Alle','Mit Fotos','Verknüpft','Nicht verknüpft'])

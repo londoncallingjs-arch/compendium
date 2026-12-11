@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import '../core/backup_validation.dart';
+import '../core/search_query.dart';
 
 class ArchiveDb {
   ArchiveDb._();
@@ -113,7 +114,13 @@ class ArchiveDb {
   Future<void> setSetting(String key,String value) async {
     await db.insert('app_settings',{'setting_key':key,'setting_value':value},conflictAlgorithm:ConflictAlgorithm.replace);
   }
-  Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {final clauses=<String>[];final args=<Object>[];if(type!=null){clauses.add('recipe_type=?');args.add(type);}if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR purpose LIKE ? OR ingredients LIKE ? OR notes LIKE ? OR sources LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(5,q));}return db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');}
+  Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {
+    final clauses=<String>[]; final args=<Object?>[];
+    if(type!=null){clauses.add('recipe_type=?');args.add(type);}
+    final search=SearchQuery.contains(query,const ['title','purpose','ingredients','notes','sources']);
+    if(search!=null){clauses.add(search.where);args.addAll(search.arguments);}
+    return db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');
+  }
   Future<int> saveRecipe(Map<String,Object?> values,{int? id,List<int>? sourceIds}) async {
     final rawIds=values['ingredient_entry_ids'];
     final decoded = rawIds is String ? jsonDecode(rawIds) : <int>[];
@@ -154,8 +161,8 @@ class ArchiveDb {
     });
   }
   Future<List<Map<String,Object?>>> sources({String query=''}) async {
-    final q=query.trim();
-    return db.query('sources',where:q.isEmpty?null:'(title LIKE ? OR author LIKE ? OR tradition LIKE ? OR notes LIKE ? OR original_text LIKE ? OR url LIKE ?)',whereArgs:q.isEmpty?null:List.filled(6,'%$q%'),orderBy:'updated DESC');
+    final search=SearchQuery.contains(query,const ['title','author','tradition','notes','original_text','url']);
+    return db.query('sources',where:search?.where,whereArgs:search?.arguments,orderBy:'updated DESC');
   }
   Future<int> saveSource(Map<String,Object?> values,{int? id,List<Map<String,Object?>>? targets}) async {
     values['updated']=DateTime.now().toIso8601String();
@@ -260,7 +267,10 @@ class ArchiveDb {
       }catch(_){return false;}
     }).toList();
   }
-  Future<List<Map<String,Object?>>> observations() => db.query('observations',orderBy:'observed_at DESC');
+  Future<List<Map<String,Object?>>> observations({String query=''}) async {
+    final search=SearchQuery.contains(query,const ['place','weather','condition','notes','observed_at']);
+    return db.query('observations',where:search?.where,whereArgs:search?.arguments,orderBy:'observed_at DESC');
+  }
   Future<int> saveObservation(Map<String,Object?> values,{int? id}) async {
     return db.transaction((txn)async{
       final plantId=values['plant_entry_id'];
@@ -281,9 +291,13 @@ class ArchiveDb {
     if(rows.isNotEmpty)await _deletePhotoFiles(rows.first['photos'] as String?);
   }
   Future<List<Map<String,Object?>>> all({String? kind, String query = ''}) async {
-    final clauses=<String>[]; final args=<Object>[];
+    final clauses=<String>[]; final args=<Object?>[];
     if(kind!=null){clauses.add('kind=?');args.add(kind);}
-    if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR category LIKE ? OR body LIKE ? OR notes LIKE ? OR tags LIKE ? OR sources LIKE ? OR intention LIKE ? OR materials LIKE ? OR tradition LIKE ? OR botanical_name LIKE ? OR habitat LIKE ? OR parts_used LIKE ? OR properties LIKE ? OR season LIKE ?)');final q='%${query.trim()}%';args.addAll(List.filled(14,q));}
+    final search=SearchQuery.contains(query,const [
+      'title','category','body','notes','tags','sources','intention','materials',
+      'tradition','botanical_name','habitat','parts_used','properties','season',
+    ]);
+    if(search!=null){clauses.add(search.where);args.addAll(search.arguments);}
     return db.query('entries',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');
   }
   Future<int> save(Map<String,Object?> m,{int? id}) async {
