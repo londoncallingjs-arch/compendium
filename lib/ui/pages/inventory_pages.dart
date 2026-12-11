@@ -256,8 +256,8 @@ class _CollectionPageState extends State<CollectionPage>{
           if(!s.hasData)return const Center(child:CircularProgressIndicator());
           final filtered=s.data!.where((r)=>
             (!favoritesOnly || (r['favorite'] as int? ?? 0)==1) &&
-            (!ownedOnly || r['inventory']=='Besitze ich') &&
-            (!wantedOnly || r['inventory']=='Möchte ich haben') &&
+            (!ownedOnly || r['inventory']=='Vorhanden') &&
+            (!wantedOnly || r['inventory']=='Wunschliste') &&
             (!transferredOnly || (r['transferred'] as int? ?? 0)==1)).toList();
           if(filtered.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(28),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
