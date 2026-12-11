@@ -2824,7 +2824,7 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle:Text('Offline nutzbar · Keine Anmeldung · Keine Cloud-Synchronisierung')),
         ]),
         settingPanel('Datensicherung','Bewahre dein Archiv sicher auf',Icons.auto_stories,[
-          Text('Exportiere Einträge, Verknüpfungen, Rezepte, Beobachtungen und angehängte Fotos als JSON-Datei. Du kannst das Archiv auf diesem oder einem anderen Gerät wiederherstellen. Einträge werden anhand ihrer IDs ergänzt bzw. aktualisiert.',
+          Text('Exportiere Einträge, Verknüpfungen, Rezepte, Beobachtungen und angehängte Fotos als JSON-Datei. Du kannst das Archiv auf diesem oder einem anderen Gerät wiederherstellen. Einträge werden anhand ihrer Inhalte zusammengeführt; Verknüpfungen werden auf die lokalen IDs übertragen.',
             style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
           const SizedBox(height:12),
           SizedBox(width:double.infinity,child:FilledButton.icon(
