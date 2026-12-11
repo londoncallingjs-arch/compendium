@@ -158,6 +158,6 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
           Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_transfer(r),icon:Icon(Icons.menu_book),label:Text((r['transferred_at'] as String? ?? '').isEmpty?'Als übertragen markieren':'Übertragungsnotiz bearbeiten'))),
         ]))).toList());
       }),
-    ]))),
+    ])),
   );
 }
