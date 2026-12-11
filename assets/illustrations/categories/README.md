@@ -1,0 +1,1 @@
+Lege hier die eigenen Rubrik-Illustrationen als PNG-Dateien ab. Erwartete Dateinamen: rituals.png, materials.png, recipes.png, workshop.png, inventory.png, journal.png, moon_calendar.png, collection.png und physical_grimoire.png. Solange eine Datei fehlt, zeigt die Kachel ihr Goldsymbol als Fallback.
