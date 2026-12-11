@@ -19,12 +19,19 @@ class CompendiumWidgetService {
       final schedule = _festivalSchedule(festivals, now);
       final upcoming = _nextFestival(schedule);
       final latestNote = journal.isEmpty ? null : journal.first;
-      final favorites = entries.where((e) => (e['favorite'] as int? ?? 0) == 1).take(2).toList();
+      // `entries.favorite` is the canonical INTEGER flag in ArchiveSchema.
+      // Treat numeric SQLite values defensively and keep only explicitly saved favorites.
+      final favorites = entries.where((e) => (e['favorite'] as num?)?.toInt() == 1).take(2).toList();
+      final moonCalendar = _nextMoonPhases(now);
       final percent = (phase.illumination * 100).round();
       final data = <String, String>{
         'moon_name': phase.name,
         'moon_percent': '$percent % beleuchtet',
         'moon_age': 'Mondalter ${phase.ageDays.toStringAsFixed(1)} Tage',
+        'moon_calendar_1': moonCalendar[0],
+        'moon_calendar_2': moonCalendar[1],
+        'moon_calendar_3': moonCalendar[2],
+        'moon_calendar_4': moonCalendar[3],
         'next_festival': upcoming,
         'festival_schedule': schedule,
         'journal_title': (latestNote?['title'] as String? ?? 'Dein Journal').trim(),
@@ -42,6 +49,26 @@ class CompendiumWidgetService {
     } catch (error, stack) {
       debugPrint('Compendium widget refresh failed: $error\n$stack');
     }
+  }
+
+  List<String> _nextMoonPhases(DateTime now) {
+    // The lunar age is a continuous cycle estimate; quarter phases are
+    // projected at 0, 7.3826, 14.7653 and 22.1479 days.
+    const cycle = 29.530588853;
+    const quarter = cycle / 4;
+    const names = ['Neumond', 'Erstes Viertel', 'Vollmond', 'Letztes Viertel'];
+    final age = LunarPhaseData.now().ageDays;
+    final results = <({DateTime date, String name})>[];
+    for (var i = 0; i < 4; i++) {
+      var delta = i * quarter - age;
+      while (delta <= 0) { delta += cycle; }
+      results.add((date: now.add(Duration(minutes: (delta * 1440).round())), name: names[i]));
+    }
+    results.sort((a, b) => a.date.compareTo(b.date));
+    return results.map((item) {
+      final date = item.date;
+      return '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}. · ${item.name}';
+    }).toList();
   }
 
   String _preview(String raw) {
