@@ -280,7 +280,7 @@ class ArchiveSchema {
     for(final column in [
       'best_time TEXT','moon_phase TEXT','weekday TEXT','festival TEXT',
       'platform TEXT','creator TEXT','original_url TEXT','added_at TEXT',
-      'transcript TEXT','transferred_at TEXT','physical_note TEXT',\n      'physical_book TEXT','physical_page TEXT'
+      'transcript TEXT','transferred_at TEXT','physical_note TEXT'
     ]) {
       try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}
     }
@@ -303,7 +303,7 @@ class ArchiveSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_library_books_title ON library_books(title)');
   }
 
-  static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
+  static Future<void> createPhysicalGrimoireColumns(DatabaseExecutor db) async {\n    for (final column in ['physical_book TEXT','physical_page TEXT']) {\n      try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}\n    }\n  }\n\n  static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
     // These indexes accelerate the most common sort, filter and relationship lookups.
     for (final statement in [
       'CREATE INDEX IF NOT EXISTS idx_entries_kind_updated ON entries(kind, updated DESC)',
