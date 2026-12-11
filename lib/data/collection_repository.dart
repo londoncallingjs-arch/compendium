@@ -6,7 +6,10 @@ class CollectionRepository {
   ArchiveDb get _archive=>ArchiveDb.instance;
   static const statuses=['Unbekannt','Vorhanden','Wunschliste','Teilweise vorhanden','Aufgebraucht'];
   Future<List<Map<String,Object?>>> lists()=>_archive.db.query('collection_lists',orderBy:'name COLLATE NOCASE');
-  Future<List<Map<String,Object?>>> categories()=>_archive.db.query('custom_categories',orderBy:'name COLLATE NOCASE');
+  Future<List<Map<String,Object?>>> categories() async {
+    await ArchiveSchema.seedCollectionCategories(_archive.db);
+    return _archive.db.query('custom_categories',orderBy:'name COLLATE NOCASE');
+  }
   Future<int> saveList({int? id,required String name,String description=''}) async {
     final clean=name.trim(); if(clean.isEmpty)throw const FormatException('Bitte gib deiner Liste einen Namen.');
     final now=DateTime.now().toIso8601String(), values={'name':clean,'description':description.trim(),'updated':now};
