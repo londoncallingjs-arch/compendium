@@ -254,8 +254,18 @@ class ArchiveDb {
           try{referenced.addAll((jsonDecode(row['photos'] as String? ?? '[]') as List).whereType<String>());}catch(_){}
         }
       }
+      // Only delete files inside Compendium-managed photo folders. A corrupt
+      // or manually edited database must never make cleanup delete arbitrary files.
+      final documents=await getApplicationDocumentsDirectory();
+      final managedRoots=['plant_photos','observation_photos','restored_photos']
+        .map((name)=>p.normalize(p.absolute(p.join(documents.path,name)))).toList();
       for(final path in candidates.difference(referenced)){
-        try{final file=File(path);if(await file.exists())await file.delete();}catch(_){}
+        try{
+          final normalized=p.normalize(p.absolute(path));
+          if(!managedRoots.any((root)=>p.isWithin(root,normalized)))continue;
+          final file=File(normalized);
+          if(await file.exists())await file.delete();
+        }catch(_){}
       }
     }catch(_){}
   }
