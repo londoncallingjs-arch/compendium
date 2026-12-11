@@ -20,7 +20,7 @@ class _LibraryPageState extends State<LibraryPage> {
     title.dispose();author.dispose();return result;
   }
   Future<void> _addBook()async{
-    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:true,withData:false,copyToCacheDirectory:false);
+    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:true,withData:false,copyToCacheDirectory:true);
     if(picked==null)return;
     setState(()=>importing=true);
     try{
@@ -29,7 +29,13 @@ class _LibraryPageState extends State<LibraryPage> {
         if(path==null)continue;
         final details=await _bookDetails(file.name);
         if(details==null)continue;
-        await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'');
+        try{
+          await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'');
+        }finally{
+          if(path.contains('/cache/')||path.contains('\\cache\\')){
+            try{final temp=File(path);if(await temp.exists())await temp.delete();}catch(_){}
+          }
+        }
       }
       await _loadBooks();
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bücher wurden indexiert. Die Originaldateien bleiben an ihrem Speicherort.')));
