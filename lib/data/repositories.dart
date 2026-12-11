@@ -75,9 +75,16 @@ class ArchiveSettingsRepository {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
-  Future<bool> loadDarkMode() async => (await getSetting('dark_mode')).isEmpty
-      ? true
-      : await getSetting('dark_mode') == 'true';
+  Future<bool> loadDarkMode() async {
+    final rows = await _db.db.query(
+      'app_settings',
+      columns: ['setting_value'],
+      where: 'setting_key = ?',
+      whereArgs: ['dark_mode'],
+      limit: 1,
+    );
+    return rows.isEmpty ? true : rows.first['setting_value'] == 'true';
+  }
   Future<void> saveDarkMode(bool value) => setSetting('dark_mode', value ? 'true' : 'false');
   Future<String> makeBackup()=>_db.makeBackup();
   Future<int> restoreBackup(String raw)=>_db.restoreBackup(raw);
