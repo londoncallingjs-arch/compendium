@@ -17,6 +17,26 @@ class MediaRecipeService {
   }
   Future<bool> hasApiKey() async => (await _storage.read(key:_apiKeyName))?.isNotEmpty==true;
 
+  static String? _jsonObjectAt(String source,int start){
+    var depth=0,inString=false,escaped=false;
+    for(var i=start;i<source.length;i++){
+      final ch=source[i];
+      if(inString){
+        if(escaped){escaped=false;continue;}
+        if(ch=='\\'){escaped=true;continue;}
+        if(ch=='"')inString=false;
+        continue;
+      }
+      if(ch=='"'){inString=true;continue;}
+      if(ch=='{')depth++;
+      if(ch=='}'){
+        depth--;
+        if(depth==0)return source.substring(start,i+1);
+      }
+    }
+    return null;
+  }
+
   Future<Map<String,String>> fetchVideoMetadata(String rawUrl) async {
     final uri=Uri.tryParse(rawUrl.trim());
     if(uri==null||!['http','https'].contains(uri.scheme)||uri.host.isEmpty)throw const FormatException('Bitte einen gültigen Video-Link einfügen.');
@@ -45,9 +65,11 @@ class MediaRecipeService {
         creator=creator.isNotEmpty?creator:meta('og:site_name');
         if(uri.host.contains('youtube.com')||uri.host.contains('youtu.be')){
           try{
-            final match=RegExp(r'"playerCaptionsTracklistRenderer":(\{.*?\})[,}]',dotAll:true).firstMatch(response.body);
-            if(match!=null){
-              final parsed=jsonDecode(match.group(1)!) as Map<String,dynamic>;
+            final marker=response.body.indexOf('"playerCaptionsTracklistRenderer":');
+            final start=marker<0?-1:response.body.indexOf('{',marker);
+            final raw=start<0?null:_jsonObjectAt(response.body,start);
+            if(raw!=null){
+              final parsed=jsonDecode(raw) as Map<String,dynamic>;
               final tracks=(parsed['captionTracks'] as List?)??[];
               if(tracks.isNotEmpty){
                 final track=tracks.first as Map;
