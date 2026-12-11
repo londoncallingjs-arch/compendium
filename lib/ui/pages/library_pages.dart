@@ -31,7 +31,7 @@ class _LibraryPageState extends State<LibraryPage> {
   }
   Future<void> _search()async{
     final term=query.text.trim();if(term.isEmpty)return;
-    setState(()=>{searching=true;error='';localHits=[];webHits=[];});
+    setState((){searching=true;error='';localHits=[];webHits=[];});
     try{
       if(mode!='web')localHits=await LibraryRepository.instance.searchBooks(term);
       if(mode!='local')webHits=await ResearchService.search(topic:topic,term:term,language:compendiumLanguage.value=='en'?'English':'Deutsch');
@@ -46,7 +46,7 @@ class _LibraryPageState extends State<LibraryPage> {
     final url=hit['url']??'';
     final existing=await SourceRepository.instance.sourcesByUrl(url);
     if(existing.isEmpty){
-      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':topic,'locator':hit['profile_label']??'Recherche','notes':hit['snippet']??'','original_text':hit['snippet']??'','year':hit['confidence']??'limited'});
+      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':topic,'locator':hit['profile_label']??'Recherche','notes':'Vertrauens-Einstufung: ${hit['confidence']??'limited'} · ${hit['snippet']??''}','original_text':hit['snippet']??''});
     }
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Internetfund mit URL und Recherche-Einstufung gespeichert.')));
   }
