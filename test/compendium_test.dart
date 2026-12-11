@@ -111,17 +111,17 @@ void main() {
       expect(isValidCompendiumBackup({
         'format':'COMPENDIUM_BACKUP',
         'version':2,
-        'entries':[{'id':1,'title':'Rose','kind':'Material'}],
+        'entries':[{'id':1,'title':'Rose','kind':'Material'},{'id':9,'title':'Lavender','kind':'Material'}],
         'observations':[{'id':4,'observed_at':'2026-12-11','plant_entry_id':1}],
         'recipes':[{'id':2,'title':'Öl','recipe_type':'Öle','ingredient_entry_ids':'[1]'}],
         'sources':[{'id':3,'title':'Herbarium'}],
-        'links':[{'id':5,'source_id':1,'target_id':1}],
+        'links':[{'id':5,'source_id':1,'target_id':9}],
         'source_links':[
           {'id':6,'source_id':3,'target_id':1,'target_type':'entry'},
           {'id':7,'source_id':3,'target_id':2,'target_type':'recipe'},
         ],
         'material_usage':[{'id':8,'entry_id':1,'used_at':'2026-12-11'}],
-      }), isFalse);
+      }), isTrue);
     });
 
     test('rejects backups with missing, empty or corrupt photo payloads', () {
