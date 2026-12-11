@@ -1,4 +1,5 @@
 import 'archive_db.dart';
+import 'package:sqflite/sqflite.dart';
 
 class EntryRepository {
   EntryRepository._();
@@ -57,8 +58,27 @@ class ArchiveSettingsRepository {
   ArchiveSettingsRepository._();
   static final instance=ArchiveSettingsRepository._();
   ArchiveDb get _db=>ArchiveDb.instance;
-  Future<bool> loadDarkMode()=>_db.loadDarkMode();
-  Future<void> saveDarkMode(bool value)=>_db.saveDarkMode(value);
+  Future<String> getSetting(String key) async {
+    final rows = await _db.db.query(
+      'app_settings',
+      columns: ['setting_value'],
+      where: 'setting_key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    return rows.isEmpty ? '' : rows.first['setting_value'] as String? ?? '';
+  }
+  Future<void> setSetting(String key, String value) async {
+    await _db.db.insert(
+      'app_settings',
+      {'setting_key': key, 'setting_value': value},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+  Future<bool> loadDarkMode() async => (await getSetting('dark_mode')).isEmpty
+      ? true
+      : await getSetting('dark_mode') == 'true';
+  Future<void> saveDarkMode(bool value) => setSetting('dark_mode', value ? 'true' : 'false');
   Future<String> makeBackup()=>_db.makeBackup();
   Future<int> restoreBackup(String raw)=>_db.restoreBackup(raw);
 }

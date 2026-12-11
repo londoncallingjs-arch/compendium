@@ -20,20 +20,6 @@ class ArchiveDb {
         ArchiveSchema.upgrade(db, oldVersion, newVersion));
   }
   Database get db => _db!;
-  Future<bool> loadDarkMode() async {
-    final rows = await db.query('app_settings', where:'setting_key=?', whereArgs:['dark_mode'], limit:1);
-    return rows.isEmpty ? true : rows.first['setting_value'] == 'true';
-  }
-  Future<void> saveDarkMode(bool value) async {
-    await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':value ? 'true' : 'false'}, conflictAlgorithm:ConflictAlgorithm.replace);
-  }
-  Future<String> getSetting(String key) async {
-    final rows=await db.query('app_settings',where:'setting_key=?',whereArgs:[key],limit:1);
-    return rows.isEmpty?'':rows.first['setting_value'] as String? ?? '';
-  }
-  Future<void> setSetting(String key,String value) async {
-    await db.insert('app_settings',{'setting_key':key,'setting_value':value},conflictAlgorithm:ConflictAlgorithm.replace);
-  }
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {
     final clauses=<String>[]; final args=<Object?>[];
     if(type!=null){clauses.add('recipe_type=?');args.add(type);}
