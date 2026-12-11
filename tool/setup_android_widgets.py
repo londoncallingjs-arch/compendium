@@ -87,6 +87,14 @@ def widget_layout(kind: str) -> str:
         body += """
         <TextView android:id="@+id/widget_next_festival" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Nächstes Fest im Jahreskreis" android:textColor="#E7D09B" android:textSize="13sp" android:fontFamily="serif"/>
         """
+    if medium:
+        body += """
+        <TextView android:id="@+id/widget_journal_title" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_journal_preview" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_favorite_one" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_favorite_two" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <FrameLayout android:id="@+id/widget_note" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        """
     if not small and not medium:
         body += """
         <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:background="#806E4A"/>
@@ -100,6 +108,13 @@ def widget_layout(kind: str) -> str:
         """
     if small:
         body += """
+        <TextView android:id="@+id/widget_next_festival" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_journal_title" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_journal_preview" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_favorite_one" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <TextView android:id="@+id/widget_favorite_two" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        <FrameLayout android:id="@+id/widget_note" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
+        """
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="⌕   Grimoire öffnen" android:textColor="#E7D09B" android:textSize="13sp" android:fontFamily="serif"/>
         """
     return f"""<?xml version="1.0" encoding="utf-8"?>
@@ -131,7 +146,7 @@ manifest = MANIFEST.read_text(encoding="utf-8")
 receiver_block = ""
 for kind, cls in (("small","CompendiumSmallWidgetProvider"),("medium","CompendiumMediumWidgetProvider"),("large","CompendiumLargeWidgetProvider")):
     receiver_block += f"""
-        <receiver android:name="{package}.{cls}" android:exported="true">
+        <receiver android:name="{package}.{cls}" android:label="Compendium · Grimoire-Seite" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/compendium_widget_{kind}_info" />
         </receiver>
