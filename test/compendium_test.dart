@@ -145,6 +145,32 @@ void main() {
       }), isTrue);
     });
 
+    test('keeps legacy version 1 backups without optional sections compatible', () {
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'version':1,
+        'entries':[
+          {'id':1,'title':'Rose','kind':'Material','photos':'[]'},
+        ],
+      }), isTrue);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[
+          {'id':1,'title':'Rose','kind':'Material','photos':'[]'},
+        ],
+      }), isTrue);
+    });
+
+    test('rejects legacy backups when a referenced photo has no payload', () {
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'version':1,
+        'entries':[
+          {'id':1,'title':'Rose','kind':'Material','photos':'["/old/rose.jpg"]'},
+        ],
+      }), isFalse);
+    });
+
     test('rejects backup versions newer than the app supports', () {
       expect(isValidCompendiumBackup({
         'format':'COMPENDIUM_BACKUP',
