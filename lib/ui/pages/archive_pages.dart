@@ -190,7 +190,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ...children,
     ]));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text('Einstellungen')),
+    appBar:AppBar(title:Text(tr('settings_title'))),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
@@ -205,7 +205,17 @@ class _SettingsPageState extends State<SettingsPage> {
             Text('Dein persönliches Archiv – lokal, privat und in deiner Hand.',
               textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
           ])),
-        settingPanel('Erscheinungsbild','Wähle die Atmosphäre deines Grimoire',Icons.palette,[
+        settingPanel(tr('appearance_title'),tr('appearance_subtitle'),Icons.palette,[
+          DropdownButtonFormField<String>(
+            value:compendiumLanguage.value,
+            decoration:InputDecoration(labelText:tr('language_label')),
+            items:[DropdownMenuItem(value:'de',child:Text(tr('language_german'))),DropdownMenuItem(value:'en',child:Text(tr('language_english')))],
+            onChanged:(value) async {
+              if(value==null)return;
+              await ArchiveSettingsRepository.instance.setSetting('app_language',value);
+              compendiumLanguage.value=value;
+            },
+          ),
           SwitchListTile(
             contentPadding:EdgeInsets.zero,
             secondary:Icon(compendiumDarkMode.value ? Icons.dark_mode : Icons.light_mode,color:C.gold),

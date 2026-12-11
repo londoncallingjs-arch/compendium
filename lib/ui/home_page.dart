@@ -24,7 +24,7 @@ class _HomePageState extends State<HomePage> {
           child:Column(children:[
             Text('☾  ✦  ☽',style:TextStyle(color:C.paleGold,fontSize:18,letterSpacing:6)),
             Spacer(),
-            Text('Mein Grimoire',textAlign:TextAlign.center,
+            Text(tr('home_title'),textAlign:TextAlign.center,
               style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,
                 fontSize:34)),
             SizedBox(height:5),
@@ -36,9 +36,9 @@ class _HomePageState extends State<HomePage> {
               onSubmitted:(_)=>openSearch(),
               decoration:InputDecoration(
                 filled:true,fillColor:C.panel.withValues(alpha:.94),
-                hintText:'Suche in deinem Grimoire ...',
+                hintText:tr('home_search'),
                 prefixIcon:const Icon(Icons.search),
-                suffixIcon:IconButton(tooltip:'Archiv durchsuchen',onPressed:openSearch,
+                suffixIcon:IconButton(tooltip:tr('search_archive'),onPressed:openSearch,
                   icon:const Icon(Icons.tune)))),
           ]),
         )),
@@ -47,7 +47,7 @@ class _HomePageState extends State<HomePage> {
       MoonPhaseCard(),
       SizedBox(height:20),
       Row(children:[
-        Expanded(child:Text('DEIN PERSÖNLICHES ARCHIV',
+        Expanded(child:Text(tr('home_archive'),
           style:TextStyle(color:C.paleGold,fontSize:12,letterSpacing:1.7,fontWeight:FontWeight.w600))),
         Text('✧  ☾  ✧',style:TextStyle(color:C.gold.withValues(alpha:.9),fontSize:17)),
       ]),
@@ -80,13 +80,13 @@ class _HomePageState extends State<HomePage> {
       Row(children:[
         Expanded(child:OutlinedButton.icon(
           onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ObservationDiaryPage())),
-          icon:const Icon(Icons.nature_people_outlined,size:17),label:const Text('Sammel- & Beobachtungstagebuch'))),
+          icon:const Icon(Icons.nature_people_outlined,size:17),label:const Text(tr('tile_diary')))),
       ]),
       const SizedBox(height:10),
       Row(children:[
-        Expanded(child:OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const StockOverviewPage())),icon:const Icon(Icons.inventory_2_outlined,size:17),label:const Text('Vorratsübersicht'))),
+        Expanded(child:OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const StockOverviewPage())),icon:const Icon(Icons.inventory_2_outlined,size:17),label:const Text(tr('tile_stock')))),
         const SizedBox(width:9),
-        Expanded(child:OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ReplenishmentPage())),icon:const Icon(Icons.shopping_basket_outlined,size:17),label:const Text('Nachfüllliste'))),
+        Expanded(child:OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ReplenishmentPage())),icon:const Icon(Icons.shopping_basket_outlined,size:17),label:const Text(tr('tile_replenish')))),
       ]),
       const SizedBox(height:17),
       const OrnamentalDivider(),
@@ -94,14 +94,14 @@ class _HomePageState extends State<HomePage> {
       Row(children:[
         Expanded(child:OutlinedButton.icon(
           onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage())),
-          icon:const Icon(Icons.collections_bookmark_outlined,size:17),label:const Text('Meine Sammlung'))),
+          icon:const Icon(Icons.collections_bookmark_outlined,size:17),label:const Text(tr('tile_collection')))),
         const SizedBox(width:10),
         Expanded(child:FilledButton.icon(
           onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage())),
-          icon:Icon(Icons.add,size:18),label:const Text('Neuer Eintrag'))),
+          icon:Icon(Icons.add,size:18),label:const Text(tr('tile_new_entry')))),
       ]),
       SizedBox(height:13),
-      Center(child:Text('✦  Bewahre Wissen. Entdecke Zusammenhänge.  ✦',
+      Center(child:Text(tr('home_footer'),
         textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
     ],
   );

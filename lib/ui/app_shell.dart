@@ -10,9 +10,9 @@ class _ShellState extends State<Shell> {
       height:72,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),
       backgroundColor:C.navy,indicatorColor:C.gold.withValues(alpha:.17),
       destinations:const[
-        NavigationDestination(icon:Icon(Icons.nightlight_round),label:'Start'),
-        NavigationDestination(icon:Icon(Icons.menu_book),label:'Sammlung'),
-        NavigationDestination(icon:Icon(Icons.download),label:'Import'),
-        NavigationDestination(icon:Icon(Icons.edit_note),label:'Journal'),
-        NavigationDestination(icon:Icon(Icons.settings),label:'Mehr')]));
+        NavigationDestination(icon:Icon(Icons.nightlight_round),label:tr('nav_start')),
+        NavigationDestination(icon:Icon(Icons.menu_book),label:tr('nav_collection')),
+        NavigationDestination(icon:Icon(Icons.download),label:tr('nav_import')),
+        NavigationDestination(icon:Icon(Icons.edit_note),label:tr('nav_journal')),
+        NavigationDestination(icon:Icon(Icons.settings),label:tr('nav_more'))]));
 }

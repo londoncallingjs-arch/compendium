@@ -2,6 +2,7 @@ import 'dart:async';
 import 'core/backup_validation.dart';
 import 'core/archive_constants.dart';
 import 'core/app_theme.dart';
+import 'core/app_language.dart';
 import 'data/archive_db.dart';
 import 'data/repositories.dart';
 import 'data/research_service.dart';
@@ -37,6 +38,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ArchiveDb.instance.init();
   compendiumDarkMode.value = await ArchiveSettingsRepository.instance.loadDarkMode();
+  compendiumLanguage.value = await ArchiveSettingsRepository.instance.getSetting('app_language').then((v)=>v=='en'?'en':'de');
   runApp(const CompendiumApp());
 }
 
@@ -48,13 +50,16 @@ void main() async {
 class CompendiumApp extends StatelessWidget {
   const CompendiumApp({super.key});
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: compendiumDarkMode,
-    builder: (context, isDark, _) => MaterialApp(
-      title:'COMPENDIUM',
-      debugShowCheckedModeBanner:false,
-      theme: _buildTheme(isDark),
-      home: const Shell(),
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+    valueListenable: compendiumLanguage,
+    builder: (context, language, _) => ValueListenableBuilder<bool>(
+      valueListenable: compendiumDarkMode,
+      builder: (context, isDark, _) => MaterialApp(
+        title:'COMPENDIUM',
+        debugShowCheckedModeBanner:false,
+        theme: _buildTheme(isDark),
+        home: const Shell(),
+      ),
     ),
   );
 
