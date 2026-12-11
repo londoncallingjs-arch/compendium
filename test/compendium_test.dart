@@ -257,7 +257,7 @@ void main() {
       final broken = Map<String,Object?>.from(valid);
       broken['festival_material_links'] = [{'id':5,'festival_id':404,'entry_id':1}];
       expect(isValidCompendiumBackup(broken), isFalse);
-      final unsupported = Map<String,Object?>.from(valid)..['version']=6;
+      final unsupported = Map<String,Object?>.from(valid)..['version']=7;
       expect(isValidCompendiumBackup(unsupported), isFalse);
     });
   });
@@ -278,23 +278,23 @@ void main() {
       expect(isValidCompendiumBackup(broken),isFalse);
       final brokenEntry=Map<String,Object?>.from(valid)..['collection_list_entries']=[{'id':3,'list_id':2,'entry_id':99,'added_at':'now'}];
       expect(isValidCompendiumBackup(brokenEntry),isFalse);
-      final unsupported=Map<String,Object?>.from(valid)..['version']=6;
+      final unsupported=Map<String,Object?>.from(valid)..['version']=7;
       expect(isValidCompendiumBackup(unsupported),isFalse);
     });
   });
 
   group('media recipes and local library backup', () {
-    test('validates version 5 book metadata and indexed text references', () {
+    test('validates v5 and v6 book metadata, physical transfer fields and indexed text references', () {
       final valid={
         'format':'COMPENDIUM_BACKUP','version':5,'entries':[],
-        'recipes':[{'id':1,'title':'Mondwasser-Ritual','recipe_type':'Ritual-Rezept','best_time':'Vollmond','moon_phase':'Vollmond','weekday':'Montag','festival':'Samhain','platform':'TikTok','creator':'Kanal','original_url':'https://example.com','added_at':'2026-12-11','transcript':'Text','transferred_at':null,'physical_note':''}],
+        'recipes':[{'id':1,'title':'Mondwasser-Ritual','recipe_type':'Ritual-Rezept','best_time':'Vollmond','moon_phase':'Vollmond','weekday':'Montag','festival':'Samhain','platform':'TikTok','creator':'Kanal','original_url':'https://example.com','added_at':'2026-12-11','transcript':'Text','transferred_at':null,'physical_note':'Notiz','physical_book':'Hauptgrimoire','physical_page':'47'}],
         'library_books':[{'id':2,'title':'Pflanzenkunde','author':'A. Beispiel','file_path':'/books/pflanzen.pdf','file_type':'pdf','file_size':1000,'indexed_at':'now','created':'now','updated':'now'}],
         'library_book_chunks':[{'id':3,'book_id':2,'chapter':'Kapitel 1','page_number':4,'text_excerpt':'Beifuß','full_text':'Beifuß ist eine Pflanze.'}],
       };
       expect(isValidCompendiumBackup(valid),isTrue);
       final broken=Map<String,Object?>.from(valid)..['library_book_chunks']=[{'id':3,'book_id':99,'chapter':'Kapitel','page_number':1,'text_excerpt':'Text','full_text':'Text'}];
       expect(isValidCompendiumBackup(broken),isFalse);
-      final unsupported=Map<String,Object?>.from(valid)..['version']=6;
+      final unsupported=Map<String,Object?>.from(valid)..['version']=7;
       expect(isValidCompendiumBackup(unsupported),isFalse);
     });
   });
