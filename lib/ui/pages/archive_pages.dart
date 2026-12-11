@@ -219,7 +219,7 @@ class _SettingsPageState extends State<SettingsPage> {
           SwitchListTile(
             contentPadding:EdgeInsets.zero,
             secondary:Icon(compendiumDarkMode.value ? Icons.dark_mode : Icons.light_mode,color:C.gold),
-            title:Text(compendiumDarkMode.value ? 'Dunkler Grimoire-Modus' : 'Heller Pergament-Modus'),
+            title:Text(compendiumDarkMode.value ? tr(compendiumDarkMode.value ? 'dark_mode' : 'light_mode')),
             subtitle:Text(compendiumDarkMode.value
               ? 'Schwarz · Mitternachtsblau · Antikgold'
               : 'Warmes Pergament · Creme · sanftes Gold'),
@@ -230,30 +230,30 @@ class _SettingsPageState extends State<SettingsPage> {
               compendiumDarkMode.value=value;
             },
           ),
-          Text('Beide Darstellungen behalten denselben Aufbau. Die Überschriften verwenden eine märchenhafte Schreibschrift; längere Texte bleiben gut lesbar.',
+          Text(tr('appearance_help'),
             style:TextStyle(color:C.cream,fontSize:12,height:1.4)),
         ]),
-        settingPanel('Speicherung','Deine Daten bleiben auf diesem Gerät',Icons.storage,[
-          ListTile(contentPadding:EdgeInsets.zero,title:Text('Lokale Speicherung'),
-            subtitle:Text('Offline nutzbar · Keine Anmeldung · Keine Cloud-Synchronisierung')),
+        settingPanel(tr('storage_title'),tr('storage_subtitle'),Icons.storage,[
+          ListTile(contentPadding:EdgeInsets.zero,title:Text(tr('local_storage')),
+            subtitle:Text(tr('offline_private'))),
         ]),
-        settingPanel('Datensicherung','Bewahre dein Archiv sicher auf',Icons.auto_stories,[
-          Text('Exportiere Einträge, Verknüpfungen, Rezepte, Beobachtungen und angehängte Fotos als JSON-Datei. Du kannst das Archiv auf diesem oder einem anderen Gerät wiederherstellen. Einträge werden anhand ihrer Inhalte zusammengeführt; Verknüpfungen werden auf die lokalen IDs übertragen.',
+        settingPanel(tr('backup_title'),tr('backup_subtitle'),Icons.auto_stories,[
+          Text(tr('backup_explain'),
             style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
           const SizedBox(height:12),
           SizedBox(width:double.infinity,child:FilledButton.icon(
-            onPressed:busy?null:backup,icon:Icon(Icons.ios_share),label:const Text('Backup erstellen und teilen'))),
+            onPressed:busy?null:backup,icon:Icon(Icons.ios_share),label:Text(tr('backup_export')))),
           SizedBox(width:double.infinity,child:OutlinedButton.icon(
-            onPressed:busy?null:restore,icon:Icon(Icons.settings_backup_restore),label:const Text('Backup wiederherstellen'))),
+            onPressed:busy?null:restore,icon:Icon(Icons.settings_backup_restore),label:Text(tr('backup_restore')))),
           if(busy)Padding(padding:EdgeInsets.all(12),child:Center(child:CircularProgressIndicator())),
           if(message.isNotEmpty)Padding(padding:EdgeInsets.only(top:10),
             child:Text(message,style:TextStyle(color:C.blue))),
         ]),
-        settingPanel('Recherche','Quellen und Bedeutungen',Icons.travel_explore,[
-          Text('Online-Recherche mit Suchergebnissen in der App, integrierter Leseseite und Übernahme von Fundstücken ins Quellenarchiv.',
+        settingPanel(tr('research_title'),tr('research_subtitle'),Icons.travel_explore,[
+          Text(tr('research_explain'),
             style:TextStyle(color:C.cream,fontSize:13,height:1.45)),
         ]),
-        Center(child:Text('✦  ARCANA · NATURA · FOLKLORE  ✦',
+        Center(child:Text(tr('about_line'),
           style:TextStyle(color:C.gold,fontSize:10,letterSpacing:1.5))),
       ])),
   );
