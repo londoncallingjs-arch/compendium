@@ -91,7 +91,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
                     title:Text(place.isNotEmpty?place:'Fund ohne Ortsangabe',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18)),
                     subtitle:Text([dateLabel,if(weather.isNotEmpty)weather,if(condition.isNotEmpty)condition].join(' · '),maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11)),
                     trailing:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-                      const Icon(Icons.chevron_right,color:C.gold),
+                      Icon(Icons.chevron_right,color:C.gold),
                       if(row['plant_entry_id'] is int)Icon(Icons.link,color:C.blue,size:14)
                     ]),
                     onTap:()=>open(row)
@@ -100,7 +100,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
           ]
         ]);
       })),
-    floatingActionButton:FloatingActionButton.extended(onPressed:()=>open(),backgroundColor:C.gold,foregroundColor:C.black,icon:const Icon(Icons.add),label:Text(tr('record_finding'))),
+    floatingActionButton:FloatingActionButton.extended(onPressed:()=>open(),backgroundColor:C.gold,foregroundColor:C.black,icon:Icon(Icons.add),label:Text(tr('record_finding'))),
   );
 }
 
