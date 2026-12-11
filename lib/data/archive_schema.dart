@@ -19,6 +19,8 @@ class ArchiveSchema {
       await db.execute('''CREATE TABLE material_usage(id INTEGER PRIMARY KEY AUTOINCREMENT,entry_id INTEGER NOT NULL,used_at TEXT NOT NULL,amount TEXT,note TEXT,created TEXT)''');
       await db.insert('app_settings', {'setting_key':'dark_mode','setting_value':'true'});
       await createKnowledgeTables(db);
+      await createFestivalTables(db);
+      await seedFestivalTraditions(db);
       await createPerformanceIndexes(db);
   }
 
@@ -73,6 +75,10 @@ class ArchiveSchema {
       if (oldVersion < 15) {
         await createKnowledgeTables(db);
       }
+      if (oldVersion < 16) {
+        await createFestivalTables(db);
+        await seedFestivalTraditions(db);
+      }
       // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
       await createPerformanceIndexes(db);
   }
@@ -120,6 +126,109 @@ class ArchiveSchema {
       FOREIGN KEY(entry_id) REFERENCES entries(id) ON DELETE CASCADE,
       CHECK(status IN ('pending','running','completed','failed','cancelled'))
     )''');
+  }
+
+  static Future<void> createFestivalTables(DatabaseExecutor db) async {
+    await db.execute('''CREATE TABLE IF NOT EXISTS festival_traditions(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      region TEXT NOT NULL DEFAULT '',
+      description TEXT NOT NULL DEFAULT '',
+      is_custom INTEGER NOT NULL DEFAULT 0,
+      created TEXT NOT NULL,
+      updated TEXT NOT NULL
+    )''');
+    await db.execute('''CREATE TABLE IF NOT EXISTS festivals(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      tradition_id INTEGER NOT NULL,
+      region TEXT NOT NULL DEFAULT '',
+      date_type TEXT NOT NULL DEFAULT 'seasonal',
+      date_value TEXT NOT NULL DEFAULT '',
+      date_rule TEXT NOT NULL DEFAULT '',
+      customs TEXT NOT NULL DEFAULT '',
+      seasonal_background TEXT NOT NULL DEFAULT '',
+      historical_context TEXT NOT NULL DEFAULT '',
+      source_notes TEXT NOT NULL DEFAULT '',
+      is_custom INTEGER NOT NULL DEFAULT 0,
+      created TEXT NOT NULL,
+      updated TEXT NOT NULL,
+      FOREIGN KEY(tradition_id) REFERENCES festival_traditions(id) ON DELETE RESTRICT,
+      CHECK(date_type IN ('fixed','lunar','solar','seasonal','variable'))
+    )''');
+    await db.execute('''CREATE TABLE IF NOT EXISTS festival_material_links(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      festival_id INTEGER NOT NULL,
+      entry_id INTEGER NOT NULL,
+      UNIQUE(festival_id,entry_id),
+      FOREIGN KEY(festival_id) REFERENCES festivals(id) ON DELETE CASCADE,
+      FOREIGN KEY(entry_id) REFERENCES entries(id) ON DELETE CASCADE
+    )''');
+    await db.execute('''CREATE TABLE IF NOT EXISTS festival_source_links(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      festival_id INTEGER NOT NULL,
+      source_id INTEGER NOT NULL,
+      UNIQUE(festival_id,source_id),
+      FOREIGN KEY(festival_id) REFERENCES festivals(id) ON DELETE CASCADE,
+      FOREIGN KEY(source_id) REFERENCES sources(id) ON DELETE CASCADE
+    )''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_festivals_tradition ON festivals(tradition_id,name)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_festival_material_entry ON festival_material_links(entry_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_festival_sources_source ON festival_source_links(source_id)');
+  }
+
+  static Future<void> seedFestivalTraditions(DatabaseExecutor db) async {
+    final now=DateTime.now().toIso8601String();
+    const traditions=<Map<String,String>>[
+      {'name':'Keltisch-wiccanischer Jahreskreis','region':'Moderne neopagane Praxis / Europa und Nordamerika','description':'Acht saisonale Feste, wie sie in modernen Wicca- und neopaganen Jahreskreis-Konzepten verbreitet sind.'},
+      {'name':'Nordisch / germanisch','region':'Nord- und Mitteleuropa','description':'Historische und moderne Rekonstruktionen nordischer und germanischer Festbräuche; Quellenlage und regionale Unterschiede beachten.'},
+      {'name':'Slawische Traditionen','region':'Mittel-, Ost- und Südosteuropa','description':'Vielfältige regionale Bräuche mit vorchristlichen, christlichen und modernen Einflüssen.'},
+      {'name':'Mediterrane Traditionen','region':'Mittelmeerraum','description':'Regionale antike, volkstümliche und moderne Bräuche; keine einheitliche Tradition.'},
+      {'name':'Mitteleuropäische Volksbräuche','region':'Deutschland, Österreich, Schweiz und Nachbarregionen','description':'Saisonale und regionale Volksbräuche, deren Deutungen sich historisch verändert haben.'},
+      {'name':'Andere / persönliche Praxis','region':'Individuell','description':'Eigene, lokale oder traditionsübergreifende Festtage und persönliche Kategorien.'},
+    ];
+    for(final item in traditions){
+      await db.insert('festival_traditions',{
+        ...item,'is_custom':0,'created':now,'updated':now,
+      },conflictAlgorithm:ConflictAlgorithm.ignore);
+    }
+    final count=Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM festivals'))??0;
+    if(count>0)return;
+    final traditionRows=await db.query('festival_traditions',columns:['id','name']);
+    final ids={for(final row in traditionRows) row['name'] as String:row['id'] as int};
+    const seeds=<Map<String,String>>[
+      {'name':'Samhain','tradition':'Keltisch-wiccanischer Jahreskreis','date_type':'fixed','date_value':'31. Oktober','date_rule':'Fester Kalendertag; in moderner Jahreskreis-Praxis meist am 31. Oktober begangen.','customs':'Ahnen erinnern, Ernteabschluss, Kerzen und gemeinsames Gedenken; heutige Formen unterscheiden sich.','season':'Übergang in die dunkle Jahreszeit; Ende der Ernteperiode in vielen modernen Deutungen.','history':'Der Name und heutige Festtag verbinden unterschiedliche historische und moderne Deutungen; die Gleichsetzung mit einem einheitlichen antiken Fest ist umstritten.'},
+      {'name':'Yule / Jul','tradition':'Keltisch-wiccanischer Jahreskreis','date_type':'solar','date_value':'Wintersonnenwende, meist 20.–22. Dezember','date_rule':'Astronomischer Zeitpunkt der Wintersonnenwende auf der Nordhalbkugel.','customs':'Licht, immergrüne Zweige, gemeinsames Essen und Rückkehr des Lichts; regionale Bräuche variieren.','season':'Kürzester Tag und längste Nacht des Jahres auf der Nordhalbkugel.','history':'Yule/Jól ist historisch nordisch belegt; moderne Wicca-Deutungen verbinden es mit dem Jahreskreis.'},
+      {'name':'Imbolc','tradition':'Keltisch-wiccanischer Jahreskreis','date_type':'fixed','date_value':'1.–2. Februar','date_rule':'Fester saisonaler Termin im modernen Jahreskreis.','customs':'Licht, Reinigung, erste Frühlingszeichen und Brigid-Bezüge in modernen Praktiken.','season':'Übergang vom Winter zum Vorfrühling; regional oft noch winterliche Bedingungen.','history':'Mit Brigid und irischen Traditionen verbunden; heutige neopagane Formen sind nicht identisch mit allen historischen Bräuchen.'},
+      {'name':'Ostara','tradition':'Keltisch-wiccanischer Jahreskreis','date_type':'solar','date_value':'Frühlings-Tagundnachtgleiche, meist 19.–21. März','date_rule':'Astronomischer Zeitpunkt der Frühlings-Tagundnachtgleiche auf der Nordhalbkugel.','customs':'Frühlingsdekoration, Saat, Eier- und Fruchtbarkeitssymbole in modernen neopaganen Praktiken.','season':'Tag und Nacht sind annähernd gleich lang; Beginn des astronomischen Frühlings.','history':'Der Name Ostara wird in moderner Praxis verwendet; historische Belege für ein entsprechendes germanisches Fest sind begrenzt und umstritten.'},
+      {'name':'Beltane','tradition':'Keltisch-wiccanischer Jahreskreis','date_type':'fixed','date_value':'30. April–1. Mai','date_rule':'Fester saisonaler Termin; regional unterschiedliche Kalenderpraxis.','customs':'Maibaum, Feuer und Frühlingsfeste; Bräuche unterscheiden sich regional und historisch.','season':'Beginn des Sommerhalbjahres in modernen Jahreskreis-Deutungen.','history':'Beltaine ist in mittelalterlichen irischen Quellen belegt; moderne Wicca-Formen greifen Motive neu auf.'},
+      {'name':'Litha','tradition':'Keltisch-wiccanischer Jahreskreis','date_type':'solar','date_value':'Sommersonnenwende, meist 20.–22. Juni','date_rule':'Astronomischer Zeitpunkt der Sommersonnenwende auf der Nordhalbkugel.','customs':'Sonnenfeuer, Kräutersammeln und Feiern im Freien; regional unterschiedliche Volksbräuche.','season':'Längster Tag und kürzeste Nacht auf der Nordhalbkugel.','history':'Mittsommerbräuche sind in vielen Regionen belegt; Litha als Name im Jahreskreis ist vor allem modern-neopagan geprägt.'},
+      {'name':'Lammas / Lughnasadh','tradition':'Keltisch-wiccanischer Jahreskreis','date_type':'fixed','date_value':'1. August','date_rule':'Fester Kalendertag im modernen Jahreskreis.','customs':'Brot, Getreide, Erntegaben und Dank für die erste Ernte.','season':'Beginn der Getreideernte in vielen gemäßigten Regionen.','history':'Lughnasadh ist in irischen Quellen als saisonales Fest belegt; Lammas ist ein späterer christlich-englischer Erntetermin.'},
+      {'name':'Mabon','tradition':'Keltisch-wiccanischer Jahreskreis','date_type':'solar','date_value':'Herbst-Tagundnachtgleiche, meist 21.–24. September','date_rule':'Astronomischer Zeitpunkt der Herbst-Tagundnachtgleiche auf der Nordhalbkugel.','customs':'Erntedank, Vorräte, Teilen und Rückblick in modernen neopaganen Praktiken.','season':'Beginn des astronomischen Herbstes; Tag und Nacht annähernd gleich lang.','history':'Mabon als Festname ist eine moderne neopagane Benennung; historische Kontinuität eines gleichnamigen alten Festes ist nicht belegt.'},
+      {'name':'Julfest / Jól','tradition':'Nordisch / germanisch','date_type':'seasonal','date_value':'Winterzeit; historisch variabler Zeitraum','date_rule':'Historische Quellen nennen unterschiedliche Zeitbezüge; moderne Feiern liegen oft um die Wintersonnenwende.','customs':'Gemeinschaftliches Mahl, Trinken und Gaben; heutige Rekonstruktionen unterscheiden sich deutlich.','season':'Winterliche Festzeit in nordischen Gesellschaften.','history':'Jól ist in altnordischen Quellen belegt; Zeitpunkt und konkrete Bräuche änderten sich regional und über die Zeit.'},
+      {'name':'Walpurgisnacht / Hexennacht','tradition':'Mitteleuropäische Volksbräuche','date_type':'fixed','date_value':'30. April','date_rule':'Nacht zum 1. Mai; regionaler Brauchkalender.','customs':'Maifeuer, Tanz, Lärmbräuche und Frühlingsbegrüßung; Hexenbilder gehören zu späteren Volksvorstellungen.','season':'Übergang in den Mai und Beginn der wärmeren Jahreszeit.','history':'Vermischung von Heiligenkalender, regionalen Frühlingsbräuchen und späteren Hexenvorstellungen; kein einheitliches vorchristliches Hexenfest.'},
+      {'name':'Rauhnächte','tradition':'Mitteleuropäische Volksbräuche','date_type':'variable','date_value':'Häufig 24./25. Dezember bis 5./6. Januar','date_rule':'Regional variierende Zählung; teils zwölf Nächte, teils andere Zeiträume.','customs':'Räuchern, Orakelbräuche, Haussegen und Erzählungen; regional stark verschieden.','season':'Zwischen den Jahren; Zeit außerhalb des gewöhnlichen Arbeits- und Festkalenders in manchen Überlieferungen.','history':'Vielfältige spätmittelalterliche und neuzeitliche Belege; Erklärungen als uraltes einheitliches Ritual sind nicht gesichert.'},
+      {'name':'Sommersonnenwende / Mittsommer','tradition':'Nordisch / germanisch','date_type':'solar','date_value':'Um den 20.–22. Juni','date_rule':'Astronomische Sommersonnenwende; lokale Mittsommertermine können abweichen.','customs':'Sonnenwendfeuer, Kränze, Tanz und gemeinschaftliche Feste in verschiedenen europäischen Regionen.','season':'Höhepunkt des lichten Halbjahres auf der Nordhalbkugel.','history':'Mittsommerbräuche sind in verschiedenen europäischen Kulturen dokumentiert; nicht alle sind germanischen Ursprungs.'},
+      {'name':'Frühlingsfeuer / Masleniza','tradition':'Slawische Traditionen','date_type':'variable','date_value':'Woche vor der orthodoxen Fastenzeit; beweglich','date_rule':'Termin hängt vom jeweiligen Kirchenkalender und regionalen Brauch ab.','customs':'Pfannkuchen, Schlittenfahrten, Spiele und symbolisches Verbrennen einer Winterfigur in manchen Regionen.','season':'Abschied vom Winter und Begrüßung des Frühlings.','history':'Osteuropäischer Volksbrauch mit christlichen Kalenderbezügen und regionalen Varianten; keine einheitliche slawische Urreligion.'},
+      {'name':'Kupala-Nacht','tradition':'Slawische Traditionen','date_type':'variable','date_value':'Regional meist um Ende Juni / Anfang Juli','date_rule':'Termine variieren nach Region und julianischem oder gregorianischem Kalender.','customs':'Wasser- und Feuerbräuche, Kränze und gemeinschaftliche Feiern; heutige Formen sind regional verschieden.','season':'Sommerliche Sonnenwendezeit.','history':'Überlieferungen verbinden Volksbrauch, christliche Festtage und moderne Wiederbelebungen; Rekonstruktionen sind nicht einheitlich.'},
+      {'name':'Befana','tradition':'Mediterrane Traditionen','date_type':'fixed','date_value':'5.–6. Januar','date_rule':'Vorabend und Festtag der Epiphanie.','customs':'Figur der Befana bringt in Italien Kindern Gaben oder Süßigkeiten; regionale Ausprägungen variieren.','season':'Abschluss der Weihnachtszeit in Teilen Italiens.','history':'Italienischer Volksbrauch mit christlichen und älteren volkstümlichen Deutungsschichten.'},
+      {'name':'Sankt-Johannis-Feuer','tradition':'Mitteleuropäische Volksbräuche','date_type':'fixed','date_value':'23.–24. Juni','date_rule':'Regional meist um den Johannistag am 24. Juni.','customs':'Sonnenwendfeuer, gemeinschaftliches Beisammensein und regional überlieferte Schutz- oder Fruchtbarkeitsbräuche.','season':'Sommerliche Hochphase und Sonnenwendezeit.','history':'Christlicher Johannistag und ältere saisonale Feuerbräuche wurden regional miteinander verbunden.'},
+      {'name':'Perchten- und Krampuszeit','tradition':'Mitteleuropäische Volksbräuche','date_type':'seasonal','date_value':'Advents- und Winterzeit, regional verschieden','date_rule':'Lokale Termine im Advent und um den Nikolaustag.','customs':'Maskenumzüge und Figurenbräuche; lokale Vereine und Regeln prägen heutige Formen.','season':'Dunkle Winterzeit und vorweihnachtlicher Brauchkalender.','history':'Alpenländische Figuren- und Umzugsbräuche mit komplexer, regionaler Entwicklung; pauschale vorchristliche Ursprünge sind nicht gesichert.'},
+      {'name':'Día de Muertos','tradition':'Andere / persönliche Praxis','date_type':'fixed','date_value':'1.–2. November','date_rule':'Mexikanischer Gedenkzeitraum zu Allerheiligen und Allerseelen.','customs':'Ofrendas, Blumen, Speisen und Erinnerung an Verstorbene; lokale und familiäre Formen sind zentral.','season':'Herbstlicher Gedenkzeitraum.','history':'Mexikanische Tradition mit indigenen und katholischen Einflüssen; respektvoller kultureller Kontext ist wichtig.'},
+    ];
+    for(final seed in seeds){
+      final traditionId=ids[seed['tradition']]!;
+      final exists=await db.query('festivals',columns:['id'],where:'name=? AND tradition_id=?',whereArgs:[seed['name'],traditionId],limit:1);
+      if(exists.isNotEmpty)continue;
+      await db.insert('festivals',{
+        'name':seed['name'],'tradition_id':traditionId,'region':'',
+        'date_type':seed['date_type'],'date_value':seed['date_value'],
+        'date_rule':seed['date_rule'],'customs':seed['customs'],
+        'seasonal_background':seed['season'],'historical_context':seed['history'],
+        'source_notes':'Einführende redaktionelle Orientierung; historische Aussagen und regionale Varianten bitte anhand eigener Quellen ergänzen.',
+        'is_custom':0,'created':now,'updated':now,
+      });
+    }
   }
 
   static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
