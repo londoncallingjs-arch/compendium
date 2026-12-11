@@ -55,7 +55,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.10),blurRadius:20)],
         ),
         child:Stack(children:[
-          Positioned.fill(child:CustomPaint(painter:NightGardenPainter())),
+          Positioned.fill(child:CustomPaint(painter:NightGardenPainter())),\n          Positioned.fill(child:CustomPaint(painter:BotanicalCornerPainter())),
           Positioned(top:9,left:0,right:0,child:Center(child:Text('☾  ✦  ☽',style:TextStyle(color:C.paleGold,fontSize:20,letterSpacing:7)))),
           Positioned(top:38,left:10,right:10,child:Center(child:Text(tr('home_title'),textAlign:TextAlign.center,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:35)))),
           Positioned(top:84,left:0,right:0,child:Center(child:Text('❧  BOTANICA · ARCANA · NATURA  ❧',style:TextStyle(color:C.cream,fontSize:9,letterSpacing:1.5)))),
