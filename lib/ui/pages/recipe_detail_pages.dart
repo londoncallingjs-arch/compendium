@@ -109,7 +109,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     final transferred=(recipe['transferred_at'] as String? ?? '').isNotEmpty;
     final id=recipe['id'] as int;
     return DefaultTabController(length:4,child:Scaffold(
-      appBar:AppBar(title:const Text('Ritual'),actions:[IconButton(tooltip:'Bearbeiten',onPressed:_edit,icon:const Icon(Icons.edit_outlined)),IconButton(tooltip:'Favorit',onPressed:()async{final current=await ArchiveDb.instance.db.query('recipes',where:'id=?',whereArgs:[id],limit:1);if(current.isNotEmpty){final value=(current.first['favorite'] as int? ?? 0)==1?0:1;try{await ArchiveDb.instance.db.update('recipes',{'favorite':value},where:'id=?',whereArgs:[id]);}catch(_){}}},icon:const Icon(Icons.favorite_border))]),
+      appBar:AppBar(title:const Text('Ritual'),actions:[IconButton(tooltip:'Bearbeiten',onPressed:_edit,icon:const Icon(Icons.edit_outlined)),const Icon(Icons.auto_awesome,color:C.gold)]),
       body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(14,12,14,10),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Container(width:116,height:128,decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold,width:1.2)),child:CustomPaint(painter:BotanicalRecipePainter(),child:Center(child:Icon(Icons.local_florist,color:C.paleGold,size:42)))),
@@ -150,4 +150,63 @@ class BotanicalRecipePainter extends CustomPainter {
     canvas.drawArc(Rect.fromLTWH(10,10,size.width-20,size.height-20),.2,2.1,false,paint);
   }
   @override bool shouldRepaint(covariant BotanicalRecipePainter oldDelegate)=>false;
+}
+
+
+class PhysicalGrimoirePage extends StatefulWidget {
+  const PhysicalGrimoirePage({super.key});
+  @override State<PhysicalGrimoirePage> createState()=>_PhysicalGrimoirePageState();
+}
+class _PhysicalGrimoirePageState extends State<PhysicalGrimoirePage> {
+  late Future<List<dynamic>> future=_load();
+  Future<List<dynamic>> _load() async {
+    final results=await Future.wait([
+      RecipeRepository.instance.recipes(),
+      EntryRepository.instance.all(),
+    ]);
+    final recipes=results[0].where((r)=>(r['transferred_at'] as String? ?? '').isNotEmpty).toList();
+    final entries=results[1].where((e)=>(e['transferred'] as int? ?? 0)==1).toList();
+    return [...recipes.map((r)=>{'kind':'recipe','row':r}),...entries.map((e)=>{'kind':'entry','row':e})];
+  }
+  Future<void> _refresh()async{setState(()=>future=_load());}
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Mein physisches Grimoire'),actions:[IconButton(onPressed:_refresh,icon:const Icon(Icons.refresh))]),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:FutureBuilder<List<dynamic>>(future:future,builder:(context,snapshot){
+      if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+      if(snapshot.hasError)return Center(child:Text('Das Grimoire konnte nicht geladen werden: ${snapshot.error}'));
+      final rows=snapshot.data??[];
+      if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
+        Icon(Icons.menu_book,color:C.gold,size:48),
+        const SizedBox(height:12),
+        Text('Dein physisches Grimoire wartet auf Einträge',textAlign:TextAlign.center,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:22)),
+        const SizedBox(height:7),
+        Text('Übertragene Rezepte und Archiv-Einträge erscheinen hier gesammelt.',textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
+      ])));
+      return ListView(padding:const EdgeInsets.all(14),children:[
+        Container(padding:const EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:12),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.65))),child:Row(children:[
+          Icon(Icons.auto_stories,color:C.paleGold,size:28),const SizedBox(width:11),
+          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text('Deine übertragenen Seiten',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
+            Text('${rows.length} Einträge im physischen Grimoire',style:TextStyle(color:C.blue,fontSize:11)),
+          ]))
+        ])),
+        ...rows.map((item){
+          final row=item['row'] as Map<String,Object?>;
+          final isRecipe=item['kind']=='recipe';
+          final detail=[if(isRecipe&&(row['physical_book'] as String? ?? '').isNotEmpty)row['physical_book'],if(isRecipe&&(row['physical_page'] as String? ?? '').isNotEmpty)'Seite ${row['physical_page']}',if(isRecipe)row['transferred_at'] else row['book'],if(!isRecipe)row['page']].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · ');
+          return Container(margin:const EdgeInsets.only(bottom:9),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),child:ListTile(
+            leading:Icon(isRecipe?Icons.spa_outlined:Icons.menu_book,color:C.paleGold),
+            title:Text(row['title'] as String? ?? 'Ohne Titel',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18)),
+            subtitle:Text(detail.isEmpty?'Übertragen':detail,style:TextStyle(color:C.blue,fontSize:11)),
+            trailing:const Icon(Icons.chevron_right,color:C.gold),
+            onTap:()async{
+              if(isRecipe)await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeDetailPage(recipe:row)));
+              else await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row)));
+              if(mounted)_refresh();
+            },
+          ));
+        }),
+      ];
+    })),
+  );
 }
