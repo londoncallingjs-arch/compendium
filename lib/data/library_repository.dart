@@ -1,0 +1,115 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:archive/archive.dart';
+import 'package:html/parser.dart' as html_parser;
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'archive_db.dart';
+import 'repositories.dart';
+
+class LibraryRepository {
+  LibraryRepository._();
+  static final instance=LibraryRepository._();
+  Future<List<Map<String,Object?>>> books()=>ArchiveDb.instance.db.query('library_books',orderBy:'title COLLATE NOCASE');
+
+  Future<int> importBook(String path,{String title='',String author=''}) async {
+    final file=File(path);
+    if(!await file.exists())throw StateError('Die Buchdatei ist nicht mehr erreichbar.');
+    final ext=p.extension(path).toLowerCase().replaceFirst('.','');
+    if(!['pdf','epub','txt'].contains(ext))throw const FormatException('Unterstützt werden PDF, EPUB und TXT.');
+    final bytes=await file.readAsBytes();
+    final pages=await _extract(bytes,ext);
+    if(pages.isEmpty)throw const FormatException('In der Datei wurde kein durchsuchbarer Text gefunden.');
+    final now=DateTime.now().toIso8601String();
+    final cleanTitle=title.trim().isEmpty?p.basenameWithoutExtension(path):title.trim();
+    return ArchiveDb.instance.db.transaction((txn)async{
+      final found=await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[path],limit:1);
+      final values=<String,Object?>{'title':cleanTitle,'author':author.trim(),'file_path':path,'file_type':ext,'file_size':bytes.length,'indexed_at':now,'updated':now};
+      final int id;
+      if(found.isEmpty){id=await txn.insert('library_books',{...values,'created':now});}
+      else{id=found.first['id'] as int;await txn.update('library_books',values,where:'id=?',whereArgs:[id]);await txn.delete('library_book_chunks',where:'book_id=?',whereArgs:[id]);}
+      for(final page in pages){
+        final text=page.text.trim();
+        if(text.isEmpty)continue;
+        final chunks=_chunks(text,1400);
+        for(final chunk in chunks){
+          await txn.insert('library_book_chunks',{'book_id':id,'chapter':page.chapter,'page_number':page.page,'text_excerpt':chunk.length>260?chunk.substring(0,260):chunk,'full_text':chunk});
+        }
+      }
+      return id;
+    });
+  }
+
+  Future<List<_BookPage>> _extract(List<int> bytes,String type) async {
+    if(type=='txt'){
+      final text=utf8.decode(bytes,allowMalformed:true);
+      return _chunks(text,5000).asMap().entries.map((e)=>_BookPage('Text',e.key+1,e.value)).toList();
+    }
+    if(type=='pdf'){
+      final document=PdfDocument(inputBytes:bytes);
+      try{
+        final result=<_BookPage>[];
+        for(var i=0;i<document.pages.count;i++){
+          final text=document.pages[i].extractText();
+          if(text.trim().isNotEmpty)result.add(_BookPage('Seite ${i+1}',i+1,text));
+        }
+        return result;
+      }finally{document.dispose();}
+    }
+    final archive=ZipDecoder().decodeBytes(bytes);
+    final htmlFiles=archive.files.where((f)=>f.isFile&&f.name.toLowerCase().endsWith(('.xhtml','.html','.htm'))).toList();
+    final result=<_BookPage>[];
+    for(final file in htmlFiles){
+      final content=file.content;
+      if(content is! List<int>)continue;
+      final doc=html_parser.parse(utf8.decode(content,allowMalformed:true));
+      final text=doc.body?.text??doc.documentElement?.text??'';
+      if(text.trim().isEmpty)continue;
+      final chapter=p.basenameWithoutExtension(file.name);
+      result.addAll(_chunks(text,5000).asMap().entries.map((e)=>_BookPage(chapter,e.key+1,e.value)));
+    }
+    return result;
+  }
+
+  List<String> _chunks(String text,int max){
+    final normalized=text.replaceAll(RegExp(r'\s+'),' ').trim();
+    if(normalized.isEmpty)return [];
+    final words=normalized.split(' ');
+    final out=<String>[];
+    var buffer=<String>[];
+    var length=0;
+    for(final word in words){
+      if(length+word.length+1>max&&buffer.isNotEmpty){out.add(buffer.join(' '));buffer=[];length=0;}
+      buffer.add(word);length+=word.length+1;
+    }
+    if(buffer.isNotEmpty)out.add(buffer.join(' '));
+    return out;
+  }
+
+  Future<List<Map<String,Object?>>> searchBooks(String query,{int limit=80}) async {
+    final term=query.trim();
+    if(term.isEmpty)return [];
+    final words=term.split(RegExp(r'\s+')).where((w)=>w.length>1).take(6).toList();
+    if(words.isEmpty)return [];
+    final clauses=words.map((_)=>'c.full_text LIKE ?').join(' AND ');
+    final args=words.map((w)=>'%$w%').toList();
+    return ArchiveDb.instance.db.rawQuery('''SELECT c.id AS chunk_id,c.book_id,c.chapter,c.page_number,c.text_excerpt,c.full_text,b.title AS book_title,b.author
+      FROM library_book_chunks c JOIN library_books b ON b.id=c.book_id
+      WHERE $clauses ORDER BY b.title COLLATE NOCASE LIMIT ?''',[...args,limit]);
+  }
+
+  Future<void> removeBook(int id) async => ArchiveDb.instance.db.delete('library_books',where:'id=?',whereArgs:[id]);
+
+  Future<int> saveBookHit(Map<String,Object?> hit,{String? targetType,int? targetId}) async {
+    final title=(hit['book_title']??'Unbekanntes Buch').toString();
+    final locator=[hit['chapter'],hit['page_number']==null?null:'Seite ${hit['page_number']}'].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · ');
+    final sourceId=await SourceRepository.instance.saveSource({
+      'title':title,'source_type':'Lokales Buch','author':hit['author']??'',
+      'locator':locator,'notes':hit['text_excerpt']??'','original_text':hit['full_text']??'',
+      'tradition':'Eigene Bibliothek',
+    },targets:targetType!=null&&targetId!=null?[{'target_type':targetType,'target_id':targetId}]:null);
+    return sourceId;
+  }
+}
+class _BookPage {final String chapter;final int? page;final String text;const _BookPage(this.chapter,this.page,this.text);}
