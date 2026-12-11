@@ -64,6 +64,7 @@ class CompendiumWidgetService {
       for (final year in [now.year, now.year + 1]) {
         final date = DateTime(year, month, day);
         if (date.month != month || date.day != day) continue;
+        if (year == now.year && date.isBefore(DateTime(now.year, now.month, now.day))) continue;
         candidates.add((date:date,name:name));
       }
     }
