@@ -42,6 +42,26 @@ class _LibraryPageState extends State<LibraryPage> {
     await LibraryRepository.instance.saveBookHit(hit);
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchfund als Quelle im Quellenarchiv gespeichert.')));
   }
+  Future<void> _saveWebToRecipe(Map<String,String> hit)async{
+    final recipes=await RecipeRepository.instance.recipes();
+    if(!mounted)return;
+    final id=await showDialog<int>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Internet-Quelle einem Ritual zuordnen'),content:SizedBox(width:360,child:ListView(shrinkWrap:true,children:recipes.map((r)=>ListTile(title:Text(r['title'] as String),onTap:()=>Navigator.pop(ctx,r['id'] as int))).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen'))]));
+    if(id==null)return;
+    final url=hit['url']??'';
+    final existing=await SourceRepository.instance.sourcesByUrl(url);
+    final targets=[{'target_type':'recipe','target_id':id}];
+    if(existing.isEmpty){
+      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':topic,'locator':hit['profile_label']??'Recherche','notes':'Vertrauens-Einstufung: ${hit['confidence']??'limited'} · ${hit['snippet']??''}','original_text':hit['snippet']??''},targets:targets);
+    }else{
+      final sourceId=existing.first['id'] as int;
+      final current=await SourceRepository.instance.sourcesForTarget('recipe',id);
+      if(!current.any((s)=>s['id']==sourceId)){
+        final links=await SourceRepository.instance.sourcesForTarget('recipe',id);
+        await ArchiveDb.instance.setSourcesForTarget('recipe',id,[...links.map((s)=>s['id'] as int),sourceId]);
+      }
+    }
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Internet-Quelle am Ritual gespeichert.')));
+  }
   Future<void> _saveWeb(Map<String,String> hit)async{
     final url=hit['url']??'';
     final existing=await SourceRepository.instance.sourcesByUrl(url);
@@ -79,7 +99,7 @@ class _LibraryPageState extends State<LibraryPage> {
       ],
       if(webHits.isNotEmpty)...[
         Text('Internet-Treffer (${webHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
-        ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_saveWeb(h),icon:const Icon(Icons.bookmark_add),label:const Text('Als belegte Quelle speichern')))]))),
+        ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:const Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:const Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
       ],
     ]))),
   );
