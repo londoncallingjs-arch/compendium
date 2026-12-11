@@ -23,7 +23,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     final result=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(
       title:const Text('Transkriptions-Einstellungen'),
       content:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('Optionaler OpenAI-API-Key. Er wird verschlüsselt auf diesem Gerät gespeichert und nicht in Backups übernommen.',style:TextStyle(color:C.cream,fontSize:13)),
+        Text('Optionaler OpenAI-API-Key. Er wird verschlüsselt auf diesem Gerät gespeichert und nicht in Backups übernommen. API-Aufrufe können kostenpflichtig sein.',style:TextStyle(color:C.cream,fontSize:13)),
         const SizedBox(height:10),
         TextField(controller:key,obscureText:true,decoration:InputDecoration(labelText:has?'Neuen Key eingeben (leer = löschen)':'API-Key',hintText:'sk-…')),
       ]),
@@ -47,11 +47,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
     finally{if(mounted)setState(()=>busy=false);}
   }
-  Future<void> _transcribe()async{
-    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['mp4','webm','m4a','mp3','wav'],allowMultiple:false,withData:false,withReadStream:false,copyToCacheDirectory:true,dialogTitle:'Video oder Audiodatei auswählen');
-    if(picked==null||picked.files.isEmpty)return;
-    final path=picked.files.single.path;
-    if(path==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die ausgewählte Datei konnte nicht geöffnet werden.')));return;}
+  Future<void> _transcribePath(String path)async{
     setState(()=>busy=true);
     try{
       final result=await MediaRecipeService.instance.transcribeFile(path);
@@ -60,14 +56,25 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Transkription abgeschlossen. Die temporäre Importdatei wird freigegeben.')));
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
     finally{
-      // file_picker copies selected media into its temporary cache by default.
-      // Only remove a known picker-cache copy, never the user's original media.
       if(path.contains('/cache/')||path.contains('\\cache\\')){
         try{final temp=File(path);if(await temp.exists())await temp.delete();}catch(_){}
       }
       if(mounted)setState(()=>busy=false);
     }
   }
+  Future<void> _transcribeGallery()async{
+    final video=await ImagePicker().pickVideo(source:ImageSource.gallery);
+    if(video==null)return;
+    await _transcribePath(video.path);
+  }
+  Future<void> _transcribe()async{
+    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['mp4','webm','m4a','mp3','wav'],allowMultiple:false,withData:false,withReadStream:false,copyToCacheDirectory:true,dialogTitle:'Video oder Audiodatei auswählen');
+    if(picked==null||picked.files.isEmpty)return;
+    final path=picked.files.single.path;
+    if(path==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die ausgewählte Datei konnte nicht geöffnet werden.')));return;}
+    await _transcribePath(path);
+  }
+
   Future<void> _structure()async{
     if(transcript.text.trim().isEmpty)return;
     setState(()=>busy=true);
@@ -125,7 +132,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       Text('Linkdaten abrufen oder eine lokale Video-/Audiodatei transkribieren. Die temporäre Importkopie wird danach entfernt.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:12),
       _field(link,'TikTok-, YouTube- oder Video-Link'),
-      Row(children:[Expanded(child:OutlinedButton.icon(onPressed:busy?null:_fetchMetadata,icon:const Icon(Icons.link),label:const Text('Linkdaten laden'))),const SizedBox(width:8),Expanded(child:FilledButton.icon(onPressed:busy?null:_transcribe,icon:const Icon(Icons.audio_file),label:const Text('Video / Audio transkribieren')))]),
+      Wrap(spacing:8,runSpacing:8,children:[OutlinedButton.icon(onPressed:busy?null:_fetchMetadata,icon:const Icon(Icons.link),label:const Text('Linkdaten laden')),OutlinedButton.icon(onPressed:busy?null:_transcribeGallery,icon:const Icon(Icons.video_library),label:const Text('Galerie-Video')),FilledButton.icon(onPressed:busy?null:_transcribe,icon:const Icon(Icons.audio_file),label:const Text('Video / Audio-Datei'))]),
       const SizedBox(height:13),
       _field(title,'Rezepttitel *'),_field(creator,'Creator / Kanalname'),_field(purpose,'Intention',lines:2),
       Row(children:[Expanded(child:_field(bestTime,'Bester Zeitpunkt')),Expanded(child:_field(moon,'Mondphase'))]),
