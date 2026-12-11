@@ -33,7 +33,7 @@ Future<String> makeBackup() async {
     }
   }
   return const JsonEncoder.withIndent('  ').convert({
-    'format':'COMPENDIUM_BACKUP','version':6,
+    'format':'COMPENDIUM_BACKUP','version':7,
     'created':DateTime.now().toIso8601String(),
     'entries':rows,'links':await _db.query('entry_links'),
     'observations':observationsRows,'recipes':await _db.query('recipes'),
