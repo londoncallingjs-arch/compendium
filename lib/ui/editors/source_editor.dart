@@ -38,7 +38,7 @@ class _SourceEditorPageState extends State<SourceEditorPage>{
       Expanded(child:ListView(children:[
         Text(tr('source_collection'),style:TextStyle(color:C.gold,fontSize:11)),
         ...entries.where((e)=>query.isEmpty||['title','category','kind'].any((k)=>((e[k] as String?)??'').toLowerCase().contains(query))).map((e){final id=e['id'] as int,key='entry:$id';return CheckboxListTile(value:selected.contains(key),title:Text(e['title'] as String),subtitle:Text('Eintrag · ${e['kind']}'),onChanged:(v)=>setDialogState(()=>v==true?selected.add(key):selected.remove(key)));}),
-        const Divider(),Text(tr('recipe_management'),style:TextStyle(color:C.gold,fontSize:11)),
+        const Divider(),Text(tr('recipe_plural'),style:TextStyle(color:C.gold,fontSize:11)),
         ...recipes.where((e)=>query.isEmpty||['title','recipe_type'].any((k)=>((e[k] as String?)??'').toLowerCase().contains(query))).map((e){final id=e['id'] as int,key='recipe:$id';return CheckboxListTile(value:selected.contains(key),title:Text(e['title'] as String),subtitle:Text('Rezept · ${e['recipe_type']}'),onChanged:(v)=>setDialogState(()=>v==true?selected.add(key):selected.remove(key)));})
       ]))
     ])),actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]));});
