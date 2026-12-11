@@ -117,7 +117,10 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Speichern fehlgeschlagen: $e')));}
     finally{if(mounted)setState(()=>busy=false);}
   }
-  Future<void> _transfer(Map<String,Object?> recipe)async{\n    await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeDetailPage(recipe:recipe)));\n    await _load();\n  }
+  Future<void> _transfer(Map<String,Object?> recipe)async{
+    await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeDetailPage(recipe:recipe)));
+    await _load();
+  }
   Widget _field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(bottom:9),child:TextField(controller:c,maxLines:lines,decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('TikTok- & Video-Rezepte'),actions:[IconButton(tooltip:'API-Key',onPressed:_settings,icon:const Icon(Icons.key))]),
