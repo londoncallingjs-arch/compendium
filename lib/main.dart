@@ -327,11 +327,23 @@ class ArchiveDb {
       ? Map<String,dynamic>.from(decoded['photo_files'] as Map) : <String,dynamic>{};
     // Decode every image before writing anything. A corrupt image must not
     // leave half of the backup's photos on disk.
+    final referencedPhotoPaths=<String>{};
+    for(final section in ['entries','observations']){
+      final rows=decoded[section];
+      if(rows is! List)continue;
+      for(final row in rows){
+        if(row is! Map||row['photos'] is! String)continue;
+        final paths=jsonDecode(row['photos'] as String) as List;
+        referencedPhotoPaths.addAll(paths.cast<String>());
+      }
+    }
     final decodedPhotoBytes=<String,List<int>>{};
     for(final item in photoFiles.entries){
-      if(item.value is! String)continue;
+      if(!referencedPhotoPaths.contains(item.key))continue;
       try{
-        decodedPhotoBytes[item.key]=base64Decode(item.value as String);
+        final bytes=base64Decode(item.value as String);
+        if(bytes.isEmpty)throw const FormatException('Leere Bilddatei.');
+        decodedPhotoBytes[item.key]=bytes;
       }on FormatException{
         throw FormatException('Ein Foto in der Sicherung ist beschädigt: ${item.key}');
       }
@@ -499,6 +511,21 @@ bool isValidCompendiumBackup(dynamic decoded) {
   }
   if(!validRows('entries',['title','kind']))return false;
   if(!validRows('observations',['observed_at']))return false;
+  bool validPhotoLists(String key){
+    final rows=decoded[key];
+    if(rows==null)return true;
+    if(rows is! List)return false;
+    for(final row in rows){
+      if(row is! Map||row['photos']==null)continue;
+      if(row['photos'] is! String)return false;
+      try{
+        final paths=jsonDecode(row['photos'] as String);
+        if(paths is! List||paths.any((path)=>path is! String||path.isEmpty))return false;
+      }catch(_){return false;}
+    }
+    return true;
+  }
+  if(!validPhotoLists('entries')||!validPhotoLists('observations'))return false;
   if(!validRows('recipes',['title','recipe_type']))return false;
   if(!validRows('sources',['title']))return false;
   if(!validRows('links',[],requiredInts:['source_id','target_id']))return false;
