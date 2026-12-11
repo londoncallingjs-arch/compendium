@@ -1,4 +1,4 @@
-part of '../main.dart';
+part of '../../main.dart';
 
 class RecipeDetailPage extends StatefulWidget {
   final Map<String,Object?> recipe;
