@@ -5,6 +5,7 @@ import 'package:compendium/main.dart';
 import 'package:compendium/core/backup_validation.dart';
 import 'package:compendium/core/lunar_phase.dart';
 import 'package:compendium/data/festival_repository.dart';
+import 'package:compendium/data/collection_repository.dart';
 
 void main() {
   group('COMPENDIUM catalog', () {
@@ -262,6 +263,10 @@ void main() {
   });
 
   group('extended collection management', () {
+    test('offers explicit stock and collection states', () {
+      expect(CollectionRepository.statuses, containsAll(['Vorhanden','Wunschliste','Teilweise vorhanden','Aufgebraucht','Unbekannt']));
+      expect(CollectionRepository.statuses.toSet().length, CollectionRepository.statuses.length);
+    });
     test('validates collection lists, categories and entry membership in backup v4', () {
       final valid={'format':'COMPENDIUM_BACKUP','version':4,
         'entries':[{'id':1,'title':'Beifuß','kind':'Material','category':'Kräuter','inventory':'Vorhanden'}],
