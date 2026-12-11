@@ -16,7 +16,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Widget _sectionTitle(String title)=>Padding(padding:const EdgeInsets.fromLTRB(2,18,2,10),child:Row(children:[
     Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:22,shadows:C.headingGlow))),
-    const Text('✦  ❧  ✦',style:TextStyle(color:C.gold,fontSize:14)),
+    Text('✦  ❧  ✦',style:TextStyle(color:C.gold,fontSize:14)),
   ]));
 
   Widget _chamber(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
