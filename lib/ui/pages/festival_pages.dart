@@ -200,16 +200,16 @@ class _FestivalEditorPageState extends State<FestivalEditorPage> {
     if(widget.festivalId!=null){
       final f=await FestivalRepository.instance.festival(widget.festivalId!);
       if(f!=null){
-        name.text=f['name'] as String???'';
-        region.text=f['region'] as String???'';
-        dateValue.text=f['date_value'] as String???'';
-        dateRule.text=f['date_rule'] as String???'';
-        customs.text=f['customs'] as String???'';
-        seasonal.text=f['seasonal_background'] as String???'';
-        history.text=f['historical_context'] as String???'';
-        sourceNotes.text=f['source_notes'] as String???'';
+        name.text=f['name'] as String? ?? '';
+        region.text=f['region'] as String? ?? '';
+        dateValue.text=f['date_value'] as String? ?? '';
+        dateRule.text=f['date_rule'] as String? ?? '';
+        customs.text=f['customs'] as String? ?? '';
+        seasonal.text=f['seasonal_background'] as String? ?? '';
+        history.text=f['historical_context'] as String? ?? '';
+        sourceNotes.text=f['source_notes'] as String? ?? '';
         traditionId=f['tradition_id'] as int?;
-        dateType=f['date_type'] as String???'fixed';
+        dateType=f['date_type'] as String? ?? 'fixed';
         materialIds=Set<int>.from((f['material_ids'] as List?)??[]);
         sourceIds=Set<int>.from((f['source_ids'] as List?)??[]);
         isCustom=(f['is_custom'] as int? ?? 0)==1;
