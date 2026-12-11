@@ -75,7 +75,7 @@ class _LibraryPageState extends State<LibraryPage> {
     final existing=await SourceRepository.instance.sourcesByUrl(url);
     final targets=[{'target_type':'recipe','target_id':id}];
     if(existing.isEmpty){
-      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':topic,'locator':hit['profile_label']??'Recherche','notes':'Vertrauens-Einstufung: ${hit['confidence']??'limited'} · ${hit['snippet']??''}','original_text':hit['snippet']??''},targets:targets);
+      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':topic,'locator':hit['profile_label']??'Recherche','notes':'Vertrauens-Einstufung: ${hit['confidence']??'limited'} · Evidenz: ${hit['evidence_type']??'unclassified'} · Sicherheitsmarker: ${hit['safety_flags']??'keine'} · ${hit['snippet']??''}','original_text':hit['snippet']??''},targets:targets);
     }else{
       final sourceId=existing.first['id'] as int;
       final current=await SourceRepository.instance.sourcesForTarget('recipe',id);
@@ -123,7 +123,7 @@ class _LibraryPageState extends State<LibraryPage> {
       ],
       if(webHits.isNotEmpty)...[
         Text('Internet-Treffer (${webHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
-        ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:const Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:const Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
+        ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'} · ${h['evidence_type']??'unclassified'}${(h['safety_flags']??'').isEmpty?'':' · Hinweis: '+h['safety_flags']!}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:const Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:const Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
       ],
     ]))),
   );
