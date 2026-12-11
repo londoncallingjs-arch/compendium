@@ -4,7 +4,7 @@ import 'package:archive/archive.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
-import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'package:read_pdf_text/read_pdf_text.dart';
 import 'archive_db.dart';
 import 'repositories.dart';
 
@@ -19,7 +19,7 @@ class LibraryRepository {
     final ext=p.extension(path).toLowerCase().replaceFirst('.','');
     if(!['pdf','epub','txt'].contains(ext))throw const FormatException('Unterstützt werden PDF, EPUB und TXT.');
     final bytes=await file.readAsBytes();
-    final pages=await _extract(bytes,ext);
+    final pages=await _extract(bytes,ext,path:path);
     if(pages.isEmpty)throw const FormatException('In der Datei wurde kein durchsuchbarer Text gefunden.');
     final now=DateTime.now().toIso8601String();
     final cleanTitle=title.trim().isEmpty?p.basenameWithoutExtension(path):title.trim();
@@ -41,21 +41,16 @@ class LibraryRepository {
     });
   }
 
-  Future<List<_BookPage>> _extract(List<int> bytes,String type) async {
+  Future<List<_BookPage>> _extract(List<int> bytes,String type,{String? path}) async {
     if(type=='txt'){
       final text=utf8.decode(bytes,allowMalformed:true);
       return _chunks(text,5000).asMap().entries.map((e)=>_BookPage('Text',e.key+1,e.value)).toList();
     }
     if(type=='pdf'){
-      final document=PdfDocument(inputBytes:bytes);
-      try{
-        final result=<_BookPage>[];
-        for(var i=0;i<document.pages.count;i++){
-          final text=PdfTextExtractor(document).extractText(startPageIndex:i,endPageIndex:i);
-          if(text.trim().isNotEmpty)result.add(_BookPage('Seite ${i+1}',i+1,text));
-        }
-        return result;
-      }finally{document.dispose();}
+      if(path==null)throw StateError('Für PDF-Textauslesung wird der lokale Dateipfad benötigt.');
+      final pageTexts=await ReadPdfText.getPDFtextPaginated(path);
+      return pageTexts.asMap().entries.where((e)=>e.value.trim().isNotEmpty)
+        .map((e)=>_BookPage('Seite ${e.key+1}',e.key+1,e.value)).toList();
     }
     final archive=ZipDecoder().decodeBytes(bytes);
     final htmlFiles=archive.files.where((f)=>f.isFile&&['.xhtml','.html','.htm'].any((ext)=>f.name.toLowerCase().endsWith(ext))).toList();
