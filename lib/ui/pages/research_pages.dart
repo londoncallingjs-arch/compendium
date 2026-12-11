@@ -175,7 +175,7 @@ class _ImportPageState extends State<ImportPage>{
             SizedBox(height:5),
             Text(tr('import_intro'),
               textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),
-            SizedBox(height:10),const OrnamentalDivider(),
+            SizedBox(height:10),OrnamentalDivider(),
           ])),
         SizedBox(height:14),
         Container(padding:EdgeInsets.all(15),
