@@ -37,6 +37,8 @@ class _ShellState extends State<Shell> {
   }
 
   @override void dispose(){_widgetClicks?.cancel();super.dispose();}
+  Widget _navIcon(IconData icon,bool selected)=>Container(width:38,height:34,alignment:Alignment.center,decoration:BoxDecoration(borderRadius:BorderRadius.circular(11),border:Border.all(color:C.gold.withValues(alpha:selected?.95:.42),width:selected?1.2:.7),gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),boxShadow:selected?[BoxShadow(color:C.gold.withValues(alpha:.14),blurRadius:7)]:const []),child:Icon(icon,color:selected?C.paleGold:C.blue,size:20));
+
   @override Widget build(BuildContext context)=>Scaffold(
     body:SafeArea(child:IndexedStack(index:tab,children:[
       HomePage(),const CollectionPage(),const ImportPage(),const JournalPage(),const SettingsPage()])),
@@ -50,10 +52,10 @@ class _ShellState extends State<Shell> {
         height:72,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),
         backgroundColor:Colors.transparent,indicatorColor:C.gold.withValues(alpha:.16),
         destinations:[
-          NavigationDestination(icon:Icon(Icons.nightlight_round),label:tr('nav_start')),
-          NavigationDestination(icon:Icon(Icons.menu_book),label:tr('nav_collection')),
-          NavigationDestination(icon:Icon(Icons.download),label:tr('nav_import')),
-          NavigationDestination(icon:Icon(Icons.edit_note),label:tr('nav_journal')),
-          NavigationDestination(icon:Icon(Icons.settings),label:tr('nav_more'))])),
+          NavigationDestination(icon:_navIcon(Icons.nightlight_round,false),selectedIcon:_navIcon(Icons.nightlight_round,true),label:tr('nav_start')),
+          NavigationDestination(icon:_navIcon(Icons.menu_book,false),selectedIcon:_navIcon(Icons.menu_book,true),label:tr('nav_collection')),
+          NavigationDestination(icon:_navIcon(Icons.download,false),selectedIcon:_navIcon(Icons.download,true),label:tr('nav_import')),
+          NavigationDestination(icon:_navIcon(Icons.edit_note,false),selectedIcon:_navIcon(Icons.edit_note,true),label:tr('nav_journal')),
+          NavigationDestination(icon:_navIcon(Icons.settings,false),selectedIcon:_navIcon(Icons.settings,true),label:tr('nav_more'))])),
   );
 }
