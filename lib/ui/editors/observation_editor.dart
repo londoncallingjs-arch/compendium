@@ -82,7 +82,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
           FutureBuilder<List<Map<String,Object?>>>(future:archiveEntries,builder:(context,snapshot){
             final options=snapshot.data??[];
             return DropdownButtonFormField<int>(initialValue:options.any((e)=>e['id']==plantId)?plantId:null,decoration:InputDecoration(labelText:tr('link_lexicon')),
-              items:[const DropdownMenuItem<int>(value:null,child:Text(tr('no_link'))),...options.map((e)=>DropdownMenuItem<int>(value:e['id'] as int,child:Text(e['title'] as String,overflow:TextOverflow.ellipsis)))],onChanged:(v){setState(()=>plantId=v);_markDirty();});
+              items:[DropdownMenuItem<int>(value:null,child:Text(tr('no_link'))),...options.map((e)=>DropdownMenuItem<int>(value:e['id'] as int,child:Text(e['title'] as String,overflow:TextOverflow.ellipsis)))],onChanged:(v){setState(()=>plantId=v);_markDirty();});
           }),
           field(notes,'Beobachtungen, Verwendungsideen und persönliche Notizen',lines:5),
         ]),

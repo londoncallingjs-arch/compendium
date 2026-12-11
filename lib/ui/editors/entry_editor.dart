@@ -62,7 +62,7 @@ class _EntryPageState extends State<EntryPage>{
       return StatefulBuilder(builder:(context,setDialogState)=>AlertDialog(
         title:Text(tr('assign_sources')),
         content:SizedBox(width:420,height:460,child:Column(children:[
-          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_sources')),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
+          TextField(decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_sources')),onChanged:(v)=>setDialogState(()=>query=v.toLowerCase())),
           const SizedBox(height:8),
           Expanded(child:ListView(children:rows.where((r)=>query.isEmpty||['title','author','tradition','source_type'].any((k)=>((r[k] as String?)??'').toLowerCase().contains(query))).map((r){
             final id=r['id'] as int;
@@ -341,7 +341,7 @@ class _EntryPageState extends State<EntryPage>{
                       backgroundColor:C.panel,
                       title:Text(tr('connect_entries'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic)),
                       content:SizedBox(width:double.maxFinite,height:360,child:candidates.isEmpty
-                        ?const Center(child:Text(tr('create_more_entries')))
+                        ?Center(child:Text(tr('create_more_entries')))
                         :ListView(children:candidates.map((e){
                           final id=e['id'] as int;
                           return CheckboxListTile(
