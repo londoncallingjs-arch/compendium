@@ -69,6 +69,28 @@ class MediaRecipeService {
     return {'url':uri.toString(),'platform':platform,'title':title,'creator':creator,'description':description,'captions':captions};
   }
 
+  Future<Map<String,String>> structureTranscript(String transcript) async {
+    final key=await _storage.read(key:_apiKeyName);
+    if(key==null||key.trim().isEmpty)throw StateError('Bitte zuerst einen API-Key hinterlegen.');
+    final response=await http.post(Uri.https('api.openai.com','/v1/chat/completions'),
+      headers:{'Authorization':'Bearer ${key.trim()}','Content-Type':'application/json'},
+      body:jsonEncode({
+        'model':'gpt-4o-mini','response_format':{'type':'json_object'},
+        'messages':[
+          {'role':'system','content':'Du strukturierst ein gesprochenes spirituelles oder folkloristisches Ritual als neutrales Archiv-Rezept. Erfinde keine fehlenden Zutaten, Zeiten oder Schritte. Unbekanntes bleibt leer. Bewahre Warnungen und Unsicherheiten. Gib ausschließlich JSON mit title,purpose,best_time,moon_phase,weekday,festival,ingredients,method zurück. method ist eine nummerierte Schritt-für-Schritt-Anleitung. Zutaten und Schritte dürfen nur aus dem Transkript abgeleitet werden.'},
+          {'role':'user','content':transcript}
+        ],
+        'temperature':0.1
+      })).timeout(const Duration(minutes:2));
+    if(response.statusCode<200||response.statusCode>=300)throw Exception('KI-Strukturierung fehlgeschlagen (HTTP ${response.statusCode}).');
+    final decoded=jsonDecode(response.body) as Map<String,dynamic>;
+    final choices=decoded['choices'] as List?;
+    if(choices==null||choices.isEmpty)throw const FormatException('Keine strukturierte KI-Antwort erhalten.');
+    final content=((choices.first as Map)['message'] as Map)['content'] as String;
+    final result=jsonDecode(content) as Map<String,dynamic>;
+    return {for(final key in ['title','purpose','best_time','moon_phase','weekday','festival','ingredients','method'])key:(result[key]??'').toString()};
+  }
+
   Future<String> transcribeFile(String path,{String language='de'}) async {
     final key=await _storage.read(key:_apiKeyName);
     if(key==null||key.trim().isEmpty)throw StateError('Bitte hinterlege zuerst deinen Transkriptions-API-Key in den Video-Rezept-Einstellungen.');
