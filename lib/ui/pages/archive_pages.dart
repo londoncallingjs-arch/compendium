@@ -28,6 +28,22 @@ class _SourceArchivePageState extends State<SourceArchivePage>{
   @override void dispose(){search.dispose();super.dispose();}
   void reload()=>setState(()=>future=SourceRepository.instance.sources(query:search.text));
   Future<void> openEditor([Map<String,Object?>? row])async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>SourceEditorPage(row:row)));reload();}
+  Uri? _webUri(Object? raw){
+    if(raw is! String||raw.trim().isEmpty)return null;
+    final uri=Uri.tryParse(raw.trim());
+    if(uri==null||!uri.hasAuthority||uri.host.isEmpty||!['http','https'].contains(uri.scheme.toLowerCase())||uri.userInfo.isNotEmpty)return null;
+    return uri;
+  }
+  Future<void> _openSourceUrl(String raw)async{
+    final uri=_webUri(raw);
+    if(uri==null)return;
+    try{
+      final opened=await launchUrl(uri,mode:LaunchMode.externalApplication);
+      if(!opened&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Der Link konnte nicht geöffnet werden.')));
+    }catch(_){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Der Link konnte nicht geöffnet werden.')));
+    }
+  }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Quellen & Überlieferungen'),actions:[IconButton(onPressed:()=>openEditor(),icon:const Icon(Icons.add))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
@@ -37,7 +53,7 @@ class _SourceArchivePageState extends State<SourceArchivePage>{
         if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
         final rows=snapshot.data!;
         if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.auto_stories,color:C.gold,size:44),const SizedBox(height:12),Text(search.text.isEmpty?'Dein Quellenarchiv ist noch leer':'Keine Quellen gefunden',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),const SizedBox(height:7),Text('Lege Bücher, Webseiten, Videos, Transkripte oder mündliche Überlieferungen an.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12)),const SizedBox(height:14),FilledButton.icon(onPressed:()=>openEditor(),icon:const Icon(Icons.add),label:const Text('Erste Quelle anlegen'))])));
-        return ListView.builder(padding:const EdgeInsets.fromLTRB(14,3,14,20),itemCount:rows.length,itemBuilder:(context,index){final row=rows[index];final meta=[row['source_type'],row['author'],row['year'],row['tradition']].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · ');return Container(margin:const EdgeInsets.only(bottom:9),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),child:ListTile(leading:Icon(Icons.menu_book,color:C.paleGold),title:Text(row['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:17)),subtitle:Text(meta.isEmpty?'Quelle ohne weitere Angaben':meta,style:TextStyle(color:C.blue,fontSize:11)),onTap:()=>openEditor(row),trailing:Icon(Icons.edit_outlined,color:C.muted)));});
+        return ListView.builder(padding:const EdgeInsets.fromLTRB(14,3,14,20),itemCount:rows.length,itemBuilder:(context,index){final row=rows[index];final meta=[row['source_type'],row['author'],row['year'],row['tradition']].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · ');return Container(margin:const EdgeInsets.only(bottom:9),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),child:ListTile(leading:Icon(Icons.menu_book,color:C.paleGold),title:Text(row['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:17)),subtitle:Text(meta.isEmpty?'Quelle ohne weitere Angaben':meta,style:TextStyle(color:C.blue,fontSize:11)),onTap:()=>openEditor(row),trailing:Row(mainAxisSize:MainAxisSize.min,children:[if(_webUri(row['url'])!=null)IconButton(tooltip:'Webseite öffnen',onPressed:()=>_openSourceUrl(row['url'] as String),icon:Icon(Icons.open_in_new,color:C.blue)),Icon(Icons.edit_outlined,color:C.muted)])));});
       }))
     ]))),
     floatingActionButton:FloatingActionButton(onPressed:()=>openEditor(),backgroundColor:C.gold,foregroundColor:C.black,child:const Icon(Icons.add)));

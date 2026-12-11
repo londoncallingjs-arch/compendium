@@ -54,11 +54,21 @@ class _SourceEditorPageState extends State<SourceEditorPage>{
   Future<void> save()async{
     if(saving)return;
     if(title.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel eingeben.')));return;}
+    var sourceUrl=url.text.trim();
+    if(sourceUrl.isNotEmpty){
+      if(!sourceUrl.contains('://'))sourceUrl='https://$sourceUrl';
+      final parsed=Uri.tryParse(sourceUrl);
+      if(parsed==null||!parsed.hasAuthority||parsed.host.isEmpty||!['http','https'].contains(parsed.scheme.toLowerCase())||parsed.userInfo.isNotEmpty){
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte gib einen gültigen Weblink mit http:// oder https:// ein.')));
+        return;
+      }
+      sourceUrl=parsed.toString();
+    }
     setState(()=>saving=true);
     try{
       await targetsLoadFuture;
       if(!mounted)return;
-      await SourceRepository.instance.saveSource({'title':title.text.trim(),'source_type':sourceType,'author':author.text.trim(),'year':year.text.trim(),'url':url.text.trim(),'tradition':tradition.text.trim(),'locator':locator.text.trim(),'notes':notes.text,'original_text':original.text},id:widget.row?['id'] as int?,targets:selectedTargets);
+      await SourceRepository.instance.saveSource({'title':title.text.trim(),'source_type':sourceType,'author':author.text.trim(),'year':year.text.trim(),'url':sourceUrl,'tradition':tradition.text.trim(),'locator':locator.text.trim(),'notes':notes.text,'original_text':original.text},id:widget.row?['id'] as int?,targets:selectedTargets);
       _hasUnsavedChanges=false;
       if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}
     }catch(e){
