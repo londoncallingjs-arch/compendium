@@ -20,7 +20,7 @@ class MediaRecipeService {
   Future<Map<String,String>> fetchVideoMetadata(String rawUrl) async {
     final uri=Uri.tryParse(rawUrl.trim());
     if(uri==null||!['http','https'].contains(uri.scheme)||uri.host.isEmpty)throw const FormatException('Bitte einen gültigen Video-Link einfügen.');
-    String title='',creator='',description='',platform=uri.host.replaceFirst('www.','');
+    String title='',creator='',description='',captions='',platform=uri.host.replaceFirst('www.','');
     try{
       final endpoint=uri.host.contains('tiktok.com')
         ?Uri.https('www.tiktok.com','/oembed',{'url':uri.toString()})
@@ -43,10 +43,30 @@ class MediaRecipeService {
         title=title.isNotEmpty?title:(meta('og:title').isNotEmpty?meta('og:title'):doc.title??'');
         description=meta('og:description');
         creator=creator.isNotEmpty?creator:meta('og:site_name');
+        if(uri.host.contains('youtube.com')||uri.host.contains('youtu.be')){
+          try{
+            final match=RegExp(r'"playerCaptionsTracklistRenderer":(\\{.*?\\})[,}]',dotAll:true).firstMatch(response.body);
+            if(match!=null){
+              final parsed=jsonDecode(match.group(1)!) as Map<String,dynamic>;
+              final tracks=(parsed['captionTracks'] as List?)??[];
+              if(tracks.isNotEmpty){
+                final track=tracks.first as Map;
+                final captionUrl=Uri.tryParse((track['baseUrl']??'').toString());
+                if(captionUrl!=null){
+                  final captionResponse=await http.get(captionUrl).timeout(const Duration(seconds:12));
+                  if(captionResponse.statusCode==200){
+                    final captionDoc=html_parser.parse(captionResponse.body);
+                    captions=captionDoc.querySelectorAll('text').map((e)=>e.text.trim()).where((e)=>e.isNotEmpty).join(' ');
+                  }
+                }
+              }
+            }
+          }catch(_){}
+        }
         if(description.isEmpty)description=doc.querySelector('meta[name="description"]')?.attributes['content']??'';
       }
     }catch(_){}
-    return {'url':uri.toString(),'platform':platform,'title':title,'creator':creator,'description':description};
+    return {'url':uri.toString(),'platform':platform,'title':title,'creator':creator,'description':description,'captions':captions};
   }
 
   Future<String> transcribeFile(String path,{String language='de'}) async {
