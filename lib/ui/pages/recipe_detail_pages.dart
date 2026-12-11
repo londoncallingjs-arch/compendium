@@ -112,7 +112,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       appBar:AppBar(title:const Text('Ritual'),actions:[IconButton(tooltip:'Bearbeiten',onPressed:_edit,icon:const Icon(Icons.edit_outlined)),const Icon(Icons.auto_awesome,color:C.gold)]),
       body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(14,12,14,10),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Container(width:116,height:128,decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold,width:1.2)),child:CustomPaint(painter:BotanicalRecipePainter(),child:Center(child:Icon(Icons.local_florist,color:C.paleGold,size:42)))),
+          Container(width:116,height:128,decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold,width:1.2)),child:ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.asset((recipe['image_asset'] as String? ?? '').trim().isEmpty?'assets/illustrations/recipes/default_recipe.png':recipe['image_asset'] as String,fit:BoxFit.cover,errorBuilder:(context,error,stack)=>CustomPaint(painter:BotanicalRecipePainter(),child:Center(child:Icon(Icons.local_florist,color:C.paleGold,size:42)))))),
           const SizedBox(width:13),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(recipe['recipe_type'] as String? ?? 'Ritual',style:TextStyle(color:C.blue,fontSize:12,letterSpacing:1.4)),
