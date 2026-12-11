@@ -155,7 +155,7 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
   }
   Future<void> _refresh() async {setState(()=>future=_load());}
   Future<void> _markDone(Map<String,Object?> row) async {
-    await EntryRepository.instance.save({'reorder_needed':0,'inventory':tr('owned')},id:row['id'] as int);
+    await EntryRepository.instance.save({'reorder_needed':0,'inventory':'Besitze ich'},id:row['id'] as int);
     await _refresh();
     if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text("${row['title']??'Material'}: als vorhanden markiert.")));
   }
@@ -239,7 +239,7 @@ class _CollectionPageState extends State<CollectionPage>{
             borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.35))),
           child:Column(children:[
             TextField(controller:q,onChanged:(_)=>setState((){}),
-              decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Archiv durchsuchen')),
+              decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Archiv durchsuchen')),
             const SizedBox(height:8),
             Wrap(spacing:6,runSpacing:4,children:[
               FilterChip(label:Text(tr('favorites')),selected:favoritesOnly,onSelected:(v)=>setState(()=>favoritesOnly=v)),

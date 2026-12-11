@@ -81,7 +81,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
           const SizedBox(height:10),
           TextField(controller:query,textInputAction:TextInputAction.search,onSubmitted:(_)=>searchOnline(),decoration:InputDecoration(labelText:tr('search_term'),hintText:topicHint,prefixIcon:const Icon(Icons.auto_awesome))),
           const SizedBox(height:12),
-          DropdownButtonFormField<String>(initialValue:language,decoration:const InputDecoration(labelText:'Sprache'),items:const [DropdownMenuItem(value:'Deutsch',child:Text('Deutsch')),DropdownMenuItem(value:'English',child:Text('English'))],onChanged:(v)=>setState(()=>language=v??language)),
+          DropdownButtonFormField<String>(initialValue:language,decoration:InputDecoration(labelText:'Sprache'),items:const [DropdownMenuItem(value:'Deutsch',child:Text('Deutsch')),DropdownMenuItem(value:'English',child:Text('English'))],onChanged:(v)=>setState(()=>language=v??language)),
           const SizedBox(height:12),
           SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:searching?null:searchOnline,icon:searching?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search),label:Text(searching?tr('searching'):tr('search_archive_net'))))
         ]),
