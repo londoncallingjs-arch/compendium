@@ -18,7 +18,11 @@ class PhotoStorageService {
       for(final table in ['entries','observations']){
         final rows=await _database.query(table,columns:['photos']);
         for(final row in rows){
-          try{referenced.addAll((jsonDecode(row['photos'] as String? ?? '[]') as List).whereType<String>());}catch(_){}
+          final decoded=jsonDecode(row['photos'] as String? ?? '[]');
+          // If any record has malformed photo metadata, we cannot know which
+          // files are still in use. Abort cleanup rather than risk data loss.
+          if(decoded is! List || decoded.any((path)=>path is! String || path.isEmpty))return;
+          referenced.addAll(decoded.cast<String>());
         }
       }
       // Only delete files inside Compendium-managed photo folders. A corrupt
