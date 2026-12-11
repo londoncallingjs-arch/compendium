@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'core/backup_validation.dart';
+import 'core/lunar_phase.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
@@ -603,58 +605,20 @@ class ArchiveDb {
   }
 }
 
-bool isValidCompendiumBackup(dynamic decoded) {
-  if(decoded is! Map || decoded['format']!='COMPENDIUM_BACKUP' || decoded['entries'] is! List)return false;
-  if(decoded['version']!=null && decoded['version'] is! int)return false;
-  bool validRows(String key,List<String> requiredStrings,{List<String> requiredInts=const []}) {
-    final value=decoded[key];
-    if(value==null)return true; // Older backup versions may omit later sections.
-    if(value is! List)return false;
-    for(final item in value){
-      if(item is! Map)return false;
-      for(final field in requiredStrings){
-        if(item[field] is! String || (field=='title' && (item[field] as String).trim().isEmpty))return false;
-      }
-      for(final field in requiredInts){
-        if(item[field] is! int)return false;
-      }
-    }
-    return true;
-  }
-  if(!validRows('entries',['title','kind']))return false;
-  if(!validRows('observations',['observed_at']))return false;
-  bool validPhotoLists(String key){
-    final rows=decoded[key];
-    if(rows==null)return true;
-    if(rows is! List)return false;
-    for(final row in rows){
-      if(row is! Map||row['photos']==null)continue;
-      if(row['photos'] is! String)return false;
-      try{
-        final paths=jsonDecode(row['photos'] as String);
-        if(paths is! List||paths.any((path)=>path is! String||path.isEmpty))return false;
-      }catch(_){return false;}
-    }
-    return true;
-  }
-  if(!validPhotoLists('entries')||!validPhotoLists('observations'))return false;
-  if(!validRows('recipes',['title','recipe_type']))return false;
-  if(!validRows('sources',['title']))return false;
-  if(!validRows('links',[],requiredInts:['source_id','target_id']))return false;
-  if(!validRows('source_links',['target_type'],requiredInts:['source_id','target_id']))return false;
-  if(!validRows('material_usage',['used_at'],requiredInts:['entry_id']))return false;
-  final photos=decoded['photo_files'];
-  if(photos!=null){
-    if(photos is! Map)return false;
-    for(final item in photos.entries){
-      if(item.key is! String || (item.key as String).isEmpty || item.value is! String)return false;
-    }
-  }
-  return true;
-}
 
-List<String> removedPhotoPaths(Iterable<String> before,Iterable<String> after) =>
-    before.toSet().difference(after.toSet()).toList();
+Future<bool> confirmPermanentDelete(BuildContext context,{required String title,required String message}) async {
+  return await showDialog<bool>(
+    context:context,
+    builder:(dialogContext)=>AlertDialog(
+      title:Text(title),
+      content:Text(message),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(dialogContext,false),child:const Text('Abbrechen')),
+        FilledButton(onPressed:()=>Navigator.pop(dialogContext,true),child:const Text('Endgültig löschen')),
+      ],
+    ),
+  )??false;
+}
 
 final ValueNotifier<bool> compendiumDarkMode = ValueNotifier<bool>(true);
 
@@ -803,21 +767,6 @@ class OrnamentalDivider extends StatelessWidget {
   ]);
 }
 
-class LunarPhaseData {
-  final double elongation,illumination,ageDays; final bool waxing; final String name;
-  const LunarPhaseData(this.elongation,this.illumination,this.ageDays,this.waxing,this.name);
-  factory LunarPhaseData.now()=>LunarPhaseData.calculate(DateTime.now().toUtc());
-  factory LunarPhaseData.calculate(DateTime date) {
-    final jd=date.millisecondsSinceEpoch/86400000.0+2440587.5,d=jd-2451545.0;
-    double rad(double v)=>v*math.pi/180;
-    double norm(double v)=>((v%360)+360)%360;
-    final D=norm(297.8501921+12.190749117*d),M=norm(357.5291092+0.98560028*d),mp=norm(134.9633964+13.06499295*d);
-    final c=6.289*math.sin(rad(mp))-2.100*math.sin(rad(M))+1.274*math.sin(rad(2*D-mp))+0.658*math.sin(rad(2*D))+0.214*math.sin(rad(2*mp))+0.110*math.sin(rad(D));
-    final e=norm(D+c),illumination=((1-math.cos(rad(e)))/2).clamp(0.0,1.0).toDouble(),age=e/360*29.530588853;
-    const names=['Neumond','Zunehmende Sichel','Erstes Viertel','Zunehmender Mond','Vollmond','Abnehmender Mond','Letztes Viertel','Abnehmende Sichel'];
-    return LunarPhaseData(e,illumination,age,e<180,names[(e/45).round()%8]);
-  }
-}
 class MoonPhaseCard extends StatefulWidget {
   const MoonPhaseCard({super.key});
   @override State<MoonPhaseCard> createState()=>_MoonPhaseCardState();
@@ -1374,7 +1323,10 @@ class _CollectionPageState extends State<CollectionPage>{
                   style:TextStyle(color:C.blue,fontSize:11)),
                 onTap:()=>_edit(r),
                 trailing:IconButton(icon:Icon(Icons.delete_outline,color:C.muted),onPressed:()async{
-                  await ArchiveDb.instance.delete(r['id'] as int);setState((){});
+                  final confirmed=await confirmPermanentDelete(context,title:'Eintrag löschen?',message:'„${r['title']}“ und seine zugehörigen Verknüpfungen werden dauerhaft gelöscht. Beobachtungsnotizen bleiben erhalten.');
+                  if(!confirmed||!mounted)return;
+                  await ArchiveDb.instance.delete(r['id'] as int);
+                  if(mounted)setState((){});
                 }),
               ))).toList());
         })),
@@ -1569,7 +1521,7 @@ class _ObservationEditorPageState extends State<ObservationEditorPage> {
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:10),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(widget.row==null?'Neuer Sammel- oder Beobachtungseintrag':'Eintrag bearbeiten'),actions:[
-      if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{await ArchiveDb.instance.deleteObservation(widget.row!['id'] as int);if(mounted)Navigator.pop(context);})
+      if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final confirmed=await confirmPermanentDelete(context,title:'Beobachtung löschen?',message:'Die Beobachtung und ihre nicht anderweitig verwendeten Fotos werden dauerhaft gelöscht.');if(!confirmed||!mounted)return;await ArchiveDb.instance.deleteObservation(widget.row!['id'] as int);if(mounted)Navigator.pop(context);})
     ]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:const EdgeInsets.all(14),children:[
@@ -2500,7 +2452,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   @override void dispose(){for(final c in [title,purpose,ingredients,method,preparation,steeping,shelfLife,storage,notes,sources]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:11),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,decoration:InputDecoration(labelText:label)));
   Widget panel(String heading,String subtitle,IconData icon,List<Widget> children)=>Container(margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(heading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))]))]),const Divider(),...children]));
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neues Rezept':'Rezept bearbeiten'),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Rezept löschen?'),content:const Text('Dieser Eintrag wird dauerhaft gelöscht.'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Löschen'))]));if(ok==true){await ArchiveDb.instance.deleteRecipe(widget.row!['id'] as int);if(mounted)Navigator.pop(context);}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neues Rezept':'Rezept bearbeiten'),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await confirmPermanentDelete(context,title:'Rezept löschen?',message:'Das Rezept und seine Quellenverknüpfungen werden dauerhaft gelöscht.');if(ok&&mounted){await ArchiveDb.instance.deleteRecipe(widget.row!['id'] as int);if(mounted)Navigator.pop(context);}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
     panel('Grunddaten','Art und Zweck deiner Mischung',Icons.auto_awesome,[DropdownButtonFormField<String>(initialValue:type,decoration:const InputDecoration(labelText:'Rezeptbereich'),items:recipeTypes.map((t)=>DropdownMenuItem(value:t,child:Text(t))).toList(),onChanged:(v)=>setState(()=>type=v??type)),field(title,'Rezeptname *'),field(purpose,'Wofür ist das Rezept gedacht? / Bedeutung und Zuordnung',lines:3)]),
     panel('Zutaten','Mengen, Einheiten und Bestandteile',Icons.spa_outlined,[
       Text('Lexikon-Zutaten',style:TextStyle(color:C.paleGold,fontSize:14)),
@@ -2635,7 +2587,7 @@ class _SourceEditorPageState extends State<SourceEditorPage>{
     ])),actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,selected.toList()),child:Text('Übernehmen (${selected.length})'))]));});
     if(result!=null&&mounted){final all=[...entries.map((e)=>{'target_type':'entry','target_id':e['id'],'title':e['title'],'subtitle':'Eintrag · ${e['kind']}'}),...recipes.map((e)=>{'target_type':'recipe','target_id':e['id'],'title':e['title'],'subtitle':'Rezept · ${e['recipe_type']}'})];setState(()=>selectedTargets=all.where((v)=>result.contains('${v['target_type']}:${v['target_id']}')).toList());}
   }
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neue Quelle':'Quelle bearbeiten'),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Quelle löschen?'),content:const Text('Die Quelle und ihre Verknüpfungen werden gelöscht.'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Löschen'))]));if(ok==true){await ArchiveDb.instance.deleteSource(widget.row!['id'] as int);if(mounted)Navigator.pop(context);}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.row==null?'Neue Quelle':'Quelle bearbeiten'),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await confirmPermanentDelete(context,title:'Quelle löschen?',message:'Die Quelle und ihre Verknüpfungen werden dauerhaft gelöscht.');if(ok&&mounted){await ArchiveDb.instance.deleteSource(widget.row!['id'] as int);if(mounted)Navigator.pop(context);}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
     panel('Fundstelle','Was ist deine Quelle?',Icons.library_books,[field(title,'Titel / Bezeichnung *'),DropdownButtonFormField<String>(initialValue:sourceType,decoration:const InputDecoration(labelText:'Quellenart'),items:sourceTypes.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>sourceType=v??sourceType)),field(author,'Autor / Urheber / Kanal'),field(year,'Erscheinungsjahr / Datum'),field(url,'URL / Link'),field(locator,'Fundstelle: Seite, Kapitel, Abschnitt oder Zeitstempel'),field(tradition,'Tradition / Herkunft / kultureller Zusammenhang')]),
     panel('Inhalt & eigene Einordnung','Was möchtest du daraus bewahren?',Icons.auto_stories,[field(notes,'Zusammenfassung / eigene Notizen / interessante Bedeutungen',lines:5),field(original,'Originaltext / Transkript / Zitat-Auszug',lines:8)]),
     panel('Verknüpfungen','Eine Quelle kann mehreren Einträgen und Rezepten zugeordnet werden.',Icons.hub,[if(selectedTargets.isNotEmpty)Wrap(spacing:6,runSpacing:5,children:selectedTargets.map((v)=>InputChip(label:Text(v['title'] as String),onDeleted:()=>setState(()=>selectedTargets.removeWhere((x)=>x['target_type']==v['target_type']&&x['target_id']==v['target_id'])))).toList()),if(selectedTargets.isEmpty)Text('Noch keine Verknüpfungen ausgewählt.',style:TextStyle(color:C.blue,fontSize:12)),OutlinedButton.icon(onPressed:chooseTargets,icon:const Icon(Icons.add_link),label:Text('Einträge & Rezepte auswählen (${selectedTargets.length})'))]),
@@ -2713,7 +2665,10 @@ class _JournalPageState extends State<JournalPage> {
                 style:TextStyle(color:C.blue,fontSize:12)),
               onTap:()=>_edit(r),
               trailing:IconButton(icon:Icon(Icons.delete_outline,color:C.muted),onPressed:()async{
-                await ArchiveDb.instance.delete(r['id'] as int);setState((){});
+                final confirmed=await confirmPermanentDelete(context,title:'Journaleintrag löschen?',message:'„${r['title']}“ wird dauerhaft aus deinem Journal gelöscht.');
+                if(!confirmed||!mounted)return;
+                await ArchiveDb.instance.delete(r['id'] as int);
+                if(mounted)setState((){});
               }),
             ))),
         ]);

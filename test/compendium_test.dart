@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium/main.dart';
+import 'package:compendium/core/backup_validation.dart';
+import 'package:compendium/core/lunar_phase.dart';
 
 void main() {
   group('COMPENDIUM catalog', () {
@@ -32,6 +34,32 @@ void main() {
       expect(isValidCompendiumBackup({'format':'OTHER','entries':[]}), isFalse);
       expect(isValidCompendiumBackup({'format':'COMPENDIUM_BACKUP','entries':{}}), isFalse);
       expect(isValidCompendiumBackup(null), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'version':1,
+        'entries':[{'title':'Rose','kind':'Material','photos':'[]'}],
+        'observations':[{'observed_at':'2026-12-11','photos':'["/photos/a.jpg"]'}],
+        'recipes':[{'title':'Öl','recipe_type':'Öle'}],
+        'sources':[{'title':'Herbarium'}],
+      }), isTrue);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[{'title':'','kind':'Material'}],
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[{'title':'Rose','kind':'Material','photos':'not-json'}],
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[],
+        'observations':[{'observed_at':'2026-12-11','photos':'[4]'}],
+      }), isFalse);
+      expect(isValidCompendiumBackup({
+        'format':'COMPENDIUM_BACKUP',
+        'entries':[],
+        'links':[{'source_id':'1','target_id':2}],
+      }), isFalse);
     });
 
     test('photo removal is staged and keeps paths still selected', () {
