@@ -146,7 +146,7 @@ class MediaRecipeService {
     if(query.trim().isNotEmpty){clauses.add('(title LIKE ? OR purpose LIKE ? OR ingredients LIKE ? OR transcript LIKE ?)');final q='%${query.trim()}%';args.addAll([q,q,q,q]);}
     return ArchiveDb.instance.db.query('recipes',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');
   }
-  Future<void> setPhysicalTransfer(int id,{required bool transferred,String note=''}) async {
+  Future<void> setPhysicalTransfer(int id,{required bool transferred,String note='',String book='',String page=''}) async {
     await ArchiveDb.instance.db.update('recipes',{
       'transferred_at':transferred?DateTime.now().toIso8601String():null,
       'physical_note':note.trim(),
