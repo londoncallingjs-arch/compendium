@@ -22,7 +22,7 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
     final term=(preset??query.text).trim();
     if(term.isEmpty)return;
     query.text=term;
-    setState(()=>{busy=true,error='',results=[]});
+    setState(() { busy=true; error=''; results=[]; });
     try{
       final profile=ResearchProfiles.byId('folklore_symbolism');
       final found=await ResearchService.searchProfile(
