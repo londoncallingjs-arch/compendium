@@ -43,10 +43,10 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     }
     if (choice == 'illustrations') {
       const assets = <String>[
-        'assets/illustrations/recipes/rose_oil.png',
-        'assets/illustrations/recipes/lavender_sachet.png',
-        'assets/illustrations/recipes/herbal_bath.png',
-        'assets/illustrations/recipes/default_recipe.png',
+        'assets/illustrations/categories/recipes.png',
+        'assets/illustrations/categories/materials.png',
+        'assets/illustrations/categories/workshop.png',
+        'assets/illustrations/categories/recipes.png',
       ];
       final selected = await showDialog<String>(context: context, builder: (ctx) => SimpleDialog(
         title: const Text('Grimoire-Illustrationen'),
