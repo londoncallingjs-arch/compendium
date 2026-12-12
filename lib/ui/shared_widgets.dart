@@ -237,3 +237,37 @@ class NightGardenPainter extends CustomPainter {
   }
   @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
+
+
+class GlobalGrimoireFramePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = C.gold.withValues(alpha: C.dark ? .34 : .48)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8;
+    const inset = 5.0;
+    const length = 25.0;
+    final rect = Rect.fromLTWH(inset, inset, size.width - inset * 2, size.height - inset * 2);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(15)), line);
+    for (final corner in <Offset>[
+      const Offset(inset, inset),
+      Offset(size.width - inset, inset),
+      Offset(inset, size.height - inset),
+      Offset(size.width - inset, size.height - inset),
+    ]) {
+      final sx = corner.dx < size.width / 2 ? 1.0 : -1.0;
+      final sy = corner.dy < size.height / 2 ? 1.0 : -1.0;
+      final path = Path()
+        ..moveTo(corner.dx + sx * length, corner.dy)
+        ..quadraticBezierTo(corner.dx + sx * 8, corner.dy + sy * 2, corner.dx + sx * 2, corner.dy + sy * 8)
+        ..quadraticBezierTo(corner.dx, corner.dy + sy * 16, corner.dx, corner.dy + sy * length);
+      canvas.drawPath(path, line);
+      final star = Paint()..color = C.gold.withValues(alpha: C.dark ? .72 : .82);
+      canvas.drawCircle(Offset(corner.dx + sx * 5, corner.dy + sy * 5), 1.4, star);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant GlobalGrimoireFramePainter oldDelegate) => false;
+}
