@@ -67,8 +67,12 @@ bool isValidCompendiumBackup(dynamic decoded) {
     if(rows is! List)return null;
     final ids=<int>{};
     for(final row in rows){
-      if(row is! Map || row['id'] is! int)return null;
-      if(!ids.add(row['id'] as int))return null;
+      if(row is! Map)return null;
+      // Older valid backups may omit primary IDs. Validate IDs when present,
+      // while relationship checks below still require every referenced ID.
+      final id=row['id'];
+      if(id==null)continue;
+      if(id is! int || !ids.add(id))return null;
     }
     return ids;
   }
