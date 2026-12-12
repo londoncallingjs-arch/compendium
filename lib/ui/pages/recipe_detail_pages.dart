@@ -55,7 +55,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     final fallback = CustomPaint(painter: BotanicalRecipePainter(),child:Center(child:Icon(Icons.local_florist,color:C.paleGold,size:42)));
     Widget image;
     if (path.isEmpty) {
-      image = Image.asset('assets/illustrations/recipes/default_recipe.png',fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
+      image = Image.asset('assets/illustrations/categories/recipes.png',fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
     } else if (path.startsWith('assets/')) {
       image = Image.asset(path,fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
     } else {
