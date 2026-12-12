@@ -81,6 +81,12 @@ bool isValidCompendiumBackup(dynamic decoded) {
   final collectionListIds=idsFor('collection_lists');
   final libraryBookIds=idsFor('library_books');
 
+  // Reject duplicate or missing primary IDs even when a section has no links.
+  for(final section in ['entries','recipes','sources','knowledge_claims',
+      'festival_traditions','festivals','collection_lists','library_books']){
+    if(decoded[section]!=null && idsFor(section)==null)return false;
+  }
+
   bool referencesExist(String section,String field,Set<int>? validIds) {
     final rows=decoded[section];
     if(rows==null)return true;
