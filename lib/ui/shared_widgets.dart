@@ -55,6 +55,25 @@ class MoonDiskPainter extends CustomPainter {
   @override bool shouldRepaint(covariant MoonDiskPainter old)=>old.elongation!=elongation;
 }
 
+class IllustratedPageHeader extends StatelessWidget {
+  final String asset,title,subtitle;
+  const IllustratedPageHeader({super.key,required this.asset,required this.title,required this.subtitle});
+  @override Widget build(BuildContext context)=>Container(
+    height:116,margin:const EdgeInsets.fromLTRB(14,14,14,10),clipBehavior:Clip.antiAlias,
+    decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold,width:1.15),
+      boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.28),blurRadius:9,offset:const Offset(0,3))]),
+    child:Stack(fit:StackFit.expand,children:[
+      Image.asset(asset,fit:BoxFit.cover,errorBuilder:(_,__,___)=>DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd])))),
+      DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,
+        colors:[C.black.withValues(alpha:.88),C.black.withValues(alpha:.55),C.black.withValues(alpha:.12)]))),
+      Padding(padding:const EdgeInsets.fromLTRB(16,12,14,12),child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(title,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23,shadows:C.headingGlow)),
+        const SizedBox(height:4),Text(subtitle,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.cream,fontSize:11,height:1.25))
+      ])),
+      Positioned(right:10,top:7,child:Text('✦',style:TextStyle(color:C.gold,fontSize:16)))
+    ]));
+}
+
 class GrimoireTile extends StatelessWidget {
   final String title;
   final IconData icon;
