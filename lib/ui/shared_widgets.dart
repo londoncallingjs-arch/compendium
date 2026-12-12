@@ -269,5 +269,5 @@ class GlobalGrimoireFramePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant GlobalGrimoireFramePainter oldDelegate) => false;
+  bool shouldRepaint(covariant GlobalGrimoireFramePainter oldDelegate) => true;
 }
