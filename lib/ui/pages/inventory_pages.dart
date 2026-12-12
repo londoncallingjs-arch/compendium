@@ -208,14 +208,15 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
 }
 
 class CollectionPage extends StatefulWidget {
-  final String? filter; final String initialQuery;
-  const CollectionPage({super.key,this.filter,this.initialQuery=''});
+  final String? filter; final String initialQuery; final bool initialFavoritesOnly;
+  const CollectionPage({super.key,this.filter,this.initialQuery='',this.initialFavoritesOnly=false});
   @override State<CollectionPage> createState()=>_CollectionPageState();
 }
 class _CollectionPageState extends State<CollectionPage>{
   late String? kind=widget.filter;
   late final q=TextEditingController(text:widget.initialQuery);
-  bool favoritesOnly=false,ownedOnly=false,wantedOnly=false,transferredOnly=false;
+  late bool favoritesOnly=widget.initialFavoritesOnly;
+  bool ownedOnly=false,wantedOnly=false,transferredOnly=false;
   @override void dispose(){q.dispose();super.dispose();}
   Widget heading(String title,String subtitle,IconData icon)=>Container(
     margin:EdgeInsets.fromLTRB(14,14,14,8),padding:const EdgeInsets.all(15),
