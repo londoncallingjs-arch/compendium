@@ -56,37 +56,54 @@ class MoonDiskPainter extends CustomPainter {
 }
 
 class GrimoireTile extends StatelessWidget {
-  final String title; final IconData icon; final VoidCallback onTap; final String? imageAsset;
-  const GrimoireTile({super.key,required this.title,required this.icon,required this.onTap,this.imageAsset});
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? imageAsset;
+  final String? fallbackImageAsset;
+  const GrimoireTile({super.key,required this.title,required this.icon,required this.onTap,this.imageAsset,this.fallbackImageAsset});
+
   @override Widget build(BuildContext context)=>Material(
     color:Colors.transparent,
     child:InkWell(
-      borderRadius:BorderRadius.circular(17),onTap:onTap,
+      borderRadius:BorderRadius.circular(15),
+      onTap:onTap,
       child:Container(
+        clipBehavior:Clip.antiAlias,
         decoration:BoxDecoration(
-          borderRadius:BorderRadius.circular(17),
-          gradient:LinearGradient(
-            begin:Alignment.topLeft,end:Alignment.bottomRight,
-            colors:[C.tileStart,C.tileEnd]),
-          border:Border.all(color:C.gold.withValues(alpha:.8),width:1.15),
-          boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.35),blurRadius:12,offset:Offset(0,5))]),
-        child:Stack(children:[
-          Positioned.fill(child:CustomPaint(painter:TileFiligreePainter())),
-          Positioned.fill(child:CustomPaint(painter:BotanicalCornerPainter())),
-          Positioned(top:7,left:0,right:0,child:Center(
-            child:Text('✧  ❧  ✧',style:TextStyle(color:C.gold.withValues(alpha:.72),fontSize:11)))),
-          Center(child:Padding(
-            padding:EdgeInsets.symmetric(horizontal:6,vertical:18),
-            child:Column(mainAxisSize:MainAxisSize.min,children:[
-              if(imageAsset==null)Icon(icon,color:C.paleGold,size:32) else SizedBox(width:58,height:58,child:Image.asset(imageAsset!,fit:BoxFit.contain,errorBuilder:(context,error,stack)=>Icon(icon,color:C.paleGold,size:32))),
-              SizedBox(height:12),
-              Text(title,textAlign:TextAlign.center,
-                style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:14,
-                  height:1.18,fontWeight:FontWeight.w500)),
-            ]))),
-          Positioned(bottom:5,left:0,right:0,child:Center(
-            child:Text('✦',style:TextStyle(color:C.gold.withValues(alpha:.8),fontSize:10)))),
-        ]),
+          color:C.panel,
+          borderRadius:BorderRadius.circular(15),
+          border:Border.all(color:C.gold.withValues(alpha:.92),width:1.2),
+          boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.55),blurRadius:10,offset:const Offset(0,4))],
+        ),
+        child:LayoutBuilder(builder:(context,constraints){
+          final imageHeight=constraints.maxHeight*.70;
+          Widget fallback()=>Container(
+            color:C.tileStart,
+            alignment:Alignment.center,
+            child:Image.asset(fallbackImageAsset??imageAsset??'',fit:BoxFit.contain,
+              errorBuilder:(context,error,stack)=>Icon(icon,color:C.paleGold,size:38)),
+          );
+          return Stack(fit:StackFit.expand,children:[
+            Positioned(left:0,right:0,top:0,height:imageHeight,
+              child:imageAsset==null?fallback():Image.asset(imageAsset!,fit:BoxFit.cover,
+                errorBuilder:(context,error,stack)=>fallback())),
+            Positioned(left:0,right:0,top:imageHeight-14,bottom:0,
+              child:DecoratedBox(decoration:BoxDecoration(
+                gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                  colors:[C.panel.withValues(alpha:.05),C.panel.withValues(alpha:.97),C.panel]),
+              ))),
+            Positioned(left:5,right:5,bottom:9,height:constraints.maxHeight-imageHeight-2,
+              child:Center(child:Text(title,textAlign:TextAlign.center,maxLines:3,
+                overflow:TextOverflow.ellipsis,
+                style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
+                  shadows:C.headingGlow,fontSize:constraints.maxWidth<105?12:14,
+                  height:1.05,fontWeight:FontWeight.w600)))),
+            Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:TileFiligreePainter()))),
+            Positioned(top:4,left:0,right:0,child:Center(
+              child:Text('✦',style:TextStyle(color:C.gold.withValues(alpha:.85),fontSize:10)))),
+          ]);
+        }),
       ),
     ),
   );
