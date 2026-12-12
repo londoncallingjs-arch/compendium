@@ -104,25 +104,49 @@ class _JournalPageState extends State<JournalPage> {
                 Text('Gedanken und Erlebnisse, die du bewahren möchtest',style:TextStyle(color:C.blue,fontSize:11)),
               ])),Text('✧  ☾',style:TextStyle(color:C.gold,fontSize:16)),
             ]))),
-          Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Column(children:[...rows.map((r)=>Container(
-            margin:EdgeInsets.only(bottom:10),
-            decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
-              gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
-              border:Border.all(color:C.gold.withValues(alpha:.42))),
-            child:ListTile(
-              contentPadding:EdgeInsets.symmetric(horizontal:14,vertical:7),
-              leading:Icon(Icons.bookmark_border,color:C.paleGold,size:25),
-              title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:17)),
-              subtitle:Text((r['body'] as String? ?? '').replaceAll('\\n',' '),maxLines:2,overflow:TextOverflow.ellipsis,
-                style:TextStyle(color:C.blue,fontSize:12)),
-              onTap:()=>_edit(r),
-              trailing:IconButton(icon:Icon(Icons.delete_outline,color:C.muted),onPressed:()async{
-                final confirmed=await confirmPermanentDelete(context,title:'Journaleintrag löschen?',message:'„${r['title']}“ wird dauerhaft aus deinem Journal gelöscht.');
-                if(!confirmed||!mounted)return;
-                await EntryRepository.instance.delete(r['id'] as int);
-                if(mounted)setState((){});
-              }),
-            )))])),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Column(
+              children: rows.map((r) {
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: LinearGradient(colors: [C.cardStart, C.cardEnd]),
+                    border: Border.all(color: C.gold.withValues(alpha: .42)),
+                  ),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    leading: Icon(Icons.bookmark_border, color: C.paleGold, size: 25),
+                    title: Text(
+                      r['title'] as String,
+                      style: TextStyle(color: C.paleGold, fontFamily: C.headingFont, fontStyle: FontStyle.italic, shadows: C.headingGlow, fontSize: 17),
+                    ),
+                    subtitle: Text(
+                      (r['body'] as String? ?? '').replaceAll('\\n', ' '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: C.blue, fontSize: 12),
+                    ),
+                    onTap: () => _edit(r),
+                    trailing: IconButton(
+                      icon: Icon(Icons.delete_outline, color: C.muted),
+                      onPressed: () async {
+                        final confirmed = await confirmPermanentDelete(
+                          context,
+                          title: 'Journaleintrag löschen?',
+                          message: '„${r['title']}“ wird dauerhaft aus deinem Journal gelöscht.',
+                        );
+                        if (!confirmed || !mounted) return;
+                        await EntryRepository.instance.delete(r['id'] as int);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
         ]);
       })),
   );
