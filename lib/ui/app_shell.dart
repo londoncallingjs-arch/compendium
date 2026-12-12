@@ -65,9 +65,7 @@ class _ShellState extends State<Shell> {
       bottomNavigationBar:Container(
         decoration:BoxDecoration(
           gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-            colors:isDark
-              ? const [Color(0xFF101A2B),Color(0xFF05080F)]
-              : const [Color(0xFF5B402B),Color(0xFF21170F)]),
+            colors:[C.cardStart,C.cardEnd]),
           border:Border(
             top:BorderSide(color:C.gold,width:1.4),
             bottom:BorderSide(color:C.gold.withValues(alpha:.65),width:1)),
