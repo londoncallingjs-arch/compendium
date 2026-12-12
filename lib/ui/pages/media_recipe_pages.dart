@@ -125,6 +125,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('TikTok- & Video-Rezepte'),actions:[IconButton(tooltip:'API-Key',onPressed:_settings,icon:const Icon(Icons.key))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
+      const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Video-Rezepte',subtitle:'Inspiration aus Videos · Transkripte · strukturierte Rezeptkarten'),
       Text('Video in Grimoire-Rezept verwandeln',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
       Text('Linkdaten abrufen oder eine lokale Video-/Audiodatei transkribieren. Die temporäre Importkopie wird danach entfernt.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:12),
