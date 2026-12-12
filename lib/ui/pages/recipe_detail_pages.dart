@@ -162,7 +162,7 @@ class BotanicalRecipePainter extends CustomPainter {
     final leaf=Paint()..color=(C.dark ? C.gold.withValues(alpha:.72) : C.warmGlow.withValues(alpha:.72));
     for(var i=0;i<5;i++){
       final x=size.width*(.18+i*.16);
-      final y=size.height*(.25+(i.isEven?.08:-.06));
+      final y=size.height*(.25+(i.isEven ? .08 : -.06));
       canvas.drawOval(Rect.fromCenter(center:Offset(x,y),width:13,height:24),leaf);
       canvas.drawLine(Offset(size.width*.12,size.height*.82),Offset(x,y),paint);
     }
