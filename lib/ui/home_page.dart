@@ -59,12 +59,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final headerAsset=C.dark?'assets/illustrations/header_dark.png':'assets/illustrations/header_light.png';
     final backgroundAsset=C.dark?'assets/illustrations/home/background_dark.jpg':'assets/illustrations/home/background_light.jpg';
     final footerAsset=C.dark?'assets/illustrations/home/footer_ornament_dark.jpg':'assets/illustrations/home/footer_ornament_light.jpg';
-    return Container(
-      decoration:BoxDecoration(
-        color:C.black,
-        image:DecorationImage(image:AssetImage(backgroundAsset),repeat:ImageRepeat.repeat,opacity:C.dark ? .16 : .22),
-      ),
-      child:ListView(
+    return Stack(children:[
+      Positioned.fill(child:Image.asset(backgroundAsset,fit:BoxFit.cover,repeat:ImageRepeat.repeat,
+        opacity:AlwaysStoppedAnimation<double>(C.dark ? .16 : .22),
+        errorBuilder:(context,error,stack)=>ColoredBox(color:C.black))),
+      ListView(
         padding:const EdgeInsets.fromLTRB(12,8,12,18),
         children:[
           ClipRRect(
@@ -154,6 +153,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
         ],
       ),
-    );
+    ]);
   }
 }
