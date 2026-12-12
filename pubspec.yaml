@@ -31,7 +31,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/illustrations/categories/
+    - assets/illustrations/\n    - assets/illustrations/categories/
     - assets/illustrations/recipes/
     - assets/illustrations/home/
 
