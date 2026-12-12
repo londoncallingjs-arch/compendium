@@ -119,7 +119,7 @@ class _LibraryPageState extends State<LibraryPage> {
       TextField(controller:query,onSubmitted:(_)=>_search(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Ritual, Kraut, Fluch oder Thema')),
       const SizedBox(height:9),
       SegmentedButton<String>(segments:const [ButtonSegment(value:'local',label:Text('Nur meine Bücher')),ButtonSegment(value:'web',label:Text('Nur Internet')),ButtonSegment(value:'both',label:Text('Beides'))],selected:{mode},onSelectionChanged:(v)=>setState(()=>mode=v.first)),
-      if(mode!='local')Padding(padding:const EdgeInsets.only(top:8),child:DropdownButtonFormField<String>(value:topic,decoration:const InputDecoration(labelText:'Rechercheprofil'),items:const ['Rituale','Flüche','Kräuter & Materialien','Folklore & Überlieferungen','Steine & Mineralien','Öle & Salze'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic))),
+      if(mode!='local')Padding(padding:const EdgeInsets.only(top:8),child:DropdownButtonFormField<String>(initialValue:topic,decoration:const InputDecoration(labelText:'Rechercheprofil'),items:const ['Rituale','Flüche','Kräuter & Materialien','Folklore & Überlieferungen','Steine & Mineralien','Öle & Salze'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic))),
       const SizedBox(height:8),
       FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
       if(error.isNotEmpty)Padding(padding:const EdgeInsets.all(8),child:Text(error,style:TextStyle(color:C.gold))),
