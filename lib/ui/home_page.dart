@@ -14,19 +14,30 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void openSearch()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CollectionPage(initialQuery:search.text.trim())));
   void open(Widget page)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>page));
 
-  Widget _sectionTitle(String title)=>Padding(padding:const EdgeInsets.fromLTRB(2,18,2,10),child:Row(children:[
-    Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:22,shadows:C.headingGlow))),
-    Text('✦  ❧  ✦',style:TextStyle(color:C.gold,fontSize:14)),
-  ]));
+  Widget _sectionTitle(String title)=>Padding(
+    padding:const EdgeInsets.fromLTRB(2,20,2,11),
+    child:Row(children:[
+      Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23,shadows:C.headingGlow))),
+      Text('✦  ❧  ✦',style:TextStyle(color:C.gold,fontSize:15)),
+    ]),
+  );
 
   Widget _chamber(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
     margin:const EdgeInsets.only(bottom:10),
-    decoration:BoxDecoration(color:C.panel.withValues(alpha:.92),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.48))),
+    decoration:BoxDecoration(
+      color:C.panel.withValues(alpha:.94),
+      borderRadius:BorderRadius.circular(15),
+      border:Border.all(color:C.gold.withValues(alpha:.58),width:1),
+      boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.25),blurRadius:9,offset:const Offset(0,3))],
+    ),
     child:Theme(data:Theme.of(context).copyWith(dividerColor:Colors.transparent),
       child:ExpansionTile(
-        leading:Container(width:40,height:40,decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(12),border:Border.all(color:C.gold.withValues(alpha:.45))),child:Icon(icon,color:C.paleGold,size:21)),
+        leading:Container(width:42,height:42,decoration:BoxDecoration(
+          color:C.navy,borderRadius:BorderRadius.circular(11),
+          border:Border.all(color:C.gold.withValues(alpha:.5))),
+          child:Icon(icon,color:C.paleGold,size:22)),
         title:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),
-        subtitle:Text(subtitle,style:TextStyle(color:C.blue,fontSize:10)),
+        subtitle:Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
         iconColor:C.gold,collapsedIconColor:C.gold,
         childrenPadding:const EdgeInsets.fromLTRB(12,0,12,10),
         children:children,
@@ -42,69 +53,107 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     onTap:onTap,
   );
 
-  @override Widget build(BuildContext context)=>ListView(
-    padding:const EdgeInsets.fromLTRB(14,12,14,24),
-    children:[
-      Container(
-        height:232,
-        clipBehavior:Clip.antiAlias,
-        decoration:BoxDecoration(
-          borderRadius:BorderRadius.circular(23),
-          gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.nightTop,C.nightMiddle,C.nightBottom]),
-          border:Border.all(color:C.gold.withValues(alpha:.82),width:1.35),
-          boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.10),blurRadius:20)],
-        ),
-        child:Stack(children:[
-          Positioned.fill(child:CustomPaint(painter:NightGardenPainter())),
-          Positioned.fill(child:CustomPaint(painter:BotanicalCornerPainter())),
-          Positioned(top:9,left:0,right:0,child:Center(child:Text('☾  ✦  ☽',style:TextStyle(color:C.paleGold,fontSize:20,letterSpacing:7)))),
-          Positioned(top:38,left:10,right:10,child:Center(child:Text(tr('home_title'),textAlign:TextAlign.center,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:35)))),
-          Positioned(top:84,left:0,right:0,child:Center(child:Text('❧  BOTANICA · ARCANA · NATURA  ❧',style:TextStyle(color:C.cream,fontSize:9,letterSpacing:1.5)))),
-          Positioned(left:13,right:13,bottom:13,child:TextField(
-            controller:search,textInputAction:TextInputAction.search,onSubmitted:(_)=>openSearch(),
-            decoration:InputDecoration(filled:true,fillColor:C.panel.withValues(alpha:.96),hintText:tr('home_search'),prefixIcon:const Icon(Icons.search),suffixIcon:IconButton(tooltip:tr('search_archive'),onPressed:openSearch,icon:const Icon(Icons.tune))),
-          )),
-          Positioned(left:13,bottom:65,child:Text('✧',style:TextStyle(color:C.gold.withValues(alpha:.8),fontSize:18))),
-          Positioned(right:13,bottom:65,child:Text('❀',style:TextStyle(color:C.gold.withValues(alpha:.8),fontSize:18))),
-        ]),
+  String _tileAsset(String name)=>'assets/illustrations/home/tile_${name}_${C.dark?'dark':'light'}.jpg';
+
+  @override Widget build(BuildContext context) {
+    final headerAsset=C.dark?'assets/illustrations/header_dark.png':'assets/illustrations/header_light.png';
+    final backgroundAsset=C.dark?'assets/illustrations/home/background_dark.jpg':'assets/illustrations/home/background_light.jpg';
+    final footerAsset=C.dark?'assets/illustrations/home/footer_ornament_dark.jpg':'assets/illustrations/home/footer_ornament_light.jpg';
+    return Container(
+      decoration:BoxDecoration(
+        color:C.black,
+        image:DecorationImage(image:AssetImage(backgroundAsset),repeat:ImageRepeat.repeat,opacity:C.dark?.16:.22),
       ),
-      const SizedBox(height:14),
-      const MoonPhaseCard(),
-      _sectionTitle('Deine neun Hauptkammern'),
-      GridView.count(
-        crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-        crossAxisSpacing:9,mainAxisSpacing:10,childAspectRatio:.82,
+      child:ListView(
+        padding:const EdgeInsets.fromLTRB(12,8,12,18),
         children:[
-          GrimoireTile(title:tr('tile_rituals'),imageAsset:'assets/illustrations/categories/rituals.png',icon:Icons.auto_awesome,onTap:()=>open(const CollectionPage(filter:'Ritual'))),
-          GrimoireTile(title:tr('tile_materials'),imageAsset:'assets/illustrations/categories/materials.png',icon:Icons.eco,onTap:()=>open(const MaterialLexiconPage())),
-          GrimoireTile(title:tr('tile_recipes'),imageAsset:'assets/illustrations/categories/recipes.png',icon:Icons.local_florist,onTap:()=>open(const RecipePage())),
-          GrimoireTile(title:tr('tile_workshop'),imageAsset:'assets/illustrations/categories/workshop.png',icon:Icons.handyman,onTap:()=>open(const CollectionPage(filter:'DIY / Projekt'))),
-          GrimoireTile(title:'Mein Inventar',imageAsset:'assets/illustrations/categories/inventory.png',icon:Icons.inventory_2,onTap:()=>open(const StockOverviewPage())),
-          GrimoireTile(title:tr('tile_journal'),imageAsset:'assets/illustrations/categories/journal.png',icon:Icons.edit_note,onTap:()=>open(const JournalPage())),
-          GrimoireTile(title:'Mond & Kalender',imageAsset:'assets/illustrations/categories/moon_calendar.png',icon:Icons.nightlight_round,onTap:()=>open(const FestivalPage())),
-          GrimoireTile(title:'Meine Sammlung',imageAsset:'assets/illustrations/categories/collection.png',icon:Icons.collections_bookmark,onTap:()=>open(const CollectionManagementPage())),
-          GrimoireTile(title:'Zum physischen Grimoire',imageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.menu_book,onTap:()=>open(const PhysicalGrimoirePage())),
+          ClipRRect(
+            borderRadius:BorderRadius.circular(18),
+            child:AspectRatio(
+              aspectRatio:3.0,
+              child:Image.asset(headerAsset,fit:BoxFit.cover,
+                errorBuilder:(context,error,stack)=>Container(
+                  decoration:BoxDecoration(gradient:LinearGradient(
+                    begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                    colors:[C.nightTop,C.nightMiddle,C.nightBottom])),
+                  child:Stack(children:[
+                    Positioned.fill(child:CustomPaint(painter:NightGardenPainter())),
+                    Center(child:Text('☾  ☽\nMein Grimoire\n♡',
+                      textAlign:TextAlign.center,
+                      style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,
+                        fontStyle:FontStyle.italic,fontSize:31,shadows:C.headingGlow))),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height:10),
+          Container(
+            decoration:BoxDecoration(
+              color:C.dark?const Color(0xFF0C1726):const Color(0xFFFFF1D9),
+              borderRadius:BorderRadius.circular(28),
+              border:Border.all(color:C.gold,width:1.35),
+              boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.12),blurRadius:9)],
+            ),
+            child:TextField(
+              controller:search,textInputAction:TextInputAction.search,onSubmitted:(_)=>openSearch(),
+              style:TextStyle(color:C.cream,fontFamily:'EB Garamond',fontSize:17),
+              decoration:InputDecoration(
+                filled:false,border:InputBorder.none,
+                hintText:tr('home_search'),
+                prefixIcon:Icon(Icons.search,color:C.paleGold,size:25),
+                suffixIcon:IconButton(tooltip:tr('search_archive'),onPressed:openSearch,
+                  icon:Icon(Icons.tune,color:C.paleGold,size:24)),
+                contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:13),
+              ),
+            ),
+          ),
+          const SizedBox(height:14),
+          GridView.count(
+            crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
+            crossAxisSpacing:8,mainAxisSpacing:9,childAspectRatio:.88,
+            children:[
+              GrimoireTile(title:tr('tile_rituals'),imageAsset:_tileAsset('rituals'),fallbackImageAsset:'assets/illustrations/categories/rituals.png',icon:Icons.auto_awesome,onTap:()=>open(const CollectionPage(filter:'Ritual'))),
+              GrimoireTile(title:tr('tile_materials'),imageAsset:_tileAsset('materials'),fallbackImageAsset:'assets/illustrations/categories/materials.png',icon:Icons.eco,onTap:()=>open(const MaterialLexiconPage())),
+              GrimoireTile(title:tr('tile_recipes'),imageAsset:_tileAsset('recipes'),fallbackImageAsset:'assets/illustrations/categories/recipes.png',icon:Icons.local_florist,onTap:()=>open(const RecipePage())),
+              GrimoireTile(title:tr('tile_workshop'),imageAsset:_tileAsset('workshop'),fallbackImageAsset:'assets/illustrations/categories/workshop.png',icon:Icons.handyman,onTap:()=>open(const CollectionPage(filter:'DIY / Projekt'))),
+              GrimoireTile(title:'Mein Inventar',imageAsset:_tileAsset('inventory'),fallbackImageAsset:'assets/illustrations/categories/inventory.png',icon:Icons.inventory_2,onTap:()=>open(const StockOverviewPage())),
+              GrimoireTile(title:tr('tile_journal'),imageAsset:_tileAsset('journal'),fallbackImageAsset:'assets/illustrations/categories/journal.png',icon:Icons.edit_note,onTap:()=>open(const JournalPage())),
+              GrimoireTile(title:'Mond & Kalender',imageAsset:_tileAsset('moon_calendar'),fallbackImageAsset:'assets/illustrations/categories/moon_calendar.png',icon:Icons.nightlight_round,onTap:()=>open(const FestivalPage())),
+              GrimoireTile(title:'Meine Sammlung',imageAsset:_tileAsset('collection'),fallbackImageAsset:'assets/illustrations/categories/collection.png',icon:Icons.collections_bookmark,onTap:()=>open(const CollectionManagementPage())),
+              GrimoireTile(title:'Zum physischen Grimoire',imageAsset:_tileAsset('physical_grimoire'),fallbackImageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.menu_book,onTap:()=>open(const PhysicalGrimoirePage())),
+            ],
+          ),
+          const SizedBox(height:14),
+          _sectionTitle('Weitere Wissensräume'),
+          _chamber('Wissen & Rituale','Wissenslandkarte, Quellenarchiv',Icons.auto_stories,[
+            _link('Wissenslandkarte',Icons.hub,()=>open(const KnowledgeMapPage())),
+            _link('Quellenarchiv',Icons.library_books,()=>open(const SourceArchivePage())),
+          ]),
+          _chamber('Natur & Beobachtungen','Beobachtungstagebuch, Bestand, Nachfüllliste',Icons.nature,[
+            _link('Beobachtungstagebuch',Icons.nature_people,()=>open(const ObservationDiaryPage())),
+            _link('Mein Inventar',Icons.inventory_2,()=>open(const StockOverviewPage())),
+            _link('Nachfüllliste',Icons.shopping_basket,()=>open(const ReplenishmentPage())),
+          ]),
+          _chamber('Feste & Traditionen','Feste & Jahreskreis',Icons.nightlight_round,[
+            _link('Mond & Kalender',Icons.dark_mode,()=>open(const FestivalPage())),
+          ]),
+          _chamber('Bibliothek & Recherche','Bibliothek, Online-Recherche, Einstellungen',Icons.local_library,[
+            _link('Bibliothek',Icons.menu_book,()=>open(const LibraryPage())),
+            _link('Online-Recherche',Icons.travel_explore,()=>open(const OnlineResearchPage())),
+            _link('Video-Rezepte',Icons.video_library,()=>open(const MediaRecipePage())),
+            _link('Import & Wiederherstellung',Icons.download,()=>open(const ImportPage())),
+            _link('Einstellungen',Icons.settings,()=>open(const SettingsPage())),
+          ]),
+          const SizedBox(height:8),
+          ClipRRect(borderRadius:BorderRadius.circular(10),child:Image.asset(footerAsset,
+            height:72,fit:BoxFit.cover,
+            errorBuilder:(context,error,stack)=>const OrnamentalDivider())),
+          const SizedBox(height:8),
+          Center(child:Text(tr('home_footer'),textAlign:TextAlign.center,
+            style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
         ],
       ),
-      const SizedBox(height:8),
-      OrnamentalDivider(),
-      _sectionTitle('Weitere Grimoire-Kammern'),
-      _chamber('Wissen & Recherche','Quellen, Zusammenhänge und neue Erkenntnisse',Icons.auto_stories,[
-        _link('Wissenslandkarte',Icons.hub,()=>open(const KnowledgeMapPage())),
-        _link('Quellenarchiv',Icons.library_books,()=>open(const SourceArchivePage())),
-        _link('Online-Recherche',Icons.travel_explore,()=>open(const OnlineResearchPage())),
-        _link('Bibliothek & Recherche',Icons.local_library,()=>open(const LibraryPage())),
-      ]),
-      _chamber('Natur & Aufzeichnungen','Beobachtungen und persönliche Chronik',Icons.nature,[
-        _link('Beobachtungstagebuch',Icons.nature_people,()=>open(const ObservationDiaryPage())),
-      ]),
-      _chamber('Werkstatt & Sammlung','Importe und besondere Sammlungen',Icons.inventory_2_outlined,[
-        _link('Video-Rezepte',Icons.video_library,()=>open(const MediaRecipePage())),
-        _link('Import & Wiederherstellung',Icons.download,()=>open(const ImportPage())),
-        _link('Nachfüllliste',Icons.shopping_basket,()=>open(const ReplenishmentPage())),
-      ]),
-      const SizedBox(height:12),
-      Center(child:Text(tr('home_footer'),textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
-    ],
-  );
+    );
+  }
 }
