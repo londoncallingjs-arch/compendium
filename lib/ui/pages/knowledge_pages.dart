@@ -32,7 +32,8 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
               positions[entries[i]['id'] as int]=Offset(math.cos(angle)*radius,math.sin(angle)*radius);
             }
             return Column(children:[
-              Padding(padding:const EdgeInsets.fromLTRB(13,10,13,7),child:TextField(
+              const IllustratedPageHeader(asset:'assets/illustrations/categories/collection.png',title:'Wissenslandkarte',subtitle:'Verbindungen zwischen Einträgen · Materialien · Ritualen und Quellen'),
+              Padding(padding:const EdgeInsets.fromLTRB(13,2,13,7),child:TextField(
                 controller:search,onChanged:(_)=>setState((){}),
                 decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_knowledge')))),
               SizedBox(height:42,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
