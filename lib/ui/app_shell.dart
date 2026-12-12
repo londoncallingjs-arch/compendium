@@ -57,23 +57,58 @@ class _ShellState extends State<Shell> {
   @override void dispose(){_widgetClicks?.cancel();super.dispose();}
   Widget _navIcon(IconData icon,bool selected)=>Container(width:38,height:34,alignment:Alignment.center,decoration:BoxDecoration(borderRadius:BorderRadius.circular(11),border:Border.all(color:C.gold.withValues(alpha:selected ? .95 : .42),width:selected?1.2:.7),gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),boxShadow:selected?[BoxShadow(color:C.gold.withValues(alpha:.14),blurRadius:7)]:const []),child:Icon(icon,color:selected?C.paleGold:C.blue,size:20));
 
-  @override Widget build(BuildContext context)=>Scaffold(
-    body:SafeArea(child:IndexedStack(index:tab,children:[
-      HomePage(),const CollectionPage(),const ImportPage(),const JournalPage(),const SettingsPage()])),
-    bottomNavigationBar:Container(
-      decoration:BoxDecoration(
-        color:C.navy,
-        border:Border(top:BorderSide(color:C.gold.withValues(alpha:.82),width:1.2)),
-        boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.08),blurRadius:12)],
+  @override Widget build(BuildContext context)=>ValueListenableBuilder<bool>(
+    valueListenable:compendiumDarkMode,
+    builder:(context,isDark,_)=>Scaffold(
+      body:SafeArea(child:IndexedStack(index:tab,children:[
+        HomePage(),const CollectionPage(),const ImportPage(),const JournalPage(),const SettingsPage()])),
+      bottomNavigationBar:Container(
+        decoration:BoxDecoration(
+          gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+            colors:isDark
+              ? const [Color(0xFF101A2B),Color(0xFF05080F)]
+              : const [Color(0xFF5B402B),Color(0xFF21170F)]),
+          border:Border(
+            top:BorderSide(color:C.gold,width:1.4),
+            bottom:BorderSide(color:C.gold.withValues(alpha:.65),width:1)),
+          boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.18),blurRadius:12)],
+        ),
+        child:SafeArea(top:false,child:Padding(
+          padding:const EdgeInsets.fromLTRB(5,7,5,5),
+          child:Row(children:[
+            _destination(0,Icons.home_rounded,'Start'),
+            _destination(1,Icons.search_rounded,'Suche'),
+            _destination(2,Icons.favorite_border_rounded,'Favoriten'),
+            _destination(3,Icons.menu_book_rounded,'Journal'),
+            _destination(4,Icons.settings_rounded,'Einstellungen'),
+          ]),
+        )),
       ),
-      child:NavigationBar(
-        height:72,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),
-        backgroundColor:Colors.transparent,indicatorColor:C.gold.withValues(alpha:.16),
-        destinations:[
-          NavigationDestination(icon:_navIcon(Icons.nightlight_round,false),selectedIcon:_navIcon(Icons.nightlight_round,true),label:tr('nav_start')),
-          NavigationDestination(icon:_navIcon(Icons.menu_book,false),selectedIcon:_navIcon(Icons.menu_book,true),label:tr('nav_collection')),
-          NavigationDestination(icon:_navIcon(Icons.download,false),selectedIcon:_navIcon(Icons.download,true),label:tr('nav_import')),
-          NavigationDestination(icon:_navIcon(Icons.edit_note,false),selectedIcon:_navIcon(Icons.edit_note,true),label:tr('nav_journal')),
-          NavigationDestination(icon:_navIcon(Icons.settings,false),selectedIcon:_navIcon(Icons.settings,true),label:tr('nav_more'))])),
+    ),
   );
+
+  Widget _destination(int index,IconData icon,String label){
+    final selected=tab==index;
+    return Expanded(child:InkWell(
+      borderRadius:BorderRadius.circular(12),
+      onTap:()=>setState(()=>tab=index),
+      child:Padding(
+        padding:const EdgeInsets.symmetric(vertical:3,horizontal:1),
+        child:Column(mainAxisSize:MainAxisSize.min,children:[
+          AnimatedContainer(duration:const Duration(milliseconds:180),
+            padding:const EdgeInsets.symmetric(horizontal:13,vertical:5),
+            decoration:BoxDecoration(
+              borderRadius:BorderRadius.circular(12),
+              color:selected?C.gold.withValues(alpha:.16):Colors.transparent,
+              border:Border.all(color:C.gold.withValues(alpha:selected?.95:.25),width:selected?1.1:.6),
+              boxShadow:selected?[BoxShadow(color:C.gold.withValues(alpha:.2),blurRadius:8)]:const []),
+            child:Icon(icon,color:selected?C.paleGold:C.gold,size:25)),
+          const SizedBox(height:3),
+          Text(label,maxLines:1,overflow:TextOverflow.ellipsis,
+            style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontSize:11,
+              fontWeight:selected?FontWeight.w700:FontWeight.w500)),
+        ]),
+      ),
+    ));
+  }
 }
