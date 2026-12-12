@@ -33,6 +33,7 @@ flutter:
   assets:
     - assets/illustrations/categories/
     - assets/illustrations/recipes/
+    - assets/illustrations/home/
 
 flutter_launcher_icons:
   image_path: assets/icons/compendium.png
