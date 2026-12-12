@@ -179,7 +179,7 @@ workflows:
           path = Path(sys.argv[1])
           text = path.read_text()
           is_kts = path.suffix == ".kts"
-          android_start = re.search(r"\\bandroid\\s*\\{", text)
+          android_start = re.search(r"\bandroid\s*\{", text)
           if not android_start:
               raise SystemExit("home_widget Android block was not found.")
 
@@ -217,9 +217,9 @@ workflows:
           """
 
           # Remove existing compatibility blocks so the result is deterministic.
-          text = re.sub(r"(?ms)^\\s*compileOptions\\s*\\{[^{}]*\\}\\s*", "", text)
-          text = re.sub(r"(?ms)^\\s*kotlinOptions\\s*\\{[^{}]*\\}\\s*", "", text)
-          android_start = re.search(r"\\bandroid\\s*\\{", text)
+          text = re.sub(r"(?ms)^\s*compileOptions\s*\{[^{}]*\}\s*", "", text)
+          text = re.sub(r"(?ms)^\s*kotlinOptions\s*\{[^{}]*\}\s*", "", text)
+          android_start = re.search(r"\bandroid\s*\{", text)
           opening = text.find("{", android_start.start())
           depth = 0
           closing = None
