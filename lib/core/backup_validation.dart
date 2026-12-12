@@ -35,6 +35,20 @@ bool isValidCompendiumBackup(dynamic decoded) {
     return true;
   }
   if(!validPhotoLists('entries')||!validPhotoLists('observations'))return false;
+  if(!validRows('diy_projects',['title','created','updated']))return false;
+  final diyRows=decoded['diy_projects'];
+  if(diyRows is List){
+    for(final row in diyRows){
+      if(row is! Map)return false;
+      final raw=row['photo_paths'];
+      if(raw is! String)return false;
+      try{
+        final paths=jsonDecode(raw);
+        if(paths is! List||paths.any((path)=>path is! String||path.isEmpty))return false;
+      }catch(_){return false;}
+    }
+  }
+  if(decoded['diy_project_photo_files']!=null && decoded['diy_project_photo_files'] is! Map)return false;
   if(!validRows('recipes',['title','recipe_type']))return false;
   if(!validRows('sources',['title']))return false;
   if(!validRows('links',[],requiredInts:['source_id','target_id']))return false;
