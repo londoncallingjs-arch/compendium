@@ -35,7 +35,7 @@ class _ShellState extends State<Shell> {
         Navigator.push(context,MaterialPageRoute(builder:(_)=>const RecipePage()));
         break;
       case 'workshop':
-        Navigator.push(context,MaterialPageRoute(builder:(_)=>const CollectionPage(filter:'DIY / Projekt')));
+        Navigator.push(context,MaterialPageRoute(builder:(_)=>const DiyWorkshopPage()));
         break;
       case 'inventory':
         Navigator.push(context,MaterialPageRoute(builder:(_)=>const StockOverviewPage()));
