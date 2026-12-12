@@ -74,7 +74,10 @@ class CompendiumApp extends StatelessWidget {
       builder: (context, isDark, _) => MaterialApp(
         title:'COMPENDIUM',
         debugShowCheckedModeBanner:false,
-        builder:(context,child)=>SafeArea(top:false,bottom:true,child:child??const SizedBox.shrink()),
+        builder:(context,child)=>SafeArea(top:false,bottom:true,child:Stack(fit:StackFit.expand,children:[
+          child??const SizedBox.shrink(),
+          IgnorePointer(child:CustomPaint(painter:GlobalGrimoireFramePainter())),
+        ])),
         theme: _buildTheme(isDark),
         home: const Shell(),
       ),
