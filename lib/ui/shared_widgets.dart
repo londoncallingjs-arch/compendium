@@ -77,7 +77,7 @@ class GrimoireTile extends StatelessWidget {
           boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.55),blurRadius:10,offset:const Offset(0,4))],
         ),
         child:LayoutBuilder(builder:(context,constraints){
-          final imageHeight=constraints.maxHeight*.70;
+          final imageHeight=constraints.maxHeight*.58;
           Widget fallback()=>Container(
             color:C.tileStart,
             alignment:Alignment.center,
@@ -93,7 +93,7 @@ class GrimoireTile extends StatelessWidget {
                 gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
                   colors:[C.panel.withValues(alpha:.05),C.panel.withValues(alpha:.97),C.panel]),
               ))),
-            Positioned(left:5,right:5,bottom:9,height:constraints.maxHeight-imageHeight-2,
+            Positioned(left:5,right:5,bottom:4,height:constraints.maxHeight-imageHeight-2,
               child:Center(child:Text(title,textAlign:TextAlign.center,maxLines:3,
                 overflow:TextOverflow.ellipsis,
                 style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
