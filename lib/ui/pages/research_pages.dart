@@ -67,14 +67,15 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(tr('online_research'))),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
-      child:ListView(padding:const EdgeInsets.all(14),children:[
-        Container(padding:const EdgeInsets.all(17),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),borderRadius:BorderRadius.circular(18),border:Border.all(color:C.gold.withValues(alpha:.55))),
+      child:ListView(padding:const EdgeInsets.fromLTRB(0,0,0,14),children:[
+        const IllustratedPageHeader(asset:'assets/illustrations/categories/physical_grimoire.png',title:'Online-Recherche',subtitle:'Quellen entdecken · Inhalte prüfen · Fundstücke archivieren'),
+        Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Container(padding:const EdgeInsets.all(17),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),borderRadius:BorderRadius.circular(18),border:Border.all(color:C.gold.withValues(alpha:.55))),
           child:Column(children:[
             Icon(Icons.travel_explore,color:C.paleGold,size:34),const SizedBox(height:8),
             Text(tr('discover_web'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
             const SizedBox(height:5),
             Text(tr('research_intro'),textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12,height:1.4))
-          ])),
+          ]))),
         const SizedBox(height:14),
         panel('Deine Suche','Wähle einen Bereich und gib einen Begriff ein.',Icons.search,[
           DropdownButtonFormField<String>(initialValue:topic,decoration:InputDecoration(labelText:tr('topic_area')),items:topics.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic)),
