@@ -88,6 +88,11 @@ class ArchiveSettingsRepository {
     return rows.isEmpty ? true : rows.first['setting_value'] == 'true';
   }
   Future<void> saveDarkMode(bool value) => setSetting('dark_mode', value ? 'true' : 'false');
+
+  Future<List<Map<String,Object?>>> diyProjects({String query=''})=>_db.diyProjects(query:query);
+  Future<int> saveDiyProject(Map<String,Object?> values,{int? id})=>_db.saveDiyProject(values,id:id);
+  Future<void> deleteDiyProject(int id)=>_db.deleteDiyProject(id);
+
   Future<String> makeBackup()=>_db.makeBackup();
   Future<int> restoreBackup(String raw)=>_db.restoreBackup(raw);
 }
