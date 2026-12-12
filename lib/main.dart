@@ -35,6 +35,7 @@ part 'ui/pages/inventory_pages.dart';
 part 'ui/pages/nature_pages.dart';
 part 'ui/pages/knowledge_pages.dart';
 part 'ui/pages/research_pages.dart';
+part 'ui/pages/diy_workshop_page.dart';
 part 'ui/pages/knowledge_enrichment_page.dart';
 part 'ui/pages/festival_pages.dart';
 part 'ui/pages/collection_management_pages.dart';
