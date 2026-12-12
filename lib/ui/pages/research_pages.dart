@@ -68,7 +68,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
     appBar:AppBar(title:Text(tr('online_research'))),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:ListView(padding:const EdgeInsets.fromLTRB(0,0,0,14),children:[
-        const IllustratedPageHeader(asset:'assets/illustrations/categories/physical_grimoire.png',title:'Online-Recherche',subtitle:'Quellen entdecken · Inhalte prüfen · Fundstücke archivieren'),
+        IllustratedPageHeader(asset:C.dark?'assets/illustrations/header_dark.png':'assets/illustrations/header_light.png',title:'Online-Recherche',subtitle:'Quellen entdecken · Inhalte prüfen · Fundstücke archivieren'),
         Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Container(padding:const EdgeInsets.all(17),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),borderRadius:BorderRadius.circular(18),border:Border.all(color:C.gold.withValues(alpha:.55))),
           child:Column(children:[
             Icon(Icons.travel_explore,color:C.paleGold,size:34),const SizedBox(height:8),
