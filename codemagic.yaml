@@ -153,7 +153,7 @@ workflows:
             exit 1
           fi
           echo "Plugin compile SDK verification passed."
-      - name: Align home_widget Java and Kotlin bytecode targets
+      - name: Set home_widget compile SDK and align Java/Kotlin targets
         script: |
           set -e
           PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
@@ -179,25 +179,28 @@ workflows:
           path = Path(sys.argv[1])
           text = path.read_text()
           is_kts = path.suffix == ".kts"
-          android_start = re.search(r"\bandroid\s*\{", text)
-          if not android_start:
-              raise SystemExit("home_widget Android block was not found.")
 
-          opening = text.find("{", android_start.start())
-          depth = 0
-          closing = None
-          for index in range(opening, len(text)):
-              if text[index] == "{":
-                  depth += 1
-              elif text[index] == "}":
-                  depth -= 1
-                  if depth == 0:
-                      closing = index
-                      break
-          if closing is None:
+          def android_block_bounds(source):
+              match = re.search(r"\\bandroid\\s*\\{", source)
+              if not match:
+                  raise SystemExit("home_widget Android block was not found.")
+              opening = source.find("{", match.start())
+              depth = 0
+              for index in range(opening, len(source)):
+                  if source[index] == "{":
+                      depth += 1
+                  elif source[index] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return opening, index
               raise SystemExit("home_widget Android block is malformed.")
 
+          opening, closing = android_block_bounds(text)
+          block = text[opening + 1:closing]
+
           if is_kts:
+              sdk_pattern = r"(?m)^([ \\t]*)compileSdk\\s*=\\s*[^\\n]+"
+              sdk_line = "    compileSdk = 37"
               compile_block = """    compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_11
                   targetCompatibility = JavaVersion.VERSION_11
@@ -207,6 +210,8 @@ workflows:
               }
           """
           else:
+              sdk_pattern = r"(?m)^([ \\t]*)compileSdkVersion\\s+[^\\n]+|^([ \\t]*)compileSdk\\s+[^\\n]+"
+              sdk_line = "    compileSdkVersion 37"
               compile_block = """    compileOptions {
                   sourceCompatibility JavaVersion.VERSION_11
                   targetCompatibility JavaVersion.VERSION_11
@@ -216,28 +221,30 @@ workflows:
               }
           """
 
-          # Remove existing compatibility blocks so the result is deterministic.
-          text = re.sub(r"(?ms)^\s*compileOptions\s*\{[^{}]*\}\s*", "", text)
-          text = re.sub(r"(?ms)^\s*kotlinOptions\s*\{[^{}]*\}\s*", "", text)
-          android_start = re.search(r"\bandroid\s*\{", text)
-          opening = text.find("{", android_start.start())
-          depth = 0
-          closing = None
-          for index in range(opening, len(text)):
-              if text[index] == "{":
-                  depth += 1
-              elif text[index] == "}":
-                  depth -= 1
-                  if depth == 0:
-                      closing = index
-                      break
-          if closing is None:
-              raise SystemExit("home_widget Android block could not be located after cleanup.")
-          text = text[:closing] + compile_block + text[closing:]
+          if re.search(sdk_pattern, block):
+              block = re.sub(sdk_pattern, sdk_line, block, count=1)
+          else:
+              block = "\\n" + sdk_line + "\\n" + block
+
+          block = re.sub(r"(?ms)^\\s*compileOptions\\s*\\{[^{}]*\\}\\s*", "", block)
+          block = re.sub(r"(?ms)^\\s*kotlinOptions\\s*\\{[^{}]*\\}\\s*", "", block)
+          block = block.rstrip() + "\\n" + compile_block
+
+          text = text[:opening + 1] + block + text[closing:]
           path.write_text(text)
-          print("Configured home_widget Java and Kotlin targets to JVM 11.")
+
+          updated = path.read_text()
+          _, updated_closing = android_block_bounds(updated)
+          updated_block = updated[updated.index("{", re.search(r"\\bandroid\\s*\\{", updated).start()) + 1:updated_closing]
+          if is_kts:
+              valid_sdk = re.search(r"(?m)^\\s*compileSdk\\s*=\\s*37\\s*$", updated_block)
+          else:
+              valid_sdk = re.search(r"(?m)^\\s*compileSdkVersion\\s+37\\s*$", updated_block)
+          if not valid_sdk or 'jvmTarget = "11"' not in updated_block or "VERSION_11" not in updated_block:
+              raise SystemExit("home_widget SDK/JVM 11 configuration verification failed.")
+          print("Verified home_widget compile SDK 37 and Java/Kotlin JVM 11.")
           PY
-          grep -n -A7 -B2 -E 'compileOptions|kotlinOptions|jvmTarget' "$HOME_WIDGET_GRADLE"
+          grep -n -A9 -B2 -E 'compileSdk|compileOptions|kotlinOptions|jvmTarget' "$HOME_WIDGET_GRADLE"
       - name: Analyze
         script: flutter analyze --no-pub --no-fatal-infos
       - name: Run tests
