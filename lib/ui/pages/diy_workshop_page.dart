@@ -55,12 +55,13 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
       IconButton(tooltip:'Projekt anlegen',onPressed:()=>editProject(),icon:const Icon(Icons.add))]),
     floatingActionButton:FloatingActionButton.extended(onPressed:()=>editProject(),icon:const Icon(Icons.add),label:const Text('Projekt anlegen')),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
-      child:ListView(padding:const EdgeInsets.fromLTRB(14,14,14,90),children:[
-        panel('Die kleine Ideenwerkstatt','Ideen entdecken, eigene Projekte planen und fertige Werke fotografieren.',Icons.handyman_outlined,[
+      child:ListView(padding:const EdgeInsets.fromLTRB(0,0,0,90),children:[
+        const IllustratedPageHeader(asset:'assets/illustrations/categories/workshop.png',title:'Die kleine Ideenwerkstatt',subtitle:'Ideen entdecken · Projekte planen · eigene Werke festhalten'),
+        Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:panel('Die kleine Ideenwerkstatt','Ideen entdecken, eigene Projekte planen und fertige Werke fotografieren.',Icons.handyman_outlined,[
           TextField(controller:query,textInputAction:TextInputAction.search,onSubmitted:(_)=>searchIdeas(),decoration:const InputDecoration(labelText:'Was möchtest du machen?',hintText:'z. B. Kräuterglas, Monddeko, Blüten pressen',prefixIcon:Icon(Icons.auto_awesome))),
           const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy?null:()=>searchIdeas(),
             icon:busy?const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.travel_explore),
-            label:Text(busy?'Suche läuft…':'Ideen online suchen')))]),
+            label:Text(busy?'Suche läuft…':'Ideen online suchen')))])),
         panel('Ideen zum Stöbern','Antippen startet eine Online-Suche.',Icons.lightbulb_outline,[
           Wrap(spacing:7,runSpacing:7,children:ideas.map((v)=>ActionChip(label:Text(v),onPressed:busy?null:()=>searchIdeas(v))).toList())]),
         if(error.isNotEmpty)Padding(padding:const EdgeInsets.only(bottom:10),child:Text(error,style:TextStyle(color:C.cream))),
