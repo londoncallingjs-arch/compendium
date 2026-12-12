@@ -114,8 +114,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             children:[
               GrimoireTile(title:tr('tile_rituals'),imageAsset:_tileAsset('rituals'),fallbackImageAsset:'assets/illustrations/categories/rituals.png',icon:Icons.auto_awesome,onTap:()=>open(const CollectionPage(filter:'Ritual'))),
               GrimoireTile(title:tr('tile_materials'),imageAsset:_tileAsset('materials'),fallbackImageAsset:'assets/illustrations/categories/materials.png',icon:Icons.eco,onTap:()=>open(const MaterialLexiconPage())),
-              GrimoireTile(title:tr('tile_recipes'),imageAsset:_tileAsset('recipes'),fallbackImageAsset:'assets/illustrations/categories/recipes.png',icon:Icons.local_florist,onTap:()=>open(const RecipePage())),
-              GrimoireTile(title:tr('tile_workshop'),imageAsset:_tileAsset('workshop'),fallbackImageAsset:'assets/illustrations/categories/workshop.png',icon:Icons.handyman,onTap:()=>open(const CollectionPage(filter:'DIY / Projekt'))),
+              GrimoireTile(title:'Rezepte & Öle',imageAsset:_tileAsset('recipes'),fallbackImageAsset:'assets/illustrations/categories/recipes.png',icon:Icons.local_florist,onTap:()=>open(const RecipePage())),
+              GrimoireTile(title:'Werkstatt DIY & Projekte',imageAsset:_tileAsset('workshop'),fallbackImageAsset:'assets/illustrations/categories/workshop.png',icon:Icons.handyman,onTap:()=>open(const CollectionPage(filter:'DIY / Projekt'))),
               GrimoireTile(title:'Mein Inventar',imageAsset:_tileAsset('inventory'),fallbackImageAsset:'assets/illustrations/categories/inventory.png',icon:Icons.inventory_2,onTap:()=>open(const StockOverviewPage())),
               GrimoireTile(title:tr('tile_journal'),imageAsset:_tileAsset('journal'),fallbackImageAsset:'assets/illustrations/categories/journal.png',icon:Icons.edit_note,onTap:()=>open(const JournalPage())),
               GrimoireTile(title:'Mond & Kalender',imageAsset:_tileAsset('moon_calendar'),fallbackImageAsset:'assets/illustrations/categories/moon_calendar.png',icon:Icons.nightlight_round,onTap:()=>open(const FestivalPage())),
