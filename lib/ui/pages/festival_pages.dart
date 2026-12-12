@@ -70,7 +70,7 @@ class _FestivalPageState extends State<FestivalPage> {
           TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Feste, Bräuche oder Regionen suchen'),onChanged:(v){query=v;_load();}),
           const SizedBox(height:9),
           DropdownButtonFormField<int?>(
-            value:selectedTradition,
+            initialValue:selectedTradition,
             decoration:const InputDecoration(labelText:'Tradition / Kultur filtern'),
             items:[
               const DropdownMenuItem<int?>(value:null,child:Text('Alle Traditionen')),
@@ -244,7 +244,7 @@ class _FestivalEditorPageState extends State<FestivalEditorPage> {
     body:loading?const Center(child:CircularProgressIndicator()):ListView(padding:const EdgeInsets.all(15),children:[
       _field(name,'Name des Festes *'),
       DropdownButtonFormField<int>(
-        value:traditionId,decoration:const InputDecoration(labelText:'Tradition / Kultur'),
+        initialValue:traditionId,decoration:const InputDecoration(labelText:'Tradition / Kultur'),
         items:traditions.map((t)=>DropdownMenuItem(value:t['id'] as int,child:Text(t['name'] as String))).toList(),
         onChanged:(v)=>setState(()=>traditionId=v),
       ),
@@ -267,7 +267,7 @@ class _FestivalEditorPageState extends State<FestivalEditorPage> {
       _field(region,'Region / kultureller Bezug'),
       const SizedBox(height:8),
       DropdownButtonFormField<String>(
-        value:dateType,decoration:const InputDecoration(labelText:'Datumsberechnung'),
+        initialValue:dateType,decoration:const InputDecoration(labelText:'Datumsberechnung'),
         items:const [
           DropdownMenuItem(value:'fixed',child:Text('Festes Kalenderdatum')),
           DropdownMenuItem(value:'solar',child:Text('Sonnenstand / Sonnenwende / Tagundnachtgleiche')),
