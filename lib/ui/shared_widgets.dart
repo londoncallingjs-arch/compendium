@@ -1,7 +1,7 @@
 part of '../main.dart';
 
 class OrnamentalDivider extends StatelessWidget {
-  OrnamentalDivider({super.key});
+  const OrnamentalDivider({super.key});
   @override Widget build(BuildContext context)=>Row(children:[
     Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
     Padding(padding:EdgeInsets.symmetric(horizontal:10),
