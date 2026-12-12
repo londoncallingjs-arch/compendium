@@ -109,6 +109,7 @@ class _LibraryPageState extends State<LibraryPage> {
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Bibliothek & Recherche'),actions:[IconButton(tooltip:'Ordner verbinden',onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open)),IconButton(tooltip:'Bücher hinzufügen',onPressed:importing?null:_addBook,icon:const Icon(Icons.add_to_photos))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
+      const IllustratedPageHeader(asset:'assets/illustrations/categories/physical_grimoire.png',title:'Bibliothek & Recherche',subtitle:'Bücher · Quellen · Internetfunde und dein privates Wissensarchiv'),
       Text('Deine lokale Bibliothek',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
       Text('PDF, EPUB und TXT werden lokal indexiert. Die Originaldateien werden nicht in den App-Speicher kopiert; gespeichert werden nur Metadaten und durchsuchbarer Text.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:8),
