@@ -189,7 +189,9 @@ class _SettingsPageState extends State<SettingsPage> {
       SizedBox(height:8),Divider(color:C.gold.withValues(alpha:.25),height:12),
       ...children,
     ]));
-  @override Widget build(BuildContext context)=>Scaffold(
+  @override Widget build(BuildContext context)=>ValueListenableBuilder<bool>(
+    valueListenable:compendiumDarkMode,
+    builder:(context,isDark,_)=>Scaffold(
     appBar:AppBar(title:Text(tr('settings_title'))),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
@@ -254,5 +256,5 @@ class _SettingsPageState extends State<SettingsPage> {
         Center(child:Text(tr('about_line'),
           style:TextStyle(color:C.gold,fontSize:10,letterSpacing:1.5))),
       ])),
-  );
+  ));
 }
