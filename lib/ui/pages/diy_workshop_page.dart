@@ -24,7 +24,12 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
     query.text=term;
     setState(() { busy=true; error=''; results=[]; });
     try{
-      final profile=ResearchProfiles.byId('folklore_symbolism');
+      const profile=ResearchProfile(
+        id:'diy_projects',
+        label:'DIY & Projekte',
+        queryTerms:['DIY tutorial','materials list','tools','step by step instructions','time required','safety precautions'],
+        safetyTerms:['flammable','toxic','irritant','ventilation','heat','sharp tools','allergy'],
+      );
       final found=await ResearchService.searchProfile(
         term:'DIY Anleitung Bastelidee zuhause Schritt für Schritt Materialien Werkzeuge Kosten Zeitaufwand ' + term,
         profile:profile,
