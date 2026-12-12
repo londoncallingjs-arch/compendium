@@ -61,7 +61,7 @@ class _ShellState extends State<Shell> {
     valueListenable:compendiumDarkMode,
     builder:(context,isDark,_)=>Scaffold(
       body:SafeArea(child:IndexedStack(index:tab,children:[
-        HomePage(),const CollectionPage(),const ImportPage(),const JournalPage(),const SettingsPage()])),
+        const HomePage(),const CollectionPage(),const CollectionPage(initialFavoritesOnly:true),const JournalPage(),const SettingsPage()])),
       bottomNavigationBar:Container(
         decoration:BoxDecoration(
           gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
@@ -77,10 +77,10 @@ class _ShellState extends State<Shell> {
           padding:const EdgeInsets.fromLTRB(5,7,5,5),
           child:Row(children:[
             _destination(0,Icons.home_rounded,'Start'),
-            _destination(1,Icons.menu_book_rounded,'Sammlung'),
-            _destination(2,Icons.download_rounded,'Import'),
+            _destination(1,Icons.search_rounded,'Suche'),
+            _destination(2,Icons.favorite_rounded,'Favoriten'),
             _destination(3,Icons.edit_note_rounded,'Journal'),
-            _destination(4,Icons.settings_rounded,'Mehr'),
+            _destination(4,Icons.settings_rounded,'Einstellungen'),
           ]),
         )),
       ),
