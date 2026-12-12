@@ -12,7 +12,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 20, onConfigure: (db) async {
+    _db = await openDatabase(path, version: 21, onConfigure: (db) async {
       await db.execute('PRAGMA foreign_keys = ON');
     }, onCreate: (db, v) => ArchiveSchema.create(db),
     onUpgrade: (db, oldVersion, newVersion) =>
@@ -308,6 +308,21 @@ class ArchiveDb {
       JOIN entries b ON b.id=l.target_id ORDER BY a.title COLLATE NOCASE''');
   }
 
+
+
+  Future<List<Map<String,Object?>>> diyProjects({String query=''}) async {
+    final search=SearchQuery.contains(query,const ['title','description','category','materials','tools','notes','status']);
+    return db.query('diy_projects',where:search?.where,whereArgs:search?.arguments,orderBy:'updated DESC');
+  }
+  Future<int> saveDiyProject(Map<String,Object?> values,{int? id}) async {
+    final now=DateTime.now().toIso8601String();
+    values['updated']=now;
+    if(id==null){values['created']=now;return db.insert('diy_projects',values);}
+    final changed=await db.update('diy_projects',values,where:'id=?',whereArgs:[id]);
+    if(changed==0)throw StateError('Das DIY-Projekt existiert nicht mehr.');
+    return id;
+  }
+  Future<void> deleteDiyProject(int id)=>db.delete('diy_projects',where:'id=?',whereArgs:[id]);
 
   Future<String> makeBackup() => ArchiveBackupService(db).makeBackup();
 
