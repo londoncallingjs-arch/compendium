@@ -56,6 +56,16 @@ class MaterialUsageRepository {
   Future<void> deleteUsage(int id)=>_db.deleteUsage(id);
 }
 
+
+class DiyProjectRepository {
+  DiyProjectRepository._();
+  static final instance=DiyProjectRepository._();
+  ArchiveDb get _db=>ArchiveDb.instance;
+  Future<List<Map<String,Object?>>> projects({String query=''})=>_db.diyProjects(query:query);
+  Future<int> save(Map<String,Object?> values,{int? id})=>_db.saveDiyProject(values,id:id);
+  Future<void> delete(int id)=>_db.deleteDiyProject(id);
+}
+
 class ArchiveSettingsRepository {
   ArchiveSettingsRepository._();
   static final instance=ArchiveSettingsRepository._();
