@@ -128,7 +128,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
   @override Widget build(BuildContext context) {
     final transferred=(recipe['transferred_at'] as String? ?? '').isNotEmpty;
-    final id=recipe['id'] as int;
     return DefaultTabController(length:4,child:Scaffold(
       appBar:AppBar(title:const Text('Ritual'),actions:[IconButton(tooltip:'Bearbeiten',onPressed:_edit,icon:Icon(Icons.edit_outlined)),Icon(Icons.auto_awesome,color:C.gold)]),
       body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
