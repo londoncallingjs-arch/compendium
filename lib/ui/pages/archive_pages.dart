@@ -74,7 +74,9 @@ class _JournalPageState extends State<JournalPage> {
       child:FutureBuilder(future:EntryRepository.instance.all(kind:'Journal'),builder:(context,s){
         if(!s.hasData)return Center(child:CircularProgressIndicator());
         final rows=s.data!;
-        if(rows.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(25),
+        if(rows.isEmpty)return Column(children:[
+          const IllustratedPageHeader(asset:'assets/illustrations/categories/journal.png',title:'Magisches Journal',subtitle:'Gedanken · Erlebnisse · Beobachtungen und deine Chronik'),
+          Expanded(child:Center(child:Padding(padding:EdgeInsets.all(25),
           child:Container(padding:EdgeInsets.all(22),
             decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),
               gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),
@@ -88,9 +90,10 @@ class _JournalPageState extends State<JournalPage> {
                 textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
               SizedBox(height:15),
               FilledButton.icon(onPressed:_new,icon:Icon(Icons.add),label:Text(tr('first_journal'))),
-            ]))));
-        return ListView(padding:EdgeInsets.fromLTRB(14,14,14,24),children:[
-          Container(padding:EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
+            ])))));
+        return ListView(padding:EdgeInsets.fromLTRB(0,0,0,24),children:[
+          const IllustratedPageHeader(asset:'assets/illustrations/categories/journal.png',title:'Magisches Journal',subtitle:'Gedanken · Erlebnisse · Beobachtungen und deine Chronik'),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Container(padding:EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
             decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
               gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
               border:Border.all(color:C.gold.withValues(alpha:.55))),
@@ -100,8 +103,8 @@ class _JournalPageState extends State<JournalPage> {
                 Text('Deine Chronik',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:22)),
                 Text('Gedanken und Erlebnisse, die du bewahren möchtest',style:TextStyle(color:C.blue,fontSize:11)),
               ])),Text('✧  ☾',style:TextStyle(color:C.gold,fontSize:16)),
-            ])),
-          ...rows.map((r)=>Container(
+            ]))),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Column(children:[...rows.map((r)=>Container(
             margin:EdgeInsets.only(bottom:10),
             decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),
               gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
@@ -119,7 +122,7 @@ class _JournalPageState extends State<JournalPage> {
                 await EntryRepository.instance.delete(r['id'] as int);
                 if(mounted)setState((){});
               }),
-            ))),
+            )))])),
         ]);
       })),
   );
