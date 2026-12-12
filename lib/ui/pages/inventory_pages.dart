@@ -111,8 +111,9 @@ class _StockOverviewPageState extends State<StockOverviewPage> {
         final low=all.where((e)=>e['inventory']=='Teilweise vorhanden').toList();
         final refill=all.where((e)=>(e['reorder_needed'] as int? ?? 0)==1).toList();
         final owned=all.where((e)=>e['inventory']=='Vorhanden').toList();
-        return ListView(padding:const EdgeInsets.all(14),children:[
-          Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.5))),
+        return ListView(padding:const EdgeInsets.fromLTRB(0,0,0,14),children:[
+          const IllustratedPageHeader(asset:'assets/illustrations/categories/inventory.png',title:'Mein Inventar',subtitle:'Vorhandene Materialien · knappe Bestände · Nachfüllliste'),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.5))),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(tr('your_stock'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:24)),
               const SizedBox(height:4),Text('${all.length} Materialien im Lexikon',style:TextStyle(color:C.blue,fontSize:12)),
@@ -124,7 +125,7 @@ class _StockOverviewPageState extends State<StockOverviewPage> {
                 _stockCount('Nachfüllen',refill.length,Icons.shopping_basket_outlined),
               ])
             ])
-          ),
+          )),
           const SizedBox(height:14),
           group('Aufgebraucht','Materialien, die aktuell nicht mehr vorhanden sind',Icons.remove_shopping_cart_outlined,depleted),
           group('Knapp / teilweise vorhanden','Materialien, bei denen du den Bestand als teilweise vorhanden markiert hast',Icons.inventory_2_outlined,low),
