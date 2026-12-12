@@ -207,7 +207,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ])),
         settingPanel(tr('appearance_title'),tr('appearance_subtitle'),Icons.palette,[
           DropdownButtonFormField<String>(
-            value:compendiumLanguage.value,
+            initialValue:compendiumLanguage.value,
             decoration:InputDecoration(labelText:tr('language_label')),
             items:[DropdownMenuItem(value:'de',child:Text(tr('language_german'))),DropdownMenuItem(value:'en',child:Text(tr('language_english')))],
             onChanged:(value) async {
@@ -222,7 +222,7 @@ class _SettingsPageState extends State<SettingsPage> {
             title:Text(tr(compendiumDarkMode.value ? 'dark_mode' : 'light_mode')),
             subtitle:Text(tr(compendiumDarkMode.value ? 'dark_palette' : 'light_palette')),
             value:compendiumDarkMode.value,
-            activeColor:C.gold,
+            activeThumbColor:C.gold,
             onChanged:(value) async {
               await ArchiveSettingsRepository.instance.saveDarkMode(value);
               compendiumDarkMode.value=value;
