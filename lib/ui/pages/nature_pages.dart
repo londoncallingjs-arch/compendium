@@ -123,6 +123,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:Column(children:[
+        const IllustratedPageHeader(asset:'assets/illustrations/categories/materials.png',title:'Natura · Materia',subtitle:'Pflanzen · Gewürze · Steine · Kerzenfarben und Naturmaterialien'),
         Container(margin:const EdgeInsets.fromLTRB(14,14,14,10),padding:const EdgeInsets.all(15),
           decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
             borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.55))),
