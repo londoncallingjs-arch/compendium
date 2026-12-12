@@ -16,6 +16,18 @@ Future<String> makeBackup() async {
   final rows=await _db.query('entries',orderBy:'id ASC');
   final observationsRows=await _db.query('observations',orderBy:'id ASC');
   final recipeRows=await _db.query('recipes',orderBy:'id ASC');
+  final diyProjectRows=await _db.query('diy_projects',orderBy:'id ASC');
+  final diyProjectPhotoFiles=<String,String>{};
+  for(final project in diyProjectRows){
+    final raw=project['photo_paths'] as String? ?? '[]';
+    final paths=(jsonDecode(raw) as List).whereType<String>();
+    for(final path in paths){
+      if(diyProjectPhotoFiles.containsKey(path))continue;
+      final file=File(path);
+      if(!await file.exists())throw StateError('Ein DIY-Projektfoto fehlt: ${p.basename(path)}. Das Backup wurde abgebrochen.');
+      diyProjectPhotoFiles[path]=base64Encode(await file.readAsBytes());
+    }
+  }
   final photoFiles=<String,String>{};
   final recipeImageFiles=<String,String>{};
   for(final recipe in recipeRows){
@@ -47,6 +59,7 @@ Future<String> makeBackup() async {
     'format':'COMPENDIUM_BACKUP','version':7,
     'created':DateTime.now().toIso8601String(),
     'entries':rows,'links':await _db.query('entry_links'),
+    'diy_projects':diyProjectRows,'diy_project_photo_files':diyProjectPhotoFiles,
     'observations':observationsRows,'recipes':recipeRows,'recipe_image_files':recipeImageFiles,
     'sources':await _db.query('sources'),'source_links':await _db.query('source_links'),'material_usage':await _db.query('material_usage'),
     'knowledge_claims':await _db.query('knowledge_claims'),
@@ -72,6 +85,8 @@ Future<int> restoreBackup(String raw) async {
   }
   final photoFiles=decoded['photo_files'] is Map
     ? Map<String,dynamic>.from(decoded['photo_files'] as Map) : <String,dynamic>{};
+  final diyProjectPhotoFiles=decoded['diy_project_photo_files'] is Map
+    ? Map<String,dynamic>.from(decoded['diy_project_photo_files'] as Map) : <String,dynamic>{};
   final recipeImageFiles=decoded['recipe_image_files'] is Map
     ? Map<String,dynamic>.from(decoded['recipe_image_files'] as Map) : <String,dynamic>{};
   // Decode every image before writing anything. A corrupt image must not
@@ -85,6 +100,11 @@ Future<int> restoreBackup(String raw) async {
       final paths=jsonDecode(row['photos'] as String) as List;
       referencedPhotoPaths.addAll(paths.cast<String>());
     }
+  }
+  final decodedDiyProjectPhotoBytes=<String,List<int>>{};
+  for(final item in diyProjectPhotoFiles.entries){
+    try{final bytes=base64Decode(item.value as String);if(bytes.isEmpty)throw const FormatException('Leere Bilddatei.');decodedDiyProjectPhotoBytes[item.key]=bytes;}
+    on FormatException{throw FormatException('Ein DIY-Projektfoto ist beschädigt: ${item.key}');}
   }
   final decodedPhotoBytes=<String,List<int>>{};
   for(final item in photoFiles.entries){
@@ -108,10 +128,23 @@ Future<int> restoreBackup(String raw) async {
     }
   }
   final restoredPaths=<String,String>{};
+  final restoredDiyPhotoPaths=<String,String>{};
   final restoredRecipeImagePaths=<String,String>{};
   final createdPhotoPaths=<String>[];
   final replacedPhotoReferences=<String?>[];
   try{
+  if(decodedDiyProjectPhotoBytes.isNotEmpty){
+    final root=await getApplicationDocumentsDirectory();
+    final folder=Directory(p.join(root.path,'diy_project_photos'));
+    await folder.create(recursive:true);
+    for(final item in decodedDiyProjectPhotoBytes.entries){
+      final safeName=p.basename(item.key).isEmpty?'project.jpg':p.basename(item.key);
+      final target=p.join(folder.path,'restored_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+restoredDiyPhotoPaths.length.toString()+'_'+safeName);
+      createdPhotoPaths.add(target);
+      await File(target).writeAsBytes(item.value,flush:true);
+      restoredDiyPhotoPaths[item.key]=target;
+    }
+  }
   if(decodedPhotoBytes.isNotEmpty){
     final root=await getApplicationDocumentsDirectory();
     final folder=Directory(p.join(root.path,'restored_photos'));
@@ -212,6 +245,16 @@ Future<int> restoreBackup(String raw) async {
     for(final item in recipeRowsToRestore){
       if(item['title'] is! String||item['recipe_type'] is! String)continue;
       await merge('recipes',item,['title','recipe_type','created']);
+    }
+    if(decoded['diy_projects'] is List){
+      for(final item in decoded['diy_projects']){
+        if(item is! Map||item['title'] is! String)continue;
+        final row=Map<String,Object?>.from(item)..remove('id');
+        final raw=row['photo_paths'] as String? ?? '[]';
+        try{final old=(jsonDecode(raw) as List).whereType<String>();row['photo_paths']=jsonEncode(old.map((path)=>restoredDiyPhotoPaths[path]).whereType<String>().toList());}catch(_){row['photo_paths']='[]';}
+        final found=await txn.query('diy_projects',columns:['id'],where:'title=? AND created=?',whereArgs:[row['title'],row['created']],limit:1);
+        if(found.isEmpty)await txn.insert('diy_projects',row);else await txn.update('diy_projects',row,where:'id=?',whereArgs:[found.first['id']]);
+      }
     }
     if(decoded['sources'] is List){
       for(final item in decoded['sources']){
