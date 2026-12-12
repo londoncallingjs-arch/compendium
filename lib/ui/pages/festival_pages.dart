@@ -66,7 +66,8 @@ class _FestivalPageState extends State<FestivalPage> {
     body:Container(
       decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),
       child:Column(children:[
-        Padding(padding:const EdgeInsets.fromLTRB(14,12,14,8),child:Column(children:[
+        const IllustratedPageHeader(asset:'assets/illustrations/categories/moon_calendar.png',title:'Mondarchiv',subtitle:'Mondphasen · Jahreskreis · Feste und Traditionen'),
+        Padding(padding:const EdgeInsets.fromLTRB(14,2,14,8),child:Column(children:[
           TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Feste, Bräuche oder Regionen suchen'),onChanged:(v){query=v;_load();}),
           const SizedBox(height:9),
           DropdownButtonFormField<int?>(
