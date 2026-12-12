@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:path/path.dart' as p;
-import 'package:sqflite/sqflite.dart';
 import 'package:read_pdf_text/read_pdf_text.dart';
 import 'archive_db.dart';
 import 'repositories.dart';
