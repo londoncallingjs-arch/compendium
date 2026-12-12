@@ -235,7 +235,6 @@ class _CollectionPageState extends State<CollectionPage>{
       colors:[C.pageTop,C.black])),
       child:Column(children:[
         const IllustratedPageHeader(asset:'assets/illustrations/categories/collection.png',title:'Das Archiv',subtitle:'Alle gesammelten Einträge · Wissen · Materialien und Rituale'),
-        heading('Das Archiv','Alle gesammelten Einträge an einem Ort',Icons.menu_book),
         Padding(padding:EdgeInsets.fromLTRB(14,4,14,12),child:Container(
           padding:EdgeInsets.all(12),
           decoration:BoxDecoration(color:C.panel.withValues(alpha:.8),
