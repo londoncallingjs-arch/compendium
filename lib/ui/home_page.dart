@@ -62,7 +62,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     return Container(
       decoration:BoxDecoration(
         color:C.black,
-        image:DecorationImage(image:AssetImage(backgroundAsset),repeat:ImageRepeat.repeat,opacity:C.dark?.16:.22),
+        image:DecorationImage(image:AssetImage(backgroundAsset),repeat:ImageRepeat.repeat,opacity:C.dark ? .16 : .22),
       ),
       child:ListView(
         padding:const EdgeInsets.fromLTRB(12,8,12,18),
