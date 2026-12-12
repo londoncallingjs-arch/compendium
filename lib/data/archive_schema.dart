@@ -26,6 +26,7 @@ class ArchiveSchema {
       await createMediaLibraryTables(db);
       await createPhysicalGrimoireColumns(db);
       await createRecipeIllustrationColumn(db);
+      await createDiyProjectTables(db);
       await createPerformanceIndexes(db);
   }
 
@@ -98,6 +99,9 @@ class ArchiveSchema {
       }
       if (oldVersion < 20) {
         await createRecipeIllustrationColumn(db);
+      }
+      if (oldVersion < 21) {
+        await createDiyProjectTables(db);
       }
       // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
       await createPerformanceIndexes(db);
@@ -319,6 +323,30 @@ class ArchiveSchema {
 
   static Future<void> createRecipeIllustrationColumn(DatabaseExecutor db) async {
     try { await db.execute('ALTER TABLE recipes ADD COLUMN image_asset TEXT'); } catch (_) {}
+  }
+
+
+  static Future<void> createDiyProjectTables(DatabaseExecutor db) async {
+    await db.execute('''CREATE TABLE IF NOT EXISTS diy_projects(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT 'Sonstiges',
+      materials TEXT NOT NULL DEFAULT '',
+      tools TEXT NOT NULL DEFAULT '',
+      steps TEXT NOT NULL DEFAULT '[]',
+      duration TEXT NOT NULL DEFAULT '',
+      difficulty TEXT NOT NULL DEFAULT 'Einfach',
+      safety TEXT NOT NULL DEFAULT '',
+      variants TEXT NOT NULL DEFAULT '',
+      source_url TEXT NOT NULL DEFAULT '',
+      photo_paths TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'Idee',
+      notes TEXT NOT NULL DEFAULT '',
+      created TEXT NOT NULL,
+      updated TEXT NOT NULL
+    )''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_diy_projects_updated ON diy_projects(updated DESC)');
   }
 
   static Future<void> createPerformanceIndexes(DatabaseExecutor executor) async {
