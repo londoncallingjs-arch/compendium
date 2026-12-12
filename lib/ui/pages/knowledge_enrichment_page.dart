@@ -205,7 +205,7 @@ class _KnowledgeEnrichmentPageState extends State<KnowledgeEnrichmentPage> {
         _panel('Rechercheprofil', 'Jeder Bereich nutzt eigene Suchbegriffe, Fachquellen und Sicherheitsprüfungen.',
           Icons.manage_search, [
             DropdownButtonFormField<String>(
-              value: profile.id,
+              initialValue: profile.id,
               decoration: const InputDecoration(labelText: 'Fachbereich'),
               items: ResearchProfiles.all.map((p) => DropdownMenuItem(
                 value: p.id, child: Text(p.label),
@@ -220,7 +220,7 @@ class _KnowledgeEnrichmentPageState extends State<KnowledgeEnrichmentPage> {
               decoration: const InputDecoration(labelText: 'Suchbegriff / Forschungsfrage')),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
-              value: language,
+              initialValue: language,
               decoration: const InputDecoration(labelText: 'Sprache'),
               items: const [
                 DropdownMenuItem(value: 'Deutsch', child: Text('Deutsch')),
