@@ -23,23 +23,31 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   );
 
   Widget _chamber(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
-    margin:const EdgeInsets.only(bottom:10),
+    margin:const EdgeInsets.only(bottom:9),
     decoration:BoxDecoration(
-      color:C.panel.withValues(alpha:.94),
-      borderRadius:BorderRadius.circular(15),
-      border:Border.all(color:C.gold.withValues(alpha:.58),width:1),
-      boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.25),blurRadius:9,offset:const Offset(0,3))],
+      gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,
+        colors:C.dark
+          ? const [Color(0xFF101A2B),Color(0xFF07101D)]
+          : const [Color(0xFFFFF0D5),Color(0xFFE9D2A9)]),
+      borderRadius:BorderRadius.circular(13),
+      border:Border.all(color:C.gold.withValues(alpha:.9),width:1.15),
+      boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.22),blurRadius:7,offset:const Offset(0,2))],
     ),
-    child:Theme(data:Theme.of(context).copyWith(dividerColor:Colors.transparent),
+    child:Theme(data:Theme.of(context).copyWith(
+      dividerColor:Colors.transparent,
+      splashColor:C.gold.withValues(alpha:.08),
+      highlightColor:Colors.transparent),
       child:ExpansionTile(
+        minTileHeight:70,
         leading:Container(width:42,height:42,decoration:BoxDecoration(
-          color:C.navy,borderRadius:BorderRadius.circular(11),
-          border:Border.all(color:C.gold.withValues(alpha:.5))),
+          gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
+          borderRadius:BorderRadius.circular(9),
+          border:Border.all(color:C.gold.withValues(alpha:.75))),
           child:Icon(icon,color:C.paleGold,size:22)),
         title:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),
-        subtitle:Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
+        subtitle:Text(subtitle,style:TextStyle(color:C.cream,fontSize:11)),
         iconColor:C.gold,collapsedIconColor:C.gold,
-        childrenPadding:const EdgeInsets.fromLTRB(12,0,12,10),
+        childrenPadding:const EdgeInsets.fromLTRB(13,0,13,9),
         children:children,
       ),
     ),
