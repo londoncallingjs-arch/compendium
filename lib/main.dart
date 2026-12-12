@@ -105,14 +105,14 @@ class CompendiumApp extends StatelessWidget {
           borderRadius:BorderRadius.circular(15),
           side:BorderSide(color:C.gold.withValues(alpha:.48),width:.8))),
       dividerTheme:DividerThemeData(color:C.gold.withValues(alpha:.25)),
-      textTheme:GoogleFonts.ebGaramondTextTheme(TextTheme(
+      textTheme:TextTheme(
         headlineMedium:TextStyle(color:C.paleGold,fontSize:28,
           fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontWeight:FontWeight.w400,letterSpacing:1.2),
         titleLarge:TextStyle(color:C.paleGold,fontSize:20,
           fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontWeight:FontWeight.w500),
-        titleMedium:TextStyle(color:C.cream,fontSize:16),
-        bodyLarge:TextStyle(color:C.cream,fontSize:15),
-        bodyMedium:TextStyle(color:C.muted,fontSize:13))),
+        titleMedium:TextStyle(color:C.cream,fontSize:16,fontFamily:'EB Garamond'),
+        bodyLarge:TextStyle(color:C.cream,fontSize:15,fontFamily:'EB Garamond'),
+        bodyMedium:TextStyle(color:C.muted,fontSize:13,fontFamily:'EB Garamond')),
       inputDecorationTheme:InputDecorationTheme(
         filled:true,fillColor:C.navy,
         labelStyle:TextStyle(color:C.paleGold),
