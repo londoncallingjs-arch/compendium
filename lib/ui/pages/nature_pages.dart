@@ -43,8 +43,9 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
           ..sort((a,b)=>((b['observed_at'] as String?)??'').compareTo((a['observed_at'] as String?)??''));
         final grouped=<String,List<Map<String,Object?>>>{};
         for(final row in rows){final key=monthLabel((row['observed_at'] as String?)??'');grouped.putIfAbsent(key,()=>[]).add(row);}
-        return ListView(padding:const EdgeInsets.fromLTRB(14,14,14,26),children:[
-          Container(padding:const EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
+        return ListView(padding:const EdgeInsets.fromLTRB(0,0,0,26),children:[
+          const IllustratedPageHeader(asset:'assets/illustrations/categories/journal.png',title:'Natur & Beobachtungen',subtitle:'Funde · Pflanzenbeobachtungen · dein persönliches Naturtagebuch'),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Container(padding:const EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
             decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.5))),
             child:Row(children:[
               Icon(Icons.nature,color:C.paleGold,size:29),const SizedBox(width:11),
@@ -52,8 +53,8 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
                 Text(tr('nature_chronicle'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
                 Text('${all.length} Treffer · $withPhotos mit Fotos · $linked verknüpft',style:TextStyle(color:C.blue,fontSize:11))
               ]))
-            ])),
-          TextField(controller:search,onChanged:(_)=>reload(),decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_observations'))),
+            ]))),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:TextField(controller:search,onChanged:(_)=>reload(),decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_observations')))),
           const SizedBox(height:9),
           Wrap(spacing:7,runSpacing:5,children:[
             for(final item in ['Alle','Mit Fotos','Verknüpft','Nicht verknüpft'])
@@ -124,16 +125,6 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:Column(children:[
         const IllustratedPageHeader(asset:'assets/illustrations/categories/materials.png',title:'Natura · Materia',subtitle:'Pflanzen · Gewürze · Steine · Kerzenfarben und Naturmaterialien'),
-        Container(margin:const EdgeInsets.fromLTRB(14,14,14,10),padding:const EdgeInsets.all(15),
-          decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
-            borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.55))),
-          child:Row(children:[
-            Icon(Icons.local_florist,color:C.paleGold,size:30),const SizedBox(width:12),
-            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text('NATURA · MATERIA',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:22)),
-              Text('Pflanzen · Gewürze · Steine · Kerzenfarben und Naturmaterialien',style:TextStyle(color:C.blue,fontSize:11))
-            ]))
-          ])),
         Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
           controller:search,onChanged:(_)=>reload(),
           decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_lexicon')))),
