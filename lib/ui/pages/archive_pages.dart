@@ -91,6 +91,7 @@ class _JournalPageState extends State<JournalPage> {
               SizedBox(height:15),
               FilledButton.icon(onPressed:_new,icon:Icon(Icons.add),label:Text(tr('first_journal'))),
             ])))));
+        ]);
         return ListView(padding:EdgeInsets.fromLTRB(0,0,0,24),children:[
           const IllustratedPageHeader(asset:'assets/illustrations/categories/journal.png',title:'Magisches Journal',subtitle:'Gedanken · Erlebnisse · Beobachtungen und deine Chronik'),
           Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Container(padding:EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
