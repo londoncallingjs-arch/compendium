@@ -129,6 +129,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               GrimoireTile(title:'Mond & Kalender',imageAsset:_tileAsset('moon_calendar'),fallbackImageAsset:'assets/illustrations/categories/moon_calendar.png',icon:Icons.nightlight_round,onTap:()=>open(const FestivalPage())),
               GrimoireTile(title:'Meine Sammlung',imageAsset:_tileAsset('collection'),fallbackImageAsset:'assets/illustrations/categories/collection.png',icon:Icons.collections_bookmark,onTap:()=>open(const CollectionManagementPage())),
               GrimoireTile(title:'Zum physischen Grimoire',imageAsset:_tileAsset('physical_grimoire'),fallbackImageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.menu_book,onTap:()=>open(const PhysicalGrimoirePage())),
+              GrimoireTile(title:'eBooks & Bibliothek',imageAsset:_tileAsset('physical_grimoire'),fallbackImageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.library_books,onTap:()=>open(const LibraryPage())),
             ],
           ),
           const SizedBox(height:14),
@@ -145,8 +146,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           _chamber('Feste & Traditionen','Feste & Jahreskreis',Icons.nightlight_round,[
             _link('Mond & Kalender',Icons.dark_mode,()=>open(const FestivalPage())),
           ]),
-          _chamber('Bibliothek & Recherche','Bibliothek, Online-Recherche, Einstellungen',Icons.local_library,[
-            _link('Bibliothek',Icons.menu_book,()=>open(const LibraryPage())),
+          _chamber('Bibliothek & Recherche','eBooks, Quellen, Online-Recherche und Import',Icons.local_library,[
+            _link('eBooks & Bibliothek öffnen',Icons.menu_book,()=>open(const LibraryPage())),
             _link('Online-Recherche',Icons.travel_explore,()=>open(const OnlineResearchPage())),
             _link('Video-Rezepte',Icons.video_library,()=>open(const MediaRecipePage())),
             _link('Import & Wiederherstellung',Icons.download,()=>open(const ImportPage())),
