@@ -90,7 +90,7 @@ class _JournalPageState extends State<JournalPage> {
                 textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
               SizedBox(height:15),
               FilledButton.icon(onPressed:_new,icon:Icon(Icons.add),label:Text(tr('first_journal'))),
-            ]))));
+            ])))));
         ]);
         return ListView(padding:EdgeInsets.fromLTRB(0,0,0,24),children:[
           const IllustratedPageHeader(asset:'assets/illustrations/categories/journal.png',title:'Magisches Journal',subtitle:'Gedanken · Erlebnisse · Beobachtungen und deine Chronik'),
