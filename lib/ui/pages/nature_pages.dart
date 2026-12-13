@@ -116,7 +116,18 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
   String? selectedGroup;
   late Future<List<Map<String,Object?>>> future=EntryRepository.instance.all(kind:'Material');
   @override void dispose(){search.dispose();super.dispose();}
-  void reload()=>setState(()=>future=EntryRepository.instance.all(kind:'Material',query:search.text));
+  void reload()=>setState(()=>future=EntryRepository.instance.all(kind:'Material'));
+  String _normalizeSearch(String value)=>value.toLowerCase()
+    .replaceAll('ä','a').replaceAll('ö','o').replaceAll('ü','u')
+    .replaceAll('ß','ss').replaceAll('é','e').replaceAll('è','e');
+  bool _matchesSearch(Map<String,Object?> entry){
+    final term=_normalizeSearch(search.text.trim());
+    if(term.isEmpty)return true;
+    final haystack=['title','category','botanical_name','habitat','parts_used',
+      'properties','season','body','notes','tags','intention','materials','method']
+      .map((key)=>(entry[key] as String? ?? '')).join(' ');
+    return _normalizeSearch(haystack).contains(term);
+  }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(tr('material_lexicon')),actions:[
       IconButton(tooltip:'Neuer Lexikon-Eintrag',onPressed:_create,icon:const Icon(Icons.add))
@@ -133,7 +144,8 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
         Expanded(child:FutureBuilder<List<Map<String,Object?>>>(
           future:future,builder:(context,snapshot){
             if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
-            final rows=snapshot.data!.where((e)=>selectedGroup==null||e['category']==selectedGroup).toList();
+            final rows=snapshot.data!.where((e)=>
+              (selectedGroup==null||e['category']==selectedGroup)&&_matchesSearch(e)).toList();
             if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),
               child:Column(mainAxisSize:MainAxisSize.min,children:[
                 Icon(Icons.spa_outlined,color:C.gold,size:44),const SizedBox(height:12),
