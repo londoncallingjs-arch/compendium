@@ -45,7 +45,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
                   IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close,color:C.paleGold)),
                 ])),
                 Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
-                  aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title),size:Size.infinite)))),
+                  aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title),child:const SizedBox.expand())))),
                 const Padding(padding:EdgeInsets.all(12),child:Text('Zum Vergrößern auseinanderziehen',
                   style:TextStyle(color:Color(0xFF9AABC0),fontSize:12))),
               ])),
@@ -172,7 +172,7 @@ class _BotanicalPlatePainter extends CustomPainter {
       canvas.drawCircle(p,petalRadius,petal);canvas.drawCircle(p,petalRadius,ink..style=PaintingStyle.stroke);
       ink.style=PaintingStyle.stroke;
     }
-    canvas.drawCircle(flowerCenter,isDaisy?7:6,Paint()..color:const Color(0xFFC49A45));
+    canvas.drawCircle(flowerCenter,isDaisy?7:6,Paint()..color=const Color(0xFFC49A45));
     if(isDandelion){
       // Dandelion flower head is a dense yellow composite head, not a daisy-like pink flower.
       canvas.drawCircle(flowerCenter,12,Paint()..color=const Color(0xFFE3B84F));
