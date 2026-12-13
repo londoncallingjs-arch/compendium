@@ -30,9 +30,9 @@ class BotanicalTeachingPlate extends StatelessWidget {
           Text('✧  ✧',style:TextStyle(color:C.gold)),
         ]),
         const SizedBox(height:10),
-        ClipRRect(borderRadius:BorderRadius.circular(12),child:CustomPaint(
-          size:const Size(double.infinity,260),
-          painter:_BotanicalPlatePainter(),
+        ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
+          width:double.infinity,height:260,
+          child:CustomPaint(painter:_BotanicalPlatePainter()),
         )),
         const SizedBox(height:10),
         _plateRow('BOTANISCHER NAME',profile['botanical_name']??'Nicht bestimmt'),
@@ -54,7 +54,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
         const SizedBox(height:10),
         Text('QUELLEN ZUR PRÜFUNG',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:15)),
         const SizedBox(height:4),
-        _sourceLink(context,'Plants of the World Online · Royal Botanic Gardens, Kew','https://powo.science.kew.org/'),
+        _sourceLink(context,'Kew POWO · Taxonomie-Suche: ${profile['botanical_name']??title}','https://powo.science.kew.org/results?q=${Uri.encodeQueryComponent(profile['botanical_name']??title)}'),
         _sourceLink(context,'FloraWeb · Bundesamt für Naturschutz (Deutschland)','https://www.floraweb.de/'),
         _sourceLink(context,'BfR · Informationen zu Pflanzen und gesundheitlichen Risiken','https://www.bfr.bund.de/'),
         const SizedBox(height:4),
@@ -95,7 +95,6 @@ class _BotanicalPlatePainter extends CustomPainter {
     ).createShader(Offset.zero&size);
     canvas.drawRect(Offset.zero&size,bg);
     final frame=Paint()..color=const Color(0xFF9A7540)..style=PaintingStyle.stroke..strokeWidth=1;
-    canvas.drawRect(const Rect.fromLTWH(7,7,0,0),frame);
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(7,7,size.width-14,size.height-14),const Radius.circular(7)),frame);
     final ink=Paint()..color=const Color(0xFF344A3B)..style=PaintingStyle.stroke..strokeWidth=2.1..strokeCap=StrokeCap.round;
     final fill=Paint()..color=const Color(0xFF71866A).withValues(alpha:.72)..style=PaintingStyle.fill;
