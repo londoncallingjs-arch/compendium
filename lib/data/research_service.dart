@@ -110,10 +110,10 @@ class ResearchService {
     }[profile.id] ?? 'deutschsprachige Fachinformationen'
         : profile.queryTerms.join(' ');
     final germanSites = german
-        ? '(site:.de OR site:.at OR site:.ch OR site:deutschlandfunk.de OR site: wissenschaft.de)'
+        ? '(site:.de OR site:.at OR site:.ch OR site:deutschlandfunk.de OR site:wissenschaft.de)'
         : '';
     final languageHint = german
-        ? 'deutsch OR deutschsprachig -English -in\ English'
+        ? 'deutsch OR deutschsprachig -English'
         : 'English';
     return '${term.trim()} $profileTerms $safety $languageHint $germanSites';
   }
