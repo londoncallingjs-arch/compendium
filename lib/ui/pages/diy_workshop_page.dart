@@ -161,8 +161,8 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
               else if(name.contains('erde')||name.contains('ton')||name.contains('blüte')||name.contains('blatt'))index=3;
               else if(category.contains('kräuter')||category.contains('pflanzen')||category.contains('blüten'))index=4;
               else if(name.contains('rose')||name.contains('kamille')||name.contains('minze')||name.contains('salbei'))index=1;
-              if(index!=null&&!suggestions.any((item)=>item['title']==botanicalTemplates[index]!['title'])){
-                suggestions.add({...botanicalTemplates[index] as Map<String,Object?>,'_matched_material':entry['title']});
+              if(index!=null&&!suggestions.any((item)=>item['title']==botanicalTemplates[index]['title'])){
+                suggestions.add({...(botanicalTemplates[index] as Map<String,Object?>),'_matched_material':entry['title']});
               }
             }
             if(suggestions.isEmpty)return const SizedBox.shrink();
