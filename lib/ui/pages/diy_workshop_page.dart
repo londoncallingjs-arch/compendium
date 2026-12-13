@@ -191,7 +191,7 @@ class _DiyProjectEditorState extends State<DiyProjectEditor>{
   late String status=widget.row?['status'] as String? ?? 'Idee';
   late List<String> photos=_photos();
   bool saving=false;
-  String _steps(){try{return (jsonDecode(widget.row?['steps'] as String? ?? '[]') as List).whereType<String>().join('\n');}catch(_){return '';}}
+  String _steps(){final raw=widget.row?['steps'] as String? ?? '';try{final decoded=jsonDecode(raw);if(decoded is List)return decoded.whereType<String>().join('\n');}catch(_){}return raw;}
   List<String> _photos(){try{return (jsonDecode(widget.row?['photo_paths'] as String? ?? '[]') as List).whereType<String>().toList();}catch(_){return [];}}
   @override void dispose(){for(final c in [title,description,materials,tools,steps,duration,safety,variants,source,notes]){c.dispose();}super.dispose();}
   Future<void> addPhoto()async{
