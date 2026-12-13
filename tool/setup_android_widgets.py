@@ -213,6 +213,7 @@ def widget_layout(kind: str) -> str:
         <TextView android:id="@+id/widget_favorite_two" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         <FrameLayout android:id="@+id/widget_note" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
         """
+    title = title.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;")
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
