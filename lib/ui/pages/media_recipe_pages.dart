@@ -78,6 +78,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     setState(()=>busy=true);
     try{
       final added=DateTime.now().toIso8601String();
+      final rawTranscript=transcript.text;
       final url=link.text.trim();
       int? sourceId;
       if(url.isNotEmpty){
