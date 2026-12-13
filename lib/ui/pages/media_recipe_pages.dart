@@ -8,6 +8,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
   final link=TextEditingController(),title=TextEditingController(),creator=TextEditingController(),purpose=TextEditingController(),bestTime=TextEditingController(),moon=TextEditingController(),weekday=TextEditingController(),festival=TextEditingController(),ingredients=TextEditingController(),method=TextEditingController(),transcript=TextEditingController(),physicalNote=TextEditingController(),query=TextEditingController();
   String platform='Manuell',filter='all';
   bool busy=false;
+  String importNotice='';
   List<Map<String,Object?>> recipes=[],entries=[];
   Set<int> selectedEntries={};
   @override void initState(){super.initState();_load();}
@@ -42,8 +43,16 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       title.text=data['title']??title.text;creator.text=data['creator']??creator.text;platform=data['platform']??platform;
       final description=data['description']??'';
       final captions=data['captions']??'';
-      if(transcript.text.trim().isEmpty)transcript.text=captions.isNotEmpty?captions:description;
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(captions.isNotEmpty?'Öffentlich verfügbare Untertitel geladen. Bitte prüfen.':description.isEmpty?'Videodaten geladen. Untertitel/Beschreibung waren öffentlich nicht verfügbar.':'Beschreibung geladen; keine Untertitel verfügbar.')));
+      if(captions.isNotEmpty&&transcript.text.trim().isEmpty)transcript.text=captions;
+      final isTikTok=platform.toLowerCase().contains('tiktok');
+      importNotice=captions.isNotEmpty
+        ?'Untertitel wurden als Ausgangstext übernommen. Bitte gleiche sie mit dem Video ab.'
+        :isTikTok
+          ?'TikTok-Link erkannt: Der Link liefert hier nur Videodaten, aber keine Audiospur. Speichere das Video auf deinem Gerät und nutze „Galerie-Video“ oder „Video / Audio-Datei“. Erst dann kann Whisper den gesprochenen Inhalt transkribieren.'
+          :description.isNotEmpty
+            ?'Die Videobeschreibung wurde gefunden, ist aber kein Transkript. Für den gesprochenen Inhalt wähle bitte die lokale Video- oder Audiodatei.'
+            :'Keine öffentlichen Untertitel gefunden. Für eine echte Transkription wähle bitte die lokale Video- oder Audiodatei.';
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(captions.isNotEmpty?'Öffentlich verfügbare Untertitel geladen. Bitte prüfen.':'Videodaten geladen. '+(isTikTok?'TikTok-Audio muss als lokale Datei importiert werden.':'Für die Transkription wird eine lokale Mediendatei benötigt.'))));
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
     finally{if(mounted)setState(()=>busy=false);}
   }
@@ -52,6 +61,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     try{
       final result=await MediaRecipeService.instance.transcribeFile(path);
       transcript.text=result;
+      importNotice='Audio wurde transkribiert. Prüfe Namen, Mengen und einzelne Schritte anhand des Originalvideos.';
       if(title.text.trim().isEmpty)title.text=p.basenameWithoutExtension(path);
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Transkription abgeschlossen. Die temporäre Importdatei wird freigegeben.')));
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
@@ -131,6 +141,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       const SizedBox(height:12),
       _field(link,'TikTok-, YouTube- oder Video-Link'),
       Wrap(spacing:8,runSpacing:8,children:[OutlinedButton.icon(onPressed:busy?null:_fetchMetadata,icon:const Icon(Icons.link),label:const Text('Linkdaten laden')),OutlinedButton.icon(onPressed:busy?null:_transcribeGallery,icon:const Icon(Icons.video_library),label:const Text('Galerie-Video')),FilledButton.icon(onPressed:busy?null:_transcribe,icon:const Icon(Icons.audio_file),label:const Text('Video / Audio-Datei'))]),
+      if(importNotice.isNotEmpty)Padding(padding:const EdgeInsets.only(top:9),child:Container(padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:C.navy.withOpacity(.72),border:Border.all(color:C.blue.withOpacity(.55)),borderRadius:BorderRadius.circular(12)),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(Icons.info_outline,color:C.blue,size:19),const SizedBox(width:8),Expanded(child:Text(importNotice,style:TextStyle(color:C.cream,fontSize:12)))]))),
       const SizedBox(height:13),
       _field(title,'Rezepttitel *'),_field(creator,'Creator / Kanalname'),_field(purpose,'Intention',lines:2),
       Row(children:[Expanded(child:_field(bestTime,'Bester Zeitpunkt')),Expanded(child:_field(moon,'Mondphase'))]),
