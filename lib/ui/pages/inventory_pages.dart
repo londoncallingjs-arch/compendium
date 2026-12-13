@@ -244,18 +244,36 @@ class _CollectionPageState extends State<CollectionPage>{
             borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.35))),
           child:Column(children:[
             TextField(controller:q,onChanged:(_)=>setState((){}),
-              decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Archiv durchsuchen')),
-            const SizedBox(height:8),
-            Wrap(spacing:6,runSpacing:4,children:[
-              FilterChip(label:Text(tr('favorites')),selected:favoritesOnly,onSelected:(v)=>setState(()=>favoritesOnly=v)),
-              FilterChip(label:Text(tr('owned')),selected:ownedOnly,onSelected:(v)=>setState(()=>ownedOnly=v)),
-              FilterChip(label:Text(tr('wishlist')),selected:wantedOnly,onSelected:(v)=>setState(()=>wantedOnly=v)),
-              FilterChip(label:Text(tr('in_grimoire')),selected:transferredOnly,onSelected:(v)=>setState(()=>transferredOnly=v)),
-            ]),
-            const SizedBox(height:7),
-            DropdownButtonFormField<String?>(initialValue:kind,decoration:InputDecoration(labelText:tr('category_label')),
-              items:[DropdownMenuItem(value:null,child:Text(tr('all_areas'))),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
-              onChanged:(v)=>setState(()=>kind=v)),
+              textInputAction:TextInputAction.search,
+              decoration:InputDecoration(
+                prefixIcon:const Icon(Icons.search),
+                hintText:'Einfach einen Namen oder Begriff eingeben …',
+                suffixIcon:q.text.isEmpty?null:IconButton(
+                  tooltip:'Suche löschen',icon:const Icon(Icons.close),
+                  onPressed:(){q.clear();setState((){});},
+                ),
+              )),
+            const SizedBox(height:5),
+            ExpansionTile(
+              tilePadding:EdgeInsets.zero,
+              childrenPadding:const EdgeInsets.only(top:4),
+              leading:Icon(Icons.tune,color:C.gold,size:20),
+              title:Text('Filter & Bereiche',style:TextStyle(color:C.paleGold,fontSize:13)),
+              subtitle:Text('Optional – die Suche funktioniert auch ohne Filter.',style:TextStyle(color:C.blue,fontSize:10)),
+              initiallyExpanded:false,
+              children:[
+                Wrap(spacing:6,runSpacing:4,children:[
+                  FilterChip(label:Text(tr('favorites')),selected:favoritesOnly,onSelected:(v)=>setState(()=>favoritesOnly=v)),
+                  FilterChip(label:Text(tr('owned')),selected:ownedOnly,onSelected:(v)=>setState(()=>ownedOnly=v)),
+                  FilterChip(label:Text(tr('wishlist')),selected:wantedOnly,onSelected:(v)=>setState(()=>wantedOnly=v)),
+                  FilterChip(label:Text(tr('in_grimoire')),selected:transferredOnly,onSelected:(v)=>setState(()=>transferredOnly=v)),
+                ]),
+                const SizedBox(height:7),
+                DropdownButtonFormField<String?>(initialValue:kind,decoration:InputDecoration(labelText:tr('category_label')),
+                  items:[DropdownMenuItem(value:null,child:Text(tr('all_areas'))),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
+                  onChanged:(v)=>setState(()=>kind=v)),
+              ],
+            ),
           ]))),
         Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:entriesFuture,builder:(context,s){
           if(!s.hasData)return const Center(child:CircularProgressIndicator());
