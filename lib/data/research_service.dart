@@ -95,12 +95,36 @@ class ResearchService {
   static String _host(String url) => Uri.tryParse(url)?.host.toLowerCase() ?? '';
 
   static String _queryFor(ResearchProfile profile, String term, String language) {
-    final lang = language == 'Deutsch' ? 'German' : 'English';
+    final german = language == 'Deutsch';
     final safety = profile.id == 'folklore_symbolism'
-        ? 'historical sources regional context'
-        : 'safety toxicology hazards';
-    final domains = profile.preferredDomains.take(3).map((d) => 'site:$d').join(' OR ');
-    return '${term.trim()} ${profile.queryTerms.join(' ')} $safety $lang ${domains.isEmpty ? '' : '($domains)'}';
+        ? (german ? 'historische Quellen regionale Überlieferungen Volkskunde' : 'historical sources regional folklore ethnography')
+        : (german ? 'Sicherheit Giftigkeit Gefahren Anwendungshinweise' : 'safety toxicology hazards precautions');
+    final profileTerms = german ? {
+      'plants_herbs':'Pflanzenbestimmung botanischer Name traditionelle Verwendung Giftigkeit Gegenanzeigen',
+      'stones_minerals':'Mineral Zusammensetzung Geologie Eigenschaften Symbolik Staubgefahr',
+      'resins_incense':'Harz Herkunft Räucherwerk Rauch Sicherheit Allergien',
+      'oils_salts':'Zusammensetzung chemische Sicherheit Hautreizung Einnahmerisiken traditionelle Verwendung',
+      'animal_materials':'Artbestimmung Artenschutz Hygiene Herkunft Volkskunde',
+      'water_earth_found':'Umweltbelastung Verunreinigung Probenahme Sicherheit regionale Überlieferung',
+      'folklore_symbolism':'Volkskunde historische Quellen regionale Bräuche Überlieferungen',
+    }[profile.id] ?? 'deutschsprachige Fachinformationen'
+        : profile.queryTerms.join(' ');
+    final germanSites = german
+        ? '(site:.de OR site:.at OR site:.ch OR site:deutschlandfunk.de OR site: wissenschaft.de)'
+        : '';
+    final languageHint = german
+        ? 'deutsch OR deutschsprachig -English -in\ English'
+        : 'English';
+    return '${term.trim()} $profileTerms $safety $languageHint $germanSites';
+  }
+
+  static bool _looksEnglish(String title, String snippet) {
+    final text = ' ${title.toLowerCase()} ${snippet.toLowerCase()} ';
+    const english = [' the ', ' and ', ' of ', ' with ', ' from ', ' for ', ' beliefs ', ' practices ', ' institutions ', ' traditional uses ', ' toxicity '];
+    const german = [' der ', ' die ', ' das ', ' und ', ' mit ', ' von ', ' für ', ' über ', ' kräuter ', ' pflanzen ', ' bedeutung ', ' verwendung '];
+    final en = english.where(text.contains).length;
+    final de = german.where(text.contains).length;
+    return en >= 2 && en > de;
   }
 
   static List<String> safetyFlags(ResearchProfile profile, String text) {
@@ -132,7 +156,7 @@ class ResearchService {
   }) async {
     if (term.trim().isEmpty) return [];
     final query = _queryFor(profile, term, language);
-    final uri = Uri.https('html.duckduckgo.com', '/html/', {'q': query});
+    final uri = Uri.https('html.duckduckgo.com', '/html/', {'q': query, if(language == 'Deutsch') 'kl':'de-de' else 'kl':'us-en'});
     final response = await http.get(uri, headers: {
       'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml',
@@ -152,6 +176,7 @@ class ResearchService {
       final combined = '$title $snippet';
       final flags = safetyFlags(profile, combined);
       final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
+      if(language == 'Deutsch' && _looksEnglish(title,snippet)) continue;
       found.add({
         'title': title, 'url': url, 'snippet': snippet,
         'profile': profile.id, 'profile_label': profile.label,
@@ -164,8 +189,13 @@ class ResearchService {
       });
     }
     // Preferred domain results appear first without hiding less-established sources.
-    found.sort((a, b) => (b['preferred_source'] == 'true' ? 1 : 0)
-        .compareTo(a['preferred_source'] == 'true' ? 1 : 0));
+    found.sort((a, b) {
+      final aGerman = ['.de','.at','.ch'].any((suffix)=>(a['host']??'').endsWith(suffix));
+      final bGerman = ['.de','.at','.ch'].any((suffix)=>(b['host']??'').endsWith(suffix));
+      if(language == 'Deutsch' && aGerman != bGerman) return aGerman ? -1 : 1;
+      return (b['preferred_source'] == 'true' ? 1 : 0)
+          .compareTo(a['preferred_source'] == 'true' ? 1 : 0);
+    });
     return found.take(12).toList();
   }
 
