@@ -23,25 +23,9 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
           future:_links,builder:(context,linkSnap){
             if(!linkSnap.hasData)return const Center(child:CircularProgressIndicator());
             final links=linkSnap.data!;
+            final visibleEntries=entries.take(16).toList();
             final ids=visibleEntries.map((e)=>e['id'] as int).toSet();
             final visibleLinks=links.where((l)=>ids.contains(l['source_id'])&&ids.contains(l['target_id'])).toList();
-            // Keep the map readable on phones: show a compact, scrollable
-            // grid instead of forcing hundreds of labels onto one circular orbit.
-            final visibleEntries=entries.take(16).toList();
-            const nodeWidth=150.0,nodeHeight=78.0,hGap=12.0,vGap=14.0;
-            final columns=constraints.maxWidth>=620?3:2;
-            final rows=(visibleEntries.length/columns).ceil();
-            final graphHeight=math.max(size.height,rows*(nodeHeight+vGap)+28.0);
-            final graphSize=Size(size.width,graphHeight);
-            final c=Offset(graphSize.width/2,graphSize.height/2);
-            final positions=<int,Offset>{};
-            for(var i=0;i<visibleEntries.length;i++){
-              final col=i%columns,row=i~/columns;
-              final totalWidth=columns*nodeWidth+(columns-1)*hGap;
-              final left=(graphSize.width-totalWidth)/2+col*(nodeWidth+hGap);
-              final top=14.0+row*(nodeHeight+vGap);
-              positions[visibleEntries[i]['id'] as int]=Offset(left+nodeWidth/2-c.dx,top+nodeHeight/2-c.dy);
-            }
             return Column(children:[
               const IllustratedPageHeader(asset:'assets/illustrations/categories/collection.png',title:'Wissenslandkarte',subtitle:'Verbindungen zwischen Einträgen · Materialien · Ritualen und Quellen'),
               Padding(padding:const EdgeInsets.fromLTRB(13,2,13,7),child:TextField(
@@ -53,7 +37,20 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                   child:ChoiceChip(label:Text(k),selected:selectedKind==k,onSelected:(_)=>setState(()=>selectedKind=k)))).toList())),
               Expanded(child:LayoutBuilder(builder:(context,constraints){
                 final size=Size(constraints.maxWidth,constraints.maxHeight);
-                final c=Offset(size.width/2,size.height/2);
+                const nodeWidth=150.0,nodeHeight=78.0,hGap=12.0,vGap=14.0;
+                final columns=constraints.maxWidth>=620?3:2;
+                final rows=(visibleEntries.length/columns).ceil();
+                final graphHeight=math.max(size.height,rows*(nodeHeight+vGap)+28.0);
+                final graphSize=Size(size.width,graphHeight);
+                final c=Offset(graphSize.width/2,graphSize.height/2);
+                final positions=<int,Offset>{};
+                for(var i=0;i<visibleEntries.length;i++){
+                  final col=i%columns,row=i~/columns;
+                  final totalWidth=columns*nodeWidth+(columns-1)*hGap;
+                  final left=(graphSize.width-totalWidth)/2+col*(nodeWidth+hGap);
+                  final top=14.0+row*(nodeHeight+vGap);
+                  positions[visibleEntries[i]['id'] as int]=Offset(left+nodeWidth/2-c.dx,top+nodeHeight/2-c.dy);
+                }
                 if(visibleEntries.isEmpty)return Center(child:Text(tr('no_knowledge'),style:TextStyle(color:C.blue)));
                 return InteractiveViewer(minScale:.65,maxScale:2.8,boundaryMargin:const EdgeInsets.all(180),
                   child:SizedBox(width:graphSize.width,height:graphSize.height,child:Stack(children:[
