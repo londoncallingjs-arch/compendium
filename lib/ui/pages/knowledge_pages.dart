@@ -23,13 +23,24 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
           future:_links,builder:(context,linkSnap){
             if(!linkSnap.hasData)return const Center(child:CircularProgressIndicator());
             final links=linkSnap.data!;
-            final ids=entries.map((e)=>e['id'] as int).toSet();
+            final ids=visibleEntries.map((e)=>e['id'] as int).toSet();
             final visibleLinks=links.where((l)=>ids.contains(l['source_id'])&&ids.contains(l['target_id'])).toList();
+            // Keep the map readable on phones: show a compact, scrollable
+            // grid instead of forcing hundreds of labels onto one circular orbit.
+            final visibleEntries=entries.take(16).toList();
+            const nodeWidth=150.0,nodeHeight=78.0,hGap=12.0,vGap=14.0;
+            final columns=constraints.maxWidth>=620?3:2;
+            final rows=(visibleEntries.length/columns).ceil();
+            final graphHeight=math.max(size.height,rows*(nodeHeight+vGap)+28.0);
+            final graphSize=Size(size.width,graphHeight);
+            final c=Offset(graphSize.width/2,graphSize.height/2);
             final positions=<int,Offset>{};
-            for(var i=0;i<entries.length;i++){
-              final angle=(2*math.pi*i/math.max(1,entries.length))-math.pi/2;
-              final radius=entries.length<=1?0.0:math.min(132.0,45.0+entries.length*5.0).toDouble();
-              positions[entries[i]['id'] as int]=Offset(math.cos(angle)*radius,math.sin(angle)*radius);
+            for(var i=0;i<visibleEntries.length;i++){
+              final col=i%columns,row=i~/columns;
+              final totalWidth=columns*nodeWidth+(columns-1)*hGap;
+              final left=(graphSize.width-totalWidth)/2+col*(nodeWidth+hGap);
+              final top=14.0+row*(nodeHeight+vGap);
+              positions[visibleEntries[i]['id'] as int]=Offset(left+nodeWidth/2-c.dx,top+nodeHeight/2-c.dy);
             }
             return Column(children:[
               const IllustratedPageHeader(asset:'assets/illustrations/categories/collection.png',title:'Wissenslandkarte',subtitle:'Verbindungen zwischen Einträgen · Materialien · Ritualen und Quellen'),
@@ -43,19 +54,19 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
               Expanded(child:LayoutBuilder(builder:(context,constraints){
                 final size=Size(constraints.maxWidth,constraints.maxHeight);
                 final c=Offset(size.width/2,size.height/2);
-                if(entries.isEmpty)return Center(child:Text(tr('no_knowledge'),style:TextStyle(color:C.blue)));
+                if(visibleEntries.isEmpty)return Center(child:Text(tr('no_knowledge'),style:TextStyle(color:C.blue)));
                 return InteractiveViewer(minScale:.65,maxScale:2.8,boundaryMargin:const EdgeInsets.all(180),
-                  child:SizedBox(width:size.width,height:size.height,child:Stack(children:[
+                  child:SizedBox(width:graphSize.width,height:graphSize.height,child:Stack(children:[
                     Positioned.fill(child:CustomPaint(painter:KnowledgeLinksPainter(
                       positions:positions,links:visibleLinks,center:c,color:C.gold))),
-                    for(final entry in entries)
+                    for(final entry in visibleEntries)
                       Builder(builder:(context){
                         final id=entry['id'] as int;
                         final pos=positions[id]!;
                         final connected=visibleLinks.where((l)=>l['source_id']==id||l['target_id']==id).length;
-                        final x=(c.dx+pos.dx-57).clamp(0.0,math.max(0.0,size.width-114)).toDouble();
-                        final y=(c.dy+pos.dy-35).clamp(0.0,math.max(0.0,size.height-70)).toDouble();
-                        return Positioned(left:x,top:y,width:114,height:70,child:GestureDetector(
+                        final x=(c.dx+pos.dx-nodeWidth/2).clamp(0.0,math.max(0.0,graphSize.width-nodeWidth)).toDouble();
+                        final y=(c.dy+pos.dy-nodeHeight/2).clamp(0.0,math.max(0.0,graphSize.height-nodeHeight)).toDouble();
+                        return Positioned(left:x,top:y,width:nodeWidth,height:nodeHeight,child:GestureDetector(
                           onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:entry))).then((_)=>_reload()),
                           child:Container(padding:const EdgeInsets.symmetric(horizontal:6,vertical:5),
                             decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(13),
@@ -64,7 +75,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                             child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
                               Icon(entry['kind']=='Material'?Icons.eco_outlined:Icons.auto_awesome,color:C.paleGold,size:16),
                               Text(entry['title'] as String,maxLines:2,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,
-                                style:TextStyle(color:C.cream,fontSize:10,fontWeight:FontWeight.w600)),
+                                style:TextStyle(color:C.cream,fontSize:12,fontWeight:FontWeight.w600)),
                               Text('$connected Verknüpfungen',style:TextStyle(color:C.blue,fontSize:8))
                             ]))));
                       }),
@@ -76,7 +87,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
               })),
               Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(14,9,14,12),decoration:BoxDecoration(
                 color:C.panel,border:Border(top:BorderSide(color:C.gold.withValues(alpha:.35)))),
-                child:Text('${entries.length} Einträge · ${visibleLinks.length} Verbindungen sichtbar · Zum Zoomen auseinanderziehen',
+                child:Text('${entries.length} Einträge · ${visibleEntries.length} Knoten angezeigt · ${visibleLinks.length} Verbindungen · Suche zum Eingrenzen',
                   style:TextStyle(color:C.blue,fontSize:11),textAlign:TextAlign.center)),
             ]);
           });
