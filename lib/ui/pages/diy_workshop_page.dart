@@ -10,6 +10,78 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
   bool busy=false;
   String error='';
   List<Map<String,String>> results=[];
+  static const botanicalTemplates=<Map<String,Object?>>[
+    {
+      'title':'Lavendel-Duftsäckchen',
+      'description':'Ein kleines Duftsäckchen mit vollständig getrocknetem Lavendel für Schrank oder Schublade.',
+      'category':'Botanik & Duft',
+      'materials':'Vollständig getrocknete Lavendelblüten (ca. 2–3 EL), kleines Baumwoll- oder Leinensäckchen, optional Garn und Etikett.',
+      'tools':'Schere, kleiner Trichter oder Papiertrichter, Löffel.',
+      'steps':'Lavendel nur verwenden, wenn er sicher bestimmt und vollständig trocken ist.\nSäckchen auf Fremdkörper und Feuchtigkeit prüfen.\nBlüten locker einfüllen, nicht stark zerreiben.\nÖffnung verschließen und mit Inhalt sowie Datum beschriften.\nTrocken lagern und bei Feuchtigkeit entsorgen.',
+      'duration':'15–20 Minuten',
+      'difficulty':'Einfach',
+      'safety':'Nur vollständig trockene, saubere Blüten verwenden. Nicht zum Verzehr. Bei Duftstoffempfindlichkeit oder Allergie nicht verwenden; außerhalb der Reichweite kleiner Kinder und Haustiere aufbewahren.',
+      'variants':'Mit getrockneten Rosenblüten mischen; Duftmischung ohne ätherische Öle gestalten.',
+      'notes':'Materialbezug: Lavendel im Naturlexikon. Duftwirkung ist subjektiv und keine medizinische Behandlung.',
+      'status':'Idee',
+    },
+    {
+      'title':'Botanisches Lesezeichen',
+      'description':'Ein haltbares Lesezeichen mit gepressten, vollständig getrockneten Pflanzen.',
+      'category':'Papier & Herbarium',
+      'materials':'Fester Papierkarton, gepresste ungiftige Pflanzen, säurefreier Klebestift oder transparente Klebefolie, Band.',
+      'tools':'Presse oder schwere Bücher, Schere, Lineal, Falzbein.',
+      'steps':'Nur häufige, sicher bestimmte und erlaubte Pflanzen sammeln.\nPflanzen zwischen saugfähigem Papier mehrere Tage pressen und Papier bei Bedarf wechseln.\nKarton auf Wunschmaß schneiden.\nGetrocknete Pflanzenteile sparsam aufkleben.\nVollständig trocknen lassen und optional laminieren oder mit Folie schützen.',
+      'duration':'Mehrere Tage Presszeit plus 20 Minuten Gestaltung',
+      'difficulty':'Einfach',
+      'safety':'Keine geschützten Pflanzen sammeln. Keine unbekannten oder reizenden Pflanzen verwenden. Pflanzen nicht aus Naturschutzflächen entnehmen.',
+      'variants':'Mit beschrifteten Fundort- und Datumsfeldern als kleines Herbarium gestalten.',
+      'notes':'Materialbezug: Blüten, Blätter und Kräuter aus dem Naturlexikon.',
+      'status':'Idee',
+    },
+    {
+      'title':'Ringelblumen-Herbariumkarte',
+      'description':'Eine beschriftete botanische Sammelkarte mit gepressten Ringelblumen-Blütenblättern.',
+      'category':'Papier & Herbarium',
+      'materials':'Getrocknete Ringelblumen-Blütenblätter, Karton, Papierstreifen, säurefreier Kleber.',
+      'tools':'Pinzette, Schere, Stift, flacher Pinsel.',
+      'steps':'Ringelblume sicher bestimmen und nur aus eigenem Garten oder erlaubter Kultur verwenden.\nBlütenblätter vollständig trocknen.\nAuf Karton arrangieren und vorsichtig fixieren.\nDeutschen und botanischen Namen, Datum und Herkunft ergänzen.\nFlach und lichtgeschützt aufbewahren.',
+      'duration':'20–30 Minuten nach dem Trocknen',
+      'difficulty':'Einfach',
+      'safety':'Nicht für Kosmetik oder Verzehr gedacht. Bei Korbblütler-Allergie Hautkontakt vermeiden. Nur unbelastetes Pflanzenmaterial verwenden.',
+      'variants':'Mit Skizze der Blüte und Notizen zu Blattform und Blütezeit ergänzen.',
+      'notes':'Materialbezug: Ringelblume (Calendula officinalis L.) im Naturlexikon.',
+      'status':'Idee',
+    },
+    {
+      'title':'Naturfarben-Farbkarte',
+      'description':'Eine kleine Farb- und Materialstudie mit Erde, Blüten und Blättern auf Papier – ohne Lebensmittel- oder Hautanwendung.',
+      'category':'Naturkunst',
+      'materials':'Saubere, bekannte Erde oder Ton, ausgewählte ungiftige Blütenblätter, Wasser, Aquarellpapier.',
+      'tools':'Mörser ausschließlich für Bastelmaterial, Pinsel, kleine Schälchen, Löffel.',
+      'steps':'Nur bekannte, ungiftige und unbelastete Materialien auswählen.\nErde oder Ton mit wenig Wasser getrennt anrühren.\nBlütenblätter separat zerdrücken und mit wenig Wasser testen.\nFarben auf Papier auftragen und trocknen lassen.\nMaterialien, Fundort und Datum auf der Rückseite notieren.',
+      'duration':'30–45 Minuten',
+      'difficulty':'Einfach',
+      'safety':'Nicht essen, nicht auf Haut oder Schleimhäute auftragen und Staub nicht einatmen. Keine unbekannten Pflanzen, Schimmelmaterialien oder belastete Erde verwenden.',
+      'variants':'Farbproben nach Jahreszeit sortieren und als Naturfarben-Archiv sammeln.',
+      'notes':'Materialbezug: Ton, Erde, Blüten und Blätter aus dem Naturlexikon.',
+      'status':'Idee',
+    },
+    {
+      'title':'Kräuter-Erkennungskarten',
+      'description':'Lernkarten mit Merkmalen, Saison und Verwechslungswarnungen für häufige Pflanzen.',
+      'category':'Botanik & Lernen',
+      'materials':'Karteikarten, Stifte, eigene Pflanzenfotos oder Zeichnungen.',
+      'tools':'Lupe, Lineal, Kamera oder Zeichenmaterial.',
+      'steps':'Eine Art auswählen, die sicher bestimmt wurde.\nBlatt, Stängel, Blüte und Wuchsform getrennt fotografieren oder zeichnen.\nDeutschen und botanischen Namen notieren.\nStandort und Blütezeit ergänzen.\nEine Verwechslungswarnung und die Quelle der Bestimmung notieren.',
+      'duration':'20–40 Minuten pro Karte',
+      'difficulty':'Einfach',
+      'safety':'Die Karten dienen dem Lernen und ersetzen keine fachkundige Bestimmung. Unbekannte Pflanzen niemals probieren oder für Anwendungen sammeln.',
+      'variants':'Karten nach Pflanzenfamilie, Lebensraum oder Blütezeit sortieren.',
+      'notes':'Materialbezug: Einträge im Compendium-Naturlexikon.',
+      'status':'Idee',
+    },
+  ];
   static const ideas=['Botanisches Mondglas','Blüten pressen','Kräuter-Duftsäckchen','Grimoire-Kräuterkarten','Apothekerflaschen upcyceln','Botanisches Lesezeichen','Trockenblumen-Girlande','Saisonaler Naturkranz','Kräutergläser beschriften','Mondphasen-Wandbild','Halloween-Naturdeko','DIY-Laterne'];
   @override void initState(){super.initState();future=DiyProjectRepository.instance.projects();}
   @override void dispose(){query.dispose();super.dispose();}
@@ -62,6 +134,19 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
           const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy?null:()=>searchIdeas(),
             icon:busy?const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.travel_explore),
             label:Text(busy?'Suche läuft…':'Ideen online suchen')))])),
+        panel('Botanische Werkstatt-Vorlagen','Offline nutzbare Projektentwürfe passend zu deinem Naturlexikon.',Icons.local_florist_outlined,[
+          ...botanicalTemplates.map((template)=>Card(
+            color:C.panel,
+            child:ListTile(
+              contentPadding:const EdgeInsets.symmetric(horizontal:8),
+              leading:Icon(Icons.spa_outlined,color:C.paleGold),
+              title:Text(template['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont)),
+              subtitle:Text(template['materials'] as String,style:TextStyle(color:C.blue,fontSize:11),maxLines:2,overflow:TextOverflow.ellipsis),
+              trailing:Icon(Icons.add_circle_outline,color:C.gold),
+              onTap:()=>editProject(template),
+            ),
+          )).toList()
+        ]),
         panel('Ideen zum Stöbern','Antippen startet eine Online-Suche.',Icons.lightbulb_outline,[
           Wrap(spacing:7,runSpacing:7,children:ideas.map((v)=>ActionChip(label:Text(v),onPressed:busy?null:()=>searchIdeas(v))).toList())]),
         if(error.isNotEmpty)Padding(padding:const EdgeInsets.only(bottom:10),child:Text(error,style:TextStyle(color:C.cream))),
