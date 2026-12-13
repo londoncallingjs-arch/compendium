@@ -215,7 +215,17 @@ class _EntryPageState extends State<EntryPage>{
     }
     return '';
   }
-  Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:12),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,onChanged:(_)=>_markDirty(),decoration:InputDecoration(labelText:label)));
+  Widget field(TextEditingController c,String label,{int lines=1})=>Padding(
+    padding:const EdgeInsets.only(top:12),
+    child:TextField(
+      controller:c,minLines:lines,maxLines:lines==1?2:lines,
+      onChanged:(_){
+        if(identical(c,title))setState((){});
+        _markDirty();
+      },
+      decoration:InputDecoration(labelText:label),
+    ),
+  );
   Widget section(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
     margin:EdgeInsets.only(bottom:14),
     padding:EdgeInsets.fromLTRB(14,13,14,15),
