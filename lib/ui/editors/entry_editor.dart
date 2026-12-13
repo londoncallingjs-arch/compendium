@@ -263,6 +263,36 @@ class _EntryPageState extends State<EntryPage>{
               style:TextStyle(color:C.blue,fontSize:12)),
           ])),
         ])),
+      if(kind=='Material')
+        Container(
+          margin:const EdgeInsets.only(bottom:14),
+          padding:const EdgeInsets.fromLTRB(16,14,16,14),
+          decoration:BoxDecoration(
+            borderRadius:BorderRadius.circular(18),
+            gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+              colors:[C.gradientStart,C.cardDeep]),
+            border:Border.all(color:C.gold.withValues(alpha:.75)),
+            boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.10),blurRadius:18,spreadRadius:1)],
+          ),
+          child:Row(children:[
+            Container(width:54,height:54,
+              decoration:BoxDecoration(color:C.gold.withValues(alpha:.12),shape:BoxShape.circle,
+                border:Border.all(color:C.gold.withValues(alpha:.55))),
+              child:Icon(Icons.spa_outlined,color:C.paleGold,size:29)),
+            const SizedBox(width:13),
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text('MATERIAL IM GRIMOIRE',style:TextStyle(color:C.blue,fontSize:10,letterSpacing:1.5,fontWeight:FontWeight.w600)),
+              const SizedBox(height:3),
+              Text(title.text.trim().isEmpty?'Neues Material':title.text.trim(),
+                maxLines:2,overflow:TextOverflow.ellipsis,
+                style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
+                  shadows:C.headingGlow,fontSize:25,fontWeight:FontWeight.w600)),
+              if(category.text.trim().isNotEmpty)Text(category.text.trim(),
+                maxLines:2,overflow:TextOverflow.ellipsis,
+                style:TextStyle(color:C.cream,fontSize:11)),
+            ])),
+          ]),
+        ),
       if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]!=null)
         BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.entries[title.text.trim()]!),
       section('Grunddaten','Was möchtest du archivieren?',Icons.auto_awesome,[
@@ -273,7 +303,7 @@ class _EntryPageState extends State<EntryPage>{
           DropdownButtonFormField<String>(isExpanded:true,initialValue:materialGroups.contains(category.text)?category.text:null,
             decoration:InputDecoration(labelText:tr('material_group')),
             selectedItemBuilder:(context)=>materialGroups.map((v)=>Align(alignment:Alignment.centerLeft,child:Text(v,maxLines:1,overflow:TextOverflow.ellipsis))).toList(),
-            items:materialGroups.map((v)=>DropdownMenuItem(value:v,child:SizedBox(width:260,child:Text(v,maxLines:1,overflow:TextOverflow.ellipsis)))).toList(),
+            items:materialGroups.map((v)=>DropdownMenuItem(value:v,child:Text(v,maxLines:1,overflow:TextOverflow.ellipsis))).toList(),
             onChanged:(v){setState(()=>category.text=v??category.text);_markDirty();}),
           field(category,'Eigene Kategorie / genauer Typ'),
         ] else field(category,'Kategorie / Unterkategorie'),
