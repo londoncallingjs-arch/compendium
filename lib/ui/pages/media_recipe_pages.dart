@@ -13,8 +13,12 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
   @override void initState(){super.initState();_load();}
   @override void dispose(){for(final c in [link,title,creator,purpose,bestTime,moon,weekday,festival,ingredients,method,transcript,warnings,physicalNote,query]){c.dispose();}super.dispose();}
   Future<void> _load()async{
-    final data=await Future.wait([MediaRecipeService.instance.recipes(filter:filter,query:query.text),EntryRepository.instance.all(kind:'Material')]);
-    if(mounted)setState((){recipes=data[0];entries=data[1];});
+    final loadedRecipes=await MediaRecipeService.instance.recipes(filter:filter,query:query.text);
+    final loadedEntries=await EntryRepository.instance.all(kind:'Material');
+    if(mounted)setState((){
+      recipes=loadedRecipes;
+      entries=loadedEntries;
+    });
   }
   void _structureLocally(){
     final raw=transcript.text;
