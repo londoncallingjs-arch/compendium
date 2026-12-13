@@ -134,6 +134,16 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
           const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy?null:()=>searchIdeas(),
             icon:busy?const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.travel_explore),
             label:Text(busy?'Suche läuft…':'Ideen online suchen')))])),
+        const SizedBox(height:12),
+        if(error.isNotEmpty)Padding(padding:const EdgeInsets.only(bottom:10),child:Text(error,style:TextStyle(color:C.cream))),
+        if(results.isNotEmpty)...[
+          Text('Gefundene Anleitungen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
+          ...results.map((r)=>Container(margin:const EdgeInsets.only(top:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(12),border:Border.all(color:C.gold.withValues(alpha:.3))),
+            child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(r['title']??'',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
+              Text(r['snippet']??'',maxLines:4,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.cream,fontSize:12)),
+              TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>WebResearchReader(title:r['title']??'DIY-Anleitung',url:r['url']??'',topic:'DIY & Projekte',snippet:r['snippet']??''))),icon:const Icon(Icons.open_in_new),label:const Text('Anleitung öffnen'))
+            ])))],
         panel('Botanische Werkstatt-Vorlagen','Offline nutzbare Projektentwürfe passend zu deinem Naturlexikon.',Icons.local_florist_outlined,[
           ...botanicalTemplates.map((template)=>Card(
             color:C.panel,
@@ -180,15 +190,6 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
         ),
         panel('Ideen zum Stöbern','Antippen startet eine Online-Suche.',Icons.lightbulb_outline,[
           Wrap(spacing:7,runSpacing:7,children:ideas.map((v)=>ActionChip(label:Text(v),onPressed:busy?null:()=>searchIdeas(v))).toList())]),
-        if(error.isNotEmpty)Padding(padding:const EdgeInsets.only(bottom:10),child:Text(error,style:TextStyle(color:C.cream))),
-        if(results.isNotEmpty)...[
-          Text('Gefundene Anleitungen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
-          ...results.map((r)=>Container(margin:const EdgeInsets.only(top:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(12),border:Border.all(color:C.gold.withValues(alpha:.3))),
-            child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(r['title']??'',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
-              Text(r['snippet']??'',maxLines:4,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.cream,fontSize:12)),
-              TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>WebResearchReader(title:r['title']??'DIY-Anleitung',url:r['url']??'',topic:'DIY & Projekte',snippet:r['snippet']??''))),icon:const Icon(Icons.open_in_new),label:const Text('Anleitung öffnen'))
-            ])))],
         panel('Meine Projekte','Entwürfe, laufende Arbeiten und fertige Werke.',Icons.collections_bookmark_outlined,[
           FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,s){
             if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
