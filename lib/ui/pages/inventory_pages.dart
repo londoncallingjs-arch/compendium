@@ -216,8 +216,11 @@ class _CollectionPageState extends State<CollectionPage>{
   late String? kind=widget.filter;
   late final q=TextEditingController(text:widget.initialQuery);
   late bool favoritesOnly=widget.initialFavoritesOnly;
+  late Future<List<Map<String,Object?>>> entriesFuture=EntryRepository.instance.all();
+  String _normalize(String value)=>value.toLowerCase().replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue').replaceAll('ß','ss').replaceAll(RegExp(r'[^a-z0-9]+'),' ').trim();
   bool ownedOnly=false,wantedOnly=false,transferredOnly=false;
   @override void dispose(){q.dispose();super.dispose();}
+  void _reloadEntries()=>setState(()=>entriesFuture=EntryRepository.instance.all());
   Widget heading(String title,String subtitle,IconData icon)=>Container(
     margin:EdgeInsets.fromLTRB(14,14,14,8),padding:const EdgeInsets.all(15),
     decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),
@@ -254,13 +257,20 @@ class _CollectionPageState extends State<CollectionPage>{
               items:[DropdownMenuItem(value:null,child:Text(tr('all_areas'))),...kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k)))],
               onChanged:(v)=>setState(()=>kind=v)),
           ]))),
-        Expanded(child:FutureBuilder(future:EntryRepository.instance.all(kind:kind,query:q.text),builder:(context,s){
+        Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:entriesFuture,builder:(context,s){
           if(!s.hasData)return const Center(child:CircularProgressIndicator());
-          final filtered=s.data!.where((r)=>
+          final query=_normalize(q.text);
+          final filtered=s.data!.where((r){
+            final kindMatches=kind==null||(r['kind']??'').toString().toLowerCase()==kind!.toLowerCase();
+            final searchable=_normalize(r.values.where((v)=>v!=null).map((v)=>v.toString()).join(' '));
+            final terms=query.split(' ').where((part)=>part.isNotEmpty);
+            final queryMatches=query.isEmpty||terms.every((term)=>searchable.contains(term));
+            return kindMatches&&queryMatches&&
             (!favoritesOnly || (r['favorite'] as int? ?? 0)==1) &&
             (!ownedOnly || r['inventory']=='Vorhanden') &&
             (!wantedOnly || r['inventory']=='Wunschliste') &&
-            (!transferredOnly || (r['transferred'] as int? ?? 0)==1)).toList();
+            (!transferredOnly || (r['transferred'] as int? ?? 0)==1);
+          }).toList();
           if(filtered.isEmpty)return Center(child:Padding(padding:EdgeInsets.all(28),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
               Icon(Icons.auto_stories,color:C.gold,size:42),SizedBox(height:12),
@@ -285,14 +295,14 @@ class _CollectionPageState extends State<CollectionPage>{
                   final confirmed=await confirmPermanentDelete(context,title:'Eintrag löschen?',message:'„${r['title']}“ und seine zugehörigen Verknüpfungen werden dauerhaft gelöscht. Beobachtungsnotizen bleiben erhalten.');
                   if(!confirmed||!mounted)return;
                   await EntryRepository.instance.delete(r['id'] as int);
-                  if(mounted)setState((){});
+                  if(mounted)_reloadEntries();
                 }),
               ))).toList());
         })),
       ])),
   );
-  Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage()));setState((){});CompendiumWidgetService.instance.refresh();}
-  Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));setState((){});CompendiumWidgetService.instance.refresh();}
+  Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage()));_reloadEntries();CompendiumWidgetService.instance.refresh();}
+  Future<void> _edit(Map<String,Object?> r)async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:r)));_reloadEntries();CompendiumWidgetService.instance.refresh();}
 }
 
 Widget archivePanel(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
