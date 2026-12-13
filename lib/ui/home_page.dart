@@ -76,23 +76,28 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         children:[
           ClipRRect(
             borderRadius:BorderRadius.circular(18),
-            child:AspectRatio(
-              aspectRatio:3.0,
-              child:Image.asset(headerAsset,fit:BoxFit.cover,
-                errorBuilder:(context,error,stack)=>Container(
-                  decoration:BoxDecoration(gradient:LinearGradient(
-                    begin:Alignment.topCenter,end:Alignment.bottomCenter,
-                    colors:[C.nightTop,C.nightMiddle,C.nightBottom])),
-                  child:Stack(children:[
-                    Positioned.fill(child:CustomPaint(painter:NightGardenPainter())),
-                    Center(child:Text('☾  ☽\nMein Grimoire\n♡',
-                      textAlign:TextAlign.center,
-                      style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,
-                        fontStyle:FontStyle.italic,fontSize:31,shadows:C.headingGlow))),
-                  ]),
+            child:LayoutBuilder(builder:(context,constraints)=>SizedBox(
+              height:(constraints.maxWidth/2.35).clamp(142.0,190.0),
+              child:Stack(fit:StackFit.expand,children:[
+                Image.asset(headerAsset,fit:BoxFit.cover,
+                  errorBuilder:(context,error,stack)=>DecoratedBox(
+                    decoration:BoxDecoration(gradient:LinearGradient(
+                      begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                      colors:[C.nightTop,C.nightMiddle,C.nightBottom])),
+                    child:CustomPaint(painter:NightGardenPainter()),
+                  ),
                 ),
-              ),
-            ),
+                DecoratedBox(decoration:BoxDecoration(
+                  gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,
+                    colors:[C.black.withValues(alpha:.12),Colors.transparent,C.black.withValues(alpha:.18)]),
+                )),
+                Positioned(right:12,top:8,bottom:8,width:constraints.maxWidth*.22,
+                  child:Center(child:Icon(Icons.cottage_rounded,
+                    size:(constraints.maxWidth*.13).clamp(42.0,62.0),
+                    color:C.paleGold,
+                    shadows:[Shadow(color:C.deepShadow.withValues(alpha:.8),blurRadius:10),Shadow(color:C.gold.withValues(alpha:.7),blurRadius:15)]))),
+              ]),
+            )),
           ),
           const SizedBox(height:10),
           Container(
@@ -116,9 +121,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(height:14),
-          GridView.count(
-            crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-            crossAxisSpacing:8,mainAxisSpacing:9,childAspectRatio:.88,
+          LayoutBuilder(builder:(context,gridConstraints){
+            final columns=gridConstraints.maxWidth<430?2:3;
+            return GridView.count(
+            crossAxisCount:columns,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
+            crossAxisSpacing:10,mainAxisSpacing:11,
+            childAspectRatio:columns==2?.98:.88,
             children:[
               GrimoireTile(title:tr('tile_rituals'),imageAsset:_tileAsset('rituals'),fallbackImageAsset:'assets/illustrations/categories/rituals.png',icon:Icons.auto_awesome,onTap:()=>open(const CollectionPage(filter:'Ritual'))),
               GrimoireTile(title:tr('tile_materials'),imageAsset:_tileAsset('materials'),fallbackImageAsset:'assets/illustrations/categories/materials.png',icon:Icons.eco,onTap:()=>open(const MaterialLexiconPage())),
@@ -131,7 +139,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               GrimoireTile(title:'Zum physischen Grimoire',imageAsset:_tileAsset('physical_grimoire'),fallbackImageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.menu_book,onTap:()=>open(const PhysicalGrimoirePage())),
               GrimoireTile(title:'eBooks & Bibliothek',imageAsset:_tileAsset('physical_grimoire'),fallbackImageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.library_books,onTap:()=>open(const LibraryPage())),
             ],
-          ),
+          );
+          }),
           const SizedBox(height:14),
           _sectionTitle('Weitere Wissensräume'),
           _chamber('Wissen & Rituale','Wissenslandkarte, Quellenarchiv',Icons.auto_stories,[
