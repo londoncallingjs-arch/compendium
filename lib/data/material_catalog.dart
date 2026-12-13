@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import 'material_profiles.dart';
 
 /// Additive offline starter catalog. Existing entries are never updated or deleted.
 class MaterialCatalog {
@@ -114,6 +115,21 @@ class MaterialCatalog {
           });
           inserted++;
         }
+      }
+      for (final profile in MaterialProfiles.entries.entries) {
+        final rows = await txn.query(
+          'entries',
+          columns: ['id'],
+          where: "kind = ? AND title = ? COLLATE NOCASE "
+              "AND tags LIKE ? AND (botanical_name IS NULL OR botanical_name = '')",
+          whereArgs: ['Material', profile.key, '%Grundkatalog%'],
+          limit: 1,
+        );
+        if (rows.isEmpty) continue;
+        await txn.update('entries', <String, Object?>{
+          ...profile.value,
+          'updated': now,
+        }, where: 'id = ?', whereArgs: [rows.first['id']]);
       }
     });
     return inserted;
