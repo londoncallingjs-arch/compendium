@@ -21,19 +21,49 @@ class BotanicalTeachingPlate extends StatelessWidget {
       ),
       child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[
-          Icon(Icons.local_florist_outlined,color:C.paleGold),
+          Icon(Icons.local_florist_outlined,color:C.paleGold,size:25),
           const SizedBox(width:9),
-          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('BOTANISCHE LEHRTAFEL',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),
-            Text(title,style:TextStyle(color:C.blue,fontSize:12)),
-          ])),
+          Expanded(child:Text('BOTANISCHE LEHRTAFEL',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18))),
           Text('✧  ✧',style:TextStyle(color:C.gold)),
         ]),
-        const SizedBox(height:10),
-        ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
-          width:double.infinity,height:260,
-          child:CustomPaint(painter:_BotanicalPlatePainter()),
-        )),
+        const SizedBox(height:8),
+        Text(title.toUpperCase(),maxLines:2,overflow:TextOverflow.ellipsis,
+          style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
+            fontSize:29,height:1.05,shadows:C.headingGlow,letterSpacing:.5)),
+        const SizedBox(height:4),
+        Text(profile['botanical_name']??'Botanischer Name nicht hinterlegt',
+          style:TextStyle(color:C.cream,fontSize:15,fontStyle:FontStyle.italic)),
+        const SizedBox(height:13),
+        GestureDetector(
+          onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.94),
+            builder:(dialogContext)=>Dialog(
+              backgroundColor:const Color(0xFF17191D),
+              insetPadding:const EdgeInsets.all(12),
+              child:SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
+                Padding(padding:const EdgeInsets.fromLTRB(16,14,8,6),child:Row(children:[
+                  Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:22,fontStyle:FontStyle.italic))),
+                  IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close,color:C.paleGold)),
+                ])),
+                Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
+                  aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title),size:Size.infinite)))),
+                const Padding(padding:EdgeInsets.all(12),child:Text('Zum Vergrößern auseinanderziehen',
+                  style:TextStyle(color:Color(0xFF9AABC0),fontSize:12))),
+              ])),
+            )),
+          child:Stack(alignment:Alignment.bottomRight,children:[
+            ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
+              width:double.infinity,height:320,
+              child:CustomPaint(painter:_BotanicalPlatePainter(title:title)),
+            )),
+            Container(margin:const EdgeInsets.all(9),padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),
+              decoration:BoxDecoration(color:Colors.black.withValues(alpha:.72),borderRadius:BorderRadius.circular(20),
+                border:Border.all(color:C.gold.withValues(alpha:.7))),
+              child:const Row(mainAxisSize:MainAxisSize.min,children:[
+                Icon(Icons.zoom_in,color:Color(0xFFE7D09B),size:16),SizedBox(width:5),
+                Text('Vergrößern',style:TextStyle(color:Color(0xFFE7D09B),fontSize:11)),
+              ])),
+          ]),
+        ),
         const SizedBox(height:10),
         _plateRow('BOTANISCHER NAME',profile['botanical_name']??'Nicht bestimmt'),
         _plateRow('STANDORT',profile['habitat']??'Keine Angabe'),
@@ -87,6 +117,8 @@ class BotanicalTeachingPlate extends StatelessWidget {
 }
 
 class _BotanicalPlatePainter extends CustomPainter {
+  final String title;
+  const _BotanicalPlatePainter({this.title=''});
   @override
   void paint(Canvas canvas,Size size) {
     final bg=Paint()..shader=const LinearGradient(
@@ -98,7 +130,11 @@ class _BotanicalPlatePainter extends CustomPainter {
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(7,7,size.width-14,size.height-14),const Radius.circular(7)),frame);
     final ink=Paint()..color=const Color(0xFF344A3B)..style=PaintingStyle.stroke..strokeWidth=2.1..strokeCap=StrokeCap.round;
     final fill=Paint()..color=const Color(0xFF71866A).withValues(alpha:.72)..style=PaintingStyle.fill;
-    final stem=Path()..moveTo(size.width*.49,size.height*.79)..cubicTo(size.width*.43,size.height*.58,size.width*.57,size.height*.39,size.width*.50,size.height*.20);
+    final isDaisy=title.toLowerCase().contains('gänseblümchen');
+    final isDandelion=title.toLowerCase().contains('löwenzahn');
+    final isLavender=title.toLowerCase().contains('lavendel');
+    final stem=Path()..moveTo(size.width*.49,size.height*.80)
+      ..cubicTo(size.width*(isDaisy?.49:.43),size.height*.58,size.width*.57,size.height*.39,size.width*.50,size.height*.20);
     canvas.drawPath(stem,ink);
     void leaf(double x,double y,double angle) {
       canvas.save();
@@ -109,19 +145,43 @@ class _BotanicalPlatePainter extends CustomPainter {
       canvas.drawLine(Offset.zero,const Offset(39,0),ink);
       canvas.restore();
     }
-    leaf(size.width*.48,size.height*.63,-.55);
-    leaf(size.width*.51,size.height*.53,3.55);
-    leaf(size.width*.49,size.height*.43,-.48);
-    leaf(size.width*.51,size.height*.34,3.65);
+    if(isDaisy){
+      // Bellis perennis: characteristic low basal rosette and one leafless flower stalk.
+      for(var i=0;i<9;i++){
+        final a=i*math.pi*2/9;
+        final x=size.width*.49+math.cos(a)*size.width*.12;
+        final y=size.height*.80+math.sin(a)*size.height*.045;
+        canvas.save();canvas.translate(x,y);canvas.rotate(a);
+        final rosette=Path()..moveTo(0,0)..quadraticBezierTo(12,-18,27,-4)..quadraticBezierTo(15,9,0,0);
+        canvas.drawPath(rosette,fill);canvas.drawPath(rosette,ink);canvas.drawLine(Offset.zero,const Offset(25,-3),ink);canvas.restore();
+      }
+    }else{
+      leaf(size.width*.48,size.height*.63,-.55);
+      leaf(size.width*.51,size.height*.53,3.55);
+      leaf(size.width*.49,size.height*.43,-.48);
+      leaf(size.width*.51,size.height*.34,3.65);
+    }
     final flowerCenter=Offset(size.width*.50,size.height*.18);
     final petal=Paint()..color=const Color(0xFFB88C68)..style=PaintingStyle.fill;
-    for(var i=0;i<8;i++){
-      final a=i*math.pi/4;
-      final p=Offset(flowerCenter.dx+math.cos(a)*10,flowerCenter.dy+math.sin(a)*10);
-      canvas.drawCircle(p,6,petal);canvas.drawCircle(p,6,ink..style=PaintingStyle.stroke);
+    final petalCount=isDaisy?18:(isLavender?6:8);
+    for(var i=0;i<petalCount;i++){
+      final a=i*math.pi*2/petalCount;
+      final radius=isDaisy?11.0:10.0;
+      final p=Offset(flowerCenter.dx+math.cos(a)*radius,flowerCenter.dy+math.sin(a)*radius);
+      final petalRadius=isDaisy?4.2:6.0;
+      canvas.drawCircle(p,petalRadius,petal);canvas.drawCircle(p,petalRadius,ink..style=PaintingStyle.stroke);
       ink.style=PaintingStyle.stroke;
     }
-    canvas.drawCircle(flowerCenter,6,Paint()..color=const Color(0xFFC49A45));
+    canvas.drawCircle(flowerCenter,isDaisy?7:6,Paint()..color:const Color(0xFFC49A45));
+    if(isDandelion){
+      // Dandelion flower head is a dense yellow composite head, not a daisy-like pink flower.
+      canvas.drawCircle(flowerCenter,12,Paint()..color=const Color(0xFFE3B84F));
+      for(var i=0;i<24;i++){
+        final a=i*math.pi*2/24;
+        canvas.drawLine(flowerCenter,Offset(flowerCenter.dx+math.cos(a)*18,flowerCenter.dy+math.sin(a)*18),
+          Paint()..color=const Color(0xFF9A7540)..strokeWidth=1.2);
+      }
+    }
     final root=Path()..moveTo(size.width*.49,size.height*.78)
       ..quadraticBezierTo(size.width*.42,size.height*.86,size.width*.38,size.height*.96)
       ..moveTo(size.width*.49,size.height*.78)..quadraticBezierTo(size.width*.53,size.height*.88,size.width*.56,size.height*.97)
@@ -141,5 +201,5 @@ class _BotanicalPlatePainter extends CustomPainter {
     footer.paint(canvas,Offset((size.width-footer.width)/2,size.height-20));
   }
   @override
-  bool shouldRepaint(covariant _BotanicalPlatePainter oldDelegate)=>false;
+  bool shouldRepaint(covariant _BotanicalPlatePainter oldDelegate)=>oldDelegate.title!=title;
 }
