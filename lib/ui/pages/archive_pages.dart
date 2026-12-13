@@ -74,24 +74,65 @@ class _JournalPageState extends State<JournalPage> {
       child:FutureBuilder(future:EntryRepository.instance.all(kind:'Journal'),builder:(context,s){
         if(!s.hasData)return Center(child:CircularProgressIndicator());
         final rows=s.data!;
-        if(rows.isEmpty)return Column(children:[
-          const IllustratedPageHeader(asset:'assets/illustrations/categories/journal.png',title:'Magisches Journal',subtitle:'Gedanken · Erlebnisse · Beobachtungen und deine Chronik'),
-          Expanded(child:Center(child:Padding(padding:EdgeInsets.all(25),
-          child:Container(padding:EdgeInsets.all(22),
-            decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),
-              gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),
-              border:Border.all(color:C.gold.withValues(alpha:.55))),
-            child:Column(mainAxisSize:MainAxisSize.min,children:[
-              Icon(Icons.edit_note,color:C.paleGold,size:48),
-              SizedBox(height:12),
-              Text(tr('empty_journal'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
-              SizedBox(height:7),
-              Text(tr('journal_intro'),
-                textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
-              SizedBox(height:15),
-              FilledButton.icon(onPressed:_new,icon:Icon(Icons.add),label:Text(tr('first_journal'))),
-            ])))));
-        ]);
+        if (rows.isEmpty) {
+          return Column(
+            children: [
+              const IllustratedPageHeader(
+                asset: 'assets/illustrations/categories/journal.png',
+                title: 'Magisches Journal',
+                subtitle: 'Gedanken · Erlebnisse · Beobachtungen und deine Chronik',
+              ),
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(25),
+                    child: Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          colors: [C.gradientStart, C.cardDeep],
+                        ),
+                        border: Border.all(
+                          color: C.gold.withValues(alpha: .55),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.edit_note, color: C.paleGold, size: 48),
+                          const SizedBox(height: 12),
+                          Text(
+                            tr('empty_journal'),
+                            style: TextStyle(
+                              color: C.paleGold,
+                              fontFamily: C.headingFont,
+                              fontStyle: FontStyle.italic,
+                              shadows: C.headingGlow,
+                              fontSize: 21,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            tr('journal_intro'),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: C.blue),
+                          ),
+                          const SizedBox(height: 15),
+                          FilledButton.icon(
+                            onPressed: _new,
+                            icon: const Icon(Icons.add),
+                            label: Text(tr('first_journal')),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
         return ListView(padding:EdgeInsets.fromLTRB(0,0,0,24),children:[
           const IllustratedPageHeader(asset:'assets/illustrations/categories/journal.png',title:'Magisches Journal',subtitle:'Gedanken · Erlebnisse · Beobachtungen und deine Chronik'),
           Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Container(padding:EdgeInsets.all(15),margin:const EdgeInsets.only(bottom:13),
