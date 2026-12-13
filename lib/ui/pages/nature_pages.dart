@@ -124,7 +124,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:Column(children:[
-        const IllustratedPageHeader(asset:'assets/illustrations/categories/materials.png',title:'Natura · Materia',subtitle:'Pflanzen · Gewürze · Steine · Kerzenfarben und Naturmaterialien'),
+        const IllustratedPageHeader(asset:'assets/illustrations/categories/materials.png',title:'Natura · Materia',subtitle:'Offline-Naturarchiv · Pflanzen · Mineralien · Insekten · Naturfunde'),
         Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
           controller:search,onChanged:(_)=>reload(),
           decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_lexicon')))),
@@ -148,7 +148,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
             return ListView.builder(padding:const EdgeInsets.fromLTRB(14,4,14,20),itemCount:rows.length,
               itemBuilder:(context,index){
                 final row=rows[index];
-                final subtitle=[row['category'],row['botanical_name'],row['habitat']].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · ');
+                final subtitle=[row['category'],row['botanical_name'],row['habitat'],if((row['season'] as String?)?.trim().isNotEmpty==true) 'Saison: ${row['season']}'].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · ');
                 return Container(margin:const EdgeInsets.only(bottom:9),
                   decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
                     borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),
