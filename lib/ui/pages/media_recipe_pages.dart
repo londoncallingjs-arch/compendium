@@ -47,7 +47,6 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       if(ingredientHeadings.contains(heading)){section='ingredients';continue;}
       if(stepHeadings.contains(heading)){section='steps';continue;}
       if(warningHeadings.contains(heading)){section='warnings';continue;}
-      final lower=line.toLowerCase();
       final warningInline=RegExp(r'^(?:achtung|warnung|hinweis|sicherheit|vorsicht|allergie)\s*[:：-]',caseSensitive:false).hasMatch(line);
       if(section=='warnings'||warningInline){foundWarnings.add(clean(line));continue;}
       final value=clean(line);
@@ -141,7 +140,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
         final rows=s.data??[];
         if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
         if(rows.isEmpty)return Text('Noch keine passenden Rezepte.',style:TextStyle(color:C.muted));
-        return Column(children:rows.map<Widget>((r)=>Card(child:ExpansionTile(title:Text(r['title'] as String,style:TextStyle(color:C.paleGold)),subtitle:Text('${r['platform']??'Quelle unbekannt'} · ${r['creator']??''}',style:TextStyle(color:C.blue,fontSize:11)),children:[
+        return Column(children:rows.map<Widget>((r) { return Card(child:ExpansionTile(title:Text(r['title'] as String,style:TextStyle(color:C.paleGold)),subtitle:Text('${r['platform']??'Quelle unbekannt'} · ${r['creator']??''}',style:TextStyle(color:C.blue,fontSize:11)),children:[
           ListTile(leading:const Icon(Icons.auto_stories),title:const Text('Vollständige Grimoire-Ansicht öffnen'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeDetailPage(recipe:r)))),
           
           if((r['purpose'] as String? ?? '').isNotEmpty)ListTile(title:const Text('Intention'),subtitle:Text(r['purpose'] as String)),
@@ -153,7 +152,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
           ListTile(title:const Text('Herkunft'),subtitle:Text('${r['creator']??''} · ${r['platform']??''}\n${r['original_url']??''}\nHinzugefügt: ${r['added_at']??r['created']??''}')),
           if((r['transferred_at'] as String? ?? '').isNotEmpty)ListTile(title:const Text('Ins physische Grimoire übertragen'),subtitle:Text('${r['transferred_at']} · ${r['physical_note']??''}')),
           Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_transfer(r),icon:Icon(Icons.menu_book),label:Text((r['transferred_at'] as String? ?? '').isEmpty?'Als übertragen markieren':'Übertragungsnotiz bearbeiten'))),
-        ]))).toList());
+        ])); }).toList());
       }),
     ])),
   );
