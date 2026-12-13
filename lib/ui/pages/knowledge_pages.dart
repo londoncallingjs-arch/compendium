@@ -17,8 +17,22 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
       future:_entries,builder:(context,entrySnap){
         if(!entrySnap.hasData)return const Center(child:CircularProgressIndicator());
         final allEntries=entrySnap.data!;
-        final entries=allEntries.where((e)=>(selectedKind=='Alle'||e['kind']==selectedKind)&&
-          (search.text.trim().isEmpty||['title','category','kind','tags'].any((k)=>(e[k] as String? ?? '').toLowerCase().contains(search.text.trim().toLowerCase())))).toList();
+        String normalizeKnowledge(String value)=>value.toLowerCase()
+          .replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue')
+          .replaceAll('ß','ss').replaceAll(RegExp(r'[^a-z0-9]+'),' ').trim();
+        final query=normalizeKnowledge(search.text);
+        final entries=allEntries.where((e){
+          final entryKind=(e['kind']??'').toString();
+          final kindMatches=selectedKind=='Alle'||entryKind.toLowerCase()==selectedKind.toLowerCase();
+          if(!kindMatches)return false;
+          if(query.isEmpty)return true;
+          // Search every stored text field, not just title/category/tags.
+          final searchable=e.values.where((v)=>v is String||v is num||v is bool)
+            .map((v)=>normalizeKnowledge(v.toString())).join(' ');
+          return searchable.contains(query)||query.split(' ').where((part)=>part.length>1)
+            .every((part)=>searchable.contains(part));
+        }).toList()
+          ..sort((a,b)=>(a['title']??'').toString().toLowerCase().compareTo((b['title']??'').toString().toLowerCase()));
         return FutureBuilder<List<Map<String,Object?>>>(
           future:_links,builder:(context,linkSnap){
             if(!linkSnap.hasData)return const Center(child:CircularProgressIndicator());
