@@ -38,4 +38,6 @@ flutter:
 flutter_launcher_icons:
   image_path: assets/icons/compendium.png
   android: true
+  adaptive_icon_background: "#070A10"
+  adaptive_icon_foreground: assets/icons/compendium.png
   min_sdk_android: 21
