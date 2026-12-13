@@ -229,37 +229,103 @@ class _EntryPageState extends State<EntryPage>{
   List<Map<String,String>> _materialIdeas(){
     final name=title.text.trim().toLowerCase();
     final group=category.text.trim().toLowerCase();
-    if(name.contains('muschel')||name.contains('schnecke')||group.contains('tierische naturfunde')||group.contains('federn, knochen')){
-      return [
-        {'title':'Muschel-Anhänger oder Kette','purpose':'Ein persönliches Erinnerungsstück an Meer, Reise oder Fundort.','materials':'Saubere, vollständig trockene Muschel, Schmuckdraht oder Fassung, Kette, optional Perle.','steps':'Muschel auf Risse und scharfe Kanten prüfen. Nur ein bereits vorhandenes Loch nutzen oder eine geeignete Fassung verwenden. Muschel sicher befestigen und Kette auf festen Sitz prüfen.','safety':'Nicht an lebenden Tieren sammeln. Keine geschützten Arten oder besetzten Schalen verwenden. Nicht ohne geeignetes Werkzeug in harte Schalen bohren; Bruch- und Staubgefahr.'},
-        {'title':'Kleines Meer-Spelljar','purpose':'Ein symbolisches Erinnerungsgefäß für Ruhe, Wandel oder Verbundenheit mit dem Meer. Die Bedeutung ist eine persönliche Intention, keine nachgewiesene Wirkung.','materials':'Kleines Glas mit Deckel, winzige saubere Muschel oder Schalenstück, blaues Papier, Etikett. Keine Flüssigkeit nötig.','steps':'Eine persönliche Intention auf Papier schreiben. Papier in das Glas legen. Eine kleine Muschel als Symbol ergänzen. Verschließen und mit Intention sowie Datum beschriften.','safety':'Nur vollständig trockenes, sauberes Material verwenden. Keine unbekannten Strandfunde, Tiere, Sand mit möglicher Verunreinigung oder Flüssigkeiten einschließen.'},
-        {'title':'Muschel-Windspiel','purpose':'Dekoration, die Luftbewegung hörbar macht und an Wind und Küste erinnert.','materials':'Mehrere leere, saubere Muscheln, Schnur, Treibholz oder Ring, kleine Perlen.','steps':'Muscheln nach Größe sortieren. Nur bereits vorhandene Öffnungen verwenden. Schnüre befestigen und in unterschiedlichen Längen an einem Holzstück verknoten. Aufhängung auf Belastbarkeit prüfen.','safety':'Muscheln können scharfkantig sein. Kanten prüfen, außerhalb der Reichweite kleiner Kinder aufhängen und bei Rissen aussortieren.'},
-        {'title':'Muschel-Schatzschale','purpose':'Kleine Ablage für Schmuck oder Erinnerungsstücke – rein dekorativ.','materials':'Größere stabile leere Muschel, Filz oder Kork für die Unterseite.','steps':'Muschel vorsichtig reinigen und vollständig trocknen. Kanten prüfen. Unterseite mit einem kleinen Filz- oder Korkstück schützen. Nur trockene Kleinteile darin ablegen.','safety':'Nicht für Lebensmittel, Kosmetik oder Flüssigkeiten verwenden. Bei scharfen Kanten nicht als Ablage nutzen.'},
-        {'title':'Küsten-Erinnerungsrahmen','purpose':'Ein kleines Naturfund-Herbarium mit Fundort, Datum und persönlicher Erinnerung.','materials':'Bilderrahmen oder Schattenbox, Papier, Muschel, Fundortnotiz, säurefreier Kleber.','steps':'Muschel trocken reinigen. Fundort und Datum notieren. Auf Papier arrangieren und in einem tiefen Rahmen befestigen. Beschriftung ergänzen.','safety':'Nur legal gesammelte, leere Schalen verwenden. Keine lebenden Tiere oder geschützten Arten entnehmen.'},
-      ];
+    List<Map<String,String>> ideas(List<List<String>> rows)=>rows.map((r)=>{
+      'title':r[0],'purpose':r[1],'materials':r[2],'steps':r[3],'safety':r[4],
+    }).toList();
+    // Hazardous or uncertain materials are handled before broad category matches.
+    if((name.contains('gift')||name.contains('pestizid')||name.contains('insektizid'))&&
+       (name.contains('insekt')||group.contains('insekten')||group.contains('spinnen'))){
+      return ideas([
+        ['Fund-Dokumentation ohne Berührung','Herkunft und Fundumstände festhalten, ohne den möglicherweise kontaminierten Körper zu bearbeiten.','Kamera aus sicherem Abstand, Notiz, verschließbarer Abstand zum Fundbereich.','Nicht anfassen, nicht umfüllen und nicht in ein Bastelglas geben. Fundort, Datum und vermutete Ursache notieren. Bei möglicher Giftbelastung lokale Hinweise zur sicheren Entsorgung einholen.','Durch Gift oder Pestizide getötete Insekten können Rückstände tragen. Nicht sammeln, trocknen, pressen, aufbewahren oder für Schmuck und Rituale verwenden. Kinder und Haustiere fernhalten.'],
+        ['Grimoire-Eintrag als Illustration','Ein ästhetischer Eintrag über das Tier, ohne den belasteten Fund zu verwenden.','Eigene Zeichnung oder Foto aus sicherer Quelle, Papier, Stifte.','Tier anhand einer verlässlichen Quelle recherchieren. Eine Illustration anfertigen und Fundumstände sowie Unsicherheiten dokumentieren.','Keine Probe des möglicherweise vergifteten Tieres verwenden. Artbestimmung nicht allein aus einer unscharfen Abbildung ableiten.'],
+      ]);
     }
-    if(group.contains('federn')||group.contains('knochen')||group.contains('tierische')||name.contains('feder')||name.contains('knochen')){
-      return [
-        {'title':'Naturfund-Schaukasten','purpose':'Fundstück dokumentieren und als kleines Naturkundestück präsentieren.','materials':'Schattenbox, säurefreies Papier, Etikett, Fundort- und Datumsnotiz.','steps':'Fundstück nur verwenden, wenn Herkunft und rechtliche Zulässigkeit geklärt sind. Trocknen lassen, dokumentieren und im Schaukasten befestigen.','safety':'Keine geschützten Arten oder unbekannten Tierkörperteile sammeln. Bei Knochen oder Federn Hygiene beachten; bei unklarer Herkunft nicht verwenden.'},
-        {'title':'Grimoire-Fundkarte','purpose':'Eine illustrierte Wissenskarte zu Herkunft, Merkmalen und kulturellen Bedeutungen.','materials':'Karteikarte, Stift, Lupe, eigene Skizze oder Foto.','steps':'Fundstück fotografieren oder zeichnen. Fundort, Datum und sichere Merkmale notieren. Symbolische Deutungen getrennt als Überlieferung oder persönliche Bedeutung markieren.','safety':'Keine Artbestimmung allein aus Symbolik ableiten. Herkunft und Schutzstatus prüfen.'},
-      ];
+    if(name.contains('nagel')||name.contains('nägel')||group.contains('nägel')||group.contains('metallfund')){
+      return ideas([
+        ['Versiegelter Fund-Schaukasten','Ein historisches oder ungewöhnliches Metallfundstück dokumentieren und ausstellen.','Schattenbox mit Abstandshalter, säurefreies Etikett, Foto des Fundorts.','Fundstück nicht unnötig reinigen. Herkunft, Datum und Zustand notieren. Nur wenn sicher handhabbar, in einer geschlossenen Vitrine befestigen.','Rostige Nägel und sogenannte Sargnägel sind scharf und können verunreinigt sein. Nicht mit bloßen Händen anfassen, nicht für Schmuck, Körperkontakt oder offene Spelljars verwenden. Bei unklarer Herkunft lieber nur fotografisch dokumentieren.'],
+        ['Symbolische Eisen-Wissenskarte','Historische, regionale und persönliche Bedeutungen von Eisen getrennt erfassen.','Karteikarte, Stift, Quellenverzeichnis, Foto oder Zeichnung.','Bezeichnung und Fundkontext notieren. Historische Belege recherchieren und persönliche Symbolik separat markieren.','Nicht behaupten, dass ein Fundstück Schutz oder Wirkung garantiert. Das Original muss nicht angefasst werden.'],
+        ['Eisen-Symbol als Papieramulett','Ein sicheres, dekoratives Symbol für Standhaftigkeit oder Abgrenzung gestalten.','Karton, Bleistift, antikgoldene Stifte, Band.','Nagelform zeichnen oder prägen, eine persönliche Bedeutung festlegen und auf der Rückseite dokumentieren.','Nur die Zeichnung verwenden, keinen rostigen oder scharfkantigen Originalnagel in ein tragbares Amulett einarbeiten.'],
+      ]);
     }
-    if(group.contains('stein')||group.contains('mineral')||name.contains('stein')||name.contains('kristall')){
-      return [
-        {'title':'Mineral-Amulett','purpose':'Tragbares Erinnerungsstück und persönlicher Bedeutungsanker.','materials':'Glatter Stein, Drahtfassung oder Beutel, Kette oder Band.','steps':'Stein auf Risse und scharfe Kanten prüfen. Ohne Schleifen in eine passende Fassung setzen. Sicher befestigen.','safety':'Steinstaub nicht erzeugen oder einatmen. Mineral unbekannter Zusammensetzung nicht schleifen, erhitzen oder ins Wasser legen.'},
-        {'title':'Mineral-Wissenskarte','purpose':'Fund, Eigenschaften und überlieferte Symbolik übersichtlich festhalten.','materials':'Karteikarte, Foto, Lupe, Stift.','steps':'Farbe, Glanz, Struktur und Fundort notieren. Bestimmung mit verlässlicher Quelle abgleichen. Überlieferte Bedeutungen separat kennzeichnen.','safety':'Optische Merkmale reichen nicht immer zur Bestimmung. Unbekannte Mineralien nicht probieren oder bearbeiten.'},
-      ];
+    if(name.contains('glasscherb')||name.contains('glassplit')||name.contains('bruchglas')||group.contains('glasscherb')){
+      return ideas([
+        ['Glasscherben-Fundkarte','Ein Fundstück visuell dokumentieren, ohne es zu berühren oder zu bearbeiten.','Kamera, Maßstab neben dem Fund (nicht direkt daran), Notizkarte.','Aus sicherem Abstand fotografieren. Fundort und sichtbare Farbe/Form notieren. Wenn nötig, fachgerechte Beseitigung veranlassen.','Scherben niemals mit bloßen Händen sammeln, schneiden, schleifen oder in ein Spelljar füllen. Verletzungsgefahr; unbekanntes Glas kann zusätzlich belastet sein.'],
+        ['Meer- oder Glasfund als Illustration','Die Farben und Formen des Fundes als märchenhafte Zeichnung ins Grimoire übertragen.','Papier, Aquarell- oder Buntstifte, Foto als Vorlage.','Kontur und Farbe vom Foto übertragen. Fundort, Datum und mögliche Herkunft ergänzen.','Nur die Zeichnung nutzen. Keine echten scharfen Scherben als Bastelmaterial verwenden.'],
+        ['Sicheres Mosaik mit Bastelglas','Ein Mosaik im Stil des Fundes gestalten, aber mit dafür hergestelltem Bastelmaterial.','Abgerundete Mosaiksteine oder Glasnuggets aus dem Bastelhandel, geeigneter Untergrund, Bastelkleber.','Farbmuster planen. Vorgefertigte glatte Mosaiksteine nach Herstellerangabe aufkleben und vollständig aushärten lassen.','Keine Fund-Scherben verwenden und Glas nicht selbst brechen oder schleifen. Schutz- und Herstellerhinweise des Bastelmaterials beachten.'],
+      ]);
     }
-    if(group.contains('pflanzen')||group.contains('kräuter')||group.contains('blüten')||name.contains('lavendel')||name.contains('rose')||name.contains('kraut')){
-      return [
-        {'title':'Botanisches Spelljar','purpose':'Ein persönliches Symbolglas für eine selbst gewählte Intention.','materials':'Trockenes Glas, vollständig getrocknetes und sicher bestimmtes Pflanzenmaterial, Papieretikett.','steps':'Intention notieren. Nur vollständig trockenes Material einfüllen. Glas verschließen und Inhalt sowie Datum beschriften.','safety':'Keine unbekannten Pflanzen verwenden. Nicht zum Verzehr oder zur Behandlung. Feuchtigkeit und Schimmel vermeiden.'},
-        {'title':'Pflanzen-Lesezeichen','purpose':'Pflanzenmaterial bewahren und botanische Beobachtungen im Grimoire markieren.','materials':'Karton, gepresste vollständig trockene Pflanzenteile, säurefreier Kleber.','steps':'Pflanzenteile pressen und vollständig trocknen. Auf Karton arrangieren, beschriften und schützen.','safety':'Nur sicher bestimmte, erlaubte und ungiftige Pflanzen verwenden.'},
-      ];
+    if(name.contains('muschel')||name.contains('schnecke')||group.contains('tierische naturfunde')){
+      return ideas([
+        ['Muschel-Anhänger oder Kette','Ein persönliches Erinnerungsstück an Meer, Reise oder Fundort.','Leere, saubere und intakte Muschel, passende Schmuckfassung, Kette.','Muschel auf Risse und Kanten prüfen. Eine passende Fassung ohne Bohren wählen und sicher befestigen.','Nicht an lebenden Tieren sammeln. Keine geschützten Arten oder besetzten Schalen verwenden.'],
+        ['Meer-Spelljar','Ein symbolisches Erinnerungsgefäß für Ruhe, Wandel oder Verbundenheit mit dem Meer.','Trockenes Glas, kleine leere Muschel, blaues Papier, Etikett.','Persönliche Intention notieren, Papier und Muschel in das Glas legen, verschließen und beschriften.','Nur trockenes, sauberes Material nutzen. Symbolik ist persönlich und keine nachgewiesene Wirkung.'],
+        ['Muschel-Windspiel','Dekoration, die Luftbewegung hörbar macht und an die Küste erinnert.','Leere Muscheln mit vorhandenen Öffnungen, Schnur, Treibholz.','Muscheln nach Größe sortieren und mit Schnüren an einem Holzstück befestigen. Aufhängung prüfen.','Kanten und Bruchstellen prüfen; außerhalb der Reichweite kleiner Kinder aufhängen.'],
+        ['Küsten-Erinnerungsrahmen','Ein Naturfund-Archiv mit Fundort, Datum und persönlicher Erinnerung.','Schattenbox, säurefreies Papier, Etikett, Muschel.','Muschel trocken arrangieren, Fundort und Datum ergänzen und in einem tiefen Rahmen befestigen.','Nur legal gesammelte, leere Schalen verwenden.'],
+      ]);
     }
-    return [
-      {'title':'Material-Wissenskarte','purpose':'Eigenschaften, Herkunft, Verwendung und persönliche Symbolik festhalten.','materials':'Karteikarte, Stift, Foto oder Skizze.','steps':'Material fotografieren. Herkunft, Beschaffenheit und sichere Handhabung notieren. Praktische Nutzung und symbolische Bedeutung getrennt dokumentieren.','safety':'Material erst nach sicherer Bestimmung bearbeiten oder anwenden.'},
-      {'title':'Persönliches Symbolglas','purpose':'Ein dekoratives Glas als Erinnerung an eine selbst gewählte Absicht.','materials':'Trockenes Glas, kleines Stück des Materials, Etikett.','steps':'Persönliche Intention notieren. Nur trockenes, sauberes und sicheres Material einlegen. Glas beschriften und verschließen.','safety':'Keine unbekannten, giftigen, feuchten oder verderblichen Stoffe einschließen.'},
-    ];
+    if(group.contains('insekten')||group.contains('spinnen')||name.contains('insekt')||name.contains('spinne')||name.contains('käfer')||name.contains('schmetterling')){
+      return ideas([
+        ['Natürlich gefundener Insekten-Schaukasten','Ein bereits natürlich verendetes, unbeschädigtes Fundtier als Naturkundestück dokumentieren.','Geschlossene Schau- oder Präparatebox, Etikett, Lupe.','Nur ein eindeutig natürlich verendetes, trockenes und unverdächtiges Fundtier berücksichtigen. Herkunft und Datum dokumentieren. Bei Unsicherheit nur fotografieren.','Keine lebenden Tiere töten oder aus Nestern entnehmen. Unbekannte, parasitierte, feuchte oder möglicherweise chemisch belastete Tiere nicht berühren oder aufbewahren. Schutzstatus prüfen.'],
+        ['Insekten-Wissenskarte','Merkmale, Lebensraum und ökologische Rolle festhalten.','Karteikarte, Lupe, eigene Zeichnung oder Foto.','Körpermerkmale und Fundort notieren. Artbestimmung mit seriöser Bestimmungshilfe prüfen und Unsicherheit kennzeichnen.','Keine Art allein anhand einer Farbe bestimmen. Fundtiere nicht unnötig bewegen.'],
+        ['Flügel- und Musterstudie als Zeichnung','Die faszinierenden Formen und Muster für ein Grimoire-Motiv nutzen.','Papier, Zeichenstifte, Foto oder wissenschaftliche Abbildung.','Flügel- oder Körpermuster abzeichnen und wissenschaftlichen Namen sowie Fundkontext ergänzen.','Die Illustration ist die sichere Alternative, wenn Herkunft, Schutzstatus oder Belastung unklar sind.'],
+      ]);
+    }
+    if(group.contains('federn')||group.contains('knochen')||group.contains('fell')||group.contains('krallen')||group.contains('schuppen')||name.contains('feder')||name.contains('knochen')){
+      return ideas([
+        ['Naturfund-Schaukasten','Ein rechtlich zulässiges Fundstück dokumentieren und präsentieren.','Schattenbox, säurefreies Papier, Etikett, Fundortnotiz.','Herkunft und rechtliche Zulässigkeit zuerst klären. Nur saubere, sichere Fundstücke verwenden und beschriften.','Viele Federn und Tierkörperteile unterliegen Schutzregeln. Bei unbekannter Art oder Herkunft nicht aufbewahren oder bearbeiten. Hygiene beachten.'],
+        ['Grimoire-Fundkarte','Herkunft, Merkmale und kulturelle Bedeutungen illustriert festhalten.','Karteikarte, Stift, Lupe, Foto oder Skizze.','Fundstück zeichnen oder fotografieren. Fundort, Datum und sichere Merkmale notieren. Überlieferungen separat kennzeichnen.','Symbolik ersetzt keine Artbestimmung oder Prüfung des Schutzstatus.'],
+      ]);
+    }
+    if(group.contains('stein')||group.contains('mineral')||group.contains('kristall')||name.contains('stein')||name.contains('kristall')||name.contains('amethyst')||name.contains('quarz')||name.contains('turmalin')){
+      return ideas([
+        ['Mineral-Amulett','Ein tragbares Erinnerungsstück und persönlicher Bedeutungsanker.','Glatter, sicher bestimmter Stein, Drahtfassung oder Beutel, Kette oder Band.','Stein auf Risse und scharfe Kanten prüfen. Ohne Schleifen in eine passende Fassung setzen.','Mineral unbekannter Zusammensetzung nicht schleifen, erhitzen, befeuchten oder als Elixier verwenden.'],
+        ['Kristall-Wissenskarte','Fund, Eigenschaften und überlieferte Symbolik übersichtlich festhalten.','Karteikarte, Foto, Lupe, Stift.','Farbe, Glanz, Struktur und Fundort notieren. Bestimmung mit verlässlicher Quelle abgleichen. Symbolik separat kennzeichnen.','Optische Merkmale reichen nicht immer zur Bestimmung. Keine Heilwirkung als medizinische Tatsache darstellen.'],
+        ['Mineral-Schattenbox','Eine kleine Sammlung geordnet und beschriftet ausstellen.','Schattenbox, Halter, Etiketten, säurefreies Papier.','Steine nach Fundort, Farbe oder Mineralgruppe ordnen und mit Namen sowie Herkunft versehen.','Staubige oder faserige Mineralien nicht offen präsentieren; bei Verdacht auf Asbestminerale nicht berühren und fachkundig klären lassen.'],
+      ]);
+    }
+    if(group.contains('holz')||group.contains('rinde')||group.contains('zweig')||name.contains('holz')||name.contains('rinde')||name.contains('treibholz')||name.contains('zapfen')){
+      return ideas([
+        ['Wald-Wissenskarte','Holzart, Fundort, Maserung und traditionelle Bedeutungen dokumentieren.','Holzstück oder Foto, Lupe, Karteikarte, Stift.','Nur bereits abgefallenes und erlaubtes Material wählen. Maserung, Geruch ohne direktes Einatmen, Fundort und Datum notieren.','Kein lebendes Holz oder Rinde beschädigen. Unbekanntes, schimmelndes oder chemisch behandeltes Holz nicht in Innenräumen nutzen.'],
+        ['Treibholz-Dekoration','Ein natürliches Fundstück als kleines Küsten- oder Waldobjekt gestalten.','Trockenes, sauberes Treibholz, stabile Schnur, Aufhängung.','Holz auf Stabilität und Schädlingsbefall prüfen. Nur trocken und sauber als Deko arrangieren.','Kein Holz mit Ölfilm, Chemikalien, Schimmel oder unbekannter Verunreinigung verwenden.'],
+        ['Jahreskreis-Holzanhänger','Ein dekorativer Anhänger mit einer selbst gewählten saisonalen Bedeutung.','Kleine glatte Holzscheibe aus legaler Quelle, Stifte, Band.','Symbol und Datum auf eine fertige Holzscheibe zeichnen und beschriften.','Nicht selbst mit ungeeigneten Werkzeugen sägen oder bohren; Staub vermeiden.'],
+      ]);
+    }
+    if(group.contains('glas')||group.contains('gefäß')||group.contains('flasche')||name.contains('glas')||name.contains('flasche')){
+      return ideas([
+        ['Grimoire-Spelljar','Ein persönliches Symbolgefäß für eine selbst gewählte Intention.','Sauberes, trockenes Glas mit Deckel, Papier, Etikett und sicheres trockenes Füllmaterial.','Intention aufschreiben, trockene Bestandteile dekorativ einlegen, verschließen und Datum notieren.','Keine unbekannten, giftigen, scharfkantigen oder feuchten Stoffe einschließen. Nicht für Lebensmittel verwenden, wenn Bastelmaterial enthalten ist.'],
+        ['Mini-Apothekerglas','Ein beschriftetes Sammlungsgefäß für klar bestimmtes, ungefährliches Trockenmaterial.','Glas mit Deckel, Etikett, Stift.','Glas reinigen und vollständig trocknen. Material eindeutig beschriften und Inhalt sowie Datum notieren.','Keine Giftstoffe, Pestizide, unbekannten Pulver oder gefährlichen Fundstücke einfüllen.'],
+      ]);
+    }
+    if(group.contains('nagel')||group.contains('metall')||group.contains('draht')||group.contains('eisen')||name.contains('metall')||name.contains('eisen')){
+      return ideas([
+        ['Metallfund-Dokumentation','Form, Altershinweise und Fundkontext sicher archivieren.','Foto, Karteikarte, Maßstab, Fundortnotiz.','Fundstück fotografieren, ohne es unnötig zu bewegen. Materialzustand und Fundumstände notieren.','Scharfe, rostige oder unbekannt beschichtete Metalle nicht mit bloßen Händen bearbeiten. Nicht für Körperkontakt oder offene Gefäße nutzen.'],
+        ['Eisen-Symbolkarte','Eine persönliche Symbolik mit einem gezeichneten Metallmotiv ausdrücken.','Karton, Stifte, antikgoldene Farbe.','Motiv zeichnen und persönliche Bedeutung sowie recherchierte Überlieferung getrennt notieren.','Nur eine Zeichnung verwenden, kein scharfes oder korrodiertes Originalstück.'],
+      ]);
+    }
+    if(group.contains('pflanzen')||group.contains('kräuter')||group.contains('blüten')||group.contains('wurzeln')||group.contains('gewürze')||group.contains('pilze')||group.contains('moose')||group.contains('harze')||name.contains('lavendel')||name.contains('rose')||name.contains('kraut')||name.contains('blüte')){
+      return ideas([
+        ['Botanisches Spelljar','Ein persönliches Symbolglas für eine selbst gewählte Intention.','Trockenes Glas, vollständig getrocknetes und sicher bestimmtes Pflanzenmaterial, Papieretikett.','Intention notieren. Nur vollständig trockenes Material einfüllen. Glas verschließen und Inhalt sowie Datum beschriften.','Keine unbekannten Pflanzen, Pilze oder giftigen Pflanzenteile verwenden. Nicht zum Verzehr oder zur Behandlung. Feuchtigkeit und Schimmel vermeiden.'],
+        ['Pflanzen-Lesezeichen','Pflanzenmaterial bewahren und botanische Beobachtungen im Grimoire markieren.','Karton, gepresste vollständig trockene Pflanzenteile, säurefreier Kleber.','Pflanzenteile pressen und vollständig trocknen. Auf Karton arrangieren, beschriften und schützen.','Nur sicher bestimmte, erlaubte und ungiftige Pflanzen verwenden.'],
+        ['Botanische Jahreszeiten-Tafel','Sammelzeit, Blüte, Fundort und persönliche Zuordnung illustriert archivieren.','Papier, eigene Fotos oder Zeichnungen, Stifte, Quellenangaben.','Pflanze sicher bestimmen. Blattform, Blüte, Saison und Lebensraum dokumentieren. Überlieferte Bedeutungen und Fakten trennen.','Keine geschützten Pflanzen sammeln. Unbekannte Pflanzen nicht berühren, probieren oder für Anwendungen verwenden.'],
+        ['Duft- und Materialkarte','Duft, Haptik und Aufbewahrung eines Materials dokumentieren, ohne eine medizinische Wirkung zu behaupten.','Karteikarte, verschließbare Probe nur bei sicherem Material, Etikett.','Material beschreiben, Herkunft und Datum notieren und trocken lagern.','Ätherische Öle und konzentrierte Stoffe nicht eigenständig herstellen oder einnehmen. Allergien und Reizungen beachten.'],
+      ]);
+    }
+    if(group.contains('kerzen')||group.contains('wachs')||name.contains('wachs')||name.contains('kerze')){
+      return ideas([
+        ['Symbolkerze dekorieren','Eine Kerze mit persönlichem Symbol und Anlass gestalten.','Fertige Kerze, geeignete Kerzenstifte oder Dekor nur nach Herstellerfreigabe.','Kerze im unangezündeten Zustand dekorieren und vollständig trocknen lassen.','Dekor darf nicht in die Flamme oder den Brennbereich geraten. Kerze nie unbeaufsichtigt brennen lassen.'],
+        ['Wachs-Siegelanhänger','Ein dekoratives Siegel für Briefe und Grimoire-Seiten gestalten.','Siegelwachs, Stempel, hitzebeständige Unterlage.','Wachs nach Herstelleranleitung schmelzen und Siegel prägen.','Verbrennungs- und Brandgefahr. Nur mit geeigneter Unterlage und Aufsicht arbeiten.'],
+      ]);
+    }
+    if(group.contains('salz')||group.contains('erde')||group.contains('sand')||group.contains('ton')||name.contains('salz')||name.contains('erde')||name.contains('sand')||name.contains('ton')){
+      return ideas([
+        ['Elemente-Sammelkarte','Farbe, Struktur, Herkunft und persönliche Zuordnung eines Erdmaterials dokumentieren.','Karteikarte, Foto, Stift, Herkunftsnotiz.','Material fotografieren und Eigenschaften beschreiben. Herkunft, Datum und mögliche Belastungen notieren.','Unbekannte Erde, Staub oder Sand nicht einatmen, probieren oder offen in Innenräumen verwenden.'],
+        ['Versiegelte Farbstudie','Eine dekorative Farbprobe als Teil einer Naturmaterial-Sammlung gestalten.','Papier, sichere Bastelfarbe oder gekaufte Pigmente, Pinsel.','Farbton mit geeigneter Bastelfarbe nachbilden und die natürliche Vorlage fotografisch dokumentieren.','Unbekannte Erden, Salze oder Pulver nicht vermahlen oder als Pigment verwenden.'],
+      ]);
+    }
+    return ideas([
+      ['Material-Wissenskarte','Eigenschaften, Herkunft, Verwendung und persönliche Symbolik festhalten.','Karteikarte, Stift, Foto oder Skizze.','Material fotografieren. Herkunft, Beschaffenheit und sichere Handhabung notieren. Praktische Nutzung und symbolische Bedeutung getrennt dokumentieren.','Material erst nach sicherer Bestimmung bearbeiten oder anwenden.'],
+      ['Persönliches Symbolglas','Ein dekoratives Glas als Erinnerung an eine selbst gewählte Absicht.','Trockenes Glas, kleines Stück des Materials, Etikett.','Persönliche Intention notieren. Nur trockenes, sauberes und sicheres Material einlegen. Glas beschriften und verschließen.','Keine unbekannten, giftigen, feuchten, scharfkantigen oder verderblichen Stoffe einschließen.'],
+      ['Grimoire-Materialtafel','Eine illustrierte Übersicht über Aussehen, Herkunft und Bedeutung erstellen.','Papier, Stifte, Foto, Quellen- und Fundnotizen.','Material zeichnen oder fotografieren. Namen, Herkunft, Eigenschaften und belegte Traditionen eintragen.','Unbekannte Materialien nicht anfassen oder bearbeiten.'],
+    ]);
   }
   Future<void> _turnIdeaIntoProject(Map<String,String> idea)async{
     final row=<String,Object?>{
