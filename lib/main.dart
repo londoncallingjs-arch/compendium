@@ -9,6 +9,7 @@ import 'data/knowledge_repository.dart';
 import 'data/festival_repository.dart';
 import 'data/collection_repository.dart';
 import 'data/media_recipe_service.dart';
+import 'data/material_profiles.dart';
 import 'data/library_repository.dart';
 import 'data/compendium_widget_service.dart';
 import 'package:home_widget/home_widget.dart';
