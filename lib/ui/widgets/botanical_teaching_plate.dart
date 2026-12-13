@@ -129,7 +129,7 @@ class _BotanicalPlatePainter extends CustomPainter {
     canvas.drawPath(root,ink);
     final textStyle=const TextStyle(color:Color(0xFF344A3B),fontSize:10,fontWeight:FontWeight.w600,letterSpacing:.5);
     void label(String text,Offset at,Offset to) {
-      canvas.drawLine(at,to,Paint()..color=const Color(0xFF8A6738)..strokeWidth:1);
+      canvas.drawLine(at,to,Paint()..color=const Color(0xFF8A6738)..strokeWidth=1);
       final tp=TextPainter(text:TextSpan(text:text,style:textStyle),textDirection:TextDirection.ltr)..layout(maxWidth:size.width*.28);
       tp.paint(canvas,at.translate(0,-14));
     }
