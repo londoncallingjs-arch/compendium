@@ -27,6 +27,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as p;
+part 'ui/widgets/botanical_teaching_plate.dart';
 part 'ui/editors/observation_editor.dart';
 part 'ui/editors/entry_editor.dart';
 part 'ui/editors/recipe_editor.dart';
