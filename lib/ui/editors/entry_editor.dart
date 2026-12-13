@@ -226,6 +226,61 @@ class _EntryPageState extends State<EntryPage>{
       decoration:InputDecoration(labelText:label),
     ),
   );
+  List<Map<String,String>> _materialIdeas(){
+    final name=title.text.trim().toLowerCase();
+    final group=category.text.trim().toLowerCase();
+    if(name.contains('muschel')||name.contains('schnecke')||group.contains('tierische naturfunde')||group.contains('federn, knochen')){
+      return [
+        {'title':'Muschel-Anhänger oder Kette','purpose':'Ein persönliches Erinnerungsstück an Meer, Reise oder Fundort.','materials':'Saubere, vollständig trockene Muschel, Schmuckdraht oder Fassung, Kette, optional Perle.','steps':'Muschel auf Risse und scharfe Kanten prüfen. Nur ein bereits vorhandenes Loch nutzen oder eine geeignete Fassung verwenden. Muschel sicher befestigen und Kette auf festen Sitz prüfen.','safety':'Nicht an lebenden Tieren sammeln. Keine geschützten Arten oder besetzten Schalen verwenden. Nicht ohne geeignetes Werkzeug in harte Schalen bohren; Bruch- und Staubgefahr.'},
+        {'title':'Kleines Meer-Spelljar','purpose':'Ein symbolisches Erinnerungsgefäß für Ruhe, Wandel oder Verbundenheit mit dem Meer. Die Bedeutung ist eine persönliche Intention, keine nachgewiesene Wirkung.','materials':'Kleines Glas mit Deckel, winzige saubere Muschel oder Schalenstück, blaues Papier, Etikett. Keine Flüssigkeit nötig.','steps':'Eine persönliche Intention auf Papier schreiben. Papier in das Glas legen. Eine kleine Muschel als Symbol ergänzen. Verschließen und mit Intention sowie Datum beschriften.','safety':'Nur vollständig trockenes, sauberes Material verwenden. Keine unbekannten Strandfunde, Tiere, Sand mit möglicher Verunreinigung oder Flüssigkeiten einschließen.'},
+        {'title':'Muschel-Windspiel','purpose':'Dekoration, die Luftbewegung hörbar macht und an Wind und Küste erinnert.','materials':'Mehrere leere, saubere Muscheln, Schnur, Treibholz oder Ring, kleine Perlen.','steps':'Muscheln nach Größe sortieren. Nur bereits vorhandene Öffnungen verwenden. Schnüre befestigen und in unterschiedlichen Längen an einem Holzstück verknoten. Aufhängung auf Belastbarkeit prüfen.','safety':'Muscheln können scharfkantig sein. Kanten prüfen, außerhalb der Reichweite kleiner Kinder aufhängen und bei Rissen aussortieren.'},
+        {'title':'Muschel-Schatzschale','purpose':'Kleine Ablage für Schmuck oder Erinnerungsstücke – rein dekorativ.','materials':'Größere stabile leere Muschel, Filz oder Kork für die Unterseite.','steps':'Muschel vorsichtig reinigen und vollständig trocknen. Kanten prüfen. Unterseite mit einem kleinen Filz- oder Korkstück schützen. Nur trockene Kleinteile darin ablegen.','safety':'Nicht für Lebensmittel, Kosmetik oder Flüssigkeiten verwenden. Bei scharfen Kanten nicht als Ablage nutzen.'},
+        {'title':'Küsten-Erinnerungsrahmen','purpose':'Ein kleines Naturfund-Herbarium mit Fundort, Datum und persönlicher Erinnerung.','materials':'Bilderrahmen oder Schattenbox, Papier, Muschel, Fundortnotiz, säurefreier Kleber.','steps':'Muschel trocken reinigen. Fundort und Datum notieren. Auf Papier arrangieren und in einem tiefen Rahmen befestigen. Beschriftung ergänzen.','safety':'Nur legal gesammelte, leere Schalen verwenden. Keine lebenden Tiere oder geschützten Arten entnehmen.'},
+      ];
+    }
+    if(group.contains('federn')||group.contains('knochen')||group.contains('tierische')||name.contains('feder')||name.contains('knochen')){
+      return [
+        {'title':'Naturfund-Schaukasten','purpose':'Fundstück dokumentieren und als kleines Naturkundestück präsentieren.','materials':'Schattenbox, säurefreies Papier, Etikett, Fundort- und Datumsnotiz.','steps':'Fundstück nur verwenden, wenn Herkunft und rechtliche Zulässigkeit geklärt sind. Trocknen lassen, dokumentieren und im Schaukasten befestigen.','safety':'Keine geschützten Arten oder unbekannten Tierkörperteile sammeln. Bei Knochen oder Federn Hygiene beachten; bei unklarer Herkunft nicht verwenden.'},
+        {'title':'Grimoire-Fundkarte','purpose':'Eine illustrierte Wissenskarte zu Herkunft, Merkmalen und kulturellen Bedeutungen.','materials':'Karteikarte, Stift, Lupe, eigene Skizze oder Foto.','steps':'Fundstück fotografieren oder zeichnen. Fundort, Datum und sichere Merkmale notieren. Symbolische Deutungen getrennt als Überlieferung oder persönliche Bedeutung markieren.','safety':'Keine Artbestimmung allein aus Symbolik ableiten. Herkunft und Schutzstatus prüfen.'},
+      ];
+    }
+    if(group.contains('stein')||group.contains('mineral')||name.contains('stein')||name.contains('kristall')){
+      return [
+        {'title':'Mineral-Amulett','purpose':'Tragbares Erinnerungsstück und persönlicher Bedeutungsanker.','materials':'Glatter Stein, Drahtfassung oder Beutel, Kette oder Band.','steps':'Stein auf Risse und scharfe Kanten prüfen. Ohne Schleifen in eine passende Fassung setzen. Sicher befestigen.','safety':'Steinstaub nicht erzeugen oder einatmen. Mineral unbekannter Zusammensetzung nicht schleifen, erhitzen oder ins Wasser legen.'},
+        {'title':'Mineral-Wissenskarte','purpose':'Fund, Eigenschaften und überlieferte Symbolik übersichtlich festhalten.','materials':'Karteikarte, Foto, Lupe, Stift.','steps':'Farbe, Glanz, Struktur und Fundort notieren. Bestimmung mit verlässlicher Quelle abgleichen. Überlieferte Bedeutungen separat kennzeichnen.','safety':'Optische Merkmale reichen nicht immer zur Bestimmung. Unbekannte Mineralien nicht probieren oder bearbeiten.'},
+      ];
+    }
+    if(group.contains('pflanzen')||group.contains('kräuter')||group.contains('blüten')||name.contains('lavendel')||name.contains('rose')||name.contains('kraut')){
+      return [
+        {'title':'Botanisches Spelljar','purpose':'Ein persönliches Symbolglas für eine selbst gewählte Intention.','materials':'Trockenes Glas, vollständig getrocknetes und sicher bestimmtes Pflanzenmaterial, Papieretikett.','steps':'Intention notieren. Nur vollständig trockenes Material einfüllen. Glas verschließen und Inhalt sowie Datum beschriften.','safety':'Keine unbekannten Pflanzen verwenden. Nicht zum Verzehr oder zur Behandlung. Feuchtigkeit und Schimmel vermeiden.'},
+        {'title':'Pflanzen-Lesezeichen','purpose':'Pflanzenmaterial bewahren und botanische Beobachtungen im Grimoire markieren.','materials':'Karton, gepresste vollständig trockene Pflanzenteile, säurefreier Kleber.','steps':'Pflanzenteile pressen und vollständig trocknen. Auf Karton arrangieren, beschriften und schützen.','safety':'Nur sicher bestimmte, erlaubte und ungiftige Pflanzen verwenden.'},
+      ];
+    }
+    return [
+      {'title':'Material-Wissenskarte','purpose':'Eigenschaften, Herkunft, Verwendung und persönliche Symbolik festhalten.','materials':'Karteikarte, Stift, Foto oder Skizze.','steps':'Material fotografieren. Herkunft, Beschaffenheit und sichere Handhabung notieren. Praktische Nutzung und symbolische Bedeutung getrennt dokumentieren.','safety':'Material erst nach sicherer Bestimmung bearbeiten oder anwenden.'},
+      {'title':'Persönliches Symbolglas','purpose':'Ein dekoratives Glas als Erinnerung an eine selbst gewählte Absicht.','materials':'Trockenes Glas, kleines Stück des Materials, Etikett.','steps':'Persönliche Intention notieren. Nur trockenes, sauberes und sicheres Material einlegen. Glas beschriften und verschließen.','safety':'Keine unbekannten, giftigen, feuchten oder verderblichen Stoffe einschließen.'},
+    ];
+  }
+  Future<void> _turnIdeaIntoProject(Map<String,String> idea)async{
+    final row=<String,Object?>{
+      'title':idea['title']??'Materialprojekt',
+      'description':idea['purpose']??'',
+      'category':'Naturmaterialien',
+      'materials':idea['materials']??'',
+      'tools':'',
+      'steps':idea['steps']??'',
+      'duration':'',
+      'difficulty':'Einfach',
+      'safety':idea['safety']??'',
+      'variants':'',
+      'notes':'Aus Materialeintrag „${title.text.trim()}“ übernommen.',
+      'status':'Idee',
+    };
+    final saved=await showModalBottomSheet<bool>(context:context,isScrollControlled:true,backgroundColor:C.panel,
+      shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(22))),
+      builder:(_)=>DiyProjectEditor(row:row));
+    if(saved==true&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('DIY-Idee in deiner Werkstatt gespeichert.')));
+  }
   Widget section(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
     margin:EdgeInsets.only(bottom:14),
     padding:EdgeInsets.fromLTRB(14,13,14,15),
@@ -316,6 +371,40 @@ class _EntryPageState extends State<EntryPage>{
           field(season,_categoryLabel(category.text,'season')),
         ],
       ]),
+      if(kind=='Material')
+        section('Was kannst du damit machen?','DIY, Rituale und kreative Verwendungen passend zu diesem Material',Icons.auto_awesome,[
+          Text('Die Vorschläge sind Ideen zur Gestaltung und persönlichen Symbolik. Überlieferte Bedeutungen können je nach Region und Tradition variieren.',style:TextStyle(color:C.blue,fontSize:12,height:1.4)),
+          const SizedBox(height:8),
+          ..._materialIdeas().map((idea)=>Container(
+            margin:const EdgeInsets.only(bottom:9),
+            padding:const EdgeInsets.all(12),
+            decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(13),
+              border:Border.all(color:C.gold.withValues(alpha:.35))),
+            child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(idea['title']??'',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18)),
+              const SizedBox(height:4),
+              Text(idea['purpose']??'',style:TextStyle(color:C.cream,fontSize:12,height:1.35)),
+              const SizedBox(height:6),
+              Text('Materialien: ${idea['materials']}',style:TextStyle(color:C.blue,fontSize:11,height:1.3)),
+              const SizedBox(height:7),
+              ExpansionTile(
+                tilePadding:EdgeInsets.zero,
+                childrenPadding:EdgeInsets.only(bottom:8),
+                title:Text('Anleitung & Sicherheit',style:TextStyle(color:C.paleGold,fontSize:12)),
+                children:[
+                  Align(alignment:Alignment.centerLeft,child:Text('So geht’s: ${idea['steps']}',style:TextStyle(color:C.cream,fontSize:11,height:1.4))),
+                  const SizedBox(height:6),
+                  Align(alignment:Alignment.centerLeft,child:Text('Achtung: ${idea['safety']}',style:TextStyle(color:C.blue,fontSize:11,height:1.4))),
+                ],
+              ),
+              SizedBox(width:double.infinity,child:OutlinedButton.icon(
+                onPressed:()=>_turnIdeaIntoProject(idea),
+                icon:const Icon(Icons.add_task),
+                label:const Text('Als DIY-Projekt übernehmen'),
+              )),
+            ]),
+          )),
+        ]),
       if(kind=='Material')_photoSection(),
       if(widget.row!=null)
         section('Quellen & Überlieferungen','Belege und Fundstellen, die zu diesem Eintrag gehören',Icons.library_books,[
