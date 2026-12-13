@@ -1,4 +1,16 @@
 workflows:
+  compendium-analyze:
+    name: COMPENDIUM Analyze Only
+    max_build_duration: 20
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Resolve packages
+        script: flutter pub get
+      - name: Analyze Dart and Flutter code
+        script: flutter analyze --no-pub
+
   compendium-android:
     name: COMPENDIUM Android Debug
     max_build_duration: 60
@@ -181,7 +193,7 @@ workflows:
           is_kts = path.suffix == ".kts"
 
           def android_block_bounds(source):
-              match = re.search(r"\bandroid\s*\{", source)
+              match = re.search(r"\\bandroid\\s*\\{", source)
               if not match:
                   raise SystemExit("home_widget Android block was not found.")
               opening = source.find("{", match.start())
@@ -199,7 +211,7 @@ workflows:
           block = text[opening + 1:closing]
 
           if is_kts:
-              sdk_pattern = r"(?m)^([ \t]*)compileSdk\s*=\s*[^\n]+"
+              sdk_pattern = r"(?m)^([ \\t]*)compileSdk\\s*=\\s*[^\\n]+"
               sdk_line = "    compileSdk = 37"
               compile_block = """    compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_11
@@ -210,7 +222,7 @@ workflows:
               }
           """
           else:
-              sdk_pattern = r"(?m)^([ \t]*)compileSdkVersion\s+[^\n]+|^([ \t]*)compileSdk\s+[^\n]+"
+              sdk_pattern = r"(?m)^([ \\t]*)compileSdkVersion\\s+[^\\n]+|^([ \\t]*)compileSdk\\s+[^\\n]+"
               sdk_line = "    compileSdkVersion 37"
               compile_block = """    compileOptions {
                   sourceCompatibility JavaVersion.VERSION_11
@@ -224,22 +236,22 @@ workflows:
           if re.search(sdk_pattern, block):
               block = re.sub(sdk_pattern, sdk_line, block, count=1)
           else:
-              block = "\n" + sdk_line + "\n" + block
+              block = "\\n" + sdk_line + "\\n" + block
 
-          block = re.sub(r"(?ms)^\s*compileOptions\s*\{[^{}]*\}\s*", "", block)
-          block = re.sub(r"(?ms)^\s*kotlinOptions\s*\{[^{}]*\}\s*", "", block)
-          block = block.rstrip() + "\n" + compile_block
+          block = re.sub(r"(?ms)^\\s*compileOptions\\s*\\{[^{}]*\\}\\s*", "", block)
+          block = re.sub(r"(?ms)^\\s*kotlinOptions\\s*\\{[^{}]*\\}\\s*", "", block)
+          block = block.rstrip() + "\\n" + compile_block
 
           text = text[:opening + 1] + block + text[closing:]
           path.write_text(text)
 
           updated = path.read_text()
           _, updated_closing = android_block_bounds(updated)
-          updated_block = updated[updated.index("{", re.search(r"\bandroid\s*\{", updated).start()) + 1:updated_closing]
+          updated_block = updated[updated.index("{", re.search(r"\\bandroid\\s*\\{", updated).start()) + 1:updated_closing]
           if is_kts:
-              valid_sdk = re.search(r"(?m)^\s*compileSdk\s*=\s*37\s*$", updated_block)
+              valid_sdk = re.search(r"(?m)^\\s*compileSdk\\s*=\\s*37\\s*$", updated_block)
           else:
-              valid_sdk = re.search(r"(?m)^\s*compileSdkVersion\s+37\s*$", updated_block)
+              valid_sdk = re.search(r"(?m)^\\s*compileSdkVersion\\s+37\\s*$", updated_block)
           if not valid_sdk or 'jvmTarget = "11"' not in updated_block or "VERSION_11" not in updated_block:
               raise SystemExit("home_widget SDK/JVM 11 configuration verification failed.")
           print("Verified home_widget compile SDK 37 and Java/Kotlin JVM 11.")
