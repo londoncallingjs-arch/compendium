@@ -8,7 +8,6 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
   final link=TextEditingController(),title=TextEditingController(),creator=TextEditingController(),purpose=TextEditingController(),bestTime=TextEditingController(),moon=TextEditingController(),weekday=TextEditingController(),festival=TextEditingController(),ingredients=TextEditingController(),method=TextEditingController(),transcript=TextEditingController(),physicalNote=TextEditingController(),query=TextEditingController();
   String platform='Manuell',filter='all';
   bool busy=false;
-  String importNotice='';
   List<Map<String,Object?>> recipes=[],entries=[];
   Set<int> selectedEntries={};
   @override void initState(){super.initState();_load();}
@@ -17,91 +16,12 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     final data=await Future.wait([MediaRecipeService.instance.recipes(filter:filter,query:query.text),EntryRepository.instance.all(kind:'Material')]);
     if(mounted)setState((){recipes=data[0];entries=data[1];});
   }
-  Future<void> _settings()async{
-    final key=TextEditingController();
-    final has=await MediaRecipeService.instance.hasApiKey();
-    if(!mounted)return;
-    final result=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(
-      title:const Text('Transkriptions-Einstellungen'),
-      content:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('Optionaler OpenAI-API-Key. Er wird verschlüsselt auf diesem Gerät gespeichert und nicht in Backups übernommen. API-Aufrufe können kostenpflichtig sein.',style:TextStyle(color:C.cream,fontSize:13)),
-        const SizedBox(height:10),
-        TextField(controller:key,obscureText:true,decoration:InputDecoration(labelText:has?'Neuen Key eingeben (leer = löschen)':'API-Key',hintText:'sk-…')),
-      ]),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),TextButton(onPressed:()=>Navigator.pop(ctx,'__delete__'),child:const Text('Key löschen')),FilledButton(onPressed:()=>Navigator.pop(ctx,key.text),child:const Text('Speichern'))],
-    ));
-    key.dispose();
-    if(result==null)return;
-    await MediaRecipeService.instance.saveApiKey(result=='__delete__'?'':result);
-    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Transkriptions-Key aktualisiert.')));
-  }
-  Future<void> _fetchMetadata()async{
-    if(link.text.trim().isEmpty)return;
-    setState(()=>busy=true);
-    try{
-      final data=await MediaRecipeService.instance.fetchVideoMetadata(link.text);
-      title.text=data['title']??title.text;creator.text=data['creator']??creator.text;platform=data['platform']??platform;
-      final description=data['description']??'';
-      final captions=data['captions']??'';
-      if(captions.isNotEmpty&&transcript.text.trim().isEmpty)transcript.text=captions;
-      final isTikTok=platform.toLowerCase().contains('tiktok');
-      importNotice=captions.isNotEmpty
-        ?'Untertitel wurden als Ausgangstext übernommen. Bitte gleiche sie mit dem Video ab.'
-        :isTikTok
-          ?'TikTok-Link erkannt: Der Link liefert hier nur Videodaten, aber keine Audiospur. Speichere das Video auf deinem Gerät und nutze „Galerie-Video“ oder „Video / Audio-Datei“. Erst dann kann Whisper den gesprochenen Inhalt transkribieren.'
-          :description.isNotEmpty
-            ?'Die Videobeschreibung wurde gefunden, ist aber kein Transkript. Für den gesprochenen Inhalt wähle bitte die lokale Video- oder Audiodatei.'
-            :'Keine öffentlichen Untertitel gefunden. Für eine echte Transkription wähle bitte die lokale Video- oder Audiodatei.';
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(captions.isNotEmpty?'Öffentlich verfügbare Untertitel geladen. Bitte prüfen.':'Videodaten geladen. '+(isTikTok?'TikTok-Audio muss als lokale Datei importiert werden.':'Für die Transkription wird eine lokale Mediendatei benötigt.'))));
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
-    finally{if(mounted)setState(()=>busy=false);}
-  }
-  Future<void> _transcribePath(String path)async{
-    setState(()=>busy=true);
-    try{
-      final result=await MediaRecipeService.instance.transcribeFile(path);
-      transcript.text=result;
-      importNotice='Audio wurde transkribiert. Prüfe Namen, Mengen und einzelne Schritte anhand des Originalvideos.';
-      if(title.text.trim().isEmpty)title.text=p.basenameWithoutExtension(path);
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Transkription abgeschlossen. Die temporäre Importdatei wird freigegeben.')));
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
-    finally{
-      if(path.contains('/cache/')||path.contains('\\cache\\')){
-        try{final temp=File(path);if(await temp.exists())await temp.delete();}catch(_){}
-      }
-      if(mounted)setState(()=>busy=false);
-    }
-  }
-  Future<void> _transcribeGallery()async{
-    final video=await ImagePicker().pickVideo(source:ImageSource.gallery);
-    if(video==null)return;
-    await _transcribePath(video.path);
-  }
-  Future<void> _transcribe()async{
-    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['mp4','webm','m4a','mp3','wav'],allowMultiple:false,withData:false,withReadStream:false,dialogTitle:'Video oder Audiodatei auswählen');
-    if(picked==null||picked.files.isEmpty)return;
-    final path=picked.files.single.path;
-    if(path==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die ausgewählte Datei konnte nicht geöffnet werden.')));return;}
-    await _transcribePath(path);
-  }
-
-  Future<void> _structure()async{
-    if(transcript.text.trim().isEmpty)return;
-    setState(()=>busy=true);
-    try{
-      final data=await MediaRecipeService.instance.structureTranscript(transcript.text);
-      if(data['title']!.trim().isNotEmpty)title.text=data['title']!;
-      purpose.text=data['purpose']!;bestTime.text=data['best_time']!;moon.text=data['moon_phase']!;weekday.text=data['weekday']!;festival.text=data['festival']!;ingredients.text=data['ingredients']!;method.text=data['method']!;
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Rezeptfelder strukturiert. Bitte alles mit dem Original abgleichen.')));
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}
-    finally{if(mounted)setState(()=>busy=false);}
-  }
   Future<void> _chooseMaterials()async{
     final result=await showDialog<Set<int>>(context:context,builder:(ctx){final selected=Set<int>.from(selectedEntries);return StatefulBuilder(builder:(ctx,setLocal)=>AlertDialog(title:const Text('Bestandsmaterialien verknüpfen'),content:SizedBox(width:380,height:420,child:ListView(children:entries.map((e){final id=e['id'] as int;return CheckboxListTile(value:selected.contains(id),title:Text(e['title'] as String),subtitle:Text((e['category']??'').toString(),style:TextStyle(color:C.blue)),onChanged:(v)=>setLocal(()=>v==true?selected.add(id):selected.remove(id)));}).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,selected),child:const Text('Übernehmen'))]));});
     if(result!=null)setState(()=>selectedEntries=result);
   }
   Future<void> _saveRecipe()async{
-    if(title.text.trim().isEmpty||transcript.text.trim().isEmpty){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Titel und Transkript sind erforderlich.')));return;}
+    if(title.text.trim().isEmpty||(transcript.text.trim().isEmpty&&ingredients.text.trim().isEmpty&&method.text.trim().isEmpty)){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel und Zutaten, Anleitung oder ein Transkript eintragen.')));return;}
     setState(()=>busy=true);
     try{
       final added=DateTime.now().toIso8601String();
@@ -133,15 +53,13 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
   }
   Widget _field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(bottom:9),child:TextField(controller:c,maxLines:lines,decoration:InputDecoration(labelText:label)));
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('TikTok- & Video-Rezepte'),actions:[IconButton(tooltip:'API-Key',onPressed:_settings,icon:const Icon(Icons.key))]),
+    appBar:AppBar(title:const Text('Rezeptarchiv')),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
-      const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Video-Rezepte',subtitle:'Inspiration aus Videos · Transkripte · strukturierte Rezeptkarten'),
-      Text('Video in Grimoire-Rezept verwandeln',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
-      Text('Linkdaten abrufen oder eine lokale Video-/Audiodatei transkribieren. Die temporäre Importkopie wird danach entfernt.',style:TextStyle(color:C.blue,fontSize:12)),
+      const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Video-Rezepte',subtitle:'Manuell übernommene Rezepte · Quellen · strukturierte Rezeptkarten'),
+      Text('Rezept ins Compendium übernehmen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
+      Text('Transkribiere Videos bei Bedarf außerhalb der App und füge den Text hier ein. Compendium führt keine kostenpflichtigen KI- oder Transkriptionsaufrufe aus.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:12),
-      _field(link,'TikTok-, YouTube- oder Video-Link'),
-      Wrap(spacing:8,runSpacing:8,children:[OutlinedButton.icon(onPressed:busy?null:_fetchMetadata,icon:const Icon(Icons.link),label:const Text('Linkdaten laden')),OutlinedButton.icon(onPressed:busy?null:_transcribeGallery,icon:const Icon(Icons.video_library),label:const Text('Galerie-Video')),FilledButton.icon(onPressed:busy?null:_transcribe,icon:const Icon(Icons.audio_file),label:const Text('Video / Audio-Datei'))]),
-      if(importNotice.isNotEmpty)Padding(padding:const EdgeInsets.only(top:9),child:Container(padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:C.navy.withOpacity(.72),border:Border.all(color:C.blue.withOpacity(.55)),borderRadius:BorderRadius.circular(12)),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(Icons.info_outline,color:C.blue,size:19),const SizedBox(width:8),Expanded(child:Text(importNotice,style:TextStyle(color:C.cream,fontSize:12)))]))),
+      _field(link,'Original-Link (optional)'),
       const SizedBox(height:13),
       _field(title,'Rezepttitel *'),_field(creator,'Creator / Kanalname'),_field(purpose,'Intention',lines:2),
       Row(children:[Expanded(child:_field(bestTime,'Bester Zeitpunkt')),Expanded(child:_field(moon,'Mondphase'))]),
@@ -149,8 +67,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       _field(ingredients,'Zutaten / Materialien',lines:3),
       Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:_chooseMaterials,icon:const Icon(Icons.inventory_2_outlined),label:Text('Bestand verknüpfen (${selectedEntries.length})'))),
       _field(method,'Strukturierte Schritt-für-Schritt-Anleitung',lines:5),
-      _field(transcript,'Original-Transkript / erkannter Text',lines:6),
-      OutlinedButton.icon(onPressed:busy?null:_structure,icon:const Icon(Icons.auto_awesome),label:const Text('Mit KI in Rezeptfelder strukturieren (API-Kosten möglich)')),
+      _field(transcript,'Extern erstelltes Transkript (optional)',lines:6),
       Text('Herkunft wird beim Speichern mit Datum, Plattform, Creator und Original-Link dokumentiert.',style:TextStyle(color:C.muted,fontSize:11)),
       const SizedBox(height:9),
       FilledButton.icon(onPressed:busy?null:_saveRecipe,icon:busy?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:const Text('Als Ritual-Rezept speichern')),
