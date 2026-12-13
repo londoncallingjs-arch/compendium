@@ -253,14 +253,17 @@ class _EntryPageState extends State<EntryPage>{
               style:TextStyle(color:C.blue,fontSize:12)),
           ])),
         ])),
+      if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]!=null)
+        BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.entries[title.text.trim()]!),
       section('Grunddaten','Was möchtest du archivieren?',Icons.auto_awesome,[
         DropdownButtonFormField<String>(initialValue:kind,decoration:InputDecoration(labelText:tr('entry_type')),
           items:kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k))).toList(),onChanged:(v){setState(()=>kind=v??kind);_markDirty();}),
         field(title,'Titel *'),
         if(kind=='Material') ...[
-          DropdownButtonFormField<String>(initialValue:materialGroups.contains(category.text)?category.text:null,
+          DropdownButtonFormField<String>(isExpanded:true,initialValue:materialGroups.contains(category.text)?category.text:null,
             decoration:InputDecoration(labelText:tr('material_group')),
-            items:materialGroups.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+            selectedItemBuilder:(context)=>materialGroups.map((v)=>Align(alignment:Alignment.centerLeft,child:Text(v,maxLines:1,overflow:TextOverflow.ellipsis))).toList(),
+            items:materialGroups.map((v)=>DropdownMenuItem(value:v,child:SizedBox(width:260,child:Text(v,maxLines:1,overflow:TextOverflow.ellipsis)))).toList(),
             onChanged:(v){setState(()=>category.text=v??category.text);_markDirty();}),
           field(category,'Eigene Kategorie / genauer Typ'),
         ] else field(category,'Kategorie / Unterkategorie'),
@@ -273,8 +276,6 @@ class _EntryPageState extends State<EntryPage>{
           field(season,_categoryLabel(category.text,'season')),
         ],
       ]),
-      if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]!=null)
-        BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.entries[title.text.trim()]!),
       if(kind=='Material')_photoSection(),
       if(widget.row!=null)
         section('Quellen & Überlieferungen','Belege und Fundstellen, die zu diesem Eintrag gehören',Icons.library_books,[
