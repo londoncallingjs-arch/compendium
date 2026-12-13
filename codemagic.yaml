@@ -28,6 +28,8 @@ workflows:
             # COMPENDIUM has its own test suite in test/compendium_test.dart.
             rm -f test/widget_test.dart
           fi
+      - name: Configure native Android home-screen widgets
+        script: python3 tool/setup_android_widgets.py
       - name: Enable internet access for in-app research
         script: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
