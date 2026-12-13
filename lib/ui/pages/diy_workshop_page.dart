@@ -147,6 +147,36 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
             ),
           )).toList()
         ]),
+        FutureBuilder<List<Map<String,Object?>>>(
+          future:EntryRepository.instance.all(kind:'Material'),
+          builder:(context,snapshot){
+            final owned=(snapshot.data??[]).where((entry)=>(entry['inventory']??'').toString().toLowerCase().contains('vorhanden')).toList();
+            final suggestions=<Map<String,Object?>>[];
+            for(final entry in owned){
+              final name=(entry['title']??'').toString().toLowerCase();
+              final category=(entry['category']??'').toString().toLowerCase();
+              int? index;
+              if(name.contains('lavendel'))index=0;
+              else if(name.contains('ringelblume'))index=2;
+              else if(name.contains('erde')||name.contains('ton')||name.contains('blüte')||name.contains('blatt'))index=3;
+              else if(category.contains('kräuter')||category.contains('pflanzen')||category.contains('blüten'))index=4;
+              else if(name.contains('rose')||name.contains('kamille')||name.contains('minze')||name.contains('salbei'))index=1;
+              if(index!=null&&!suggestions.any((item)=>item['title']==botanicalTemplates[index]!['title'])){
+                suggestions.add({...botanicalTemplates[index] as Map<String,Object?>,'_matched_material':entry['title']});
+              }
+            }
+            if(suggestions.isEmpty)return const SizedBox.shrink();
+            return panel('DIY-Ideen aus deinem Bestand','Automatische Vorschläge anhand deiner als „Vorhanden“ markierten Materialien.',Icons.auto_awesome,[
+              ...suggestions.map((template)=>ListTile(
+                leading:Icon(Icons.spa_outlined,color:C.paleGold),
+                title:Text(template['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont)),
+                subtitle:Text('Passend zu: ${template['_matched_material']}',style:TextStyle(color:C.blue,fontSize:11)),
+                trailing:Icon(Icons.add_circle_outline,color:C.gold),
+                onTap:()=>editProject(template),
+              )),
+            ]);
+          },
+        ),
         panel('Ideen zum Stöbern','Antippen startet eine Online-Suche.',Icons.lightbulb_outline,[
           Wrap(spacing:7,runSpacing:7,children:ideas.map((v)=>ActionChip(label:Text(v),onPressed:busy?null:()=>searchIdeas(v))).toList())]),
         if(error.isNotEmpty)Padding(padding:const EdgeInsets.only(bottom:10),child:Text(error,style:TextStyle(color:C.cream))),
