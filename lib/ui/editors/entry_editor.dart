@@ -347,27 +347,24 @@ class _EntryPageState extends State<EntryPage>{
       builder:(_)=>DiyProjectEditor(row:row));
     if(saved==true&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('DIY-Idee in deiner Werkstatt gespeichert.')));
   }
-  Widget section(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
-    margin:EdgeInsets.only(bottom:14),
-    padding:EdgeInsets.fromLTRB(14,13,14,15),
+  Widget section(String title,String subtitle,IconData icon,List<Widget> children,{bool expanded=false})=>Container(
+    margin:const EdgeInsets.only(bottom:10),
     decoration:BoxDecoration(
-      borderRadius:BorderRadius.circular(17),
+      borderRadius:BorderRadius.circular(16),
       gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
         colors:[C.cardStart,C.cardEnd]),
-      border:Border.all(color:C.gold.withValues(alpha:.5))),
-    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[
-        Icon(icon,color:C.paleGold,size:21),SizedBox(width:9),
-        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:19)),
-          Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
-        ])),
-        Text('✧',style:TextStyle(color:C.gold,fontSize:18)),
-      ]),
-      SizedBox(height:8),
-      Divider(color:C.gold.withValues(alpha:.25),height:12),
-      ...children,
-    ]),
+      border:Border.all(color:C.gold.withValues(alpha:.45))),
+    child:Theme(data:Theme.of(context).copyWith(dividerColor:Colors.transparent),
+      child:ExpansionTile(
+        initiallyExpanded:expanded,
+        tilePadding:const EdgeInsets.symmetric(horizontal:14,vertical:2),
+        childrenPadding:const EdgeInsets.fromLTRB(14,0,14,15),
+        leading:Icon(icon,color:C.paleGold,size:21),
+        title:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:19)),
+        subtitle:Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
+        iconColor:C.gold,collapsedIconColor:C.gold,
+        children:children,
+      )),
   );
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(
     appBar:AppBar(title:Text(widget.row==null?tr('new_entry'):tr('edit_entry'))),
@@ -436,7 +433,7 @@ class _EntryPageState extends State<EntryPage>{
           field(properties,_categoryLabel(category.text,'properties'),lines:3),
           field(season,_categoryLabel(category.text,'season')),
         ],
-      ]),
+      ],expanded:true),
       if(kind=='Material')
         section('Was kannst du damit machen?','DIY, Rituale und kreative Verwendungen passend zu diesem Material',Icons.auto_awesome,[
           Text('Die Vorschläge sind Ideen zur Gestaltung und persönlichen Symbolik. Überlieferte Bedeutungen können je nach Region und Tradition variieren.',style:TextStyle(color:C.blue,fontSize:12,height:1.4)),
