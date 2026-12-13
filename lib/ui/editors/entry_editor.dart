@@ -273,6 +273,8 @@ class _EntryPageState extends State<EntryPage>{
           field(season,_categoryLabel(category.text,'season')),
         ],
       ]),
+      if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]!=null)
+        BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.entries[title.text.trim()]!),
       if(kind=='Material')_photoSection(),
       if(widget.row!=null)
         section('Quellen & Überlieferungen','Belege und Fundstellen, die zu diesem Eintrag gehören',Icons.library_books,[
