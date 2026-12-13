@@ -139,8 +139,10 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
         Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
           controller:search,onChanged:(_)=>reload(),
           decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_lexicon')))),
-        SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
-          children:[_groupChip('Alle',null),...materialGroups.map((g)=>_groupChip(g,g))])),
+        Padding(padding:const EdgeInsets.fromLTRB(12,2,12,10),child:Wrap(
+          spacing:7,runSpacing:7,
+          children:[_groupChip('Alle',null),...materialGroups.map((g)=>_groupChip(g,g))],
+        )),
         Expanded(child:FutureBuilder<List<Map<String,Object?>>>(
           future:future,builder:(context,snapshot){
             if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
@@ -157,21 +159,34 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
                 const SizedBox(height:14),
                 FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:Text(tr('first_entry')))
               ])));
-            return ListView.builder(padding:const EdgeInsets.fromLTRB(14,4,14,20),itemCount:rows.length,
-              itemBuilder:(context,index){
-                final row=rows[index];
-                final subtitle=[row['category'],row['botanical_name'],row['habitat'],if((row['season'] as String?)?.trim().isNotEmpty==true) 'Saison: ${row['season']}'].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · ');
-                return Container(margin:const EdgeInsets.only(bottom:9),
-                  decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
-                    borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),
-                  child:ListTile(
-                    leading:Icon(Icons.eco_outlined,color:C.paleGold,size:26),
-                    title:Text(row['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:18)),
-                    subtitle:Text(subtitle.isEmpty?'Noch keine Kurzdetails':subtitle,style:TextStyle(color:C.blue,fontSize:11),maxLines:2,overflow:TextOverflow.ellipsis),
-                    trailing:Icon(Icons.chevron_right,color:C.gold),
-                    onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row))).then((_)=>reload()),
-                  ));
-              });
+            final grouped=<String,List<Map<String,Object?>>>{};
+            for(final row in rows){
+              final group=(row['category'] as String?)?.trim();
+              final label=group==null||group.isEmpty?'Noch nicht kategorisiert':group;
+              (grouped[label]??=<Map<String,Object?>>[]).add(row);
+            }
+            final groups=grouped.keys.toList()..sort((a,b)=>a.compareTo(b));
+            return ListView(padding:const EdgeInsets.fromLTRB(14,4,14,20),children:[
+              for(final group in groups)...[
+                Padding(padding:const EdgeInsets.fromLTRB(2,12,2,8),child:Row(children:[
+                  Icon(Icons.auto_awesome,color:C.gold,size:16),
+                  const SizedBox(width:8),
+                  Expanded(child:Text(group,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19))),
+                  Text('${grouped[group]!.length}',style:TextStyle(color:C.blue,fontSize:11)),
+                ])),
+                for(final row in grouped[group]!)
+                  Container(margin:const EdgeInsets.only(bottom:8),
+                    decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),
+                      borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),
+                    child:ListTile(
+                      leading:Icon(Icons.eco_outlined,color:C.paleGold,size:26),
+                      title:Text(row['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:18)),
+                      subtitle:Text([row['botanical_name'],row['habitat'],if((row['season'] as String?)?.trim().isNotEmpty==true)'Saison: ${row['season']}'].where((v)=>v!=null&&v.toString().trim().isNotEmpty).join(' · '),style:TextStyle(color:C.blue,fontSize:11),maxLines:2,overflow:TextOverflow.ellipsis),
+                      trailing:Icon(Icons.chevron_right,color:C.gold),
+                      onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:row))).then((_)=>reload()),
+                    )),
+              ]
+            ]);
           })),
       ])),
     floatingActionButton:FloatingActionButton.extended(onPressed:_create,backgroundColor:C.gold,foregroundColor:C.black,
