@@ -77,14 +77,51 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
             Text(tr('research_intro'),textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12,height:1.4))
           ]))),
         const SizedBox(height:14),
-        panel('Deine Suche','Wähle einen Bereich und gib einen Begriff ein.',Icons.search,[
-          DropdownButtonFormField<String>(initialValue:topic,decoration:InputDecoration(labelText:tr('topic_area')),items:topics.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic)),
+        panel('Direkt suchen','Suchbegriff eingeben und loslegen. Weitere Einstellungen sind optional.',Icons.search,[
+          TextField(
+            controller:query,
+            autofocus:false,
+            textInputAction:TextInputAction.search,
+            onSubmitted:(_)=>searchOnline(),
+            decoration:InputDecoration(
+              labelText:'Was suchst du?',
+              hintText:'z. B. Schutzritual, Lavendel, Amethyst …',
+              prefixIcon:const Icon(Icons.auto_awesome),
+              suffixIcon:query.text.isEmpty?null:IconButton(
+                tooltip:'Suche löschen',
+                onPressed:(){query.clear();setState((){});},
+                icon:const Icon(Icons.close),
+              ),
+            ),
+          ),
           const SizedBox(height:10),
-          TextField(controller:query,textInputAction:TextInputAction.search,onSubmitted:(_)=>searchOnline(),decoration:InputDecoration(labelText:tr('search_term'),hintText:topicHint,prefixIcon:const Icon(Icons.auto_awesome))),
-          const SizedBox(height:12),
-          DropdownButtonFormField<String>(initialValue:language,decoration:InputDecoration(labelText:'Sprache'),items:const [DropdownMenuItem(value:'Deutsch',child:Text('Deutsch')),DropdownMenuItem(value:'English',child:Text('English'))],onChanged:(v)=>setState(()=>language=v??language)),
-          const SizedBox(height:12),
-          SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:searching?null:searchOnline,icon:searching?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search),label:Text(searching?tr('searching'):tr('search_archive_net'))))
+          SizedBox(width:double.infinity,child:FilledButton.icon(
+            onPressed:searching?null:searchOnline,
+            icon:searching?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search),
+            label:Text(searching?tr('searching'):'Jetzt suchen'),
+          )),
+          ExpansionTile(
+            tilePadding:EdgeInsets.zero,
+            childrenPadding:const EdgeInsets.only(top:6),
+            leading:Icon(Icons.tune,color:C.gold,size:20),
+            title:Text('Suchoptionen',style:TextStyle(color:C.paleGold,fontSize:13)),
+            subtitle:Text('Bereich: $topic · Sprache: $language',style:TextStyle(color:C.blue,fontSize:10)),
+            children:[
+              DropdownButtonFormField<String>(
+                initialValue:topic,
+                decoration:InputDecoration(labelText:tr('topic_area')),
+                items:topics.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+                onChanged:(v)=>setState(()=>topic=v??topic),
+              ),
+              const SizedBox(height:10),
+              DropdownButtonFormField<String>(
+                initialValue:language,
+                decoration:const InputDecoration(labelText:'Sprache'),
+                items:const [DropdownMenuItem(value:'Deutsch',child:Text('Deutsch')),DropdownMenuItem(value:'English',child:Text('English'))],
+                onChanged:(v)=>setState(()=>language=v??language),
+              ),
+            ],
+          ),
         ]),
         if(searching)const Padding(padding:EdgeInsets.all(18),child:Center(child:CircularProgressIndicator())),
         if(error.isNotEmpty)Container(margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(12)),child:Text(error,style:TextStyle(color:C.cream,fontSize:12))),
