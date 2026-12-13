@@ -22,7 +22,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte zuerst ein extern erstelltes Transkript einfügen.')));
       return;
     }
-    final lines=raw.split(RegExp(r'\\r?\\n'));
+    final lines=raw.split(RegExp(r'\r?\n'));
     const ingredientHeadings=['zutaten','zutatenliste','materialien','du brauchst','was du brauchst','ingredients','you will need'];
     const stepHeadings=['zubereitung','anleitung','vorgehen','schritte','herstellung','methode','arbeitsablauf','durchführung','instructions','directions'];
     const warningHeadings=['warnung','warnungen','achtung','sicherheit','sicherheitshinweise','hinweise','vorsicht','allergiehinweise','warnings','safety'];
@@ -30,12 +30,12 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     final foundSteps=<String>[];
     final foundWarnings=<String>[];
     var section='unknown';
-    String clean(String value)=>value.replaceFirst(RegExp(r'^\\s*(?:[-*•▪◦]+|\\d+[.)、])\\s*'),'').trim();
-    bool isBullet(String value)=>RegExp(r'^\\s*(?:[-*•▪◦]+|\\d+[.)、])\\s+').hasMatch(value);
-    bool looksLikeQuantity(String value)=>RegExp(r'\\b\\d+(?:[.,]\\d+)?\\s*(?:g|kg|mg|ml|cl|l|tl|el|teelöffel|esslöffel|tassen?|tropfen|stücke?|stk\\.?|blätter?|blatt|zweige?|zweig|cm|mm|oz|cups?|tbsp|tsp)\\b',caseSensitive:false).hasMatch(value)
-      || RegExp(r'^\\s*\\d+(?:[.,]\\d+)?\\s*(?:x|×)\\s+',caseSensitive:false).hasMatch(value);
-    bool isStep(String value)=>RegExp(r'^\\s*(?:\\d+[.)、]|schritt\\s+\\d+)\\s*',caseSensitive:false).hasMatch(value)
-      || RegExp(r'^(?:zuerst|danach|anschließend|anschliessend|nun|jetzt|zum schluss|abschließend|abschliessend|vermische|mische|füge|geben|erhitze|lasse|gieße|giesse|schneide|zerkleinere|drücke|druecke|press|place|mix|add|pour|stir|bake|heat|allow)\\b',caseSensitive:false).hasMatch(value);
+    String clean(String value)=>value.replaceFirst(RegExp(r'^\s*(?:[-*•▪◦]+|\d+[.)、])\s*'),'').trim();
+    bool isBullet(String value)=>RegExp(r'^\s*(?:[-*•▪◦]+|\d+[.)、])\s+').hasMatch(value);
+    bool looksLikeQuantity(String value)=>RegExp(r'\b\d+(?:[.,]\d+)?\s*(?:g|kg|mg|ml|cl|l|tl|el|teelöffel|esslöffel|tassen?|tropfen|stücke?|stk\.?|blätter?|blatt|zweige?|zweig|cm|mm|oz|cups?|tbsp|tsp)\b',caseSensitive:false).hasMatch(value)
+      || RegExp(r'^\s*\d+(?:[.,]\d+)?\s*(?:x|×)\s+',caseSensitive:false).hasMatch(value);
+    bool isStep(String value)=>RegExp(r'^\s*(?:\d+[.)、]|schritt\s+\d+)\s*',caseSensitive:false).hasMatch(value)
+      || RegExp(r'^(?:zuerst|danach|anschließend|anschliessend|nun|jetzt|zum schluss|abschließend|abschliessend|vermische|mische|füge|geben|erhitze|lasse|gieße|giesse|schneide|zerkleinere|drücke|druecke|press|place|mix|add|pour|stir|bake|heat|allow)\b',caseSensitive:false).hasMatch(value);
     for(final originalLine in lines){
       final line=originalLine.trim();
       if(line.isEmpty)continue;
@@ -44,7 +44,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       if(stepHeadings.contains(heading)){section='steps';continue;}
       if(warningHeadings.contains(heading)){section='warnings';continue;}
       final lower=line.toLowerCase();
-      final warningInline=RegExp(r'^(?:achtung|warnung|hinweis|sicherheit|vorsicht|allergie)\\s*[:：-]',caseSensitive:false).hasMatch(line);
+      final warningInline=RegExp(r'^(?:achtung|warnung|hinweis|sicherheit|vorsicht|allergie)\s*[:：-]',caseSensitive:false).hasMatch(line);
       if(section=='warnings'||warningInline){foundWarnings.add(clean(line));continue;}
       final value=clean(line);
       if(section=='ingredients'){
@@ -61,9 +61,9 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       final candidate=lines.map((v)=>v.trim()).firstWhere((v)=>v.length>=4&&!isBullet(v),orElse:()=> '');
       if(candidate.isNotEmpty&&!ingredientHeadings.contains(candidate.toLowerCase()))title.text=candidate;
     }
-    if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.join('\\n');
-    if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\\n');
-    if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.join('\\n');
+    if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.join('\n');
+    if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\n');
+    if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.join('\n');
     if(foundSteps.isEmpty&&method.text.trim().isEmpty)method.text=raw;
     final count=foundIngredients.length+foundSteps.length+foundWarnings.length;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(count==0?'Keine Listenstruktur erkannt. Der Originaltext bleibt vollständig erhalten.':'Lokal sortiert: ${foundIngredients.length} Zutaten, ${foundSteps.length} Schritte, ${foundWarnings.length} Hinweise. Bitte prüfen.')));
@@ -140,7 +140,8 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
           if((r['purpose'] as String? ?? '').isNotEmpty)ListTile(title:const Text('Intention'),subtitle:Text(r['purpose'] as String)),
           if((r['best_time'] as String? ?? '').isNotEmpty)ListTile(title:const Text('Bester Zeitpunkt'),subtitle:Text([r['best_time'],r['moon_phase'],r['weekday'],r['festival']].where((x)=>x!=null&&x.toString().isNotEmpty).join(' · '))),
           ListTile(title:const Text('Zutaten / Materialien'),subtitle:Text(r['ingredients'] as String? ?? '')),
-          ListTile(title:const Text('Anleitung'),subtitle:Text(r['method'] as String? ?? '')),\n          if((r['notes'] as String? ?? '').isNotEmpty)ListTile(leading:const Icon(Icons.warning_amber_outlined),title:const Text('Warnungen & Sicherheit'),subtitle:Text(r['notes'] as String)),\n          if((r['transcript'] as String? ?? '').isNotEmpty)ExpansionTile(title:const Text('Originaltranskript (unverändert)'),children:[Padding(padding:const EdgeInsets.all(12),child:SelectableText(r['transcript'] as String)))]),
+          ListTile(title:const Text('Anleitung'),subtitle:Text(r['method'] as String? ?? '')),
+          if((r['notes'] as String? ?? '').isNotEmpty)ListTile(leading:const Icon(Icons.warning_amber_outlined),title:const Text('Warnungen & Sicherheit'),subtitle:Text(r['notes'] as String)),\n          if((r['transcript'] as String? ?? '').isNotEmpty)ExpansionTile(title:const Text('Originaltranskript (unverändert)'),children:[Padding(padding:const EdgeInsets.all(12),child:SelectableText(r['transcript'] as String)))]),
           ListTile(title:const Text('Herkunft'),subtitle:Text('${r['creator']??''} · ${r['platform']??''}\n${r['original_url']??''}\nHinzugefügt: ${r['added_at']??r['created']??''}')),
           if((r['transferred_at'] as String? ?? '').isNotEmpty)ListTile(title:const Text('Ins physische Grimoire übertragen'),subtitle:Text('${r['transferred_at']} · ${r['physical_note']??''}')),
           Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>_transfer(r),icon:Icon(Icons.menu_book),label:Text((r['transferred_at'] as String? ?? '').isEmpty?'Als übertragen markieren':'Übertragungsnotiz bearbeiten'))),
