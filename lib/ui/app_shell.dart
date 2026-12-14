@@ -60,99 +60,67 @@ class _ShellState extends State<Shell> {
     valueListenable:compendiumDarkMode,
     builder:(context,isDark,_)=>Scaffold(
       body:SafeArea(child:IndexedStack(index:tab,children:[
-        const HomePage(),const CollectionPage(),const CollectionPage(initialFavoritesOnly:true),const JournalPage(),const SettingsPage()])),
-      bottomNavigationBar:Container(
-        decoration:BoxDecoration(
-          gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-            colors:C.dark
-              ? [C.gradientStart,C.gradientEnd]
-              : const [Color(0xFF21170F),Color(0xFF090807)]),
-          border:Border(
-            top:BorderSide(color:C.gold,width:1.6),
-            bottom:BorderSide(color:C.gold.withValues(alpha:.7),width:1.1),
-          ),
-          boxShadow:[
-            BoxShadow(color:C.deepShadow.withValues(alpha:.65),blurRadius:14,offset:const Offset(0,-4)),
-            BoxShadow(color:C.gold.withValues(alpha:.16),blurRadius:9),
-          ],
-        ),
-        child:SafeArea(top:false,child:Padding(
-          padding:const EdgeInsets.fromLTRB(9,5,9,5),
-          child:Column(mainAxisSize:MainAxisSize.min,children:[
-            Row(children:[
-              Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.48))),
-              Padding(padding:const EdgeInsets.symmetric(horizontal:10),child:Text('✧  ☾  ✧',
-                style:TextStyle(color:C.gold,fontSize:12,letterSpacing:2))),
-              Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.48))),
-            ]),
-            const SizedBox(height:5),
-            Row(children:[
-              _destination(0,Icons.home_rounded,compendiumLanguage.value=='en'?'Home':'Start'),
-              _destination(1,Icons.search_rounded,compendiumLanguage.value=='en'?'Search':'Suche'),
-              _destination(2,Icons.favorite_rounded,compendiumLanguage.value=='en'?'Favorites':'Favoriten'),
-              _destination(3,Icons.menu_book_rounded,'Journal'),
-              _destination(4,Icons.settings_rounded,compendiumLanguage.value=='en'?'Settings':'Einstellungen'),
-            ]),
-          ]),
-        )),
-      ),
+        const HomePage(),const LibraryPage(),const CollectionPage(initialFavoritesOnly:true),const JournalPage(),const SettingsPage()])),
+      bottomNavigationBar: _buildNavigationBar(),
     ),
   );
 
-  Widget _destination(int index,IconData icon,String label){
-    final selected=tab==index;
-    return Expanded(child:Padding(
-      padding:const EdgeInsets.symmetric(horizontal:2),
-      child:InkWell(
-        borderRadius:BorderRadius.circular(15),
-        onTap:()=>setState(()=>tab=index),
-        child:AnimatedContainer(
-          duration:const Duration(milliseconds:220),
-          curve:Curves.easeOutCubic,
-          padding:const EdgeInsets.symmetric(vertical:7,horizontal:2),
-          decoration:BoxDecoration(
-            gradient:selected?LinearGradient(
-              begin:Alignment.topCenter,end:Alignment.bottomCenter,
-              colors:[C.gold.withValues(alpha:C.dark ? .28 : .34),C.gold.withValues(alpha:C.dark ? .10 : .16)],
-            ):null,
-            borderRadius:BorderRadius.circular(14),
-            border:Border.all(
-              color:C.gold.withValues(alpha:selected ? .95 : .20),
-              width:selected?1.15:.65,
-            ),
-            boxShadow:selected?[
-              BoxShadow(color:C.gold.withValues(alpha:.22),blurRadius:9,spreadRadius:.2),
-              BoxShadow(color:C.deepShadow.withValues(alpha:.22),blurRadius:3,offset:const Offset(0,2)),
-            ]:const [],
-          ),
-          child:Column(mainAxisSize:MainAxisSize.min,children:[
-            Icon(icon,color:selected
-              ? (C.dark?C.paleGold:const Color(0xFFE7C987))
-              : (C.dark?C.blue:const Color(0xFFD8C5A5)),size:selected?25:23),
-            const SizedBox(height:3),
-            Text(label,maxLines:1,overflow:TextOverflow.ellipsis,
-              style:TextStyle(
-                color:selected
-                  ? (C.dark?C.paleGold:const Color(0xFFE7C987))
-                  : (C.dark?C.cream:const Color(0xFFF0E3CA)),
-                fontFamily:C.headingFont,
-                fontSize:10.5,
-                fontWeight:selected?FontWeight.w700:FontWeight.w500,
-                letterSpacing:selected?.15:0,
-              )),
-            const SizedBox(height:2),
-            AnimatedContainer(
-              duration:const Duration(milliseconds:180),
-              width:selected?17:4,height:2,
-              decoration:BoxDecoration(
-                color:selected?C.gold:Colors.transparent,
-                borderRadius:BorderRadius.circular(3),
-                boxShadow:selected?[BoxShadow(color:C.gold.withValues(alpha:.65),blurRadius:4)]:const [],
-              ),
-            ),
-          ]),
-        ),
+  Widget _buildNavigationBar(){
+    final labels=compendiumLanguage.value=='en'
+      ? ['Home','Search','Favorites','Journal','Settings']
+      : ['Start','Suche','Favoriten','Journal','Einstellungen'];
+    const icons=[Icons.home_rounded,Icons.search_rounded,Icons.favorite_rounded,Icons.menu_book_rounded,Icons.settings_rounded];
+    return Container(
+      decoration:BoxDecoration(
+        gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+          colors:[Color(0xFF2A1D13),Color(0xFF100B08),Color(0xFF070605)]),
+        border:Border(top:BorderSide(color:C.gold,width:1.5),bottom:BorderSide(color:C.gold.withValues(alpha:.72),width:1)),
+        boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.55),blurRadius:15,offset:const Offset(0,-5))],
       ),
-    ));
+      child:SafeArea(top:false,child:Padding(
+        padding:const EdgeInsets.fromLTRB(8,4,8,4),
+        child:Column(mainAxisSize:MainAxisSize.min,children:[
+          Row(children:[
+            Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
+            Padding(padding:const EdgeInsets.symmetric(horizontal:9),child:Text('❧  ✦  ☾  ✦  ❧',
+              style:TextStyle(color:C.paleGold,fontSize:12,letterSpacing:1.2))),
+            Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
+          ]),
+          const SizedBox(height:3),
+          Row(children:List.generate(5,(index){
+            final selected=tab==index;
+            return Expanded(child:InkWell(
+              borderRadius:BorderRadius.circular(12),
+              onTap:(){
+                if(index==1){
+                  Navigator.push(context,MaterialPageRoute(builder:(_)=>const LibraryPage()));
+                }else{setState(()=>tab=index);}
+              },
+              child:AnimatedContainer(
+                duration:const Duration(milliseconds:200),
+                padding:const EdgeInsets.symmetric(vertical:5,horizontal:1),
+                decoration:BoxDecoration(
+                  gradient:selected?const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                    colors:[Color(0xFF594126),Color(0xFF24170E)]):null,
+                  borderRadius:BorderRadius.circular(11),
+                  border:Border.all(color:C.gold.withValues(alpha:selected?.82:.12),width:selected?1:.55),
+                ),
+                child:Column(mainAxisSize:MainAxisSize.min,children:[
+                  Icon(icons[index],size:selected?24:22,color:selected?C.paleGold:const Color(0xFFD8C29B)),
+                  const SizedBox(height:2),
+                  Text(labels[index],maxLines:1,overflow:TextOverflow.ellipsis,
+                    style:TextStyle(color:selected?C.paleGold:const Color(0xFFE7D8BC),
+                      fontFamily:C.headingFont,fontStyle:FontStyle.italic,
+                      fontSize:10.5,fontWeight:selected?FontWeight.w700:FontWeight.w500)),
+                  const SizedBox(height:2),
+                  Container(width:selected?19:5,height:2,decoration:BoxDecoration(
+                    color:selected?C.gold:Colors.transparent,borderRadius:BorderRadius.circular(4))),
+                ]),
+              ),
+            ));
+          })),
+        ]),
+      )),
+    );
   }
 }
