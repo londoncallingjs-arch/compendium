@@ -118,14 +118,15 @@ class ResearchService {
     return '${term.trim()} $profileTerms $safety $languageHint $germanSites';
   }
 
-  static bool _looksEnglish(String title, String snippet) {
+  static int _germanLanguageScore(String title, String snippet) {
     final text = ' ${title.toLowerCase()} ${snippet.toLowerCase()} ';
-    const english = [' the ', ' and ', ' of ', ' with ', ' from ', ' for ', ' beliefs ', ' practices ', ' institutions ', ' traditional uses ', ' toxicity '];
-    const german = [' der ', ' die ', ' das ', ' und ', ' mit ', ' von ', ' für ', ' über ', ' kräuter ', ' pflanzen ', ' bedeutung ', ' verwendung '];
-    final en = english.where(text.contains).length;
-    final de = german.where(text.contains).length;
-    return en >= 2 && en > de;
+    const german = [' der ', ' die ', ' das ', ' und ', ' mit ', ' von ', ' für ', ' über ', ' nicht ', ' sind ', ' wird ', ' werden ', ' kann ', ' können ', ' verwendung ', ' eigenschaften ', ' bedeutung ', ' pflanzen ', ' mineralien ', ' wirkung ', ' herkunft ', ' beschreibung ', ' pflege ', ' reinigen ', ' aufladen '];
+    const english = [' the ', ' and ', ' of ', ' with ', ' from ', ' for ', ' this ', ' that ', ' are ', ' is ', ' used ', ' uses ', ' properties ', ' meaning ', ' healing ', ' crystal ', ' stone ', ' plant ', ' traditional ', ' toxicity ', ' safety '];
+    return german.where(text.contains).length - english.where(text.contains).length;
   }
+
+  static bool _looksEnglish(String title, String snippet) =>
+      _germanLanguageScore(title, snippet) <= -2;
 
   static List<String> safetyFlags(ResearchProfile profile, String text) {
     final lower = text.toLowerCase();
@@ -190,11 +191,16 @@ class ResearchService {
     }
     // Preferred domain results appear first without hiding less-established sources.
     found.sort((a, b) {
-      final aGerman = ['.de','.at','.ch'].any((suffix)=>(a['host']??'').endsWith(suffix));
-      final bGerman = ['.de','.at','.ch'].any((suffix)=>(b['host']??'').endsWith(suffix));
-      if(language == 'Deutsch' && aGerman != bGerman) return aGerman ? -1 : 1;
-      return (b['preferred_source'] == 'true' ? 1 : 0)
-          .compareTo(a['preferred_source'] == 'true' ? 1 : 0);
+      if(language == 'Deutsch') {
+        final aScore=_germanLanguageScore(a['title']??'',a['snippet']??'');
+        final bScore=_germanLanguageScore(b['title']??'',b['snippet']??'');
+        final languageOrder=bScore.compareTo(aScore);
+        if(languageOrder!=0)return languageOrder;
+        final aGerman=['.de','.at','.ch'].any((suffix)=>(a['host']??'').endsWith(suffix));
+        final bGerman=['.de','.at','.ch'].any((suffix)=>(b['host']??'').endsWith(suffix));
+        if(aGerman!=bGerman)return aGerman?-1:1;
+      }
+      return (b['preferred_source']=='true'?1:0).compareTo(a['preferred_source']=='true'?1:0);
     });
     return found.take(12).toList();
   }
