@@ -132,6 +132,25 @@ class _LibraryPageState extends State<LibraryPage> {
       Text('PDF, EPUB und TXT werden in deiner privaten App-Bibliothek dauerhaft abgelegt und durchsuchbar gemacht. Du kannst sie hier jederzeit öffnen.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:8),
       Row(children:[Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addBook,icon:const Icon(Icons.library_add),label:const Text('Dateien hinzufügen'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open),label:const Text('Ordner verbinden')))]),
+      Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
+      ArchiveSearchField(controller:query,hintText:'Ritual, Kraut, Fluch oder Thema',onSubmitted:(_)=>_search()),
+      const SizedBox(height:9),
+      SegmentedButton<String>(segments:const [ButtonSegment(value:'local',label:Text('Nur meine Bücher')),ButtonSegment(value:'web',label:Text('Nur Internet')),ButtonSegment(value:'both',label:Text('Beides'))],selected:{mode},onSelectionChanged:(v)=>setState(()=>mode=v.first)),
+      if(mode!='local')Padding(padding:const EdgeInsets.only(top:8),child:DropdownButtonFormField<String>(initialValue:topic,decoration:const InputDecoration(labelText:'Rechercheprofil'),items:const ['Rituale','Flüche','Kräuter & Materialien','Folklore & Überlieferungen','Steine & Mineralien','Öle & Salze'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic))),
+      const SizedBox(height:8),
+      FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
+      if(error.isNotEmpty)Padding(padding:const EdgeInsets.all(8),child:Text(error,style:TextStyle(color:C.gold))),
+      if(localHits.isNotEmpty)...[
+        Text('Treffer aus deinen Büchern (${localHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+        ...localHits.map((h)=>Card(child:ExpansionTile(title:Text(h['book_title'] as String,style:TextStyle(color:C.paleGold)),subtitle:Text('${h['chapter']??''} · ${h['page_number']==null?'':('Seite '+h['page_number'].toString())}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['text_excerpt'] as String)),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveLocal(h),icon:Icon(Icons.bookmark_add),label:const Text('Als Quelle speichern')),TextButton.icon(onPressed:()=>_saveToRecipe(h),icon:Icon(Icons.receipt_long),label:const Text('An Rezept hängen'))])]))),
+      ],
+      if(!searching&&query.text.trim().isNotEmpty&&localHits.isEmpty&&webHits.isEmpty&&error.isEmpty)
+        Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Text('Keine Treffer gefunden. Prüfe den Suchbegriff oder wähle „Nur Internet“, um außerhalb deiner Bücher zu suchen.',style:TextStyle(color:C.blue,fontSize:12))),
+      if(webHits.isNotEmpty)...[
+        Text('Internet-Treffer (${webHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+        ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'} · ${h['evidence_type']??'unclassified'}${(h['safety_flags']??'').isEmpty?'':' · Hinweis: '+h['safety_flags']!}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
+      ],
+      const Divider(height:28),
       if(books.isNotEmpty)...[
         Text('Deine Bücher · ${books.length}',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
         const SizedBox(height:7),
@@ -168,22 +187,7 @@ class _LibraryPageState extends State<LibraryPage> {
         }),
       ] else Padding(padding:const EdgeInsets.symmetric(vertical:14),child:Text('Hier erscheinen deine eBooks. Tippe auf „Dateien hinzufügen“ oder „Ordner verbinden“, um deine Bibliothek aufzubauen.',style:TextStyle(color:C.blue,fontSize:12))),
       const Divider(height:28),
-      Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
-      ArchiveSearchField(controller:query,hintText:'Ritual, Kraut, Fluch oder Thema',onSubmitted:(_)=>_search()),
-      const SizedBox(height:9),
-      SegmentedButton<String>(segments:const [ButtonSegment(value:'local',label:Text('Nur meine Bücher')),ButtonSegment(value:'web',label:Text('Nur Internet')),ButtonSegment(value:'both',label:Text('Beides'))],selected:{mode},onSelectionChanged:(v)=>setState(()=>mode=v.first)),
-      if(mode!='local')Padding(padding:const EdgeInsets.only(top:8),child:DropdownButtonFormField<String>(initialValue:topic,decoration:const InputDecoration(labelText:'Rechercheprofil'),items:const ['Rituale','Flüche','Kräuter & Materialien','Folklore & Überlieferungen','Steine & Mineralien','Öle & Salze'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic))),
-      const SizedBox(height:8),
-      FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
-      if(error.isNotEmpty)Padding(padding:const EdgeInsets.all(8),child:Text(error,style:TextStyle(color:C.gold))),
-      if(localHits.isNotEmpty)...[
-        Text('Treffer aus deinen Büchern (${localHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
-        ...localHits.map((h)=>Card(child:ExpansionTile(title:Text(h['book_title'] as String,style:TextStyle(color:C.paleGold)),subtitle:Text('${h['chapter']??''} · ${h['page_number']==null?'':('Seite '+h['page_number'].toString())}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['text_excerpt'] as String)),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveLocal(h),icon:Icon(Icons.bookmark_add),label:const Text('Als Quelle speichern')),TextButton.icon(onPressed:()=>_saveToRecipe(h),icon:Icon(Icons.receipt_long),label:const Text('An Rezept hängen'))])]))),
-      ],
-      if(webHits.isNotEmpty)...[
-        Text('Internet-Treffer (${webHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
-        ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'} · ${h['evidence_type']??'unclassified'}${(h['safety_flags']??'').isEmpty?'':' · Hinweis: '+h['safety_flags']!}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
-      ],
+
     ])),
   );
 }
