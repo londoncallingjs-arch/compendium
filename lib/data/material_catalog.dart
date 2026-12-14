@@ -54,6 +54,10 @@ class MaterialCatalog {
       'Weihrauch','Myrrhe','Fichtenharz','Kiefernharz','Lärchenharz',
       'Benzoe','Dammar','Copal','Labdanum','Mastix',
     ],
+    'Räucherwerk & Räuchern': [
+      'Palo Santo (Bursera graveolens)','Weißer Salbei (Salvia apiana)',
+      'Wacholderholz zum Räuchern','Dammarharz','Benzoe (Styrax-Harz)',
+    ],
     'Mineralien und Gesteine': [
       'Amethyst','Bergkristall','Rosenquarz','Rauchquarz','Citrin',
       'Schwarzer Turmalin','Aventurin','Achat','Jaspis','Karneol',
@@ -116,7 +120,7 @@ class MaterialCatalog {
           inserted++;
         }
       }
-      for (final profile in MaterialProfiles.entries.entries) {
+      for (final profile in MaterialProfiles.allEntries.entries) {
         final rows = await txn.query(
           'entries',
           columns: ['id', ...profile.value.keys],
