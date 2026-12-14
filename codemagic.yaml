@@ -76,7 +76,14 @@ workflows:
             echo "Launcher icon source is missing."
             exit 1
           fi
-          base64 -D -i assets/icons/compendium.png.base64 -o assets/icons/compendium.png
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          source = Path("assets/icons/compendium.png.base64")
+          target = Path("assets/icons/compendium.png")
+          target.write_bytes(base64.b64decode(source.read_text().strip(), validate=True))
+          print(f"Restored launcher icon source: {target} ({target.stat().st_size} bytes)")
+          PY
           python3 - <<'PY'
           import struct
           import zlib
@@ -133,7 +140,7 @@ workflows:
           print(f"Verified launcher PNG: {width}x{height}, {len(data)} bytes")
           PY
       - name: Generate Android launcher icon
-        script: dart run flutter_launcher_icons
+        script: dart run flutter_launcher_icons -f pubspec.yaml
       - name: Set Android plugin compile SDK
         script: |
           PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
