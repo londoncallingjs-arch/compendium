@@ -453,9 +453,9 @@ class _EntryPageState extends State<EntryPage>{
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(
     appBar:AppBar(title:Text(widget.row==null?tr('new_entry'):tr('edit_entry'))),
     body:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
-      if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]!=null)
-        BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.entries[title.text.trim()]!,imagePaths:photoPaths),
-      if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]==null)_materialOverview(),
+      if(kind=='Material'&&MaterialProfiles.allEntries[title.text.trim()]!=null)
+        BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.allEntries[title.text.trim()]!,imagePaths:photoPaths),
+      if(kind=='Material'&&MaterialProfiles.allEntries[title.text.trim()]==null)_materialOverview(),
       Container(padding:EdgeInsets.all(16),margin:const EdgeInsets.only(bottom:15),
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
           gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
