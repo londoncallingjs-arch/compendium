@@ -59,19 +59,45 @@ class IllustratedPageHeader extends StatelessWidget {
   final String asset,title,subtitle;
   const IllustratedPageHeader({super.key,required this.asset,required this.title,required this.subtitle});
   @override Widget build(BuildContext context)=>Container(
-    height:116,margin:const EdgeInsets.fromLTRB(14,14,14,10),clipBehavior:Clip.antiAlias,
-    decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold,width:1.15),
-      boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.28),blurRadius:9,offset:const Offset(0,3))]),
-    child:Stack(fit:StackFit.expand,children:[
-      Image.asset(asset,fit:BoxFit.cover,errorBuilder:(_,__,___)=>DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd])))),
-      DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,
-        colors:[C.black.withValues(alpha:.88),C.black.withValues(alpha:.55),C.black.withValues(alpha:.12)]))),
-      Padding(padding:const EdgeInsets.fromLTRB(16,12,14,12),child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(title,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23,shadows:C.headingGlow)),
-        const SizedBox(height:4),Text(subtitle,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.cream,fontSize:11,height:1.25))
-      ])),
-      Positioned(right:10,top:7,child:Text('✦',style:TextStyle(color:C.gold,fontSize:16)))
-    ]));
+    height:148,margin:const EdgeInsets.fromLTRB(14,14,14,12),padding:const EdgeInsets.all(3),
+    decoration:BoxDecoration(
+      borderRadius:BorderRadius.circular(21),
+      gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.paleGold,C.gold,C.blue.withValues(alpha:.72),C.gold]),
+      boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.48),blurRadius:15,offset:const Offset(0,5))],
+    ),
+    child:Container(
+      clipBehavior:Clip.antiAlias,
+      decoration:BoxDecoration(
+        borderRadius:BorderRadius.circular(18),
+        border:Border.all(color:C.gold.withValues(alpha:.62),width:.8),
+      ),
+      child:Stack(fit:StackFit.expand,children:[
+        Image.asset(asset,fit:BoxFit.cover,errorBuilder:(_,__,___)=>DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd])))),
+        DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,
+          colors:[C.black.withValues(alpha:.94),C.black.withValues(alpha:.76),C.black.withValues(alpha:.28)]))),
+        const Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:BotanicalCornerPainter()))),
+        Padding(padding:const EdgeInsets.fromLTRB(19,15,54,18),child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Row(children:[
+            Container(width:24,height:1,color:C.gold.withValues(alpha:.9)),
+            const SizedBox(width:7),
+            Text('COMPENDIUM  ·  WISSENSARCHIV',style:TextStyle(color:C.blue,fontSize:9,letterSpacing:1.7,fontWeight:FontWeight.w700)),
+          ]),
+          const SizedBox(height:7),
+          Text(title,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:27,height:1.02,shadows:C.headingGlow)),
+          const SizedBox(height:6),
+          Text(subtitle,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.cream,fontSize:12,height:1.28)),
+          const SizedBox(height:9),
+          Row(children:[
+            Container(width:36,height:1,color:C.gold.withValues(alpha:.72)),
+            Padding(padding:const EdgeInsets.symmetric(horizontal:7),child:Icon(Icons.auto_awesome,color:C.gold,size:11)),
+            Container(width:20,height:1,color:C.gold.withValues(alpha:.42)),
+          ]),
+        ])),
+        Positioned(right:13,top:11,child:Icon(Icons.nightlight_round,color:C.paleGold.withValues(alpha:.92),size:23)),
+        Positioned(right:13,bottom:10,child:Text('✧  ✦  ✧',style:TextStyle(color:C.gold,fontSize:11,letterSpacing:2))),
+      ]),
+    ),
+  );
 }
 
 class GrimoireTile extends StatelessWidget {
