@@ -176,10 +176,15 @@ class ResearchService {
       final combined = '$title $snippet';
       final flags = safetyFlags(profile, combined);
       if (term.trim().isNotEmpty) {
-        final words = term.toLowerCase().split(RegExp(r'[^a-z0-9äöüß]+'))
-          .where((word) => word.length >= 3).toSet();
-        final searchable = combined.toLowerCase();
-        if (words.isNotEmpty && !words.any(searchable.contains)) continue;
+        String normalize(String value) => value.toLowerCase()
+          .replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue')
+          .replaceAll('ß','ss').replaceAll(RegExp(r'[^a-z0-9 ]'),' ')
+          .replaceAll(RegExp(r'\\s+'),' ').trim();
+        const ignored = {'und','oder','mit','für','von','der','die','das','ein','eine','einer','eines','zum','zur','bei','aus','the','and','with','for'};
+        final words = normalize(term).split(' ')
+          .where((word) => word.length >= 4 && !ignored.contains(word)).toSet();
+        final searchable = normalize(combined);
+        if (words.isNotEmpty && !words.any((word) => searchable.contains(word))) continue;
       }
       final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
       if(language == 'Deutsch') {
