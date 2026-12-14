@@ -509,8 +509,6 @@ class MaterialProfiles {
         botanical.contains('sio2')||name=='Schwarzer Turmalin'||
         ['Amethyst','Bergkristall','Rosenquarz','Citrin','Fluorit','Selenit',
           'Obsidian','Labradorit','Tigerauge'].contains(name);
-      final plant=!mineral&&!['Muschelschale','Mauserfeder','Honigbiene',
-        'Bienenwachs','Sojawachs','Meersalz'].contains(name);
       final animal=['Muschelschale','Mauserfeder','Honigbiene'].contains(name);
       if(!p.containsKey('traditional_uses')) {
         p['traditional_uses']=mineral
