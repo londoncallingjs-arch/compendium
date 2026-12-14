@@ -21,6 +21,9 @@ class BotanicalTeachingPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final botanicalName=(profile['botanical_name']??'').trim();
+    final displayTitle=_plateHeading=='BOTANISCHE LEHRTAFEL'&&botanicalName.isNotEmpty
+      ? '$title ($botanicalName)' : title;
     final parts=(profile['parts_used']??'').trim();
     final safety=(profile['safety']??'Keine spezifischen Hinweise hinterlegt.').trim();
     final body=(profile['body']??profile['properties']??'').trim();
@@ -57,7 +60,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
             Text('DAS IST DAS MATERIAL',style:TextStyle(
               color:C.gold,fontSize:11,fontWeight:FontWeight.w800,letterSpacing:1.6)),
             const SizedBox(height:5),
-            Text(title,softWrap:true,
+            Text(displayTitle,softWrap:true,
               style:TextStyle(color:Colors.white,fontFamily:C.headingFont,
                 fontStyle:FontStyle.italic,fontWeight:FontWeight.w700,
                 fontSize:32,height:1.08,shadows:C.headingGlow)),
@@ -78,7 +81,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
                   Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                     const Text('MATERIAL',style:TextStyle(color:Color(0xFFD8B875),fontSize:10,
                       fontWeight:FontWeight.w800,letterSpacing:1.8)),
-                    Text(title,softWrap:true,style:TextStyle(color:Colors.white,
+                    Text(displayTitle,softWrap:true,style:TextStyle(color:Colors.white,
                       fontFamily:C.headingFont,fontSize:25,fontWeight:FontWeight.w700,
                       fontStyle:FontStyle.italic)),
                   ])),
@@ -421,6 +424,7 @@ class _BotanicalPlatePainter extends CustomPainter {
     final isDandelion=n.contains('löwenzahn');
     final isChamomile=n.contains('kamille');
     final isCalendula=n.contains('ringelblume');
+    final isLilac=n.contains('flieder');
     final isYarrow=n.contains('schafgarbe');
     final isTree=tree;
     final stemPath=Path()..moveTo(size.width*.50,size.height*.84)
@@ -458,6 +462,25 @@ class _BotanicalPlatePainter extends CustomPainter {
       _label(canvas,size,'AROMATISCHE BLÄTTER',.06,.28,.39,.38);
       _label(canvas,size,'HOLZIGER STÄNGEL',.63,.72,.52,.70);
       _label(canvas,size,'TRIEBSPITZE',.33,.91,.50,.76);
+    } else if(isLilac) {
+      for(var i=0;i<5;i++){
+        final x=size.width*(.30+i*.10);
+        final y=size.height*(.30+(i.isEven?.025:.0));
+        for(var j=0;j<7;j++){
+          final angle=(j/7)*math.pi*2;
+          canvas.drawCircle(Offset(x+math.cos(angle)*size.width*.035,
+            y+math.sin(angle)*size.height*.035),size.width*.018,
+            Paint()..color=const Color(0xFF9A79B7));
+        }
+        canvas.drawCircle(Offset(x,y),size.width*.021,Paint()..color=const Color(0xFFE0C9E8));
+      }
+      _leaf(canvas,Offset(size.width*.39,size.height*.59),size.width*.29,-.25,
+        color:const Color(0xFF71866A));
+      _leaf(canvas,Offset(size.width*.62,size.height*.70),size.width*.29,3.35,
+        color:const Color(0xFF71866A));
+      _label(canvas,size,'BLÜTENRISPE',.66,.19,.57,.29);
+      _label(canvas,size,'GEGENSTÄNDIGE BLÄTTER',.05,.55,.39,.61);
+      _label(canvas,size,'VERHOLZTER ZWEIG',.61,.87,.51,.78);
     } else if(isSage||isMint||herb) {
       final leafColor=isSage?const Color(0xFF87917B):const Color(0xFF66805D);
       for(var i=0;i<8;i++){
