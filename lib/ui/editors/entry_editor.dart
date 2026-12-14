@@ -29,6 +29,12 @@ class _EntryPageState extends State<EntryPage>{
   late final partsUsed=TextEditingController(text:widget.row?['parts_used'] as String? ?? '');
   late final properties=TextEditingController(text:widget.row?['properties'] as String? ?? '');
   late final season=TextEditingController(text:widget.row?['season'] as String? ?? '');
+  late final traditionalUses=TextEditingController(text:widget.row?['traditional_uses'] as String? ?? '');
+  late final pairings=TextEditingController(text:widget.row?['pairings'] as String? ?? '');
+  late final care=TextEditingController(text:widget.row?['care'] as String? ?? '');
+  late final charging=TextEditingController(text:widget.row?['charging'] as String? ?? '');
+  late final wearing=TextEditingController(text:widget.row?['wearing'] as String? ?? '');
+
   final ImagePicker imagePicker=ImagePicker();
   List<String> photoPaths=[];
   late final Set<String> originalPhotoPaths;
@@ -122,7 +128,7 @@ class _EntryPageState extends State<EntryPage>{
     linksLoaded=true;
   }
   @override void dispose(){
-    for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,botanicalName,habitat,partsUsed,properties,season,book,page]){c.dispose();}
+    for(final c in [title,category,body,notes,tags,sources,intention,materials,method,tradition,safety,quantity,storageLocation,related,botanicalName,habitat,partsUsed,properties,season,traditionalUses,pairings,care,charging,wearing,book,page]){c.dispose();}
     if(!saved){for(final path in newlyCreatedPhotoPaths){try{final file=File(path);if(file.existsSync())file.deleteSync();}catch(_){}}}
     super.dispose();
   }
@@ -555,12 +561,24 @@ class _EntryPageState extends State<EntryPage>{
             label:const Text('Wissen recherchieren & Quellen verknüpfen'),
           )),
         ]),
+      if(kind=='Material')
+        section('Verwendung & Mischungen','Der praktische Teil: wofür du es nutzen kannst und was dazu passt',Icons.spa_outlined,[
+          field(traditionalUses,'Wofür kann ich es verwenden? Praktisch, dekorativ, kulinarisch, zum Räuchern oder symbolisch …',lines:5),
+          field(pairings,_categoryLabel(category.text,'materials')+' · Was passt zusammen? Was sollte nicht gemischt werden?',lines:5),
+        ]),
+      if(kind=='Material')
+        section('Pflege, Reinigung & Anwendung','Materialgerechte Hinweise statt pauschaler Regeln',Icons.auto_awesome,[ 
+          field(care,'Wie reinigen, pflegen und aufbewahren?',lines:4),
+          field(charging,'Aufladen / Entladen: Welche traditionellen Methoden sind geeignet – und welche schaden dem Material?',lines:4),
+          field(wearing,'Tragen, Körperkontakt und Anwendung: Was ist geeignet, was muss ich beachten?',lines:4),
+          field(safety,'Sicherheit: Giftigkeit, Rauch, Hautkontakt, Haustiere, Kinder und rechtliche Hinweise',lines:4),
+        ]),
       section('Wissen & Überlieferung','Bedeutung, Herkunft und praktische Anwendung',Icons.local_florist,[
         field(body,'Magische Bedeutung / Symbolik / wofür es steht',lines:5),
         field(materials,_categoryLabel(category.text,'materials'),lines:4),
         field(method,_categoryLabel(category.text,'method'),lines:5),
         field(tradition,'Überlieferungen / Brauchtum / Traditionen / Herkunft',lines:4),
-        field(safety,'Umgang / Hygiene / Aufbewahrung / Haltbarkeit / rechtliche Hinweise (falls relevant)',lines:3),
+        if(kind!='Material')field(safety,'Umgang / Hygiene / Aufbewahrung / Haltbarkeit / rechtliche Hinweise (falls relevant)',lines:3),
       ]),
       if(kind=='Material'&&widget.row!=null)
         section('Verbrauchshistorie','Dokumentiere, wann und wie viel du verwendest',Icons.history,[
@@ -658,7 +676,7 @@ class _EntryPageState extends State<EntryPage>{
       if(widget.row!=null&&!linksLoaded)await _loadLinkedEntries();
       await sourcesLoadFuture;
       if(!mounted)return;
-      await EntryRepository.instance.saveEntryWithLinks({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'reorder_needed':reorderNeeded?1:0,'reorder_note':reorderNote.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?,linkedEntryIds:linkedIds,sourceIds:selectedSourceIds);
+      await EntryRepository.instance.saveEntryWithLinks({'title':title.text.trim(),'kind':kind,'category':category.text,'body':body.text,'notes':notes.text,'tags':tags.text,'sources':sources.text,'intention':intention.text,'materials':materials.text,'method':method.text,'tradition':tradition.text,'safety':safety.text,'quantity':quantity.text,'storage_location':storageLocation.text,'reorder_needed':reorderNeeded?1:0,'reorder_note':reorderNote.text,'related':related.text,'botanical_name':botanicalName.text,'habitat':habitat.text,'parts_used':partsUsed.text,'properties':properties.text,'season':season.text,'traditional_uses':traditionalUses.text,'pairings':pairings.text,'care':care.text,'charging':charging.text,'wearing':wearing.text,'photos':jsonEncode(photoPaths),'inventory':inventory,'status':transferred?'Ins Grimoire übertragen':status,'favorite':favorite?1:0,'transferred':transferred?1:0,'book':book.text,'page':page.text},id:widget.row?['id'] as int?,linkedEntryIds:linkedIds,sourceIds:selectedSourceIds);
       saved=true;
       _hasUnsavedChanges=false;
       await PhotoRepository.instance.deleteUnusedPhotos(jsonEncode(removedPhotoPaths({...originalPhotoPaths,...newlyCreatedPhotoPaths},photoPaths)));
