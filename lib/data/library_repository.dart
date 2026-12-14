@@ -43,7 +43,7 @@ class LibraryRepository {
       final now=DateTime.now().toIso8601String();
       final cleanTitle=title.trim().isEmpty?p.basenameWithoutExtension(path):title.trim();
       final reference=storedFile.path;
-      return ArchiveDb.instance.db.transaction((txn)async{
+      return await ArchiveDb.instance.db.transaction((txn)async{
         final found=existingBookId==null
           ? await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[reference],limit:1)
           : await txn.query('library_books',columns:['id'],where:'id=?',whereArgs:[existingBookId],limit:1);
