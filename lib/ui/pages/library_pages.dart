@@ -129,35 +129,44 @@ class _LibraryPageState extends State<LibraryPage> {
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
       const IllustratedPageHeader(asset:'assets/illustrations/categories/physical_grimoire.png',title:'Bibliothek & Recherche',subtitle:'Bücher · Quellen · Internetfunde und dein privates Wissensarchiv'),
       Text('Deine lokale Bibliothek',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
-      Text('PDF, EPUB und TXT werden lokal indexiert. Die Originaldateien werden nicht in den App-Speicher kopiert; gespeichert werden nur Metadaten und durchsuchbarer Text.',style:TextStyle(color:C.blue,fontSize:12)),
+      Text('PDF, EPUB und TXT werden in deiner privaten App-Bibliothek dauerhaft abgelegt und durchsuchbar gemacht. Du kannst sie hier jederzeit öffnen.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:8),
       Row(children:[Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addBook,icon:const Icon(Icons.library_add),label:const Text('Dateien hinzufügen'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open),label:const Text('Ordner verbinden')))]),
-      if(books.isNotEmpty)ExpansionTile(
-        initiallyExpanded:true,
-        title:Text('Verknüpfte Bücher (${books.length})'),
-        children:books.map((b){
+      if(books.isNotEmpty)...[
+        Text('Deine Bücher · ${books.length}',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21)),
+        const SizedBox(height:7),
+        ...books.map((b){
           final id=b['id'] as int;
           final path=(b['file_path']??'').toString();
           final canOpen=path.isNotEmpty&&!path.startsWith('picked://');
-          return ListTile(
-            leading:Icon(Icons.menu_book,color:C.gold),
-            title:Text(b['title'] as String),
-            subtitle:Text('${b['author']??''} · ${(b['file_type']??'').toString().toUpperCase()} · Indexiert ${b['indexed_at']}',
-              style:TextStyle(color:C.blue,fontSize:10)),
-            trailing:IconButton(
-              tooltip:canOpen?'Buch öffnen':'Datei erneut verknüpfen',
-              onPressed:importing?null:canOpen?()async{
+          return Container(
+            margin:const EdgeInsets.only(bottom:8),
+            decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.45))),
+            child:ListTile(
+              leading:Icon(Icons.menu_book,color:C.paleGold,size:28),
+              title:Text((b['title']??'Ohne Titel').toString(),style:TextStyle(color:C.paleGold,fontWeight:FontWeight.w600)),
+              subtitle:Text('${(b['author']??'').toString()} · ${(b['file_type']??'').toString().toUpperCase()}',style:TextStyle(color:C.blue,fontSize:11)),
+              trailing:IconButton(
+                tooltip:canOpen?'Buch öffnen':'Datei erneut verknüpfen',
+                onPressed:importing?null:canOpen?()async{
+                  final saved=await LibraryRepository.instance.existingBookPath(id);
+                  if(saved==null){
+                    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die Buchdatei ist nicht erreichbar. Bitte verknüpfe sie erneut.')));
+                    return;
+                  }
+                  final opened=await launchUrl(Uri.file(saved),mode:LaunchMode.externalApplication);
+                  if(!opened&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Keine passende Lese-App gefunden.')));
+                }:()=>_relinkBook(b),
+                icon:Icon(canOpen?Icons.open_in_new:Icons.link,color:C.gold),
+              ),
+              onTap:canOpen?()async{
                 final saved=await LibraryRepository.instance.existingBookPath(id);
-                if(saved==null){
-                  if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die Originaldatei ist nicht mehr erreichbar. Bitte füge das Buch erneut hinzu.')));
-                  return;
-                }
-                final opened=await launchUrl(Uri.file(saved),mode:LaunchMode.externalApplication);
-                if(!opened&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Für dieses Dateiformat wurde keine passende Lese-App gefunden.')));
-              } : ()=>_relinkBook(b),
-              icon:Icon(canOpen?Icons.open_in_new:Icons.link,color:C.gold)),
+                if(saved!=null)await launchUrl(Uri.file(saved),mode:LaunchMode.externalApplication);
+              }:()=>_relinkBook(b),
+            ),
           );
-        }).toList()),
+        }),
+      ] else Padding(padding:const EdgeInsets.symmetric(vertical:14),child:Text('Hier erscheinen deine eBooks. Tippe auf „Dateien hinzufügen“ oder „Ordner verbinden“, um deine Bibliothek aufzubauen.',style:TextStyle(color:C.blue,fontSize:12))),
       const Divider(height:28),
       Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
       ArchiveSearchField(controller:query,hintText:'Ritual, Kraut, Fluch oder Thema',onSubmitted:(_)=>_search()),
