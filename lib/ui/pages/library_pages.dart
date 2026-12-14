@@ -78,8 +78,12 @@ class _LibraryPageState extends State<LibraryPage> {
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ordner konnte nicht indexiert werden: $e')));}
     finally{if(mounted)setState(()=>importing=false);}
   }
-  Future<void> _search()async{
-    final term=query.text.trim();if(term.isEmpty)return;
+  Future<void> _search({bool profileOnly=false})async{
+    final term=query.text.trim();
+    if(term.isEmpty&&mode=='local'){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Für die eBook-Suche bitte einen Begriff eingeben.')));
+      return;
+    }
     setState((){searching=true;error='';localHits=[];webHits=[];});
     var localError='';
     var webError='';
@@ -153,6 +157,11 @@ class _LibraryPageState extends State<LibraryPage> {
       if(mode!='local')Padding(padding:const EdgeInsets.only(top:8),child:DropdownButtonFormField<String>(initialValue:topic,decoration:const InputDecoration(labelText:'Rechercheprofil'),items:const ['Rituale','Flüche','Kräuter & Materialien','Folklore & Überlieferungen','Steine & Mineralien','Öle & Salze'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic))),
       const SizedBox(height:8),
       FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
+      if(mode!='local')Align(alignment:Alignment.centerLeft,child:TextButton.icon(
+        onPressed:searching?null:()=>_search(profileOnly:true),
+        icon:const Icon(Icons.auto_awesome_outlined),
+        label:const Text('Rechercheprofil ohne Suchbegriff entdecken'),
+      )),
       if(error.isNotEmpty)Padding(padding:const EdgeInsets.all(8),child:Text(error,style:TextStyle(color:C.gold))),
       if(localHits.isNotEmpty)...[
         Text('Treffer aus deinen Büchern (${localHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
