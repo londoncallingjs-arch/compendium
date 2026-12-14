@@ -219,6 +219,8 @@ class _BotanicalPlatePainter extends CustomPainter {
     final insect=group.contains('insekt')||n.contains('biene')||n.contains('insekt');
     final feather=group.contains('feder')||group.contains('knochen')||n.contains('feder');
     final resin=group.contains('harz')||group.contains('wachs')||n.contains('weihrauch')||n.contains('myrrhe')||n.contains('harz')||n.contains('wachs');
+    final earth=group.contains('salz')||group.contains('erde')||group.contains('naturmaterial')||
+      ['meersalz','steinsalz','tonerde','heilerde','kaolin','lehm','quarzsand','holzkohle','birkenkohle','kork','baumwolle','leinen','jute','schafwolle','seide'].any(n.contains);
     final lichen=group.contains('moos')||group.contains('flecht')||n.contains('moos')||n.contains('flechte');
     final fruit=group.contains('frucht')||group.contains('beere')||n.contains('beere')||n.contains('hagebutte');
     final tree=group.contains('baum')||group.contains('strauch')||n.contains('eiche')||n.contains('birke')||n.contains('holunder');
@@ -316,6 +318,25 @@ class _BotanicalPlatePainter extends CustomPainter {
       return;
     }
 
+    if(feather) {
+      final shaft=Paint()..color=_gold..strokeWidth=2;
+      final path=Path()..moveTo(size.width*.34,size.height*.84)
+        ..quadraticBezierTo(size.width*.55,size.height*.47,size.width*.68,size.height*.15);
+      canvas.drawPath(path,shaft);
+      for(var i=0;i<19;i++){
+        final t=i/19;
+        final x=size.width*(.37+t*.29);
+        final y=size.height*(.80-t*.62);
+        final len=size.width*(.08*(1-t*.55));
+        canvas.drawLine(Offset(x,y),Offset(x-len,y-size.height*.10),Paint()..color=_ink..strokeWidth=1.1);
+        canvas.drawLine(Offset(x,y),Offset(x+len*.72,y-size.height*.07),Paint()..color=_ink..strokeWidth=1.1);
+      }
+      _label(canvas,size,'FAHNE',.08,.34,.39,.42);
+      _label(canvas,size,'SCHAFT',.69,.58,.54,.60);
+      _label(canvas,size,'KIEL',.12,.84,.36,.83);
+      return;
+    }
+
     if(resin) {
       final wax=n.contains('wachs');
       final fill=Paint()..color=wax ? const Color(0xFFE5C76F) : const Color(0xFF9A7045);
@@ -329,6 +350,29 @@ class _BotanicalPlatePainter extends CustomPainter {
       _label(canvas,size,wax?'WACHS':'HARZTROPFEN',.08,.22,.37,.43);
       _label(canvas,size,'MATERIALSTRUKTUR',.62,.84,.60,.69);
       _label(canvas,size,'NATURMATERIAL',.29,.92,.49,.79);
+      return;
+    }
+
+    if(earth) {
+      final line=Paint()..color=_gold..style=PaintingStyle.stroke..strokeWidth=1.5;
+      final fills=[const Color(0xFFB79A6C),const Color(0xFF8F7959),const Color(0xFFD8C39A)];
+      for(var i=0;i<3;i++){
+        final y=size.height*(.42+i*.13);
+        final p=Path()..moveTo(size.width*.16,y)
+          ..quadraticBezierTo(size.width*.32,y-size.height*.07,size.width*.50,y)
+          ..quadraticBezierTo(size.width*.70,y+size.height*.06,size.width*.84,y-size.height*.01)
+          ..lineTo(size.width*.84,y+size.height*.12)..lineTo(size.width*.16,y+size.height*.12)..close();
+        canvas.drawPath(p,Paint()..color=fills[i]);
+        canvas.drawPath(p,line);
+      }
+      for(var i=0;i<18;i++){
+        final x=size.width*(.22+(i%6)*.105);
+        final y=size.height*(.35+(i~/6)*.13);
+        canvas.drawCircle(Offset(x,y),2.2,Paint()..color=_gold);
+      }
+      _label(canvas,size,'OBERFLÄCHE',.08,.22,.29,.39);
+      _label(canvas,size,'SCHICHTEN / KÖRNUNG',.58,.78,.62,.65);
+      _label(canvas,size,'MATERIALPROBE',.32,.92,.50,.80);
       return;
     }
 
