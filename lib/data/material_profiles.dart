@@ -355,9 +355,14 @@ class MaterialProfiles {
       'botanical_name':'Schorl, Turmalingruppe',
       'habitat':'Pegmatite und metamorphe Gesteine; weltweit.',
       'parts_used':'Kristall, Rohstück oder Trommelstein.',
-      'properties':'Meist tiefschwarzer Turmalin mit längsgestreifter prismatischer Kristallform; Härte etwa 7–7,5 nach Mohs.',
-      'season':'Keine saisonale Verfügbarkeit.',
-      'body':'Mineraltafel: Langprismatische Kristalle mit ausgeprägter Längsstreifung und oft dreieckigem Querschnitt. Schorl ist ein eisenreiches Endglied der Turmalingruppe.',
+      'properties':'Schorl ist meist tiefschwarz bis schwarzbraun, mit glasigem Glanz und deutlicher Längsstreifung. Härte etwa 7–7,5 nach Mohs; spröde und ohne perfekte Spaltbarkeit.',
+      'season':'Keine saisonale Verfügbarkeit; Fundort und Handelsherkunft dokumentieren.',
+      'body':'Mineraltafel: Langprismatische, längsgestreifte Kristalle mit oft dreieckigem Querschnitt. Schorl ist ein eisenreiches Endglied der Turmalingruppe; Rohstein, Trommelstein und gefärbte Imitate unterscheiden.',
+      'traditional_uses':'In moderner Steinfolklore wird schwarzer Turmalin oft mit Abgrenzung, Erdung und Schutzsymbolik verbunden. Das ist eine kulturelle bzw. persönliche Zuordnung, keine nachgewiesene Schutzwirkung.',
+      'pairings':'Symbolische Kombinationen variieren; häufig wird er mit Bergkristall oder Amethyst arrangiert. Eine allgemeingültige energetische Unverträglichkeitsliste gibt es nicht. Physisch vor härteren oder scharfkantigen Stücken schützen und getrennt lagern.',
+      'care':'Mit weichem trockenem Tuch oder Pinsel reinigen. Keine aggressiven Chemikalien; bei Rissen oder unbekannter Behandlung keine Ultraschall- oder Dampfreinigung.',
+      'charging':'Wenn du es symbolisch nutzen möchtest: persönliche Intention oder ein trockener Platz bei deinen Sammlungsstücken. Wasser, Salz und starke Hitze sind nicht nötig.',
+      'wearing':'Als polierter Anhänger oder Trommelstein tragbar. Rohkristalle auf scharfe Kanten prüfen und sicher fassen; beim Bearbeiten Staub vermeiden.',
       'safety':'Bruchstücke können scharfe Kanten besitzen. Beim Sägen oder Schleifen mineralischen Staub nicht einatmen. Keine wissenschaftlich belegte Schutz- oder Heilwirkung.'
     },
     'Meersalz': {
