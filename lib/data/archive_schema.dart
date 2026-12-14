@@ -108,6 +108,11 @@ class ArchiveSchema {
           await db.execute('ALTER TABLE entries ADD COLUMN $column');
         }
       }
+      if (oldVersion < 23) {
+        for (final column in ['physical_book TEXT', 'physical_page TEXT']) {
+          try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}
+        }
+      }
       // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
       await createPerformanceIndexes(db);
   }
@@ -297,7 +302,8 @@ class ArchiveSchema {
     for(final column in [
       'best_time TEXT','moon_phase TEXT','weekday TEXT','festival TEXT',
       'platform TEXT','creator TEXT','original_url TEXT','added_at TEXT',
-      'transcript TEXT','transferred_at TEXT','physical_note TEXT'
+      'transcript TEXT','transferred_at TEXT','physical_note TEXT',
+      'physical_book TEXT','physical_page TEXT'
     ]) {
       try { await db.execute('ALTER TABLE recipes ADD COLUMN $column'); } catch (_) {}
     }
