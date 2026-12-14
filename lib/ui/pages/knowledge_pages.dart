@@ -41,7 +41,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
             final ids=visibleEntries.map((e)=>e['id'] as int).toSet();
             final visibleLinks=links.where((l)=>ids.contains(l['source_id'])&&ids.contains(l['target_id'])).toList();
             return Column(children:[
-              const IllustratedPageHeader(asset:'assets/illustrations/categories/collection.png',title:'Wissenslandkarte',subtitle:'Verbindungen zwischen Einträgen · Materialien · Ritualen und Quellen'),
+              const IllustratedPageHeader(asset:'assets/illustrations/categories/collection.png',title:'Zusammenhänge entdecken',subtitle:'Sieh, welche deiner Einträge miteinander verknüpft sind – tippe einen Eintrag an, um ihn zu öffnen.'),
               Padding(padding:const EdgeInsets.fromLTRB(13,2,13,7),child:ArchiveSearchField(controller:search,hintText:tr('search_knowledge'),onChanged:(_)=>setState((){}))),
               SizedBox(height:42,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
                 children:['Alle',...kinds.where((k)=>k!='Import'&&k!='Journal')].map((k)=>Padding(
@@ -90,7 +90,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                       }),
                     if(visibleLinks.isEmpty)Positioned(left:12,right:12,bottom:15,child:Container(padding:const EdgeInsets.all(12),
                       decoration:BoxDecoration(color:C.panel,borderRadius:BorderRadius.circular(12),border:Border.all(color:C.gold.withValues(alpha:.4))),
-                      child:Text(tr('knowledge_tip'),
+                      child:Text('Hier erscheinen Verbindungen erst, wenn du Einträge miteinander verknüpfst. Ohne Verknüpfungen ist diese Übersicht leer – sie ist kein zusätzlicher Wissensstoff.',
                         textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12))))
                   ])));
               })),
