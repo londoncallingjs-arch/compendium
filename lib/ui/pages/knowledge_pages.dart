@@ -125,10 +125,10 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
         border:Border.all(color:C.gold.withValues(alpha:.38))),
       child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[
-          Expanded(child:Text(a['title'] as String???'Eintrag',
+          Expanded(child:Text(a['title'] as String? ?? 'Eintrag',
             style:TextStyle(color:C.cream,fontWeight:FontWeight.w600))),
           Icon(Icons.link,color:C.paleGold,size:17),
-          Expanded(child:Text(b['title'] as String???'Eintrag',
+          Expanded(child:Text(b['title'] as String? ?? 'Eintrag',
             textAlign:TextAlign.end,style:TextStyle(color:C.cream,fontWeight:FontWeight.w600))),
         ]),
         const SizedBox(height:6),
@@ -245,8 +245,10 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                       child:Text('Hier erscheinen Verbindungen, sobald du einen Vorschlag mit „Verbinden“ übernimmst oder sie in einem Eintrag selbst anlegst.',
                         style:TextStyle(color:C.blue,fontSize:12,height:1.4)))
                   else ...links.take(12).map((l){
-                    final source=all.where((e)=>e['id']==l['source_id']).firstOrNull;
-                    final target=all.where((e)=>e['id']==l['target_id']).firstOrNull;
+                    final sourceRows=all.where((e)=>e['id']==l['source_id']);
+                    final source=sourceRows.isEmpty?null:sourceRows.first;
+                    final targetRows=all.where((e)=>e['id']==l['target_id']);
+                    final target=targetRows.isEmpty?null:targetRows.first;
                     if(source==null||target==null)return const SizedBox.shrink();
                     return Container(margin:const EdgeInsets.fromLTRB(13,0,13,8),
                       padding:const EdgeInsets.all(10),
@@ -255,7 +257,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                       child:Row(children:[
                         Expanded(child:TextButton(
                           onPressed:()=>_open(source),
-                          child:Text(source['title'] as String???'Eintrag'))),
+                          child:Text(source['title'] as String? ?? 'Eintrag'))),
                         Icon(Icons.link,color:C.paleGold,size:18),
                         Expanded(child:TextButton(
                           onPressed:()=>_open(target),
@@ -279,8 +281,10 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                   if(showNetwork) ...[
                     _sectionTitle('Netzwerk','Nur bereits gespeicherte Verbindungen.',Icons.hub),
                     ...links.take(40).map((l){
-                      final a=all.where((e)=>e['id']==l['source_id']).firstOrNull;
-                      final b=all.where((e)=>e['id']==l['target_id']).firstOrNull;
+                      final aRows=all.where((e)=>e['id']==l['source_id']);
+                      final a=aRows.isEmpty?null:aRows.first;
+                      final bRows=all.where((e)=>e['id']==l['target_id']);
+                      final b=bRows.isEmpty?null:bRows.first;
                       if(a==null||b==null)return const SizedBox.shrink();
                       return _suggestionCard({'source':a,'target':b,
                         'reason':'Bereits von dir verknüpft.','key':'saved'});
