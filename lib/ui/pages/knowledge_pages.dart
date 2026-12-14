@@ -42,9 +42,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
             final visibleLinks=links.where((l)=>ids.contains(l['source_id'])&&ids.contains(l['target_id'])).toList();
             return Column(children:[
               const IllustratedPageHeader(asset:'assets/illustrations/categories/collection.png',title:'Wissenslandkarte',subtitle:'Verbindungen zwischen Einträgen · Materialien · Ritualen und Quellen'),
-              Padding(padding:const EdgeInsets.fromLTRB(13,2,13,7),child:TextField(
-                controller:search,onChanged:(_)=>setState((){}),
-                decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_knowledge')))),
+              Padding(padding:const EdgeInsets.fromLTRB(13,2,13,7),child:ArchiveSearchField(controller:search,hintText:tr('search_knowledge'),onChanged:(_)=>setState((){}))),
               SizedBox(height:42,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),
                 children:['Alle',...kinds.where((k)=>k!='Import'&&k!='Journal')].map((k)=>Padding(
                   padding:const EdgeInsets.only(right:6),
