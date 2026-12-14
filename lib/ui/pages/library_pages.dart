@@ -165,7 +165,7 @@ class _LibraryPageState extends State<LibraryPage> {
     if(id!=null){await LibraryRepository.instance.saveBookHit(hit,targetType:'recipe',targetId:id);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchfund als Rezeptquelle verknüpft.')));}
   }
   @override Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:const Text('Bibliothek & Recherche'),actions:[IconButton(tooltip:'Ordner verbinden',onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open)),IconButton(tooltip:'Bücher hinzufügen',onPressed:importing?null:_addBook,icon:const Icon(Icons.add_to_photos))]),
+    appBar:AppBar(title:const Text('Bibliothek & Recherche'),actions:[PopupMenuButton<String>(tooltip:'Bibliothek verwalten',icon:const Icon(Icons.more_horiz),onSelected:(value){if(value=='files')_addBook();if(value=='folder')_addFolder();},itemBuilder:(_)=>const [PopupMenuItem(value:'files',child:ListTile(leading:Icon(Icons.library_add),title:Text('Dateien hinzufügen'))),PopupMenuItem(value:'folder',child:ListTile(leading:Icon(Icons.folder_open),title:Text('Ordner verbinden')))])]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
       const IllustratedPageHeader(asset:'assets/illustrations/categories/physical_grimoire.png',title:'Bibliothek & Recherche',subtitle:'Bücher · Quellen · Internetfunde und dein privates Wissensarchiv'),
       Text('Deine lokale Bibliothek',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
@@ -187,7 +187,7 @@ class _LibraryPageState extends State<LibraryPage> {
       if(error.isNotEmpty)Padding(padding:const EdgeInsets.all(8),child:Text(error,style:TextStyle(color:C.gold))),
       if(localHits.isNotEmpty)...[
         Text('Treffer aus deinen Büchern (${localHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
-        ...localHits.map((h)=>Card(child:ExpansionTile(title:Text(h['book_title'] as String,style:TextStyle(color:C.paleGold)),subtitle:Text('${h['chapter']??''} · ${h['page_number']==null?'':('Seite '+h['page_number'].toString())}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['text_excerpt'] as String)),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveLocal(h),icon:Icon(Icons.bookmark_add),label:const Text('Als Quelle speichern')),TextButton.icon(onPressed:()=>_saveToRecipe(h),icon:Icon(Icons.receipt_long),label:const Text('An Rezept hängen'))])]))),
+        ...localHits.map((h)=>Card(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>BookPassagePage(hit:h))),child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text((h['book_title']??'Unbenanntes Buch').toString(),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),const SizedBox(height:5),Text((h['chapter']??'Textstelle').toString()+(h['page_number']==null?'':' · Seite '+h['page_number'].toString()),style:TextStyle(color:C.blue,fontSize:12)),const SizedBox(height:10),Text((h['text_excerpt']??'').toString(),maxLines:7,overflow:TextOverflow.fade,style:TextStyle(color:C.cream,fontSize:15,height:1.45)),const SizedBox(height:9),Row(children:[TextButton.icon(onPressed:()=>_saveLocal(h),icon:const Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),const Spacer(),TextButton.icon(onPressed:()=>_saveToRecipe(h),icon:const Icon(Icons.receipt_long),label:const Text('An Rezept hängen')),const Icon(Icons.menu_book,color:C.gold)])]))))),
       ],
       if(!searching&&query.text.trim().isNotEmpty&&localHits.isEmpty&&webHits.isEmpty&&error.isEmpty)
         Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Text('Keine Treffer gefunden. Prüfe den Suchbegriff oder ändere den Suchbereich.',style:TextStyle(color:C.blue,fontSize:12))),
@@ -235,4 +235,30 @@ class _LibraryPageState extends State<LibraryPage> {
 
     ])),
   );
+}
+
+
+class BookPassagePage extends StatelessWidget {
+  const BookPassagePage({super.key,required this.hit});
+  final Map<String,Object?> hit;
+  @override Widget build(BuildContext context){
+    final page=hit['page_number'];
+    final passage=(hit['full_text']??hit['text_excerpt']??'').toString();
+    final locator=(hit['chapter']??'Textabschnitt').toString()+(page==null?'':' · Seite '+page.toString());
+    return Scaffold(
+      appBar:AppBar(title:Text((hit['book_title']??'Buchstelle').toString(),maxLines:1,overflow:TextOverflow.ellipsis)),
+      body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.fromLTRB(20,18,20,30),children:[
+        Text('DEINE GEFUNDENE BUCHSTELLE',style:TextStyle(color:C.gold,fontSize:11,letterSpacing:1.5,fontWeight:FontWeight.w700)),
+        const SizedBox(height:8),
+        Text((hit['book_title']??'Unbenanntes Buch').toString(),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:25)),
+        if((hit['author']??'').toString().isNotEmpty)Text(hit['author'].toString(),style:TextStyle(color:C.blue,fontSize:14)),
+        const SizedBox(height:12),
+        Container(padding:const EdgeInsets.symmetric(horizontal:13,vertical:10),decoration:BoxDecoration(color:C.cardStart,border:Border.all(color:C.gold.withValues(alpha:.55)),borderRadius:BorderRadius.circular(10)),child:Text(locator,style:TextStyle(color:C.paleGold,fontSize:14))),
+        const SizedBox(height:18),
+        SelectableText(passage,style:TextStyle(color:C.cream,fontFamily:'EB Garamond',fontSize:18,height:1.65)),
+        const SizedBox(height:22),
+        OutlinedButton.icon(onPressed:()async{await LibraryRepository.instance.saveBookHit(hit);if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchstelle als Quelle gespeichert.')));},icon:const Icon(Icons.bookmark_add),label:const Text('Diese Buchstelle speichern')),
+      ])),
+    );
+  }
 }
