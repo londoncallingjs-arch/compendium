@@ -9,6 +9,9 @@ class MaterialProfiles {
       'properties':'Immergrüner Halbstrauch mit schmalen, graugrünen Blättern und violetten Blütenähren. Duftend.',
       'season':'Blüte meist Juni bis August; Erntezeit abhängig von Standort und Witterung.',
       'body':'Botanische Tafel: Halbstrauch mit verholzter Basis, gegenständigen schmalen Blättern und endständigen Scheinquirlen in Ähren. Die Einzelblüten sind zweilippig. Für eine Bestimmung auch Kelch, Blattbehaarung und Wuchsform betrachten. Trocknung luftig, schattig und vollständig trocken; lichtgeschützt lagern.',
+      'traditional_uses':'Lavendelblüten werden traditionell für Duftsäckchen, Potpourri, Badezusätze und dekorative Kräutermischungen verwendet. In der Volkskunde wird Lavendel häufig mit Ruhe, Schutz und Reinheit verbunden; keine medizinische Wirkzusage.',
+      'pairings':'Passt als Duft- und Gestaltungskombination häufig zu Rose, Rosmarin oder Zitronenmelisse. Für Speisen nur ausdrücklich als Lebensmittel geeignete Lavendelqualität und sparsame Mengen verwenden.',
+      'care':'Blüten luftig und schattig vollständig trocknen. Trocken, dunkel und luftdicht lagern; Duft regelmäßig kontrollieren.',
       'safety':'Nicht mit anderen Lavendelarten oder Zierhybriden gleichsetzen. Ätherisches Öl ist konzentriert und kann reizen oder Allergien auslösen; nicht unverdünnt auftragen oder einnehmen.'
     },
     'Echte Kamille': {
@@ -18,6 +21,9 @@ class MaterialProfiles {
       'properties':'Fein gefiederte Blätter; Blütenköpfchen mit weißen Zungenblüten und gelbem, später hohlem kegeligem Blütenboden.',
       'season':'Blüte meist Mai bis September.',
       'body':'Botanische Tafel: Aufrechter, verzweigter Stängel mit fein zwei- bis mehrfach fiederteiligen Blättern. Der gelbe Blütenboden ist innen hohl – ein wichtiges Unterscheidungsmerkmal. Blütenköpfchen trocken und luftig nachtrocknen und vor Feuchtigkeit schützen.',
+      'traditional_uses':'Kamillenblüten werden traditionell als Tee, für Duftkissen und in kosmetischen Rezepturen verwendet. Traditionelle Nutzung ist kein Ersatz für medizinische Beratung oder eine gesicherte Behandlung.',
+      'pairings':'In Kräutermischungen häufig mit Pfefferminze oder Melisse kombiniert. Bei Korbblütler-Allergie besonders vorsichtig sein; Mischungen nicht als automatisch verträglich ansehen.',
+      'care':'Blütenköpfchen rasch, luftig und schattig trocknen; trocken und lichtgeschützt lagern.',
       'safety':'Verwechslung mit Hundskamille-Arten möglich. Korbblütler können allergische Reaktionen auslösen. Nur sicher bestimmte, unbelastete Pflanzen sammeln.'
     },
     'Ringelblume': {
@@ -36,6 +42,9 @@ class MaterialProfiles {
       'properties':'Immergrüner, aromatischer Strauch; nadelartige Blätter mit eingerolltem Rand und heller Blattunterseite.',
       'season':'Blätter ganzjährig an frostfreien Pflanzen; Blüte meist Frühjahr bis Frühsommer.',
       'body':'Botanische Tafel: Verholzter Strauch mit gegenständigen, schmal-linealischen Blättern. Oberseite dunkelgrün, Unterseite filzig-hell. Kleine zweilippige Blüten sitzen in blattachselständigen Gruppen. Triebe luftig trocknen und trocken, dunkel lagern.',
+      'traditional_uses':'Rosmarin dient als Küchenkraut, Duft- und Dekorationspflanze. In europäischen Volksbräuchen ist er regional mit Erinnerung, Treue und Schutz verbunden; Bedeutungen unterscheiden sich.',
+      'pairings':'Kulinarisch häufig mit Thymian, Salbei, Knoblauch und Zitrusschalen kombiniert. Ätherisches Rosmarinöl ist nicht mit dem Küchenkraut gleichzusetzen.',
+      'care':'Zweige luftig und schattig trocknen oder frisch kühl lagern. Getrocknete Blätter trocken, dunkel und luftdicht aufbewahren.',
       'safety':'Ätherisches Rosmarinöl ist hoch konzentriert und nicht mit dem Küchenkraut gleichzusetzen. Bei empfindlicher Haut und in Schwangerschaft oder bei bestimmten Erkrankungen medizinische Rücksprache halten.'
     },
     'Echter Salbei': {
@@ -45,6 +54,9 @@ class MaterialProfiles {
       'properties':'Verholzender Halbstrauch mit gegenständigen, graugrünen, runzeligen und aromatischen Blättern.',
       'season':'Blüte meist Mai bis Juli; Blätter vor oder während der Blüte sammeln.',
       'body':'Botanische Tafel: Vierkantiger Stängel, kreuzgegenständige Blätter mit fein gekerbtem Rand und filziger Oberfläche. Lippenblüten stehen in Scheinquirlen. Blätter einzeln und luftig trocknen.',
+      'traditional_uses':'Salbei wird traditionell als Gewürz, Duftkraut und in regionalen Bräuchen verwendet. Rauch- und Heiltraditionen sind kulturell unterschiedlich und nicht mit einer medizinischen Wirksamkeit gleichzusetzen.',
+      'pairings':'Kulinarisch häufig mit Rosmarin, Thymian und kräftigen Speisen kombiniert. Wegen des natürlichen Thujongehalts keine hoch dosierten Eigenanwendungen aus dem Eintrag ableiten.',
+      'care':'Blätter luftig und schattig trocknen. Trocken und lichtgeschützt lagern; ätherisches Öl getrennt und kindersicher aufbewahren.',
       'safety':'Salbei enthält je nach Chemotyp Thujon. Ätherisches Öl nicht eigenständig innerlich anwenden; hohe Mengen und längere Anwendung können problematisch sein.'
     },
     'Pfefferminze': {
@@ -54,6 +66,9 @@ class MaterialProfiles {
       'properties':'Aromatische Staude mit vierkantigem Stängel, gegenständigen gesägten Blättern und meist violetten Blüten.',
       'season':'Blüte meist Juli bis September; Blätter vor oder zu Blühbeginn.',
       'body':'Botanische Tafel: Kreuzgegenständige Blätter, deutlich gesägter Rand und vierkantiger Stängel. Die Art ist eine Kulturhybride; Ausläuferbildung ist typisch. Blätter rasch und schattig trocknen.',
+      'traditional_uses':'Pfefferminze wird traditionell als Küchen- und Teekraut sowie für Duftmischungen verwendet. In moderner Symbolik wird sie teils mit Frische und Klarheit verbunden; keine Heilwirkung zuschreiben.',
+      'pairings':'Häufige Küchen-Kombinationen sind Zitronenmelisse, Kakao, Zitrusnoten und andere Minzen. Ätherisches Pfefferminzöl ist deutlich konzentrierter als das Kraut.',
+      'care':'Blätter rasch, schattig und luftig trocknen. Vor Licht und Feuchtigkeit geschützt lagern.',
       'safety':'Minzen sind untereinander leicht zu verwechseln. Pfefferminzöl kann Schleimhäute reizen und ist für Säuglinge und Kleinkinder im Gesichtsbereich ungeeignet.'
     },
     'Zitronenmelisse': {
@@ -63,6 +78,9 @@ class MaterialProfiles {
       'properties':'Staude aus der Lippenblütlerfamilie; gegenständige, gekerbte Blätter mit zitronigem Duft beim Zerreiben.',
       'season':'Blüte meist Juni bis August; Blätter vor der Blüte besonders aromatisch.',
       'body':'Botanische Tafel: Vierkantiger Stängel, kreuzgegenständige herz-eiförmige Blätter und kleine helle Lippenblüten in Blattachseln. Blätter vorsichtig schattig trocknen, da sie leicht nachdunkeln.',
+      'traditional_uses':'Melissenblätter werden traditionell als Küchen- und Teekraut sowie für Duftkissen und Kräutermischungen verwendet. Volkskundliche Zuordnungen betonen häufig Freundlichkeit und Ausgleich; keine medizinische Wirkzusage.',
+      'pairings':'Passt kulinarisch häufig zu Pfefferminze, Lavendel, Zitronenschale und milden Blütenkräutern. Individuelle Verträglichkeit bleibt davon unabhängig.',
+      'care':'Blätter möglichst rasch und schattig trocknen. In luftdichten, lichtgeschützten Behältern lagern.',
       'safety':'Nicht allein nach Zitronenduft bestimmen. Bei Lippenblütler-Allergie vorsichtig sein; für konzentrierte Extrakte gelten andere Risiken als für die Pflanze.'
     },
     'Brennnessel': {
