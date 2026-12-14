@@ -54,7 +54,7 @@ class _ObservationDiaryPageState extends State<ObservationDiaryPage> {
                 Text('${all.length} Treffer · $withPhotos mit Fotos · $linked verknüpft',style:TextStyle(color:C.blue,fontSize:11))
               ]))
             ]))),
-          Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:TextField(controller:search,onChanged:(_)=>reload(),decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_observations')))),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:ArchiveSearchField(controller:search,hintText:tr('search_observations'),onChanged:(_)=>reload())),
           const SizedBox(height:9),
           Wrap(spacing:7,runSpacing:5,children:[
             for(final item in ['Alle','Mit Fotos','Verknüpft','Nicht verknüpft'])
