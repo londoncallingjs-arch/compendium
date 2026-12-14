@@ -252,6 +252,11 @@ class MaterialProfiles {
       'properties':'Violette Quarzvarietät; Härte 7 nach Mohs, keine ausgeprägte Spaltbarkeit, muscheliger Bruch.',
       'season':'Keine saisonale Verfügbarkeit; Fund- und Handelsherkunft dokumentieren.',
       'body':'Mineraltafel: Kristalle gehören zum trigonalen Quarzsystem und zeigen häufig sechsseitige Prismen mit pyramidalem Abschluss. Farbe kann zoniert sein. Mineralogische Eigenschaften sind von symbolischen Bedeutungen zu trennen.',
+      'traditional_uses':'In moderner Steintradition wird Amethyst häufig mit Ruhe, Besinnung, Klarheit und Meditation verbunden. Das sind überlieferte bzw. persönliche Symbolzuordnungen, keine nachgewiesenen Wirkungen.',
+      'pairings':'In vielen modernen Sammlungen wird Amethyst mit Bergkristall oder Rosenquarz kombiniert. Es gibt keine allgemein gültige Verträglichkeitslehre. Physisch getrennt von weicheren Steinen wie Calcit oder Fluorit lagern, damit diese nicht verkratzen.',
+      'care':'Mit einem weichen, trockenen Tuch reinigen. Keine aggressiven Reiniger, Salzbäder oder Ultraschall bei unbekannter Behandlung, Rissen oder Einschlüssen verwenden.',
+      'charging':'Symbolisch wird häufig sanftes Mondlicht oder eine persönliche Ruhe-/Meditationspraxis gewählt. Längere direkte Sonne vermeiden, da die violette Farbe ausbleichen kann. „Entladen“ ist ein spirituelles Ritual, kein messbarer physikalischer Vorgang.',
+      'wearing':'Als Anhänger, Ring oder Trommelstein tragbar. Vor Stößen schützen und bei Schmuck die Fassung regelmäßig prüfen.',
       'safety':'Nicht schleifen oder bohren ohne geeignete Schutzmaßnahmen; mineralischer Staub darf nicht eingeatmet werden. Keine Heilwirkung wissenschaftlich belegt.'
     },
     'Bergkristall': {
@@ -261,6 +266,11 @@ class MaterialProfiles {
       'properties':'Farbloser bis nahezu farbloser Quarz; Härte 7 nach Mohs; glasglänzend.',
       'season':'Keine saisonale Verfügbarkeit.',
       'body':'Mineraltafel: Typische sechsseitige Prismen mit rhomboedrischen Endflächen. Einschlüsse und Risse können natürlich sein. Fundort und Behandlung dokumentieren.',
+      'traditional_uses':'Bergkristall wird in modernen Steintraditionen oft mit Klarheit, Fokus und Neutralität verbunden. Das beschreibt Symbolik, keine wissenschaftlich belegte Wirkung.',
+      'pairings':'Wird häufig als neutraler Kombinationsstein mit vielen anderen Mineralien verwendet. Eine verbindliche energetische Kompatibilitätsliste gibt es nicht. Wegen seiner Härte weichere Steine getrennt lagern.',
+      'care':'Mit weichem Tuch reinigen. Bei Rissen, Klebungen oder unbekannten Behandlungen keine Ultraschall- oder Dampfreinigung; vor harten Stößen schützen.',
+      'charging':'Mondlicht oder eine persönliche Intention sind verbreitete symbolische Methoden. Direkte Sonne ist für die symbolische Praxis nicht nötig; keine Wärmebehandlung.',
+      'wearing':'Als Anhänger oder Handschmeichler nutzbar. Kristallspitzen und Bruchkanten auf scharfe Stellen prüfen.',
       'safety':'Schneidende Bruchkanten möglich. Beim Bearbeiten Staub vermeiden und Schutzbrille verwenden. Keine wissenschaftlich belegte Heilwirkung.'
     },
     'Rosenquarz': {
@@ -270,6 +280,11 @@ class MaterialProfiles {
       'properties':'Rosa Quarz, meist massig und selten deutlich kristallisiert; Härte 7 nach Mohs.',
       'season':'Keine saisonale Verfügbarkeit.',
       'body':'Mineraltafel: Die rosa Farbe entsteht durch Spurenelemente bzw. mikroskopische Einschlüsse. Massiger Rosenquarz ist von seltenem kristallinem Rosaquarz zu unterscheiden.',
+      'traditional_uses':'Rosenquarz wird in moderner Steintradition oft mit Selbstfürsorge, Zuneigung, Mitgefühl und Herzlichkeit verbunden. Diese Symbolik ist nicht wissenschaftlich belegt.',
+      'pairings':'Häufige symbolische Kombinationen sind Amethyst und Bergkristall. Es gibt keine allgemein gültigen Regeln, welche Steine sich energetisch vertragen. Weichere Materialien separat aufbewahren, damit die Oberfläche nicht beschädigt wird.',
+      'care':'Mit weichem Tuch und bei Bedarf wenig klarem Wasser reinigen, anschließend gut trocknen. Keine Säuren, Salze oder aggressiven Mittel. Längere direkte Sonne vermeiden, da die Farbe verblassen kann.',
+      'charging':'Mondlicht oder eine persönliche Meditation werden häufig als symbolische Aufladung genutzt. Keine starke Hitze oder langes Sonnenbad.',
+      'wearing':'Als Schmuck oder Handschmeichler tragbar. Vor Kratzern, Stößen und Kosmetika schützen.',
       'safety':'Nicht als Wasserstein zur Herstellung von Trinkwasser verwenden; Mineralien können Verunreinigungen enthalten. Keine wissenschaftlich belegte Heilwirkung.'
     },
     'Schwarzer Turmalin': {
@@ -324,6 +339,11 @@ class MaterialProfiles {
       'properties':'Kalkhaltige Schale mit artspezifischer Form, Wachstumsringen und gegebenenfalls Schlossmerkmalen.',
       'season':'Ganzjährig auffindbar; Strandgut und Fundort dokumentieren.',
       'body':'Naturtafel: Schalenform, Wirbel, Schlossrand, Zuwachslinien und Skulptur dokumentieren. Muschelschalen bestehen überwiegend aus Calciumcarbonat und organischer Matrix.',
+      'traditional_uses':'Leere Muschelschalen werden in unterschiedlichen Küsten- und Volkskultur-Kontexten als Erinnerungsstücke, Schmuck, Dekoration oder Symbol für Meer und Wandel genutzt. Bedeutung und Brauch sind regional verschieden.',
+      'pairings':'Für Schmuck und Dekoration werden Muscheln oft mit Holz, Glas oder Baumwollband kombiniert. Metallfassungen können bei Feuchtigkeit korrodieren; trocken lagern. Keine lebenden Tiere oder geschützten Arten verwenden.',
+      'care':'Trocken abbürsten oder mit einem leicht feuchten weichen Tuch abwischen. Kein Essig, keine Säuren und keine aggressiven Reiniger: Calciumcarbonat wird dadurch angegriffen. Danach vollständig trocknen.',
+      'charging':'Eine symbolische Widmung oder ein Platz bei persönlichen Erinnerungsstücken ist möglich. Wasser- oder Salzbäder sind für die Schale nicht nötig und können sie beschädigen.',
+      'wearing':'Als Anhänger nur mit einer passenden Fassung ohne Bohren verwenden. Bruchkanten prüfen und bei Rissen nicht direkt auf der Haut tragen.',
       'safety':'Keine lebenden Tiere sammeln. In Schutzgebieten und bei geschützten Arten gelten Entnahmeverbote; scharfkantige Bruchstücke vorsichtig handhaben.'
     },
   };
