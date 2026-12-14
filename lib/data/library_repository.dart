@@ -121,14 +121,14 @@ class LibraryRepository {
     if(term.isEmpty)return [];
     final words=term.split(RegExp(r'\s+')).where((w)=>w.length>1).take(6).toList();
     if(words.isEmpty)return [];
-    final clauses=words.map((_)=>'c.full_text LIKE ?').join(' AND ');
+    final clauses=words.map((_)=>'c.full_text LIKE ?').join(' OR ');
     final args=words.map((w)=>'%$w%').toList();
     // Search both indexed passages and book metadata. A title/author hit must
     // not depend on the words also appearing together in one text chunk.
     return ArchiveDb.instance.db.rawQuery('''SELECT c.id AS chunk_id,b.id AS book_id,c.chapter,c.page_number,COALESCE(c.text_excerpt,'') AS text_excerpt,COALESCE(c.full_text,'') AS full_text,b.title AS book_title,b.author
       FROM library_books b LEFT JOIN library_book_chunks c ON c.book_id=b.id
       WHERE (($clauses) OR b.title LIKE ? OR COALESCE(b.author,'') LIKE ?)
-      ORDER BY b.title COLLATE NOCASE LIMIT ?''',[...args,'%$term%','%$term%',limit]);
+      ORDER BY CASE WHEN c.full_text LIKE ? THEN 0 ELSE 1 END, b.title COLLATE NOCASE LIMIT ?''',[...args,'%$term%','%$term%','%$term%',limit]);
   }
 
   Future<void> removeBook(int id) async => ArchiveDb.instance.db.delete('library_books',where:'id=?',whereArgs:[id]);
