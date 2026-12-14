@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:read_pdf_text/read_pdf_text.dart';
 import 'archive_db.dart';
 import 'repositories.dart';
@@ -13,32 +14,62 @@ class LibraryRepository {
   Future<List<Map<String,Object?>>> books()=>ArchiveDb.instance.db.query('library_books',orderBy:'title COLLATE NOCASE');
 
   Future<int> importBook(String path,{String title='',String author='',String? storedReference}) async {
-    final file=File(path);
-    if(!await file.exists())throw StateError('Die Buchdatei ist nicht mehr erreichbar.');
+    final source=File(path);
+    if(!await source.exists())throw StateError('Die Buchdatei ist nicht mehr erreichbar.');
     final ext=p.extension(path).toLowerCase().replaceFirst('.','');
     if(!['pdf','epub','txt'].contains(ext))throw const FormatException('Unterstützt werden PDF, EPUB und TXT.');
-    final bytes=await file.readAsBytes();
-    final pages=await _extract(bytes,ext,path:path);
-    if(pages.isEmpty)throw const FormatException('In der Datei wurde kein durchsuchbarer Text gefunden.');
-    final now=DateTime.now().toIso8601String();
-    final cleanTitle=title.trim().isEmpty?p.basenameWithoutExtension(path):title.trim();
-    final reference=storedReference??path;
-    return ArchiveDb.instance.db.transaction((txn)async{
-      final found=await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[reference],limit:1);
-      final values=<String,Object?>{'title':cleanTitle,'author':author.trim(),'file_path':reference,'file_type':ext,'file_size':bytes.length,'indexed_at':now,'updated':now};
-      final int id;
-      if(found.isEmpty){id=await txn.insert('library_books',{...values,'created':now});}
-      else{id=found.first['id'] as int;await txn.update('library_books',values,where:'id=?',whereArgs:[id]);await txn.delete('library_book_chunks',where:'book_id=?',whereArgs:[id]);}
-      for(final page in pages){
-        final text=page.text.trim();
-        if(text.isEmpty)continue;
-        final chunks=_chunks(text,1400);
-        for(final chunk in chunks){
-          await txn.insert('library_book_chunks',{'book_id':id,'chapter':page.chapter,'page_number':page.page,'text_excerpt':chunk.length>260?chunk.substring(0,260):chunk,'full_text':chunk});
+
+    // Keep a private, durable app-managed copy. Picker cache paths and external
+    // folder permissions are not reliable after the app is closed or restarted.
+    final support=await getApplicationSupportDirectory();
+    final libraryDir=Directory(p.join(support.path,'compendium_library'));
+    await libraryDir.create(recursive:true);
+    final normalizedSource=p.normalize(source.absolute.path);
+    final normalizedLibrary=p.normalize(libraryDir.absolute.path)+p.separator;
+    final File storedFile;
+    if(normalizedSource.startsWith(normalizedLibrary)){
+      storedFile=source;
+    }else{
+      final safeName=p.basename(path).replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_');
+      final destination=p.join(libraryDir.path,'${DateTime.now().microsecondsSinceEpoch}_$safeName');
+      storedFile=await source.copy(destination);
+    }
+
+    try {
+      final bytes=await storedFile.readAsBytes();
+      final pages=await _extract(bytes,ext,path:storedFile.path);
+      if(pages.isEmpty)throw const FormatException('In der Datei wurde kein durchsuchbarer Text gefunden.');
+      final now=DateTime.now().toIso8601String();
+      final cleanTitle=title.trim().isEmpty?p.basenameWithoutExtension(path):title.trim();
+      final reference=storedFile.path;
+      return ArchiveDb.instance.db.transaction((txn)async{
+        final found=await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[reference],limit:1);
+        final values=<String,Object?>{'title':cleanTitle,'author':author.trim(),'file_path':reference,'file_type':ext,'file_size':bytes.length,'indexed_at':now,'updated':now};
+        final int id;
+        if(found.isEmpty){id=await txn.insert('library_books',{...values,'created':now});}
+        else{id=found.first['id'] as int;await txn.update('library_books',values,where:'id=?',whereArgs:[id]);await txn.delete('library_book_chunks',where:'book_id=?',whereArgs:[id]);}
+        for(final page in pages){
+          final text=page.text.trim();
+          if(text.isEmpty)continue;
+          final chunks=_chunks(text,1400);
+          for(final chunk in chunks){
+            await txn.insert('library_book_chunks',{'book_id':id,'chapter':page.chapter,'page_number':page.page,'text_excerpt':chunk.length>260?chunk.substring(0,260):chunk,'full_text':chunk});
+          }
         }
-      }
-      return id;
-    });
+        return id;
+      });
+    } catch (_) {
+      if(storedFile.path!=source.path){try{await storedFile.delete();}catch(_){}}
+      rethrow;
+    }
+  }
+
+  Future<String?> existingBookPath(int id) async {
+    final rows=await ArchiveDb.instance.db.query('library_books',columns:['file_path'],where:'id=?',whereArgs:[id],limit:1);
+    if(rows.isEmpty)return null;
+    final path=(rows.first['file_path']??'').toString();
+    if(path.isEmpty||path.startsWith('picked://'))return null;
+    return await File(path).exists()?path:null;
   }
 
   Future<List<_BookPage>> _extract(List<int> bytes,String type,{String? path}) async {
