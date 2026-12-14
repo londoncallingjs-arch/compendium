@@ -465,7 +465,7 @@ class _BotanicalPlatePainter extends CustomPainter {
     } else if(isLilac) {
       for(var i=0;i<5;i++){
         final x=size.width*(.30+i*.10);
-        final y=size.height*(.30+(i.isEven?.025:.0));
+        final y=size.height*(.30+(i.isEven ? .025 : .0));
         for(var j=0;j<7;j++){
           final angle=(j/7)*math.pi*2;
           canvas.drawCircle(Offset(x+math.cos(angle)*size.width*.035,
