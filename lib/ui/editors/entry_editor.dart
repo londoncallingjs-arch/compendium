@@ -369,7 +369,7 @@ class _EntryPageState extends State<EntryPage>{
       const Divider(height:22),
       _materialInfoRow('ZWECK & VERWENDUNG',intention.text,'Hier festhalten, wofür du das Material nutzen möchtest.'),
       _materialInfoRow('MERKMALE & EIGENSCHAFTEN',properties.text,'Aussehen, Beschaffenheit, Duft oder mineralogische Merkmale.'),
-      _materialInfoRow('KOMBINATIONEN & VERTRÄGLICHKEIT',materials.text.isNotEmpty?materials.text:related.text,'Geeignete Kombinationen, mögliche Konflikte und getrennte Aufbewahrung dokumentieren.'),
+      _materialInfoRow('KOMBINATIONEN & VERTRÄGLICHKEIT',materials.text,'Geeignete Kombinationen, mögliche Konflikte und getrennte Aufbewahrung dokumentieren.'),\n      _materialInfoRow('VERKNÜPFTE MATERIALIEN',related.text,'Andere Einträge, die mit diesem Material zusammenhängen.'),
       _materialInfoRow('REINIGEN · ENTLADEN · AUFLADEN · TRAGEN',method.text,'Pflege, sichere Reinigung, symbolische Aufladung und Tragehinweise.'),
       if(safety.text.trim().isNotEmpty)_materialInfoRow('SICHERHEIT',safety.text,''),
       Text('Hinweis: Symbolische Bedeutungen und Aufladepraktiken sind traditionsabhängig und nicht wissenschaftlich nachgewiesen. Materialpflege und Sicherheitsangaben werden davon getrennt.',style:TextStyle(color:C.blue,fontSize:10,height:1.35)),
