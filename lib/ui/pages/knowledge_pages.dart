@@ -296,7 +296,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
                 ])),
               ]),
             );
-          }),
+          });
       }),
   );
 }
