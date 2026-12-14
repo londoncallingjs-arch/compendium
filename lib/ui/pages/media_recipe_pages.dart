@@ -62,8 +62,30 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     }
     if(title.text.trim().isEmpty){
       final candidate=lines.map((v)=>v.trim()).firstWhere((v)=>v.length>=4&&!isBullet(v)&&!ingredientHeadings.contains(v.toLowerCase())&&!stepHeadings.contains(v.toLowerCase()),orElse:()=> '');
-      final sentence=(candidate.isNotEmpty?candidate:raw.trim().split(RegExp(r'[.!?\\n]')).first).replaceAll(RegExp(r'^(also|okay|ok|so|heute machen wir|heute zeige ich dir|willkommen)\\b[:, -]*',caseSensitive:false),'').trim();
-      if(sentence.isNotEmpty)title.text=(sentence.length>68?sentence.substring(0,68).trimRight():sentence).replaceAll(RegExp(r'[,:;.!?]+
+      final sentence=(candidate.isNotEmpty?candidate:raw.trim().split(RegExp(r'[.!?\\n]')).first)
+        .replaceAll(RegExp(r'^(also|okay|ok|so|heute machen wir|heute zeige ich dir|willkommen)\\b[:, -]*',caseSensitive:false),'').trim();
+      if(sentence.isNotEmpty){
+        final generated=sentence.length>68?sentence.substring(0,68).trimRight():sentence;
+        title.text=generated.replaceAll(RegExp(r'[,:;.!?]+$'),'');
+      }
+    }
+    final detected=<int>{...selectedEntries};
+    for(final entry in entries){
+      final id=entry['id'] as int?;
+      if(id==null)continue;
+      final names=[entry['title'],entry['botanical_name']]
+        .whereType<String>().map((v)=>v.trim()).where((v)=>v.length>=4).toSet();
+      for(final name in names){
+        if(RegExp('(^|[^a-zA-Z0-9äöüÄÖÜß])'+RegExp.escape(name)+'([^a-zA-Z0-9äöüÄÖÜß]|$)',caseSensitive:false).hasMatch(raw)){
+          detected.add(id);
+          break;
+        }
+      }
+    }
+    selectedEntries=detected;
+    if(foundIngredients.isEmpty&&detected.isNotEmpty){
+      foundIngredients.addAll(entries.where((e)=>detected.contains(e['id'])).map((e)=>e['title'] as String));
+    }
     if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.join('\n');
     if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\n');
     if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.join('\n');
@@ -77,6 +99,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     if(result!=null)setState(()=>selectedEntries=result);
   }
   Future<void> _saveRecipe()async{
+    if(transcript.text.trim().isNotEmpty)_structureLocally(showFeedback:false);
     if(title.text.trim().isEmpty||(transcript.text.trim().isEmpty&&ingredients.text.trim().isEmpty&&method.text.trim().isEmpty)){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel und Zutaten, Anleitung oder ein Transkript eintragen.')));return;}
     setState(()=>busy=true);
     try{
