@@ -62,8 +62,8 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     }
     if(title.text.trim().isEmpty){
       final candidate=lines.map((v)=>v.trim()).firstWhere((v)=>v.length>=4&&!isBullet(v)&&!ingredientHeadings.contains(v.toLowerCase())&&!stepHeadings.contains(v.toLowerCase()),orElse:()=> '');
-      final sentence=(candidate.isNotEmpty?candidate:raw.trim().split(RegExp(r'[.!?\\n]')).first)
-        .replaceAll(RegExp(r'^(also|okay|ok|so|heute machen wir|heute zeige ich dir|willkommen)\\b[:, -]*',caseSensitive:false),'').trim();
+      final sentence=(candidate.isNotEmpty?candidate:raw.trim().split(RegExp(r'[.!?\n]')).first)
+        .replaceAll(RegExp(r'^(also|okay|ok|so|heute machen wir|heute zeige ich dir|willkommen)\b[:, -]*',caseSensitive:false),'').trim();
       if(sentence.isNotEmpty){
         final generated=sentence.length>68?sentence.substring(0,68).trimRight():sentence;
         title.text=generated.replaceAll(RegExp(r'[,:;.!?]+$'),'');
@@ -219,8 +219,8 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
               ListTile(
                 title: const Text('Herkunft'),
                 subtitle: Text(
-                  "${r['creator'] ?? ''} · ${r['platform'] ?? ''}\\n"
-                  "${r['original_url'] ?? ''}\\n"
+                  "${r['creator'] ?? ''} · ${r['platform'] ?? ''}\n"
+                  "${r['original_url'] ?? ''}\n"
                   "Hinzugefügt: ${r['added_at'] ?? r['created'] ?? ''}",
                 ),
               ),
@@ -285,7 +285,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     if(foundIngredients.isEmpty&&detected.isNotEmpty){
       foundIngredients.addAll(entries.where((e)=>detected.contains(e['id'])).map((e)=>e['title'] as String));
     }
-    if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.toSet().join('\\n');
+    if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.toSet().join('\n');
     if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.join('\n');
     if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\n');
     if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.join('\n');
@@ -418,8 +418,8 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
               ListTile(
                 title: const Text('Herkunft'),
                 subtitle: Text(
-                  "${r['creator'] ?? ''} · ${r['platform'] ?? ''}\\n"
-                  "${r['original_url'] ?? ''}\\n"
+                  "${r['creator'] ?? ''} · ${r['platform'] ?? ''}\n"
+                  "${r['original_url'] ?? ''}\n"
                   "Hinzugefügt: ${r['added_at'] ?? r['created'] ?? ''}",
                 ),
               ),
