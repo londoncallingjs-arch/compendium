@@ -64,7 +64,9 @@ class _ShellState extends State<Shell> {
       bottomNavigationBar:Container(
         decoration:BoxDecoration(
           gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-            colors:[C.gradientStart,C.gradientEnd]),
+            colors:C.dark
+              ? [C.gradientStart,C.gradientEnd]
+              : const [Color(0xFF21170F),Color(0xFF090807)]),
           border:Border(
             top:BorderSide(color:C.gold,width:1.6),
             bottom:BorderSide(color:C.gold.withValues(alpha:.7),width:1.1),
@@ -124,11 +126,15 @@ class _ShellState extends State<Shell> {
             ]:const [],
           ),
           child:Column(mainAxisSize:MainAxisSize.min,children:[
-            Icon(icon,color:selected?C.paleGold:C.blue,size:selected?25:23),
+            Icon(icon,color:selected
+              ? (C.dark?C.paleGold:const Color(0xFFE7C987))
+              : (C.dark?C.blue:const Color(0xFFD8C5A5)),size:selected?25:23),
             const SizedBox(height:3),
             Text(label,maxLines:1,overflow:TextOverflow.ellipsis,
               style:TextStyle(
-                color:selected?C.paleGold:C.cream,
+                color:selected
+                  ? (C.dark?C.paleGold:const Color(0xFFE7C987))
+                  : (C.dark?C.cream:const Color(0xFFF0E3CA)),
                 fontFamily:C.headingFont,
                 fontSize:10.5,
                 fontWeight:selected?FontWeight.w700:FontWeight.w500,
