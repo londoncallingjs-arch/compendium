@@ -125,9 +125,6 @@ class ResearchService {
     return german.where(text.contains).length - english.where(text.contains).length;
   }
 
-  static bool _looksEnglish(String title, String snippet) =>
-      _germanLanguageScore(title, snippet) <= -2;
-
   static List<String> safetyFlags(ResearchProfile profile, String text) {
     final lower = text.toLowerCase();
     final flags = <String>[];
