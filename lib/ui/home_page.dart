@@ -74,18 +74,38 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ListView(
         padding:const EdgeInsets.fromLTRB(12,8,12,18),
         children:[
-          ClipRRect(
-            borderRadius:BorderRadius.circular(18),
-            child:AspectRatio(
-              aspectRatio:1.72,
-              child:Image.asset(headerAsset,fit:BoxFit.cover,
-                errorBuilder:(context,error,stack)=>DecoratedBox(
-                  decoration:BoxDecoration(gradient:LinearGradient(
-                    begin:Alignment.topCenter,end:Alignment.bottomCenter,
-                    colors:[C.nightTop,C.nightMiddle,C.nightBottom])),
-                  child:CustomPaint(painter:NightGardenPainter()),
+          Container(
+            margin:const EdgeInsets.only(bottom:3),
+            padding:const EdgeInsets.all(2),
+            decoration:BoxDecoration(
+              borderRadius:BorderRadius.circular(19),
+              gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+                colors:[C.paleGold,C.gold,C.blue.withValues(alpha:.62),C.gold]),
+              boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.38),blurRadius:12,offset:const Offset(0,4))],
+            ),
+            child:ClipRRect(
+              borderRadius:BorderRadius.circular(17),
+              child:Column(mainAxisSize:MainAxisSize.min,children:[
+                AspectRatio(
+                  aspectRatio:4.7,
+                  child:Image.asset(headerAsset,fit:BoxFit.cover,
+                    errorBuilder:(context,error,stack)=>DecoratedBox(
+                      decoration:BoxDecoration(gradient:LinearGradient(
+                        begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                        colors:[C.nightTop,C.nightMiddle,C.nightBottom])),
+                      child:Center(child:Text('Mein Grimoire',style:TextStyle(
+                        color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:30))),
+                    ),
+                  ),
                 ),
-              ),
+                SizedBox(
+                  height:174,width:double.infinity,
+                  child:CustomPaint(
+                    painter:NightGardenPainter(),
+                    child:const SizedBox.expand(),
+                  ),
+                ),
+              ]),
             ),
           ),
           const SizedBox(height:10),
