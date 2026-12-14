@@ -77,7 +77,14 @@ class _ShellState extends State<Shell> {
         border:Border(top:BorderSide(color:C.gold,width:1.5),bottom:BorderSide(color:C.gold.withValues(alpha:.72),width:1)),
         boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.55),blurRadius:15,offset:const Offset(0,-5))],
       ),
-      child:SafeArea(top:false,child:Padding(
+      child:SafeArea(top:false,child:Stack(children:[
+        Positioned.fill(child:Image.asset('assets/illustrations/home/footer_ornament_dark.jpg',
+          fit:BoxFit.cover,
+          errorBuilder:(context,error,stack)=>const ColoredBox(color:Color(0xFF100B08)))),
+        Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(
+          gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+            colors:[Color(0xCC160F0A),Color(0x99100B08),Color(0xDD070605)])))),
+        Padding(
         padding:const EdgeInsets.fromLTRB(8,4,8,4),
         child:Column(mainAxisSize:MainAxisSize.min,children:[
           Row(children:[
@@ -116,7 +123,8 @@ class _ShellState extends State<Shell> {
             ));
           })),
         ]),
-      )),
+        ),
+      ])),
     );
   }
 }
