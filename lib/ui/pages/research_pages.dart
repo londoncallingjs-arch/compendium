@@ -78,22 +78,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
           ]))),
         const SizedBox(height:14),
         panel('Direkt suchen','Suchbegriff eingeben und loslegen. Weitere Einstellungen sind optional.',Icons.search,[
-          TextField(
-            controller:query,
-            autofocus:false,
-            textInputAction:TextInputAction.search,
-            onSubmitted:(_)=>searchOnline(),
-            decoration:InputDecoration(
-              labelText:'Was suchst du?',
-              hintText:'z. B. Schutzritual, Lavendel, Amethyst …',
-              prefixIcon:const Icon(Icons.auto_awesome),
-              suffixIcon:query.text.isEmpty?null:IconButton(
-                tooltip:'Suche löschen',
-                onPressed:(){query.clear();setState((){});},
-                icon:const Icon(Icons.close),
-              ),
-            ),
-          ),
+          ArchiveSearchField(controller:query,hintText:'z. B. Schutzritual, Lavendel, Amethyst …',onSubmitted:(_)=>searchOnline()),
           const SizedBox(height:10),
           SizedBox(width:double.infinity,child:FilledButton.icon(
             onPressed:searching?null:searchOnline,
