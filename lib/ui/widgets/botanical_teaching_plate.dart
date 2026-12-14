@@ -86,7 +86,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
                   IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:Icon(Icons.close,color:C.paleGold)),
                 ])),
                 Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
-                  aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title,category:profile['category']??profile['kind']??''),child:const SizedBox.expand())))),
+                  aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title,category:_plateHeading),child:const SizedBox.expand())))),
                 const Padding(padding:EdgeInsets.all(12),child:Text('Zum Vergrößern auseinanderziehen',
                   style:TextStyle(color:Color(0xFF9AABC0),fontSize:12))),
               ])),
@@ -94,7 +94,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
           child:Stack(alignment:Alignment.bottomRight,children:[
             ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
               width:double.infinity,height:320,
-              child:CustomPaint(painter:_BotanicalPlatePainter(title:title,category:profile['category']??profile['kind']??'')),
+              child:CustomPaint(painter:_BotanicalPlatePainter(title:title,category:_plateHeading)),
             )),
             Container(margin:const EdgeInsets.all(9),padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),
               decoration:BoxDecoration(color:Colors.black.withValues(alpha:.72),borderRadius:BorderRadius.circular(20),
@@ -250,16 +250,16 @@ class _BotanicalPlatePainter extends CustomPainter {
     final n=title.toLowerCase();
     final group=category.toLowerCase();
     final mineral=group.contains('mineral')||group.contains('gestein')||['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge','turmalin'].any(n.contains);
-    final shell=group.contains('muschel')||group.contains('schale')||n.contains('muschel')||n.contains('schnecke');
+    final shell=group.contains('naturfund')||group.contains('muschel')||group.contains('schale')||n.contains('muschel')||n.contains('schnecke');
     final insect=group.contains('insekt')||n.contains('biene')||n.contains('insekt');
     final feather=group.contains('feder')||group.contains('knochen')||n.contains('feder');
-    final resin=group.contains('harz')||group.contains('wachs')||n.contains('weihrauch')||n.contains('myrrhe')||n.contains('harz')||n.contains('wachs');
+    final resin=group.contains('material-lehrtafel')||group.contains('harz')||group.contains('wachs')||n.contains('weihrauch')||n.contains('myrrhe')||n.contains('harz')||n.contains('wachs');
     final earth=group.contains('salz')||group.contains('erde')||group.contains('naturmaterial')||
       ['meersalz','steinsalz','tonerde','heilerde','kaolin','lehm','quarzsand','holzkohle','birkenkohle','kork','baumwolle','leinen','jute','schafwolle','seide'].any(n.contains);
     final lichen=group.contains('moos')||group.contains('flecht')||n.contains('moos')||n.contains('flechte');
     final fruit=group.contains('frucht')||group.contains('beere')||n.contains('beere')||n.contains('hagebutte');
     final tree=group.contains('baum')||group.contains('strauch')||n.contains('eiche')||n.contains('birke')||n.contains('holunder');
-    final herb=group.contains('kräuter')||group.contains('pflanze')||group.contains('blüten')||group.contains('zierpflanze')||n.contains('minze')||n.contains('melisse')||n.contains('salbei')||
+    final herb=group.contains('botanische')||group.contains('kräuter')||group.contains('pflanze')||group.contains('blüten')||group.contains('zierpflanze')||n.contains('minze')||n.contains('melisse')||n.contains('salbei')||
       n.contains('brennnessel')||n.contains('bärlauch')||n.contains('spitzwegerich')||
       n.contains('rosmarin')||n.contains('thymian')||n.contains('wermut')||
       n.contains('beifuß')||n.contains('waldmeister');
