@@ -111,42 +111,52 @@ class GrimoireTile extends StatelessWidget {
   @override Widget build(BuildContext context)=>Material(
     color:Colors.transparent,
     child:InkWell(
-      borderRadius:BorderRadius.circular(15),
+      borderRadius:BorderRadius.circular(17),
       onTap:onTap,
       child:Container(
         clipBehavior:Clip.antiAlias,
         decoration:BoxDecoration(
-          color:C.panel,
-          borderRadius:BorderRadius.circular(15),
-          border:Border.all(color:C.gold.withValues(alpha:.92),width:1.2),
-          boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.55),blurRadius:10,offset:const Offset(0,4))],
+          gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+            colors:C.dark
+              ? const [Color(0xFF17243A),Color(0xFF0A111D)]
+              : const [Color(0xFFFFF3DF),Color(0xFFE9D3AC),Color(0xFFFFF0D5)]),
+          borderRadius:BorderRadius.circular(17),
+          border:Border.all(color:C.gold.withValues(alpha:C.dark?.92:.98),width:1.25),
+          boxShadow:[
+            BoxShadow(color:C.deepShadow.withValues(alpha:C.dark?.58:.42),blurRadius:11,offset:const Offset(0,4)),
+            BoxShadow(color:C.gold.withValues(alpha:.13),blurRadius:5,spreadRadius:.4),
+          ],
         ),
         child:LayoutBuilder(builder:(context,constraints){
-          final imageHeight=constraints.maxHeight*.46;
+          final imageHeight=constraints.maxHeight*.58;
           Widget fallback()=>Container(
-            color:C.tileStart,
-            alignment:Alignment.center,
+            color:C.tileStart,alignment:Alignment.center,
             child:Image.asset(fallbackImageAsset??imageAsset??'',fit:BoxFit.contain,
               errorBuilder:(context,error,stack)=>Icon(icon,color:C.paleGold,size:38)),
           );
           return Stack(fit:StackFit.expand,children:[
-            Positioned(left:0,right:0,top:0,height:imageHeight,
-              child:imageAsset==null?fallback():Image.asset(imageAsset!,fit:BoxFit.cover,
+            Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(
+              gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+                colors:[C.tileStart,C.tileEnd,C.tileStart])))),
+            Positioned(left:7,right:7,top:8,height:imageHeight-7,
+              child:imageAsset==null?fallback():Image.asset(imageAsset!,fit:BoxFit.contain,
                 errorBuilder:(context,error,stack)=>fallback())),
-            Positioned(left:0,right:0,top:imageHeight-14,bottom:0,
-              child:DecoratedBox(decoration:BoxDecoration(
-                gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-                  colors:[C.panel.withValues(alpha:.05),C.panel.withValues(alpha:.97),C.panel]),
+            Positioned(left:7,right:7,bottom:8,height:constraints.maxHeight-imageHeight,
+              child:Center(child:Padding(
+                padding:const EdgeInsets.symmetric(horizontal:3),
+                child:Text(title,textAlign:TextAlign.center,maxLines:3,
+                  overflow:TextOverflow.ellipsis,
+                  style:TextStyle(color:C.dark?C.cream:const Color(0xFF49321F),
+                    fontFamily:C.headingFont,fontStyle:FontStyle.italic,
+                    shadows:C.dark?C.headingGlow:const [],
+                    fontSize:constraints.maxWidth<105?13:16,
+                    height:1.02,fontWeight:FontWeight.w700,letterSpacing:.15)),
               ))),
-            Positioned(left:5,right:5,bottom:4,height:constraints.maxHeight-imageHeight-2,
-              child:Center(child:Text(title,textAlign:TextAlign.center,maxLines:3,
-                overflow:TextOverflow.ellipsis,
-                style:TextStyle(color:C.cream,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
-                  shadows:C.headingGlow,fontSize:constraints.maxWidth<105?12:15,
-                  height:1.05,fontWeight:FontWeight.w600)))),
             Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:TileFiligreePainter()))),
-            Positioned(top:4,left:0,right:0,child:Center(
-              child:Text('✦',style:TextStyle(color:C.gold.withValues(alpha:.85),fontSize:10)))),
+            Positioned(top:5,left:0,right:0,child:Center(
+              child:Text('❧  ✦  ❧',style:TextStyle(color:C.gold.withValues(alpha:.9),fontSize:9,letterSpacing:1.5)))),
+            Positioned(bottom:3,left:0,right:0,child:Center(
+              child:Container(width:30,height:1,color:C.gold.withValues(alpha:.65)))),
           ]);
         }),
       ),
