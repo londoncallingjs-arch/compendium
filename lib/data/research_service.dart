@@ -69,6 +69,9 @@ class ResearchProfiles {
 
   static ResearchProfile suggest(String category, {String title = ''}) {
     final text = '$category $title'.toLowerCase();
+    if (text.contains('ritual') || text.contains('zauber') || text.contains('spell') ||
+        text.contains('fluch') || text.contains('schutz') || text.contains('reinigung') ||
+        text.contains('folklore') || text.contains('überliefer')) return all[6];
     if (text.contains('kräuter') || text.contains('pflanz') || text.contains('blüte') || text.contains('wurzel') || text.contains('gewürz')) return all[0];
     if (text.contains('stein') || text.contains('kristall') || text.contains('mineral')) return all[1];
     if (text.contains('harz') || text.contains('räucher') || text.contains('rauch') || text.contains('weihrauch')) return all[2];
@@ -97,7 +100,7 @@ class ResearchService {
   static String _queryFor(ResearchProfile profile, String term, String language) {
     final german = language == 'Deutsch';
     final safety = profile.id == 'folklore_symbolism'
-        ? (german ? 'historische Quellen regionale Überlieferungen Volkskunde' : 'historical sources regional folklore ethnography')
+        ? (german ? 'historische Quellen regionale Überlieferungen Volkskunde Brauchtum Ritualgeschichte' : 'historical sources regional folklore ethnography ritual history')
         : (german ? 'Sicherheit Giftigkeit Gefahren Anwendungshinweise' : 'safety toxicology hazards precautions');
     final profileTerms = german ? {
       'plants_herbs':'Pflanzenbestimmung botanischer Name traditionelle Verwendung Giftigkeit Gegenanzeigen',
@@ -152,7 +155,6 @@ class ResearchService {
     required ResearchProfile profile,
     String language = 'Deutsch',
   }) async {
-    if (term.trim().isEmpty) return [];
     final query = _queryFor(profile, term, language);
     final uri = Uri.https('html.duckduckgo.com', '/html/', {'q': query, if(language == 'Deutsch') 'kl':'de-de' else 'kl':'us-en'});
     final response = await http.get(uri, headers: {
@@ -173,6 +175,12 @@ class ResearchService {
       final host = _host(url);
       final combined = '$title $snippet';
       final flags = safetyFlags(profile, combined);
+      if (term.trim().isNotEmpty) {
+        final words = term.toLowerCase().split(RegExp(r'[^a-z0-9äöüß]+'))
+          .where((word) => word.length >= 3).toSet();
+        final searchable = combined.toLowerCase();
+        if (words.isNotEmpty && !words.any(searchable.contains)) continue;
+      }
       final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
       if(language == 'Deutsch') {
         final score=_germanLanguageScore(title,snippet);
