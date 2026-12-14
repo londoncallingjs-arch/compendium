@@ -262,6 +262,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     if(foundIngredients.isEmpty&&detected.isNotEmpty){
       foundIngredients.addAll(entries.where((e)=>detected.contains(e['id'])).map((e)=>e['title'] as String));
     }
+    if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.toSet().join('\\n');
     if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.join('\n');
     if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\n');
     if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.join('\n');
