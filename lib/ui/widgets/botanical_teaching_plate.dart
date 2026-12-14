@@ -3,7 +3,8 @@ part of '../../main.dart';
 class BotanicalTeachingPlate extends StatelessWidget {
   final String title;
   final Map<String,String> profile;
-  const BotanicalTeachingPlate({super.key,required this.title,required this.profile});
+  final List<String> imagePaths;
+  const BotanicalTeachingPlate({super.key,required this.title,required this.profile,this.imagePaths=const []});
 
   String get _plateHeading {
     final type=(profile['botanical_name']??'').toLowerCase();
@@ -69,42 +70,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
           ]),
         ),
         const SizedBox(height:13),
-        GestureDetector(
-          onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.94),
-            builder:(dialogContext)=>Dialog(
-              backgroundColor:const Color(0xFF17191D),
-              insetPadding:const EdgeInsets.all(12),
-              child:SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
-                Padding(padding:const EdgeInsets.fromLTRB(16,14,8,6),child:Row(children:[
-                  Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                    const Text('MATERIAL',style:TextStyle(color:Color(0xFFD8B875),fontSize:10,
-                      fontWeight:FontWeight.w800,letterSpacing:1.8)),
-                    Text(displayTitle,softWrap:true,style:TextStyle(color:Colors.white,
-                      fontFamily:C.headingFont,fontSize:25,fontWeight:FontWeight.w700,
-                      fontStyle:FontStyle.italic)),
-                  ])),
-                  IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:Icon(Icons.close,color:C.paleGold)),
-                ])),
-                Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
-                  aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title,category:_plateHeading),child:const SizedBox.expand())))),
-                const Padding(padding:EdgeInsets.all(12),child:Text('Zum Vergrößern auseinanderziehen',
-                  style:TextStyle(color:Color(0xFF9AABC0),fontSize:12))),
-              ])),
-            )),
-          child:Stack(alignment:Alignment.bottomRight,children:[
-            ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
-              width:double.infinity,height:320,
-              child:CustomPaint(painter:_BotanicalPlatePainter(title:title,category:_plateHeading)),
-            )),
-            Container(margin:const EdgeInsets.all(9),padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),
-              decoration:BoxDecoration(color:Colors.black.withValues(alpha:.72),borderRadius:BorderRadius.circular(20),
-                border:Border.all(color:C.gold.withValues(alpha:.7))),
-              child:const Row(mainAxisSize:MainAxisSize.min,children:[
-                Icon(Icons.zoom_in,color:Color(0xFFE7D09B),size:16),SizedBox(width:5),
-                Text('Vergrößern',style:TextStyle(color:Color(0xFFE7D09B),fontSize:11)),
-              ])),
-          ]),
-        ),
+        _realPhotoGallery(context),
         const SizedBox(height:10),
         _plateRow(botanical?'BOTANISCHER NAME':'FACHBEZEICHNUNG',profile['botanical_name']??'Noch nicht bestimmt'),
         _plateRow('STANDORT',profile['habitat']??'Keine Angabe'),
@@ -148,6 +114,53 @@ class BotanicalTeachingPlate extends StatelessWidget {
     );
   }
 
+  Widget _realPhotoGallery(BuildContext context) {
+    final photos=imagePaths.where((path)=>path.trim().isNotEmpty).toList();
+    return Container(
+      height:320,width:double.infinity,
+      decoration:BoxDecoration(
+        color:const Color(0xFF101722),
+        borderRadius:BorderRadius.circular(13),
+        border:Border.all(color:C.gold.withValues(alpha:.72),width:1.2),
+      ),
+      clipBehavior:Clip.antiAlias,
+      child:photos.isEmpty
+        ? Stack(children:[
+            Positioned.fill(child:CustomPaint(painter:_PhotoFrameOrnamentPainter())),
+            Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(
+              mainAxisSize:MainAxisSize.min,children:[
+                Icon(Icons.add_photo_alternate_outlined,color:C.paleGold,size:48),
+                const SizedBox(height:12),
+                Text('ECHTES MATERIALFOTO',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19,fontStyle:FontStyle.italic)),
+                const SizedBox(height:6),
+                Text('Hier erscheint ein echtes Foto dieses Materials. Noch wurde keines hinzugefügt.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12,height:1.4)),
+                const SizedBox(height:8),
+                Text('Keine schematische Ersatzzeichnung.',style:TextStyle(color:C.gold,fontSize:10,letterSpacing:.5)),
+              ],
+            ))),
+          ])
+        : Stack(children:[
+            PageView.builder(itemCount:photos.length,itemBuilder:(context,index)=>GestureDetector(
+              onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.96),
+                builder:(dialogContext)=>Dialog(backgroundColor:const Color(0xFF101722),insetPadding:const EdgeInsets.all(10),
+                  child:SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
+                    Padding(padding:const EdgeInsets.fromLTRB(14,8,4,8),child:Row(children:[
+                      Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:20,fontStyle:FontStyle.italic))),
+                      IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:Icon(Icons.close,color:C.paleGold)),
+                    ])),
+                    Flexible(child:InteractiveViewer(minScale:1,maxScale:5,child:Image.file(File(photos[index]),fit:BoxFit.contain))),
+                    Padding(padding:const EdgeInsets.all(10),child:Text('Foto ${index+1} von ${photos.length}',style:TextStyle(color:C.blue,fontSize:11))),
+                  ])))),
+              child:Image.file(File(photos[index]),fit:BoxFit.contain,width:double.infinity,
+                errorBuilder:(_,__,___)=>Center(child:Text('Foto konnte nicht geladen werden.',style:TextStyle(color:C.cream)))),
+            )),
+            Positioned(right:9,bottom:9,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),
+              decoration:BoxDecoration(color:Colors.black.withValues(alpha:.78),borderRadius:BorderRadius.circular(18),border:Border.all(color:C.gold.withValues(alpha:.65))),
+              child:Text('${photos.length} echte Fotos · antippen zum Vergrößern',style:TextStyle(color:C.paleGold,fontSize:10)))),
+          ]),
+    );
+  }
+
   Widget _plateRow(String label,String value)=>Padding(
     padding:const EdgeInsets.only(bottom:6),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -170,7 +183,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
   );
 }
 
-class _BotanicalPlatePainter extends CustomPainter {
+class _PhotoFrameOrnamentPainter extends CustomPainter {\n  @override void paint(Canvas canvas,Size size){\n    final p=Paint()..color=C.gold.withValues(alpha:.30)..style=PaintingStyle.stroke..strokeWidth:1;\n    final inset=12.0;\n    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(inset,inset,size.width-inset*2,size.height-inset*2),const Radius.circular(9)),p);\n    final text=TextPainter(text:TextSpan(text:'✦     ❧     ✦',style:TextStyle(color:C.gold.withValues(alpha:.55),fontSize:18)),textDirection:TextDirection.ltr)..layout();\n    text.paint(canvas,Offset((size.width-text.width)/2,24));\n  }\n  @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;\n}\n\nclass _BotanicalPlatePainter extends CustomPainter {
   final String title;
   final String category;
   const _BotanicalPlatePainter({this.title='',this.category=''});
