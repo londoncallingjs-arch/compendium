@@ -82,7 +82,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
                       fontFamily:C.headingFont,fontSize:25,fontWeight:FontWeight.w700,
                       fontStyle:FontStyle.italic)),
                   ])),
-                  IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close,color:C.paleGold)),
+                  IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:Icon(Icons.close,color:C.paleGold)),
                 ])),
                 Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
                   aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title),child:const SizedBox.expand())))),
@@ -305,7 +305,7 @@ class _BotanicalPlatePainter extends CustomPainter {
       canvas.drawCircle(Offset(size.width*.50,size.height*.32),size.width*.07,dark);
       for(final side in [-1,1]) {
         final wing=Path()..moveTo(size.width*.47,size.height*.43)
-          ..quadraticBezierTo(size.width*(.12+(side==1?.0:0)),size.height*.18,size.width*(.50+side*.30),size.height*.34)
+          ..quadraticBezierTo(size.width*(.12+(side==1 ? .0 : 0)),size.height*.18,size.width*(.50+side*.30),size.height*.34)
           ..quadraticBezierTo(size.width*.58,size.height*.48,size.width*.47,size.height*.43);
         canvas.drawPath(wing,Paint()..color=const Color(0xFFE8E1C9).withValues(alpha:.9));
         canvas.drawPath(wing,dark);
@@ -402,8 +402,8 @@ class _BotanicalPlatePainter extends CustomPainter {
       for(var i=0;i<5;i++){
         final x=size.width*(.34+(i%3)*.14);
         final y=size.height*(.42+(i~/3)*.17);
-        canvas.drawCircle(Offset(x,y),size.width*(berry?.085:.10),fruitPaint);
-        canvas.drawCircle(Offset(x,y),size.width*(berry?.085:.10),edge);
+        canvas.drawCircle(Offset(x,y),size.width*(berry ? .085 : .10),fruitPaint);
+        canvas.drawCircle(Offset(x,y),size.width*(berry ? .085 : .10),edge);
       }
       _label(canvas,size,'FRUCHT',.08,.30,.34,.44);
       _label(canvas,size,'KELCH / STIEL',.62,.68,.57,.60);
@@ -452,7 +452,7 @@ class _BotanicalPlatePainter extends CustomPainter {
     } else if(isRosemary||n.contains('thymian')) {
       for(var i=0;i<10;i++){
         final y=.34+i*.045;
-        _leaf(canvas,Offset(size.width*(i.isEven?.42:.58),size.height*y),size.width*.23,
+        _leaf(canvas,Offset(size.width*(i.isEven ? .42 : .58),size.height*y),size.width*.23,
           i.isEven?-.18:3.30,needle:true,color:const Color(0xFF71816B));
       }
       _label(canvas,size,'AROMATISCHE BLÄTTER',.06,.28,.39,.38);
@@ -463,7 +463,7 @@ class _BotanicalPlatePainter extends CustomPainter {
       for(var i=0;i<8;i++){
         final y=.34+i*.065;
         final side=i.isEven?-1.0:1.0;
-        _leaf(canvas,Offset(size.width*(.50+side*.12),size.height*y),size.width*(isSage?.30:.26),
+        _leaf(canvas,Offset(size.width*(.50+side*.12),size.height*y),size.width*(isSage ? .30 : .26),
           side*.26,color:leafColor,serrated:isMint||n.contains('brennnessel'));
       }
       _label(canvas,size,'BLATT / BLATTRAND',.06,.25,.38,.39);
