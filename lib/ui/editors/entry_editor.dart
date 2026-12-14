@@ -369,6 +369,8 @@ class _EntryPageState extends State<EntryPage>{
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(
     appBar:AppBar(title:Text(widget.row==null?tr('new_entry'):tr('edit_entry'))),
     body:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
+      if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]!=null)
+        BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.entries[title.text.trim()]!),
       Container(padding:EdgeInsets.all(16),margin:const EdgeInsets.only(bottom:15),
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
           gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
@@ -411,8 +413,7 @@ class _EntryPageState extends State<EntryPage>{
             ])),
           ]),
         ),
-      if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]!=null)
-        BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.entries[title.text.trim()]!),
+
       section('Grunddaten','Was möchtest du archivieren?',Icons.auto_awesome,[
         DropdownButtonFormField<String>(initialValue:kind,decoration:InputDecoration(labelText:tr('entry_type')),
           items:kinds.map((k)=>DropdownMenuItem(value:k,child:Text(k))).toList(),onChanged:(v){setState(()=>kind=v??kind);_markDirty();}),
