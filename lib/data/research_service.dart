@@ -177,7 +177,7 @@ class ResearchService {
       final combined = '$title $snippet';
       final flags = safetyFlags(profile, combined);
       final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
-      if(language == 'Deutsch' && _looksEnglish(title,snippet)) continue;
+      if(language == 'Deutsch') {\n        final score=_germanLanguageScore(title,snippet);\n        final germanDomain=['.de','.at','.ch'].any((suffix)=>host.endsWith(suffix));\n        if(score<=-1 || (score==0 && !germanDomain)) continue;\n      }
       found.add({
         'title': title, 'url': url, 'snippet': snippet,
         'profile': profile.id, 'profile_label': profile.label,
