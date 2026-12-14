@@ -318,25 +318,6 @@ class _BotanicalPlatePainter extends CustomPainter {
       return;
     }
 
-    if(feather) {
-      final shaft=Paint()..color=_gold..strokeWidth=2;
-      final path=Path()..moveTo(size.width*.34,size.height*.84)
-        ..quadraticBezierTo(size.width*.55,size.height*.47,size.width*.68,size.height*.15);
-      canvas.drawPath(path,shaft);
-      for(var i=0;i<19;i++){
-        final t=i/19;
-        final x=size.width*(.37+t*.29);
-        final y=size.height*(.80-t*.62);
-        final len=size.width*(.08*(1-t*.55));
-        canvas.drawLine(Offset(x,y),Offset(x-len,y-size.height*.10),Paint()..color=_ink..strokeWidth=1.1);
-        canvas.drawLine(Offset(x,y),Offset(x+len*.72,y-size.height*.07),Paint()..color=_ink..strokeWidth=1.1);
-      }
-      _label(canvas,size,'FAHNE',.08,.34,.39,.42);
-      _label(canvas,size,'SCHAFT',.69,.58,.54,.60);
-      _label(canvas,size,'KIEL',.12,.84,.36,.83);
-      return;
-    }
-
     if(resin) {
       final wax=n.contains('wachs');
       final fill=Paint()..color=wax ? const Color(0xFFE5C76F) : const Color(0xFF9A7045);
