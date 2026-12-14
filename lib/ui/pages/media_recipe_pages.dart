@@ -20,7 +20,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       entries=loadedEntries;
     });
   }
-  void _structureLocally(){
+  void _structureLocally({bool showFeedback=true}){
     final raw=transcript.text;
     if(raw.trim().isEmpty){
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte zuerst ein extern erstelltes Transkript einfügen.')));
@@ -61,8 +61,206 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       }
     }
     if(title.text.trim().isEmpty){
-      final candidate=lines.map((v)=>v.trim()).firstWhere((v)=>v.length>=4&&!isBullet(v),orElse:()=> '');
-      if(candidate.isNotEmpty&&!ingredientHeadings.contains(candidate.toLowerCase()))title.text=candidate;
+      final candidate=lines.map((v)=>v.trim()).firstWhere((v)=>v.length>=4&&!isBullet(v)&&!ingredientHeadings.contains(v.toLowerCase())&&!stepHeadings.contains(v.toLowerCase()),orElse:()=> '');
+      final sentence=(candidate.isNotEmpty?candidate:raw.trim().split(RegExp(r'[.!?\\n]')).first).replaceAll(RegExp(r'^(also|okay|ok|so|heute machen wir|heute zeige ich dir|willkommen)\\b[:, -]*',caseSensitive:false),'').trim();
+      if(sentence.isNotEmpty)title.text=(sentence.length>68?sentence.substring(0,68).trimRight():sentence).replaceAll(RegExp(r'[,:;.!?]+
+    if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.join('\n');
+    if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\n');
+    if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.join('\n');
+    if(foundSteps.isEmpty&&method.text.trim().isEmpty)method.text=raw;
+    final count=foundIngredients.length+foundSteps.length+foundWarnings.length;
+    if(showFeedback)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(count==0?'Der Text wurde als Ritualentwurf übernommen. Materialien aus deinem Archiv: ${selectedEntries.length}.':'Automatisch übernommen: ${foundIngredients.length} Materialien/Zutaten, ${foundSteps.length} Schritte, ${foundWarnings.length} Hinweise. Bitte kurz prüfen.')));
+  }
+
+  Future<void> _chooseMaterials()async{
+    final result=await showDialog<Set<int>>(context:context,builder:(ctx){final selected=Set<int>.from(selectedEntries);return StatefulBuilder(builder:(ctx,setLocal)=>AlertDialog(title:const Text('Bestandsmaterialien verknüpfen'),content:SizedBox(width:380,height:420,child:ListView(children:entries.map((e){final id=e['id'] as int;return CheckboxListTile(value:selected.contains(id),title:Text(e['title'] as String),subtitle:Text((e['category']??'').toString(),style:TextStyle(color:C.blue)),onChanged:(v)=>setLocal(()=>v==true?selected.add(id):selected.remove(id)));}).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,selected),child:const Text('Übernehmen'))]));});
+    if(result!=null)setState(()=>selectedEntries=result);
+  }
+  Future<void> _saveRecipe()async{
+    if(title.text.trim().isEmpty||(transcript.text.trim().isEmpty&&ingredients.text.trim().isEmpty&&method.text.trim().isEmpty)){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte einen Titel und Zutaten, Anleitung oder ein Transkript eintragen.')));return;}
+    setState(()=>busy=true);
+    try{
+      final added=DateTime.now().toIso8601String();
+      final rawTranscript=transcript.text;
+      final url=link.text.trim();
+      int? sourceId;
+      if(url.isNotEmpty){
+        final found=await SourceRepository.instance.sourcesByUrl(url);
+        if(found.isNotEmpty)sourceId=found.first['id'] as int;
+        else sourceId=await SourceRepository.instance.saveSource({'title':title.text.trim(),'source_type':platform,'author':creator.text.trim(),'url':url,'tradition':'Video-Rezept','locator':'Importiert am $added','notes':warnings.text.trim(),'original_text':rawTranscript});
+      }
+      final values=<String,Object?>{
+        'title':title.text.trim(),'recipe_type':'Ritual-Rezept','purpose':purpose.text.trim(),
+        'ingredients':ingredients.text.trim(),'method':method.text.trim().isEmpty?rawTranscript:method.text.trim(),
+        'preparation_time':'','steeping_time':'','shelf_life':'','storage':'','notes':warnings.text.trim(),
+        'sources':url,'ingredient_entry_ids':jsonEncode(selectedEntries.toList()),
+        'best_time':bestTime.text.trim(),'moon_phase':moon.text.trim(),'weekday':weekday.text.trim(),'festival':festival.text.trim(),
+        'platform':platform,'creator':creator.text.trim(),'original_url':url,'added_at':added,
+        'transcript':rawTranscript,'transferred_at':null,'physical_note':'',
+      };
+      final id=await RecipeRepository.instance.saveRecipe(values,sourceIds:sourceId==null?[]:[sourceId]);
+      title.clear();creator.clear();purpose.clear();bestTime.clear();moon.clear();weekday.clear();festival.clear();ingredients.clear();method.clear();transcript.clear();warnings.clear();link.clear();selectedEntries.clear();
+      if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ritual-Rezept #$id gespeichert.')));await _load();}
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Speichern fehlgeschlagen: $e')));}
+    finally{if(mounted)setState(()=>busy=false);}
+  }
+  Future<void> _transfer(Map<String,Object?> recipe)async{
+    await Navigator.push(context,MaterialPageRoute(builder:(_)=>RecipeDetailPage(recipe:recipe)));
+    await _load();
+  }
+  Widget _field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(bottom:9),child:TextField(controller:c,maxLines:lines,decoration:InputDecoration(labelText:label)));
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:const Text('Rezeptarchiv')),
+    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
+      const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Video-Rezepte',subtitle:'Transkripte automatisch strukturieren · Materialien erkennen · Ritual-Rezepte erstellen'),
+      Text('Rezept ins Compendium übernehmen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
+      Text('Transkribiere Videos bei Bedarf außerhalb der App und füge den Text hier ein. Compendium führt keine kostenpflichtigen KI- oder Transkriptionsaufrufe aus.',style:TextStyle(color:C.blue,fontSize:12)),
+      const SizedBox(height:12),
+      _field(link,'Original-Link (optional)'),
+      const SizedBox(height:13),
+      _field(title,'Rezepttitel *'),_field(creator,'Creator / Kanalname'),_field(purpose,'Intention',lines:2),
+      Row(children:[Expanded(child:_field(bestTime,'Bester Zeitpunkt')),Expanded(child:_field(moon,'Mondphase'))]),
+      Row(children:[Expanded(child:_field(weekday,'Wochentag')),Expanded(child:_field(festival,'Fest / Jahreskreis'))]),
+      _field(ingredients,'Zutaten / Materialien',lines:3),
+      Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:_chooseMaterials,icon:const Icon(Icons.inventory_2_outlined),label:Text('Bestand verknüpfen (${selectedEntries.length})'))),
+      _field(method,'Strukturierte Schritt-für-Schritt-Anleitung',lines:5),
+      _field(transcript,'Extern erstelltes Transkript (unverändert archiviert)',lines:6),
+      Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:_structureLocally,icon:const Icon(Icons.auto_fix_high),label:const Text('Text automatisch in Ritual umwandeln'))),
+      _field(warnings,'Warnungen und Sicherheitshinweise',lines:3),
+      Text('Herkunft wird beim Speichern mit Datum, Plattform, Creator und Original-Link dokumentiert.',style:TextStyle(color:C.muted,fontSize:11)),
+      const SizedBox(height:9),
+      FilledButton.icon(onPressed:busy?null:_saveRecipe,icon:busy?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save),label:const Text('Als Ritual-Rezept speichern')),
+      const Divider(height:30),
+      Text('Deine Video-Rezepte',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:22)),
+      TextField(controller:query,onChanged:(_)=>_load(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Rezepte durchsuchen')),
+      const SizedBox(height:8),
+      SegmentedButton<String>(segments:const [ButtonSegment(value:'all',label:Text('Alle')),ButtonSegment(value:'open',label:Text('Offen')),ButtonSegment(value:'transferred',label:Text('Übertragen'))],selected:{filter},onSelectionChanged:(v){setState(()=>filter=v.first);_load();}),
+      const SizedBox(height:8),
+      FutureBuilder<List<Map<String,Object?>>>(future:MediaRecipeService.instance.recipes(filter:filter,query:query.text),builder:(ctx,s){
+        final rows=s.data??[];
+        if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+        if(rows.isEmpty)return Text('Noch keine passenden Rezepte.',style:TextStyle(color:C.muted));
+        return Column(
+          children: rows.map<Widget>((r) {
+            final recipeTitle = r['title'] as String? ?? 'Unbenanntes Rezept';
+            final bestTimeParts = [
+              r['best_time'],
+              r['moon_phase'],
+              r['weekday'],
+              r['festival'],
+            ].where((value) => value != null && value.toString().isNotEmpty);
+            final cardChildren = <Widget>[
+              ListTile(
+                leading: const Icon(Icons.auto_stories),
+                title: const Text('Vollständige Grimoire-Ansicht öffnen'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => RecipeDetailPage(recipe: r)),
+                ),
+              ),
+              if ((r['purpose'] as String? ?? '').isNotEmpty)
+                ListTile(
+                  title: const Text('Intention'),
+                  subtitle: Text(r['purpose'] as String),
+                ),
+              if ((r['best_time'] as String? ?? '').isNotEmpty)
+                ListTile(
+                  title: const Text('Bester Zeitpunkt'),
+                  subtitle: Text(bestTimeParts.join(' · ')),
+                ),
+              ListTile(
+                title: const Text('Zutaten / Materialien'),
+                subtitle: Text(r['ingredients'] as String? ?? ''),
+              ),
+              ListTile(
+                title: const Text('Anleitung'),
+                subtitle: Text(r['method'] as String? ?? ''),
+              ),
+              if ((r['notes'] as String? ?? '').isNotEmpty)
+                ListTile(
+                  leading: const Icon(Icons.warning_amber_outlined),
+                  title: const Text('Warnungen & Sicherheit'),
+                  subtitle: Text(r['notes'] as String),
+                ),
+              if ((r['transcript'] as String? ?? '').isNotEmpty)
+                ExpansionTile(
+                  title: const Text('Originaltranskript (unverändert)'),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: SelectableText(r['transcript'] as String),
+                    ),
+                  ],
+                ),
+              ListTile(
+                title: const Text('Herkunft'),
+                subtitle: Text(
+                  "${r['creator'] ?? ''} · ${r['platform'] ?? ''}\\n"
+                  "${r['original_url'] ?? ''}\\n"
+                  "Hinzugefügt: ${r['added_at'] ?? r['created'] ?? ''}",
+                ),
+              ),
+              if ((r['transferred_at'] as String? ?? '').isNotEmpty)
+                ListTile(
+                  title: const Text('Ins physische Grimoire übertragen'),
+                  subtitle: Text(
+                    "${r['transferred_at']} · ${r['physical_note'] ?? ''}",
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => _transfer(r),
+                  icon: const Icon(Icons.menu_book),
+                  label: Text(
+                    (r['transferred_at'] as String? ?? '').isEmpty
+                        ? 'Als übertragen markieren'
+                        : 'Übertragungsnotiz bearbeiten',
+                  ),
+                ),
+              ),
+            ];
+            return Card(
+              child: ExpansionTile(
+                title: Text(
+                  recipeTitle,
+                  style: TextStyle(color: C.paleGold),
+                ),
+                subtitle: Text(
+                  "${r['platform'] ?? 'Quelle unbekannt'} · ${r['creator'] ?? ''}",
+                  style: TextStyle(color: C.blue, fontSize: 11),
+                ),
+                children: cardChildren,
+              ),
+            );
+          }).toList(),
+        );
+      }),
+    ])),
+  );
+}
+),'');
+    }
+    // Match names and botanical names against the existing material archive.
+    // Only actual archive entries are linked; no guessed material records are created.
+    final detected=<int>{...selectedEntries};
+    for(final entry in entries){
+      final id=entry['id'] as int?;
+      if(id==null)continue;
+      final names=[entry['title'],entry['botanical_name']]
+        .whereType<String>().map((v)=>v.trim()).where((v)=>v.length>=4).toSet();
+      for(final name in names){
+        final escaped=RegExp.escape(name);
+        if(RegExp('(^|[^\\p{L}\\p{N}])'+escaped+'([^\\p{L}\\p{N}]|$)',caseSensitive:false,unicode:true).hasMatch(raw)){
+          detected.add(id);
+          break;
+        }
+      }
+    }
+    selectedEntries=detected;
+    if(foundIngredients.isEmpty&&detected.isNotEmpty){
+      foundIngredients.addAll(entries.where((e)=>detected.contains(e['id'])).map((e)=>e['title'] as String));
     }
     if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.join('\n');
     if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\n');
