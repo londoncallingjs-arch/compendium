@@ -125,8 +125,8 @@ class LibraryRepository {
     final args=words.map((w)=>'%$w%').toList();
     // Search both indexed passages and book metadata. A title/author hit must
     // not depend on the words also appearing together in one text chunk.
-    return ArchiveDb.instance.db.rawQuery('''SELECT c.id AS chunk_id,c.book_id,c.chapter,c.page_number,c.text_excerpt,c.full_text,b.title AS book_title,b.author
-      FROM library_book_chunks c JOIN library_books b ON b.id=c.book_id
+    return ArchiveDb.instance.db.rawQuery('''SELECT c.id AS chunk_id,b.id AS book_id,c.chapter,c.page_number,COALESCE(c.text_excerpt,'') AS text_excerpt,COALESCE(c.full_text,'') AS full_text,b.title AS book_title,b.author
+      FROM library_books b LEFT JOIN library_book_chunks c ON c.book_id=b.id
       WHERE (($clauses) OR b.title LIKE ? OR COALESCE(b.author,'') LIKE ?)
       ORDER BY b.title COLLATE NOCASE LIMIT ?''',[...args,'%$term%','%$term%',limit]);
   }
