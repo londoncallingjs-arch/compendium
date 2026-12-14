@@ -106,7 +106,7 @@ class _ShellState extends State<Shell> {
                   gradient:selected?const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
                     colors:[Color(0xFF594126),Color(0xFF24170E)]):null,
                   borderRadius:BorderRadius.circular(11),
-                  border:Border.all(color:C.gold.withValues(alpha:selected?.82:.12),width:selected?1:.55),
+                  border:Border.all(color:C.gold.withValues(alpha:selected ? .82 : .12),width:selected?1:.55),
                 ),
                 child:Column(mainAxisSize:MainAxisSize.min,children:[
                   Icon(icons[index],size:selected?24:22,color:selected?C.paleGold:const Color(0xFFD8C29B)),
