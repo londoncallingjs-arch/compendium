@@ -9,7 +9,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
     final type=(profile['botanical_name']??'').toLowerCase();
     final name=title.toLowerCase();
     if(type.contains('quarz')||type.contains('mineral')||type.contains('sio2')||
-      ['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge'].any((item)=>name.contains(item)))return 'MINERALOGISCHE LEHRTAFEL';
+      ['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge','aventurin','achat','jaspis','karneol','mondstein','lapislazuli','sodalith','hämatit','pyrit','calcit','howlith','malachit','amazonit','granat','jade','türkis','unakit','rhodonit','schungit','turmalin'].any((item)=>name.contains(item)))return 'MINERALOGISCHE LEHRTAFEL';
     if(type.contains('mollusca')||type.contains('schalenmaterial')||type.contains('calciumcarbonat')||name.contains('muschel')||name.contains('schnecke'))return 'NATURFUND-LEHRTAFEL';
     if(type.contains('aves')||name.contains('feder'))return 'FEDER-LEHRTAFEL';
     if(type.contains('insecta')||type.contains('apis')||name.contains('biene')||name.contains('hummel'))return 'INSEKTEN-LEHRTAFEL';
@@ -65,9 +65,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
                 fontStyle:FontStyle.italic,fontWeight:FontWeight.w700,
                 fontSize:32,height:1.08,shadows:C.headingGlow)),
             const SizedBox(height:5),
-            Text(profile['botanical_name']??'Fachbezeichnung noch nicht bestimmt',
-              softWrap:true,style:TextStyle(color:C.cream,fontSize:14,
-                fontWeight:FontWeight.w600,fontStyle:FontStyle.italic,height:1.25)),
+
           ]),
         ),
         const SizedBox(height:13),
