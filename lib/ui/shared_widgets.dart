@@ -230,14 +230,14 @@ class NightGardenPainter extends CustomPainter {
       ..lineTo(hx+hw*1.12,hy+hh*.12)..close();
     canvas.drawPath(roof,Paint()..color=C.deepShadow);
     canvas.drawLine(Offset(hx-hw*.12,hy+hh*.12),Offset(hx+hw*1.12,hy+hh*.12),
-      Paint()..color=C.gold..strokeWidth:2);
+      Paint()..color=C.gold..strokeWidth=2);
     final chimney=Rect.fromLTWH(hx+hw*.72,hy-hh*.43,hw*.12,hh*.27);
     canvas.drawRect(chimney,Paint()..color=C.house);
     final glow=Paint()..color=C.warmGlow.withValues(alpha:.92);
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(hx+hw*.15,hy+hh*.35,hw*.19,hh*.29),Radius.circular(3)),glow);
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(hx+hw*.64,hy+hh*.35,hw*.19,hh*.29),Radius.circular(3)),glow);
     canvas.drawRect(Rect.fromLTWH(hx+hw*.42,hy+hh*.52,hw*.17,hh*.34),Paint()..color=C.deepShadow);
-    final windowFrame=Paint()..color=C.gold..style=PaintingStyle.stroke..strokeWidth:1.5;
+    final windowFrame=Paint()..color=C.gold..style=PaintingStyle.stroke..strokeWidth=1.5;
     for(final x in [hx+hw*.15,hx+hw*.64]){
       canvas.drawRect(Rect.fromLTWH(x,hy+hh*.35,hw*.19,hh*.29),windowFrame);
       canvas.drawLine(Offset(x+hw*.095,hy+hh*.35),Offset(x+hw*.095,hy+hh*.64),windowFrame);
