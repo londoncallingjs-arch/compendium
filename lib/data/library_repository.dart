@@ -115,7 +115,7 @@ class LibraryRepository {
     return out;
   }
 
-  Future<List<Map<String,Object?>>> searchBooks(String query,{int limit=80}) async {
+  Future<List<Map<String,Object?>>> searchBooks(String query,{int limit=160}) async {
     final term=query.trim();
     if(term.isEmpty)return [];
     String normalize(String value)=>value.toLowerCase()
