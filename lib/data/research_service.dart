@@ -179,10 +179,10 @@ class ResearchService {
         String normalize(String value) => value.toLowerCase()
           .replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue')
           .replaceAll('ß','ss').replaceAll(RegExp(r'[^a-z0-9 ]'),' ')
-          .replaceAll(RegExp(r'\\s+'),' ').trim();
+          .replaceAll(RegExp(r'\s+'),' ').trim();
         const ignored = {'und','oder','mit','für','von','der','die','das','ein','eine','einer','eines','zum','zur','bei','aus','the','and','with','for'};
         final words = normalize(term).split(' ')
-          .where((word) => word.length >= 4 && !ignored.contains(word)).toSet();
+          .where((word) => word.length >= 6 && !ignored.contains(word)).toSet();
         final searchable = normalize(combined);
         if (words.isNotEmpty && !words.any((word) => searchable.contains(word))) continue;
       }
