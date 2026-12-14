@@ -99,8 +99,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   ),
                 ),
                 Container(
-                  height:116,width:double.infinity,
-                  padding:const EdgeInsets.symmetric(horizontal:20,vertical:14),
+                  height:136,width:double.infinity,
+                  padding:const EdgeInsets.symmetric(horizontal:20,vertical:12),
                   decoration:BoxDecoration(
                     gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
                       colors:[C.nightTop,C.nightMiddle,C.nightBottom]),
