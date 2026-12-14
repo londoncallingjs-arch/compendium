@@ -11,7 +11,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override void dispose(){WidgetsBinding.instance.removeObserver(this);search.dispose();super.dispose();}
   @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed)CompendiumWidgetService.instance.refresh();}
 
-  void openSearch()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CollectionPage(initialQuery:search.text.trim())));
+  void openSearch()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LibraryPage(initialQuery:search.text.trim())));
   void open(Widget page)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>page));
 
   Widget _sectionTitle(String title)=>Padding(
