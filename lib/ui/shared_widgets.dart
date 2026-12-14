@@ -75,7 +75,7 @@ class IllustratedPageHeader extends StatelessWidget {
         Image.asset(asset,fit:BoxFit.cover,errorBuilder:(_,__,___)=>DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd])))),
         DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,
           colors:[C.black.withValues(alpha:.94),C.black.withValues(alpha:.76),C.black.withValues(alpha:.28)]))),
-        const Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:BotanicalCornerPainter()))),
+        Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:BotanicalCornerPainter()))),
         Padding(padding:const EdgeInsets.fromLTRB(19,15,54,18),child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Row(children:[
             Container(width:24,height:1,color:C.gold.withValues(alpha:.9)),
