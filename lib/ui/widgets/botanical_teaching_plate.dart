@@ -7,8 +7,10 @@ class BotanicalTeachingPlate extends StatelessWidget {
 
   String get _plateHeading {
     final type=(profile['botanical_name']??'').toLowerCase();
-    if(type.contains('quarz')||type.contains('mineral')||type.contains('sio2'))return 'MINERALOGISCHE LEHRTAFEL';
-    if(type.contains('mollusca')||type.contains('schalenmaterial')||type.contains('calciumcarbonat'))return 'NATURFUND-LEHRTAFEL';
+    final name=title.toLowerCase();
+    if(type.contains('quarz')||type.contains('mineral')||type.contains('sio2')||
+      ['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge'].any((item)=>name.contains(item)))return 'MINERALOGISCHE LEHRTAFEL';
+    if(type.contains('mollusca')||type.contains('schalenmaterial')||type.contains('calciumcarbonat')||name.contains('muschel')||name.contains('schnecke'))return 'NATURFUND-LEHRTAFEL';
     if(type.contains('harz')||type.contains('boswellia')||type.contains('commiphora'))return 'MATERIAL-LEHRTAFEL';
     return 'BOTANISCHE LEHRTAFEL';
   }
