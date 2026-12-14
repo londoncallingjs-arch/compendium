@@ -373,23 +373,44 @@ class _EntryPageState extends State<EntryPage>{
       Text(title.text.trim().isEmpty?'Dein Material':title.text.trim(),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:29,height:1.08,shadows:C.headingGlow)),
       if(category.text.trim().isNotEmpty)Padding(padding:const EdgeInsets.only(top:4),child:Text(category.text.trim(),style:TextStyle(color:C.blue,fontSize:12))),
       const SizedBox(height:12),
-      ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
-        width:double.infinity,height:270,
-        child:CustomPaint(painter:_BotanicalPlatePainter(
-          title:title.text.trim(),category:category.text.trim()),
-          child:const SizedBox.expand()),
-      )),
+      GestureDetector(
+        onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.94),
+          builder:(dialogContext)=>Dialog(
+            backgroundColor:const Color(0xFF17191D),
+            insetPadding:const EdgeInsets.all(12),
+            child:SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
+              Padding(padding:const EdgeInsets.fromLTRB(16,14,8,6),child:Row(children:[
+                Expanded(child:Text(title.text.trim().isEmpty?'Dein Material':title.text.trim(),
+                  style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:22,fontStyle:FontStyle.italic))),
+                IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close,color:C.paleGold)),
+              ])),
+              Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
+                aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(
+                  title:title.text.trim(),category:category.text.trim()),child:const SizedBox.expand())))),
+              const Padding(padding:EdgeInsets.all(12),child:Text('Zum Vergrößern auseinanderziehen',
+                style:TextStyle(color:Color(0xFF9AABC0),fontSize:12))),
+            ])),
+          )),
+        child:ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
+          width:double.infinity,height:270,
+          child:CustomPaint(painter:_BotanicalPlatePainter(
+            title:title.text.trim(),category:category.text.trim()),
+            child:const SizedBox.expand()),
+        )),
+      ),
       const SizedBox(height:7),
       Text('SCHEMATISCHE GRUPPEN-LEHRTAFEL',style:TextStyle(
         color:C.gold,fontSize:9,letterSpacing:1.2,fontWeight:FontWeight.w700)),
       Text('Diese Darstellung ordnet das Material seiner Gruppe zu. Eine sichere Art- oder Fundbestimmung ist damit nicht möglich.',
         style:TextStyle(color:C.blue,fontSize:10,height:1.35)),
       const Divider(height:22),
-      _materialInfoRow('ZWECK & VERWENDUNG',intention.text,'Hier festhalten, wofür du das Material nutzen möchtest.'),
+      _materialInfoRow('ZWECK & VERWENDUNG',traditionalUses.text.isNotEmpty?traditionalUses.text:intention.text,'Traditionelle oder praktische Nutzung hier dokumentieren; keine Heilwirkung unterstellen.'),
       _materialInfoRow('MERKMALE & EIGENSCHAFTEN',properties.text,'Aussehen, Beschaffenheit, Duft oder mineralogische Merkmale.'),
-      _materialInfoRow('KOMBINATIONEN & VERTRÄGLICHKEIT',materials.text,'Geeignete Kombinationen, mögliche Konflikte und getrennte Aufbewahrung dokumentieren.'),
+      _materialInfoRow('KOMBINATIONEN & VERTRÄGLICHKEIT',pairings.text.isNotEmpty?pairings.text:materials.text,'Geeignete Kombinationen, mögliche Konflikte und getrennte Aufbewahrung dokumentieren.'),
+      _materialInfoRow('REINIGUNG & PFLEGE',care.text,'Materialgerecht reinigen und lagern; empfindliche Oberflächen beachten.'),
+      _materialInfoRow('SYMBOLISCHES ENTLADEN & AUFLADEN',charging.text,'Nur wenn es zur Materialtradition passt; nicht wissenschaftlich belegt.'),
+      _materialInfoRow('TRAGEN & ANWENDEN',wearing.text,'Geeignete und sichere Verwendung dokumentieren.'),
       _materialInfoRow('VERKNÜPFTE MATERIALIEN',related.text,'Andere Einträge, die mit diesem Material zusammenhängen.'),
-      _materialInfoRow('REINIGEN · ENTLADEN · AUFLADEN · TRAGEN',method.text,'Pflege, sichere Reinigung, symbolische Aufladung und Tragehinweise.'),
       if(safety.text.trim().isNotEmpty)_materialInfoRow('SICHERHEIT',safety.text,''),
       Text('Hinweis: Symbolische Bedeutungen und Aufladepraktiken sind traditionsabhängig und nicht wissenschaftlich nachgewiesen. Materialpflege und Sicherheitsangaben werden davon getrennt.',style:TextStyle(color:C.blue,fontSize:10,height:1.35)),
     ]),
