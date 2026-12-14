@@ -156,7 +156,14 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       if(match!=null)weekday.text=match.group(0)!;
     }
     if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\n');
-    if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.join('\n');
+    const safetyTerms=['giftig','toxisch','nicht einnehmen','nicht trinken','nicht auf die haut','nicht auf haut','reizend','entzündlich','entflammbar','allergie','allergisch','schimmel','insektenmittel','insektenspray','pestizid','ätzend','ätzende','nicht mischen','nicht kombinieren'];
+    for(final line in lines){
+      final value=line.trim();
+      if(value.isNotEmpty&&safetyTerms.any((term)=>value.toLowerCase().contains(term))&&!foundWarnings.contains(clean(value))){
+        foundWarnings.add(clean(value));
+      }
+    }
+    if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.toSet().join('\n');
     if(foundSteps.isEmpty&&method.text.trim().isEmpty)method.text=raw;
     final count=foundIngredients.length+foundSteps.length+foundWarnings.length;
     if(showFeedback)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(count==0?'Der Text wurde als Ritualentwurf übernommen. Materialien aus deinem Archiv: ${selectedEntries.length}.':'Automatisch übernommen: ${foundIngredients.length} Materialien/Zutaten, ${foundSteps.length} Schritte, ${foundWarnings.length} Hinweise. Bitte kurz prüfen.')));
