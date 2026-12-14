@@ -13,7 +13,7 @@ class ArchiveDb {
   Database? _db;
   Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'compendium.db');
-    _db = await openDatabase(path, version: 23, onConfigure: (db) async {
+    _db = await openDatabase(path, version: 22, onConfigure: (db) async {
       await db.execute('PRAGMA foreign_keys = ON');
     }, onCreate: (db, v) => ArchiveSchema.create(db),
     onUpgrade: (db, oldVersion, newVersion) =>
