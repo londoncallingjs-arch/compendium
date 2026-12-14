@@ -136,9 +136,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:Column(children:[
         const IllustratedPageHeader(asset:'assets/illustrations/categories/materials.png',title:'Natura · Materia',subtitle:'Offline-Naturarchiv · Pflanzen · Mineralien · Insekten · Naturfunde'),
-        Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:TextField(
-          controller:search,onChanged:(_)=>reload(),
-          decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('search_lexicon')))),
+        Padding(padding:const EdgeInsets.fromLTRB(14,0,14,8),child:ArchiveSearchField(controller:search,hintText:tr('search_lexicon'),onChanged:(_)=>reload())),
         Padding(padding:const EdgeInsets.fromLTRB(12,2,12,10),child:Wrap(
           spacing:7,runSpacing:7,
           children:[_groupChip('Alle',null),...materialGroups.map((g)=>_groupChip(g,g))],
