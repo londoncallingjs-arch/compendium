@@ -109,6 +109,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
             ),
           ),
+          const SizedBox(height:10),
+          SizedBox(width:double.infinity,child:OutlinedButton.icon(
+            onPressed:()=>open(const LibraryPage()),
+            icon:const Icon(Icons.menu_book),
+            label:const Text('Meine eBooks öffnen'),
+            style:OutlinedButton.styleFrom(
+              foregroundColor:C.paleGold,
+              side:BorderSide(color:C.gold.withValues(alpha:.8)),
+              padding:const EdgeInsets.symmetric(vertical:13),
+              backgroundColor:C.navy.withValues(alpha:.72),
+              textStyle:const TextStyle(fontSize:15,fontWeight:FontWeight.w600),
+            ),
+          )),
           const SizedBox(height:14),
           GridView.count(
             crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
