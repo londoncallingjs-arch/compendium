@@ -74,7 +74,9 @@ class IllustratedPageHeader extends StatelessWidget {
       child:Stack(fit:StackFit.expand,children:[
         Image.asset(asset,fit:BoxFit.cover,errorBuilder:(_,__,___)=>DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd])))),
         DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.centerLeft,end:Alignment.centerRight,
-          colors:[C.black.withValues(alpha:.94),C.black.withValues(alpha:.76),C.black.withValues(alpha:.28)]))),
+          colors:C.dark
+            ? [C.black.withValues(alpha:.94),C.black.withValues(alpha:.76),C.black.withValues(alpha:.28)]
+            : [const Color(0xFFFFF0D8).withValues(alpha:.94),const Color(0xFFFFF0D8).withValues(alpha:.78),const Color(0xFFFFF0D8).withValues(alpha:.22)]))),
         Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:BotanicalCornerPainter()))),
         Padding(padding:const EdgeInsets.fromLTRB(19,15,54,18),child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Row(children:[
@@ -178,6 +180,21 @@ class TileFiligreePainter extends CustomPainter {
     canvas.drawCircle(Offset(size.width-10,10),1.6,dot);
     canvas.drawCircle(Offset(10,size.height-10),1.6,dot);
     canvas.drawCircle(Offset(size.width-10,size.height-10),1.6,dot);
+    final curl=Paint()..color=C.gold.withValues(alpha:.72)..style=PaintingStyle.stroke..strokeWidth:.8;
+    for(final corner in [
+      Offset(8,8),Offset(size.width-8,8),
+      Offset(8,size.height-8),Offset(size.width-8,size.height-8),
+    ]){
+      final sx=corner.dx<size.width/2?1.0:-1.0;
+      final sy=corner.dy<size.height/2?1.0:-1.0;
+      final flourish=Path()
+        ..moveTo(corner.dx+sx*5,corner.dy+sy*18)
+        ..cubicTo(corner.dx+sx*4,corner.dy+sy*8,corner.dx+sx*17,corner.dy+sy*4,corner.dx+sx*18,corner.dy+sy*13)
+        ..cubicTo(corner.dx+sx*19,corner.dy+sy*21,corner.dx+sx*8,corner.dy+sy*22,corner.dx+sx*10,corner.dy+sy*14);
+      canvas.drawPath(flourish,curl);
+      canvas.drawOval(Rect.fromCenter(center:Offset(corner.dx+sx*23,corner.dy+sy*23),width:4,height:8),
+        Paint()..color=C.dark ? const Color(0xFF91A17A) : const Color(0xFF8C9A70));
+    }
   }
   @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
