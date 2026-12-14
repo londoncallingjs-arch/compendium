@@ -120,10 +120,41 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       }
     }
     selectedEntries=detected;
-    if(foundIngredients.isEmpty&&detected.isNotEmpty){
-      foundIngredients.addAll(entries.where((e)=>detected.contains(e['id'])).map((e)=>e['title'] as String));
+    final linkedNames=entries.where((e)=>detected.contains(e['id']))
+      .map((e)=>(e['title']??'').toString()).where((v)=>v.isNotEmpty);
+    final ingredientSet=<String>{...foundIngredients};
+    for(final name in linkedNames){
+      if(!ingredientSet.any((v)=>v.toLowerCase().contains(name.toLowerCase())))ingredientSet.add(name);
     }
-    if(foundIngredients.isNotEmpty)ingredients.text=foundIngredients.join('\n');
+    if(ingredientSet.isNotEmpty)ingredients.text=ingredientSet.join('\n');
+    if(purpose.text.trim().isEmpty){
+      const intents=<String,List<String>>{
+        'Schutz':['schutz','schützen','abwehr','bann'],
+        'Reinigung':['reinigung','reinigen','klären','loslassen'],
+        'Liebe & Verbundenheit':['liebe','herz','verbundenheit','freundschaft'],
+        'Mut & Stärke':['mut','stärke','kraft','selbstvertrauen'],
+        'Wohlstand':['wohlstand','fülle','geld','glück'],
+        'Ruhe & Ausgleich':['ruhe','frieden','ausgleich','gelassenheit'],
+      };
+      for(final intent in intents.entries){
+        if(intent.value.any((word)=>RegExp(r'\b'+RegExp.escape(word)+r'\w*',caseSensitive:false).hasMatch(raw))){
+          purpose.text=intent.key+' (aus dem Transkript abgeleitet)';
+          break;
+        }
+      }
+    }
+    if(bestTime.text.trim().isEmpty){
+      final match=RegExp(r'\b(morgen|morgens|abend|abends|mitternacht|sonnenaufgang|sonnenuntergang)\b',caseSensitive:false).firstMatch(raw);
+      if(match!=null)bestTime.text=match.group(0)!;
+    }
+    if(moon.text.trim().isEmpty){
+      final match=RegExp(r'\b(neumond|vollmond|zunehmender mond|abnehmender mond)\b',caseSensitive:false).firstMatch(raw);
+      if(match!=null)moon.text=match.group(0)!;
+    }
+    if(weekday.text.trim().isEmpty){
+      final match=RegExp(r'\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b',caseSensitive:false).firstMatch(raw);
+      if(match!=null)weekday.text=match.group(0)!;
+    }
     if(foundSteps.isNotEmpty)method.text=List.generate(foundSteps.length,(i)=>'${i+1}. ${foundSteps[i]}').join('\n');
     if(foundWarnings.isNotEmpty)warnings.text=foundWarnings.join('\n');
     if(foundSteps.isEmpty&&method.text.trim().isEmpty)method.text=raw;
