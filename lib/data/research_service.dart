@@ -57,9 +57,9 @@ class ResearchProfiles {
       safetyTerms: ['bacteria', 'parasite', 'sewage', 'heavy metal', 'contamination', 'mold', 'chemical'],
     ),
     ResearchProfile(
-      id: 'folklore_symbolism', label: 'Folklore & Symbolik',
-      queryTerms: ['folklore', 'ethnography', 'historical sources', 'regional traditions', 'cultural context'],
-      preferredDomains: ['britannica.com', 'archive.org', 'gutenberg.org', 'journals.openedition.org'],
+      id: 'folklore_symbolism', label: 'Zauber, Spelljars & Folklore',
+      queryTerms: ['Zauber', 'Spelljars', 'Zauberglas', 'Hexenglas', 'Spruch', 'Brauch', 'historische Quellen', 'Volkskunde', 'regionale Überlieferungen'],
+      preferredDomains: ['de.wikisource.org', 'deutsche-digitale-bibliothek.de', 'volkskundemuseum.at', 'archive.org', 'gutenberg.org', 'journals.openedition.org'],
       safetyTerms: ['cultural appropriation', 'closed practice', 'misattributed', 'modern invention'],
     ),
   ];
@@ -69,7 +69,7 @@ class ResearchProfiles {
 
   static ResearchProfile suggest(String category, {String title = ''}) {
     final text = '$category $title'.toLowerCase();
-    if (text.contains('ritual') || text.contains('zauber') || text.contains('spell') ||
+    if (text.contains('ritual') || text.contains('zauber') || text.contains('spell') || text.contains('spelljar') || text.contains('spell jar') || text.contains('zauberglas') || text.contains('hexenglas') || text.contains('spruch') || text.contains('beschwörung') ||
         text.contains('fluch') || text.contains('schutz') || text.contains('reinigung') ||
         text.contains('folklore') || text.contains('überliefer')) return all[6];
     if (text.contains('kräuter') || text.contains('pflanz') || text.contains('blüte') || text.contains('wurzel') || text.contains('gewürz')) return all[0];
@@ -109,7 +109,8 @@ class ResearchService {
       'oils_salts':'Zusammensetzung chemische Sicherheit Hautreizung Einnahmerisiken traditionelle Verwendung',
       'animal_materials':'Artbestimmung Artenschutz Hygiene Herkunft Volkskunde',
       'water_earth_found':'Umweltbelastung Verunreinigung Probenahme Sicherheit regionale Überlieferung',
-      'folklore_symbolism':'Volkskunde historische Quellen regionale Bräuche Überlieferungen',
+      'folklore_symbolism':'Zauber Spelljars Zauberglas Hexenglas Zaubersprüche Sprüche Beschwörungen Bannzauber Schutzzauber Liebeszauber Volkskunde historische Quellen regionale Bräuche Überlieferungen',
+      'diy_projects':'Bastelanleitung DIY Schritt für Schritt Materialliste Werkzeug Anleitung Sicherheit deutschsprachige Anleitung',
     }[profile.id] ?? 'deutschsprachige Fachinformationen'
         : profile.queryTerms.join(' ');
     final germanSites = german
