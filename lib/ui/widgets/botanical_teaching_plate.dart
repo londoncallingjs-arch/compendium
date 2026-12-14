@@ -5,6 +5,14 @@ class BotanicalTeachingPlate extends StatelessWidget {
   final Map<String,String> profile;
   const BotanicalTeachingPlate({super.key,required this.title,required this.profile});
 
+  String get _plateHeading {
+    final type=(profile['botanical_name']??'').toLowerCase();
+    if(type.contains('quarz')||type.contains('mineral')||type.contains('sio2'))return 'MINERALOGISCHE LEHRTAFEL';
+    if(type.contains('mollusca')||type.contains('schalenmaterial')||type.contains('calciumcarbonat'))return 'NATURFUND-LEHRTAFEL';
+    if(type.contains('harz')||type.contains('boswellia')||type.contains('commiphora'))return 'MATERIAL-LEHRTAFEL';
+    return 'BOTANISCHE LEHRTAFEL';
+  }
+
   @override
   Widget build(BuildContext context) {
     final parts=(profile['parts_used']??'').trim();
@@ -23,7 +31,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
         Row(children:[
           Icon(Icons.local_florist_outlined,color:C.paleGold,size:25),
           const SizedBox(width:9),
-          Expanded(child:Text('BOTANISCHE LEHRTAFEL',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18))),
+          Expanded(child:Text(_plateHeading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18))),
           Text('✧  ✧',style:TextStyle(color:C.gold)),
         ]),
         const SizedBox(height:8),
