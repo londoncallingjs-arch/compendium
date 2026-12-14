@@ -8,11 +8,13 @@ class FestivalPage extends StatefulWidget {
 class _FestivalPageState extends State<FestivalPage> {
   int? selectedTradition;
   String query='';
+  final searchController=TextEditingController();
   List<Map<String,Object?>> traditions=[];
   List<Map<String,Object?>> festivals=[];
   bool loading=true;
 
   @override void initState(){super.initState();_load();}
+  @override void dispose(){searchController.dispose();super.dispose();}
   Future<void> _load() async {
     setState(()=>loading=true);
     try{
@@ -68,7 +70,7 @@ class _FestivalPageState extends State<FestivalPage> {
       child:Column(children:[
         const IllustratedPageHeader(asset:'assets/illustrations/categories/moon_calendar.png',title:'Mondarchiv',subtitle:'Mondphasen · Jahreskreis · Feste und Traditionen'),
         Padding(padding:const EdgeInsets.fromLTRB(14,2,14,8),child:Column(children:[
-          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Feste, Bräuche oder Regionen suchen'),onChanged:(v){query=v;_load();}),
+          ArchiveSearchField(controller:searchController,hintText:'Feste, Bräuche oder Regionen suchen',onChanged:(v){query=v;_load();}),
           const SizedBox(height:9),
           DropdownButtonFormField<int?>(
             initialValue:selectedTradition,
