@@ -98,12 +98,27 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     ),
                   ),
                 ),
-                SizedBox(
-                  height:174,width:double.infinity,
-                  child:CustomPaint(
-                    painter:NightGardenPainter(),
-                    child:const SizedBox.expand(),
+                Container(
+                  height:116,width:double.infinity,
+                  padding:const EdgeInsets.symmetric(horizontal:20,vertical:14),
+                  decoration:BoxDecoration(
+                    gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                      colors:[C.nightTop,C.nightMiddle,C.nightBottom]),
                   ),
+                  child:Row(children:[
+                    const Icon(Icons.nightlight_round,color:Color(0xFFE7D09B),size:48),
+                    const SizedBox(width:16),
+                    Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,
+                      crossAxisAlignment:CrossAxisAlignment.start,children:[
+                        Text('Dein persönliches Wissensarchiv',
+                          style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,
+                            fontStyle:FontStyle.italic,fontSize:21,shadows:C.headingGlow)),
+                        const SizedBox(height:4),
+                        Text('Materialien · Überlieferungen · Bücher · eigene Notizen',
+                          style:TextStyle(color:C.blue,fontSize:11)),
+                      ])),
+                    const Icon(Icons.auto_awesome,color:Color(0xFFD8B875),size:25),
+                  ]),
                 ),
               ]),
             ),
