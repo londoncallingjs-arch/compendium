@@ -1,7 +1,8 @@
 part of '../../main.dart';
 
 class LibraryPage extends StatefulWidget {
-  const LibraryPage({super.key});
+  const LibraryPage({super.key,this.initialQuery=''});
+  final String initialQuery;
   @override State<LibraryPage> createState()=>_LibraryPageState();
 }
 class _LibraryPageState extends State<LibraryPage> {
@@ -11,7 +12,7 @@ class _LibraryPageState extends State<LibraryPage> {
   List<Map<String,Object?>> books=[],localHits=[];
   List<Map<String,String>> webHits=[];
   String error='';
-  @override void initState(){super.initState();_loadBooks();}
+  @override void initState(){super.initState();query.text=widget.initialQuery;_loadBooks();if(widget.initialQuery.trim().isNotEmpty){WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)_search();});}}
   @override void dispose(){query.dispose();super.dispose();}
   Future<void> _loadBooks()async{final rows=await LibraryRepository.instance.books();if(mounted)setState(()=>books=rows);}
   Future<Map<String,String>?> _bookDetails(String suggested)async{
@@ -80,10 +81,23 @@ class _LibraryPageState extends State<LibraryPage> {
   Future<void> _search()async{
     final term=query.text.trim();if(term.isEmpty)return;
     setState((){searching=true;error='';localHits=[];webHits=[];});
-    try{
-      if(mode!='web')localHits=await LibraryRepository.instance.searchBooks(term);
-      if(mode!='local')webHits=await ResearchService.search(topic:topic,term:term,language:compendiumLanguage.value=='en'?'English':'Deutsch');
-    }catch(e){error=e.toString();}
+    var localError='';
+    var webError='';
+    final jobs=<Future<void>>[];
+    if(mode!='web'){
+      jobs.add(LibraryRepository.instance.searchBooks(term).then((hits){localHits=hits;})
+        .catchError((Object e){localError=e.toString();}));
+    }
+    if(mode!='local'){
+      jobs.add(ResearchService.search(topic:topic,term:term,language:compendiumLanguage.value=='en'?'English':'Deutsch')
+        .then((hits){webHits=hits;})
+        .catchError((Object e){webError=e.toString();}));
+    }
+    await Future.wait(jobs);
+    final problems=<String>[];
+    if(localError.isNotEmpty)problems.add('eBook-Suche: $localError');
+    if(webError.isNotEmpty)problems.add('Internet-Suche: $webError');
+    error=problems.join('\n');
     if(mounted)setState(()=>searching=false);
   }
   Future<void> _saveLocal(Map<String,Object?> hit)async{
