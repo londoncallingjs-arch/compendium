@@ -382,7 +382,7 @@ class _EntryPageState extends State<EntryPage>{
               Padding(padding:const EdgeInsets.fromLTRB(16,14,8,6),child:Row(children:[
                 Expanded(child:Text(title.text.trim().isEmpty?'Dein Material':title.text.trim(),
                   style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:22,fontStyle:FontStyle.italic))),
-                IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close,color:C.paleGold)),
+                IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:Icon(Icons.close,color:C.paleGold)),
               ])),
               Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
                 aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(
