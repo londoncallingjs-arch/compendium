@@ -70,7 +70,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
           ]),
         ),
         const SizedBox(height:13),
-        _realPhotoGallery(context),
+        CategoryTeachingPlateArtwork(title:title,scientificName:profile['botanical_name']??'',kind:_plateHeading),
         const SizedBox(height:10),
         _plateRow(botanical?'BOTANISCHER NAME':'FACHBEZEICHNUNG',profile['botanical_name']??'Noch nicht bestimmt'),
         _plateRow('STANDORT',profile['habitat']??'Keine Angabe'),
@@ -108,8 +108,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
           _sourceLink(context,'BfN · Bundesamt für Naturschutz','https://www.bfn.de/'),
         ],
         const SizedBox(height:4),
-        Text('Die Grafik ist eine schematische Lernillustration, keine maßstabsgetreue Bestimmungstafel. Artbestimmung immer anhand mehrerer Merkmale und geeigneter Fachliteratur prüfen.',
-          style:TextStyle(color:C.blue,fontSize:10,height:1.3)),
+        Text('Historische bzw. wissenschaftliche Lehrtafel aus Wikimedia Commons. Bildnachweis und Lizenz werden direkt an der Abbildung angezeigt. Fachangaben und Artbestimmung bitte anhand der angegebenen Fachquellen prüfen.',style:TextStyle(color:C.blue,fontSize:10,height:1.3)),
       ]),
     );
   }
@@ -195,3 +194,91 @@ class _PhotoFrameOrnamentPainter extends CustomPainter {
 }
 
 
+
+
+class CategoryTeachingPlateArtwork extends StatefulWidget {
+  final String title;
+  final String scientificName;
+  final String kind;
+  const CategoryTeachingPlateArtwork({super.key,required this.title,required this.scientificName,required this.kind});
+  @override State<CategoryTeachingPlateArtwork> createState()=>_CategoryTeachingPlateArtworkState();
+}
+
+class _CategoryTeachingPlateArtworkState extends State<CategoryTeachingPlateArtwork> {
+  Future<Map<String,String>?>? _future;
+  @override void initState(){super.initState();_future=_findPlate();}
+  @override void didUpdateWidget(covariant CategoryTeachingPlateArtwork oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.title!=widget.title||oldWidget.scientificName!=widget.scientificName||oldWidget.kind!=widget.kind)_future=_findPlate();
+  }
+  String get _group {
+    final k=widget.kind.toLowerCase();
+    if(k.contains('botan'))return 'botanical illustration';
+    if(k.contains('mineral'))return 'mineralogical plate';
+    if(k.contains('insekten'))return 'entomological plate';
+    if(k.contains('feder'))return 'ornithological feather plate';
+    if(k.contains('naturfund'))return 'conchology shell plate';
+    if(k.contains('flechten'))return 'lichen botanical plate';
+    return 'natural history scientific plate';
+  }
+  Future<Map<String,String>?> _findPlate() async {
+    final subject=widget.scientificName.trim().isNotEmpty?widget.scientificName.trim():widget.title.trim();
+    final query='$subject $_group';
+    final uri=Uri.https('commons.wikimedia.org','/w/api.php',{
+      'action':'query','format':'json','generator':'search','gsrsearch':query,
+      'gsrnamespace':'6','gsrlimit':'12','prop':'imageinfo',
+      'iiprop':'url|extmetadata','iiurlwidth':'1600','origin':'*'
+    });
+    try {
+      final response=await http.get(uri,headers:{'User-Agent':'CompendiumArchive/1.0 (educational reference app)'});
+      if(response.statusCode!=200)return null;
+      final decoded=jsonDecode(response.body) as Map<String,dynamic>;
+      final pages=(decoded['query']?['pages'] as Map<String,dynamic>?)?.values.toList()??[];
+      for(final raw in pages){
+        final page=raw as Map<String,dynamic>;
+        final infos=page['imageinfo'] as List?;
+        if(infos==null||infos.isEmpty)continue;
+        final info=infos.first as Map<String,dynamic>;
+        final imageUrl=(info['thumburl']??info['url'])?.toString()??'';
+        final pageUrl=(info['descriptionurl'])?.toString()??'';
+        if(imageUrl.isEmpty||pageUrl.isEmpty)continue;
+        final meta=info['extmetadata'] as Map<String,dynamic>? ?? {};
+        String metaValue(String key)=>((meta[key] as Map<String,dynamic>?)?['value']??'').toString().replaceAll(RegExp(r'<[^>]*>'),' ').replaceAll('&nbsp;',' ').trim();
+        final license=metaValue('LicenseShortName');
+        final artist=metaValue('Artist');
+        return {'image':imageUrl,'page':pageUrl,'license':license.isEmpty?'Lizenzangabe auf der Quelldatei':license,'artist':artist.isEmpty?'Urheberangabe siehe Quelldatei':artist,'name':(page['title']??subject).toString()};
+      }
+    } catch (_) {}
+    return null;
+  }
+  @override Widget build(BuildContext context)=>FutureBuilder<Map<String,String>?>(
+    future:_future,
+    builder:(context,snapshot){
+      final data=snapshot.data;
+      return Container(
+        width:double.infinity,
+        decoration:BoxDecoration(color:const Color(0xFF101722),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.72),width:1.2)),
+        child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+          SizedBox(height:320,child:data==null
+            ? Center(child:Padding(padding:const EdgeInsets.all(22),child:Column(mainAxisSize:MainAxisSize.min,children:[
+                if(snapshot.connectionState==ConnectionState.waiting)const CircularProgressIndicator()
+                else Icon(Icons.menu_book_outlined,color:C.paleGold,size:42),
+                const SizedBox(height:12),
+                Text(snapshot.connectionState==ConnectionState.waiting?'Passende wissenschaftliche Lehrtafel wird gesucht …':'Keine passende Lehrtafel gefunden',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18,fontStyle:FontStyle.italic),textAlign:TextAlign.center),
+                const SizedBox(height:6),
+                Text('Es wird keine Ersatzzeichnung eingesetzt. Die Suche nutzt den konkreten Materialnamen und die passende Fachkategorie.',style:TextStyle(color:C.blue,fontSize:12,height:1.4),textAlign:TextAlign.center),
+              ])))
+            :GestureDetector(
+              onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.96),builder:(ctx)=>Dialog(backgroundColor:const Color(0xFF101722),insetPadding:const EdgeInsets.all(8),child:SafeArea(child:InteractiveViewer(minScale:1,maxScale:5,child:Image.network(data['image']!,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox.shrink()))))),
+              child:Image.network(data['image']!,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Center(child:Text('Lehrtafel konnte nicht geladen werden.',style:TextStyle(color:C.cream)))),
+            )),
+          if(data!=null)Padding(padding:const EdgeInsets.fromLTRB(10,8,10,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(data['name']!,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.paleGold,fontSize:11,fontWeight:FontWeight.w600)),
+            Text('Urheber: ${data['artist']} · Lizenz: ${data['license']}',maxLines:3,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:10)),
+            Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>launchUrl(Uri.parse(data['page']!),mode:LaunchMode.externalApplication),icon:const Icon(Icons.open_in_new,size:14),label:const Text('Originalquelle & Lizenz'))),
+          ])),
+        ]),
+      );
+    },
+  );
+}
