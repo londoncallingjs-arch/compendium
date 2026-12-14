@@ -93,7 +93,7 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
       const profile=ResearchProfile(id:'diy_projects',label:'DIY & Projekte',
         queryTerms:['DIY tutorial','materials list','tools','step by step instructions','time required','safety precautions'],
         safetyTerms:['flammable','toxic','irritant','ventilation','heat','sharp tools','allergy']);
-      final found=await ResearchService.searchProfile(term:'DIY Anleitung Bastelidee Materialien Werkzeuge Schritt für Schritt '+term,profile:profile);
+      final found=await ResearchService.searchProfile(term:term,profile:profile,language:compendiumLanguage.value=='en'?'English':'Deutsch');
       if(!mounted)return;setState(()=>results=found);
       if(found.isEmpty)setState(()=>error='Keine passenden Ideen gefunden.');
     }catch(e){if(mounted)setState(()=>error='Online-Suche fehlgeschlagen: '+e.toString());}
