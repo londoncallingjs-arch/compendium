@@ -79,6 +79,11 @@ class BotanicalTeachingPlate extends StatelessWidget {
         _plateRow('BETRACHTETE PFLANZENTEILE',parts.isEmpty?'Keine Angabe':parts),
         _plateRow('SAISON',profile['season']??'Keine Angabe'),
         if(body.isNotEmpty)_plateRow('TAFELNOTIZ',body),
+        if((profile['traditional_uses']??'').isNotEmpty)_plateRow('TRADITIONELLE ZUORDNUNGEN',profile['traditional_uses']!),
+        if((profile['pairings']??'').isNotEmpty)_plateRow('KOMBINATIONEN & VERTRÄGLICHKEIT',profile['pairings']!),
+        if((profile['care']??'').isNotEmpty)_plateRow('REINIGUNG & PFLEGE',profile['care']!),
+        if((profile['charging']??'').isNotEmpty)_plateRow('SYMBOLISCHES ENTLADEN & AUFLADEN',profile['charging']!),
+        if((profile['wearing']??'').isNotEmpty)_plateRow('TRAGEN & VERWENDEN',profile['wearing']!),
         Container(
           margin:const EdgeInsets.only(top:10),
           padding:const EdgeInsets.all(11),
@@ -136,6 +141,44 @@ class _BotanicalPlatePainter extends CustomPainter {
     canvas.drawRect(Offset.zero&size,bg);
     final frame=Paint()..color=const Color(0xFF9A7540)..style=PaintingStyle.stroke..strokeWidth=1;
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(7,7,size.width-14,size.height-14),const Radius.circular(7)),frame);
+    final isMineral=title.toLowerCase().contains('amethyst')||title.toLowerCase().contains('bergkristall')||title.toLowerCase().contains('rosenquarz')||title.toLowerCase().contains('stein')||title.toLowerCase().contains('kristall');
+    final isShell=title.toLowerCase().contains('muschel')||title.toLowerCase().contains('schnecke');
+    if(isMineral){
+      final crystal=Paint()..color=const Color(0xFF667D9B)..style=PaintingStyle.fill;
+      final line=Paint()..color=const Color(0xFF344A3B)..style=PaintingStyle.stroke..strokeWidth=2;
+      final path=Path()
+        ..moveTo(size.width*.50,size.height*.12)..lineTo(size.width*.68,size.height*.28)
+        ..lineTo(size.width*.66,size.height*.70)..lineTo(size.width*.50,size.height*.83)
+        ..lineTo(size.width*.34,size.height*.70)..lineTo(size.width*.32,size.height*.28)..close();
+      canvas.drawPath(path,crystal);canvas.drawPath(path,line);
+      canvas.drawLine(Offset(size.width*.50,size.height*.12),Offset(size.width*.50,size.height*.83),line);
+      canvas.drawLine(Offset(size.width*.32,size.height*.28),Offset(size.width*.50,size.height*.42),line);
+      canvas.drawLine(Offset(size.width*.68,size.height*.28),Offset(size.width*.50,size.height*.42),line);
+      canvas.drawLine(Offset(size.width*.34,size.height*.70),Offset(size.width*.50,size.height*.42),line);
+      canvas.drawLine(Offset(size.width*.66,size.height*.70),Offset(size.width*.50,size.height*.42),line);
+      final label=TextPainter(text:const TextSpan(text:'KRISTALLFORM · MINERAL',style:TextStyle(color:Color(0xFF8A6738),fontSize:9,letterSpacing:1)),textDirection:TextDirection.ltr)..layout();
+      label.paint(canvas,Offset((size.width-label.width)/2,size.height*.91));
+      return;
+    }
+    if(isShell){
+      final inkShell=Paint()..color=const Color(0xFF8A6738)..style=PaintingStyle.stroke..strokeWidth=2;
+      final shellFill=Paint()..color=const Color(0xFFE0C99F)..style=PaintingStyle.fill;
+      final shell=Path()..moveTo(size.width*.22,size.height*.72)
+        ..cubicTo(size.width*.20,size.height*.25,size.width*.80,size.height*.18,size.width*.78,size.height*.72)
+        ..quadraticBezierTo(size.width*.50,size.height*.88,size.width*.22,size.height*.72)..close();
+      canvas.drawPath(shell,shellFill);canvas.drawPath(shell,inkShell);
+      for(var i=0;i<7;i++){
+        final x=size.width*(.27+i*.075);
+        canvas.drawLine(Offset(size.width*.50,size.height*.43),Offset(x,size.height*.73),inkShell);
+      }
+      final spiral=Path()..moveTo(size.width*.50,size.height*.43)
+        ..cubicTo(size.width*.42,size.height*.36,size.width*.37,size.height*.48,size.width*.45,size.height*.53)
+        ..cubicTo(size.width*.55,size.height*.60,size.width*.63,size.height*.48,size.width*.56,size.height*.40);
+      canvas.drawPath(spiral,inkShell);
+      final label=TextPainter(text:const TextSpan(text:'SCHALENFORM · ZUWACHS',style:TextStyle(color:Color(0xFF8A6738),fontSize:9,letterSpacing:1)),textDirection:TextDirection.ltr)..layout();
+      label.paint(canvas,Offset((size.width-label.width)/2,size.height*.91));
+      return;
+    }
     final ink=Paint()..color=const Color(0xFF344A3B)..style=PaintingStyle.stroke..strokeWidth=2.1..strokeCap=StrokeCap.round;
     final fill=Paint()..color=const Color(0xFF71866A).withValues(alpha:.72)..style=PaintingStyle.fill;
     final isDaisy=title.toLowerCase().contains('gänseblümchen');
