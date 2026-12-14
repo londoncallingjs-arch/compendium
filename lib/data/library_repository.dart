@@ -13,7 +13,7 @@ class LibraryRepository {
   static final instance=LibraryRepository._();
   Future<List<Map<String,Object?>>> books()=>ArchiveDb.instance.db.query('library_books',orderBy:'title COLLATE NOCASE');
 
-  Future<int> importBook(String path,{String title='',String author='',String? storedReference}) async {
+  Future<int> importBook(String path,{String title='',String author=''}) async {
     final source=File(path);
     if(!await source.exists())throw StateError('Die Buchdatei ist nicht mehr erreichbar.');
     final ext=p.extension(path).toLowerCase().replaceFirst('.','');
@@ -27,7 +27,8 @@ class LibraryRepository {
     final normalizedSource=p.normalize(source.absolute.path);
     final normalizedLibrary=p.normalize(libraryDir.absolute.path)+p.separator;
     final File storedFile;
-    if(normalizedSource.startsWith(normalizedLibrary)){
+    final bool createdCopy=!normalizedSource.startsWith(normalizedLibrary);
+    if(!createdCopy){
       storedFile=source;
     }else{
       final safeName=p.basename(path).replaceAll(RegExp(r'[^A-Za-z0-9._-]'),'_');
@@ -59,7 +60,7 @@ class LibraryRepository {
         return id;
       });
     } catch (_) {
-      if(storedFile.path!=source.path){try{await storedFile.delete();}catch(_){}}
+      if(createdCopy){try{await storedFile.delete();}catch(_){}}
       rethrow;
     }
   }
