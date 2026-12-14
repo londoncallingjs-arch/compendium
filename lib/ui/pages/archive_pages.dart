@@ -48,7 +48,7 @@ class _SourceArchivePageState extends State<SourceArchivePage>{
     appBar:AppBar(title:Text(tr('sources_archive')),actions:[IconButton(onPressed:()=>openEditor(),icon:const Icon(Icons.add))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
       Container(margin:const EdgeInsets.fromLTRB(14,14,14,10),padding:const EdgeInsets.all(15),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold.withValues(alpha:.55))),child:Row(children:[Icon(Icons.library_books,color:C.paleGold,size:30),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(tr('sources_heading'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),Text('Bücher, Webseiten, Videos und überlieferte Fundstücke bewahren.',style:TextStyle(color:C.blue,fontSize:11))]))])),
-      Padding(padding:const EdgeInsets.fromLTRB(14,0,14,10),child:TextField(controller:search,onChanged:(_)=>reload(),decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Quellen durchsuchen ...'))),
+      Padding(padding:const EdgeInsets.fromLTRB(14,0,14,10),child:ArchiveSearchField(controller:search,hintText:'Quellen durchsuchen ...',onChanged:(_)=>reload())),
       Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){
         if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
         final rows=snapshot.data!;
