@@ -11,8 +11,11 @@ class BotanicalTeachingPlate extends StatelessWidget {
     if(type.contains('quarz')||type.contains('mineral')||type.contains('sio2')||
       ['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge'].any((item)=>name.contains(item)))return 'MINERALOGISCHE LEHRTAFEL';
     if(type.contains('mollusca')||type.contains('schalenmaterial')||type.contains('calciumcarbonat')||name.contains('muschel')||name.contains('schnecke'))return 'NATURFUND-LEHRTAFEL';
+    if(type.contains('aves')||name.contains('feder'))return 'FEDER-LEHRTAFEL';
+    if(type.contains('insecta')||type.contains('apis')||name.contains('biene')||name.contains('hummel'))return 'INSEKTEN-LEHRTAFEL';
+    if(type.contains('lichen')||name.contains('moos'))return 'FLECHTEN- & MOOS-LEHRTAFEL';
     if(type.contains('harz')||type.contains('boswellia')||type.contains('commiphora')||
-      ['weihrauch','myrrhe','bienenwachs','sojawachs','harz'].any(name.contains))return 'MATERIAL-LEHRTAFEL';
+      ['weihrauch','myrrhe','bienenwachs','sojawachs','harz','meersalz','steinsalz','tonerde','kaolin','lehm'].any(name.contains))return 'MATERIAL-LEHRTAFEL';
     if(type.contains('aves')||name.contains('feder'))return 'FEDER-LEHRTAFEL';
     if(type.contains('insecta')||name.contains('biene'))return 'INSEKTEN-LEHRTAFEL';
     if(type.contains('lichen')||name.contains('moos'))return 'FLECHTEN- & MOOS-LEHRTAFEL';
