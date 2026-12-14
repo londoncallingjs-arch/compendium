@@ -121,9 +121,9 @@ class GrimoireTile extends StatelessWidget {
               ? const [Color(0xFF17243A),Color(0xFF0A111D)]
               : const [Color(0xFFFFF3DF),Color(0xFFE9D3AC),Color(0xFFFFF0D5)]),
           borderRadius:BorderRadius.circular(17),
-          border:Border.all(color:C.gold.withValues(alpha:C.dark?.92:.98),width:1.25),
+          border:Border.all(color:C.gold.withValues(alpha:C.dark ? .92 : .98),width:1.25),
           boxShadow:[
-            BoxShadow(color:C.deepShadow.withValues(alpha:C.dark?.58:.42),blurRadius:11,offset:const Offset(0,4)),
+            BoxShadow(color:C.deepShadow.withValues(alpha:C.dark ? .58 : .42),blurRadius:11,offset:const Offset(0,4)),
             BoxShadow(color:C.gold.withValues(alpha:.13),blurRadius:5,spreadRadius:.4),
           ],
         ),
@@ -146,9 +146,9 @@ class GrimoireTile extends StatelessWidget {
                 padding:const EdgeInsets.symmetric(horizontal:3),
                 child:Text(title,textAlign:TextAlign.center,maxLines:3,
                   overflow:TextOverflow.ellipsis,
-                  style:TextStyle(color:C.dark?C.cream:const Color(0xFF49321F),
+                  style:TextStyle(color:C.dark ? C.cream : const Color(0xFF49321F),
                     fontFamily:C.headingFont,fontStyle:FontStyle.italic,
-                    shadows:C.dark?C.headingGlow:const [],
+                    shadows:C.dark ? C.headingGlow : const [],
                     fontSize:constraints.maxWidth<105?13:16,
                     height:1.02,fontWeight:FontWeight.w700,letterSpacing:.15)),
               ))),
@@ -224,13 +224,25 @@ class NightGardenPainter extends CustomPainter {
     }
     for(var i=0;i<8;i++){tree(size.width*(i/7),size.height*.58,55+(i%3)*17);}
     final house=Paint()..color=C.house;
-    final hx=size.width*.38, hy=size.height*.43;
-    canvas.drawRect(Rect.fromLTWH(hx,hy,88,68),house);
-    final roof=Path()..moveTo(hx-12,hy+5)..lineTo(hx+44,hy-38)..lineTo(hx+101,hy+5)..close();
+    final hx=size.width*.34, hy=size.height*.39, hw=size.width*.32, hh=size.height*.47;
+    canvas.drawRect(Rect.fromLTWH(hx,hy,hw,hh),house);
+    final roof=Path()..moveTo(hx-hw*.12,hy+hh*.12)..lineTo(hx+hw*.5,hy-hh*.48)
+      ..lineTo(hx+hw*1.12,hy+hh*.12)..close();
     canvas.drawPath(roof,Paint()..color=C.deepShadow);
-    final glow=Paint()..color=C.warmGlow.withValues(alpha:.85);
-    canvas.drawRect(Rect.fromLTWH(hx+15,hy+23,13,19),glow);
-    canvas.drawRect(Rect.fromLTWH(hx+58,hy+23,13,19),glow);
+    canvas.drawLine(Offset(hx-hw*.12,hy+hh*.12),Offset(hx+hw*1.12,hy+hh*.12),
+      Paint()..color=C.gold..strokeWidth:2);
+    final chimney=Rect.fromLTWH(hx+hw*.72,hy-hh*.43,hw*.12,hh*.27);
+    canvas.drawRect(chimney,Paint()..color=C.house);
+    final glow=Paint()..color=C.warmGlow.withValues(alpha:.92);
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(hx+hw*.15,hy+hh*.35,hw*.19,hh*.29),Radius.circular(3)),glow);
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(hx+hw*.64,hy+hh*.35,hw*.19,hh*.29),Radius.circular(3)),glow);
+    canvas.drawRect(Rect.fromLTWH(hx+hw*.42,hy+hh*.52,hw*.17,hh*.34),Paint()..color=C.deepShadow);
+    final windowFrame=Paint()..color=C.gold..style=PaintingStyle.stroke..strokeWidth:1.5;
+    for(final x in [hx+hw*.15,hx+hw*.64]){
+      canvas.drawRect(Rect.fromLTWH(x,hy+hh*.35,hw*.19,hh*.29),windowFrame);
+      canvas.drawLine(Offset(x+hw*.095,hy+hh*.35),Offset(x+hw*.095,hy+hh*.64),windowFrame);
+      canvas.drawLine(Offset(x,hy+hh*.495),Offset(x+hw*.19,hy+hh*.495),windowFrame);
+    }
     // Warm lantern and a small seated cat silhouette in the moonlit garden.
     final lanternX=size.width*.13, lanternY=size.height*.43;
     canvas.drawCircle(Offset(lanternX,lanternY+14),24,
