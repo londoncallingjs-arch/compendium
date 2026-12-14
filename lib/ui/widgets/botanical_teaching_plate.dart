@@ -142,7 +142,7 @@ class _BotanicalPlatePainter extends CustomPainter {
     final frame=Paint()..color=const Color(0xFF9A7540)..style=PaintingStyle.stroke..strokeWidth=1;
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(7,7,size.width-14,size.height-14),const Radius.circular(7)),frame);
     final materialName=title.toLowerCase();
-    final isMineral=['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge','stein','kristall'].any(materialName.contains);
+    final isMineral=['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge','stein','kristall'].any((name)=>materialName.contains(name));
     final isShell=title.toLowerCase().contains('muschel')||title.toLowerCase().contains('schnecke');
     if(isMineral){
       final crystal=Paint()..color=const Color(0xFF667D9B)..style=PaintingStyle.fill;
