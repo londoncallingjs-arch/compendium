@@ -29,13 +29,7 @@ class _LibraryPageState extends State<LibraryPage> {
         if(path==null)continue;
         final details=await _bookDetails(file.name);
         if(details==null)continue;
-        try{
-          await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'',storedReference:'picked://${Uri.encodeComponent(file.name)}#${file.size}');
-        }finally{
-          if(path.contains('/cache/')||path.contains('\\cache\\')){
-            try{final temp=File(path);if(await temp.exists())await temp.delete();}catch(_){}
-          }
-        }
+        await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'');
       }
       await _loadBooks();
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bücher wurden indexiert. Die Originaldateien bleiben an ihrem Speicherort.')));
@@ -114,7 +108,32 @@ class _LibraryPageState extends State<LibraryPage> {
       Text('PDF, EPUB und TXT werden lokal indexiert. Die Originaldateien werden nicht in den App-Speicher kopiert; gespeichert werden nur Metadaten und durchsuchbarer Text.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:8),
       Row(children:[Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addBook,icon:const Icon(Icons.library_add),label:const Text('Dateien hinzufügen'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open),label:const Text('Ordner verbinden')))]),
-      if(books.isNotEmpty)ExpansionTile(title:Text('Verknüpfte Bücher (${books.length})'),children:books.map((b)=>ListTile(leading:Icon(Icons.menu_book,color:C.gold),title:Text(b['title'] as String),subtitle:Text('${b['author']??''} · ${b['file_type']} · Indexiert ${b['indexed_at']}',style:TextStyle(color:C.blue,fontSize:10)))).toList()),
+      if(books.isNotEmpty)ExpansionTile(
+        initiallyExpanded:true,
+        title:Text('Verknüpfte Bücher (${books.length})'),
+        children:books.map((b){
+          final id=b['id'] as int;
+          final path=(b['file_path']??'').toString();
+          final canOpen=path.isNotEmpty&&!path.startsWith('picked://');
+          return ListTile(
+            leading:Icon(Icons.menu_book,color:C.gold),
+            title:Text(b['title'] as String),
+            subtitle:Text('${b['author']??''} · ${(b['file_type']??'').toString().toUpperCase()} · Indexiert ${b['indexed_at']}',
+              style:TextStyle(color:C.blue,fontSize:10)),
+            trailing:IconButton(
+              tooltip:canOpen?'Buch öffnen':'Datei erneut hinzufügen',
+              onPressed:canOpen?()async{
+                final saved=await LibraryRepository.instance.existingBookPath(id);
+                if(saved==null){
+                  if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die Originaldatei ist nicht mehr erreichbar. Bitte füge das Buch erneut hinzu.')));
+                  return;
+                }
+                final opened=await launchUrl(Uri.file(saved),mode:LaunchMode.externalApplication);
+                if(!opened&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Für dieses Dateiformat wurde keine passende Lese-App gefunden.')));
+              }:null,
+              icon:Icon(canOpen?Icons.open_in_new:Icons.warning_amber_rounded,color:C.gold)),
+          );
+        }).toList()),
       const Divider(height:28),
       Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
       TextField(controller:query,onSubmitted:(_)=>_search(),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Ritual, Kraut, Fluch oder Thema')),
