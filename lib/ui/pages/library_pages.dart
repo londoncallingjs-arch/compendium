@@ -78,7 +78,7 @@ class _LibraryPageState extends State<LibraryPage> {
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ordner konnte nicht indexiert werden: $e')));}
     finally{if(mounted)setState(()=>importing=false);}
   }
-  Future<void> _search({bool profileOnly=false})async{
+  Future<void> _search()async{
     final term=query.text.trim();
     if(term.isEmpty&&mode=='local'){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Für die eBook-Suche bitte einen Begriff eingeben.')));
@@ -158,7 +158,7 @@ class _LibraryPageState extends State<LibraryPage> {
       const SizedBox(height:8),
       FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
       if(mode!='local')Align(alignment:Alignment.centerLeft,child:TextButton.icon(
-        onPressed:searching?null:()=>_search(profileOnly:true),
+        onPressed:searching?null:()=>_search(),
         icon:const Icon(Icons.auto_awesome_outlined),
         label:const Text('Rechercheprofil ohne Suchbegriff entdecken'),
       )),
