@@ -86,7 +86,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
                   IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:Icon(Icons.close,color:C.paleGold)),
                 ])),
                 Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
-                  aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title),child:const SizedBox.expand())))),
+                  aspectRatio:3/4,child:CustomPaint(painter:_BotanicalPlatePainter(title:title,category:profile['category']??profile['kind']??''),child:const SizedBox.expand())))),
                 const Padding(padding:EdgeInsets.all(12),child:Text('Zum Vergrößern auseinanderziehen',
                   style:TextStyle(color:Color(0xFF9AABC0),fontSize:12))),
               ])),
@@ -94,7 +94,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
           child:Stack(alignment:Alignment.bottomRight,children:[
             ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
               width:double.infinity,height:320,
-              child:CustomPaint(painter:_BotanicalPlatePainter(title:title)),
+              child:CustomPaint(painter:_BotanicalPlatePainter(title:title,category:profile['category']??profile['kind']??'')),
             )),
             Container(margin:const EdgeInsets.all(9),padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),
               decoration:BoxDecoration(color:Colors.black.withValues(alpha:.72),borderRadius:BorderRadius.circular(20),
@@ -232,10 +232,21 @@ class _BotanicalPlatePainter extends CustomPainter {
       colors:[Color(0xFFEEE2C5),Color(0xFFD8C6A0),Color(0xFFE8D9B9)],
     ).createShader(Offset.zero&size);
     canvas.drawRect(Offset.zero&size,bg);
-    final frame=Paint()..color=_gold..style=PaintingStyle.stroke..strokeWidth=1;
+    final frame=Paint()..color=_gold..style=PaintingStyle.stroke..strokeWidth=1.15;
     canvas.drawRRect(RRect.fromRectAndRadius(
-      Rect.fromLTWH(7,7,size.width-14,size.height-14),const Radius.circular(7)),frame);
-
+      Rect.fromLTWH(9,9,size.width-18,size.height-18),const Radius.circular(12)),frame);
+    final inner=Paint()..color=_gold.withValues(alpha:.42)..style=PaintingStyle.stroke..strokeWidth:.65;
+    canvas.drawRRect(RRect.fromRectAndRadius(
+      Rect.fromLTWH(15,15,size.width-30,size.height-30),const Radius.circular(9)),inner);
+    final ornament=Paint()..color=_gold.withValues(alpha:.8)..style=PaintingStyle.stroke..strokeWidth=1;
+    for(final corner in [Offset(22,22),Offset(size.width-22,22),Offset(22,size.height-22),Offset(size.width-22,size.height-22)]) {
+      final sx=corner.dx<size.width/2?1.0:-1.0, sy=corner.dy<size.height/2?1.0:-1.0;
+      final curl=Path()..moveTo(corner.dx,corner.dy+sy*18)
+        ..cubicTo(corner.dx,corner.dy+sy*5,corner.dx+sx*17,corner.dy+sy*5,corner.dx+sx*18,corner.dy+sy*17)
+        ..cubicTo(corner.dx+sx*18,corner.dy+sy*24,corner.dx+sx*7,corner.dy+sy*24,corner.dx+sx*9,corner.dy+sy*15);
+      canvas.drawPath(curl,ornament);
+      canvas.drawCircle(Offset(corner.dx+sx*24,corner.dy+sy*24),2.1,Paint()..color=_gold);
+    }
     final n=title.toLowerCase();
     final group=category.toLowerCase();
     final mineral=group.contains('mineral')||group.contains('gestein')||['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge','turmalin'].any(n.contains);
@@ -248,7 +259,7 @@ class _BotanicalPlatePainter extends CustomPainter {
     final lichen=group.contains('moos')||group.contains('flecht')||n.contains('moos')||n.contains('flechte');
     final fruit=group.contains('frucht')||group.contains('beere')||n.contains('beere')||n.contains('hagebutte');
     final tree=group.contains('baum')||group.contains('strauch')||n.contains('eiche')||n.contains('birke')||n.contains('holunder');
-    final herb=group.contains('kräuter')||group.contains('pflanze')||n.contains('minze')||n.contains('melisse')||n.contains('salbei')||
+    final herb=group.contains('kräuter')||group.contains('pflanze')||group.contains('blüten')||group.contains('zierpflanze')||n.contains('minze')||n.contains('melisse')||n.contains('salbei')||
       n.contains('brennnessel')||n.contains('bärlauch')||n.contains('spitzwegerich')||
       n.contains('rosmarin')||n.contains('thymian')||n.contains('wermut')||
       n.contains('beifuß')||n.contains('waldmeister');
@@ -491,11 +502,17 @@ class _BotanicalPlatePainter extends CustomPainter {
       _label(canvas,size,'GEGENSTÄNDIGE BLÄTTER',.62,.55,.55,.56);
       _label(canvas,size,'STÄNGEL',.15,.84,.46,.76);
     } else {
-      for(var i=0;i<6;i++){
-        final y=.38+i*.07;
+      final variant=title.runes.fold<int>(17,(value,unit)=>(value*31+unit)&0x7fffffff);
+      final leafCount=5+(variant%4);
+      final leafWidth=.19+(variant%5)*.018;
+      final leafColor=Color.lerp(const Color(0xFF526D50),const Color(0xFF9A9B6B),(variant%7)/6)!;
+      final serrated=(variant%3)==0;
+      for(var i=0;i<leafCount;i++){
+        final y=.35+i*(.48/leafCount);
         final side=i.isEven?-1.0:1.0;
-        _leaf(canvas,Offset(size.width*(.50+side*.12),size.height*y),size.width*.24,
-          side*.24,color:const Color(0xFF71866A),serrated:isYarrow);
+        _leaf(canvas,Offset(size.width*(.50+side*(.10+(variant%3)*.012)),size.height*y),
+          size.width*leafWidth,side*(.18+(variant%4)*.045),
+          color:leafColor,serrated:serrated);
       }
       _label(canvas,size,'BLATTSTELLUNG',.06,.29,.39,.41);
       _label(canvas,size,'BLATT / FORM',.68,.54,.56,.56);
@@ -528,10 +545,13 @@ class _BotanicalPlatePainter extends CustomPainter {
       ..moveTo(size.width*.50,size.height*.82)
       ..quadraticBezierTo(size.width*.57,size.height*.90,size.width*.61,size.height*.97);
     canvas.drawPath(root,stem);
-    final footer=TextPainter(text:const TextSpan(text:'SCHEMATISCHE ARTEN- / MATERIALANSICHT',
-      style:TextStyle(color:_gold,fontSize:8,letterSpacing:1.0)),
-      textDirection:TextDirection.ltr)..layout();
-    footer.paint(canvas,Offset((size.width-footer.width)/2,size.height-19));
+    final footer=TextPainter(text:const TextSpan(text:'COMPENDIUM  ·  NATURKUNDE & MATERIALKUNDE',
+      style:TextStyle(color:_gold,fontSize:8,fontWeight:FontWeight.w700,letterSpacing:1.15)),
+      textDirection:TextDirection.ltr)..layout(maxWidth:size.width*.76);
+    footer.paint(canvas,Offset((size.width-footer.width)/2,size.height-22));
+    final seal=Paint()..color=_gold.withValues(alpha:.7)..style=PaintingStyle.stroke..strokeWidth:.8;
+    canvas.drawCircle(Offset(size.width/2,size.height*.10),size.width*.018,seal);
+    canvas.drawCircle(Offset(size.width/2,size.height*.10),size.width*.009,Paint()..color=_gold);
   }
 
   @override
