@@ -124,7 +124,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
     final term=_normalizeSearch(search.text.trim());
     if(term.isEmpty)return true;
     final haystack=['title','category','botanical_name','habitat','parts_used',
-      'properties','season','body','notes','tags','intention','materials','method']
+      'properties','season','body','notes','tags','intention','materials','method','safety','related','sources']
       .map((key)=>(entry[key] as String? ?? '')).join(' ');
     return _normalizeSearch(haystack).contains(term);
   }
