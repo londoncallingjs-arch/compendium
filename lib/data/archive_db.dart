@@ -302,6 +302,17 @@ class ArchiveDb {
       }
     });
   }
+  /// Adds one relationship without replacing or deleting any existing links.
+  Future<void> addLink(int sourceId,int targetId) async {
+    if(sourceId==targetId) return;
+    await db.transaction((txn) async {
+      final rows=await txn.query('entries',columns:['id'],where:'id IN (?,?)',whereArgs:[sourceId,targetId]);
+      if(rows.length!=2) throw StateError('Ein Archiveintrag existiert nicht mehr.');
+      await txn.insert('entry_links',{'source_id':sourceId,'target_id':targetId},
+        conflictAlgorithm:ConflictAlgorithm.ignore);
+    });
+  }
+
   Future<List<Map<String,Object?>>> allLinks() async {
     return db.rawQuery('''SELECT l.source_id,l.target_id,
       a.title AS source_title,b.title AS target_title,
