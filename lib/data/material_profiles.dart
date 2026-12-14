@@ -242,8 +242,13 @@ class MaterialProfiles {
       'parts_used':'Getrocknetes Stamm- und Astharz.',
       'properties':'Aromatisches Harz in hellen bis bernsteinfarbenen Körnern oder Stücken; botanische Art ist anhand des Harzes allein oft nicht sicher bestimmbar.',
       'season':'Handelsware ganzjährig; Herkunft und Erntezeit variieren.',
-      'body':'Materialtafel: Harzstücke mit unregelmäßiger Oberfläche und variierenden Farbnuancen. Für eine belastbare Zuordnung sind Herkunft, Handelsbezeichnung und Lieferantendokumentation nötig. Trocken, kühl und gut verschlossen lagern.',
-      'safety':'Rauch kann Atemwege reizen; nur gut belüftet und mit sicherem Abstand zu Brennbarem verwenden. Nicht einnehmen. Art und Reinheit von Handelsware nicht allein anhand der Optik beurteilen.'
+      'body':'Materialtafel: Harzstücke mit unregelmäßiger Oberfläche und variierenden Farbnuancen. Für eine belastbare Zuordnung sind Herkunft, Handelsbezeichnung und Lieferantendokumentation nötig.',
+      'traditional_uses':'Weihrauchharz wird in unterschiedlichen religiösen und regionalen Traditionen als Räucherstoff bei Zeremonien, Gebet und zur Beduftung von Räumen verwendet. In modernen spirituellen Deutungen wird es oft mit Reinigung, Andacht und Sammlung verbunden. Das sind kulturelle bzw. symbolische Zuordnungen, keine nachgewiesenen Wirkungen auf Gesundheit oder Ereignisse.',
+      'pairings':'In modernen Räuchermischungen wird Weihrauch häufig mit Myrrhe, Benzoe oder holzigen Räucherstoffen kombiniert. Das ist keine universelle historische Rezeptur. Erst kleine Einzelmengen getrennt testen; unbekannte Harze und Kräuter nicht blind mischen. Für Mischungen nur eindeutig deklarierte Räucherqualität verwenden.',
+      'care':'Trocken, kühl, dunkel und gut verschlossen lagern. Vor Feuchtigkeit und direkter Sonne schützen; Harzsorten und Herkunft getrennt beschriften.',
+      'charging':'Ein Harz wird nicht wie ein Kristall aufgeladen oder entladen. Wenn du eine symbolische Widmung möchtest, formuliere sie als persönliche Intention; dafür ist keine zusätzliche Erhitzung nötig.',
+      'wearing':'Nicht direkt auf die Haut auftragen, nicht als Kosmetik oder Schmuckharz verwenden und nicht einnehmen. Als Räucherstoff nur auf geeigneter hitzefester Unterlage bzw. geeignetem Räuchergerät nutzen.',
+      'safety':'Rauch kann Atemwege reizen und Feinstaub freisetzen. Nur sparsam, gut belüftet und mit Abstand zu Brennbarem verwenden. Glut nie unbeaufsichtigt lassen; Kinder, Haustiere und empfindliche Personen vor Rauch schützen. Nicht einnehmen.'
     },
     'Myrrhe': {
       'botanical_name':'Commiphora spp.',
@@ -251,8 +256,13 @@ class MaterialProfiles {
       'parts_used':'Getrocknetes Stammharz.',
       'properties':'Rötlichbraunes bis dunkelbraunes, aromatisches Harz; botanische Art meist nicht am Harzstück allein bestimmbar.',
       'season':'Handelsware ganzjährig; Herkunft und Ernte variieren.',
-      'body':'Materialtafel: Unregelmäßige Harzstücke, oft mit mattem Bruch und harzigem Duft. Handelsqualität und Artzuordnung anhand der Lieferantendaten dokumentieren. Trocken und lichtgeschützt lagern.',
-      'safety':'Rauch kann reizen. Nicht einnehmen und nicht auf offene Hautstellen auftragen. Bei Schwangerschaft, Medikamenteneinnahme oder Erkrankungen keine Selbstbehandlung mit Harzpräparaten.'
+      'body':'Materialtafel: Unregelmäßige Harzstücke, oft mit mattem Bruch und harzigem Duft. Handelsqualität und Artzuordnung anhand der Lieferantendaten dokumentieren.',
+      'traditional_uses':'Myrrhe wird seit langer Zeit als aromatisches Räucherharz und in unterschiedlichen historischen Salb- und Dufttraditionen erwähnt. In modernen spirituellen Deutungen wird sie häufig mit Abschied, Erinnerung, Schutz oder Vertiefung verbunden. Bedeutungen unterscheiden sich nach Kultur und Epoche; daraus folgt keine medizinische Wirkung.',
+      'pairings':'In modernen Räuchermischungen wird Myrrhe häufig mit Weihrauch, Benzoe oder holzigen Duftstoffen kombiniert. Mischungsverhältnisse sind Geschmackssache und nicht traditionsübergreifend festgelegt. Mit sehr kleinen Mengen beginnen und nur Räucherware bekannter Herkunft verwenden.',
+      'care':'Trocken, dunkel und luftdicht lagern; vor Wärme und Feuchtigkeit schützen. Harzsorten getrennt aufbewahren und eindeutig beschriften.',
+      'charging':'Myrrhe ist ein Räucherharz und kein Kristall. Eine symbolische Widmung kann über eine persönliche Intention erfolgen; kein zusätzliches Erhitzen zum „Aufladen“ erforderlich.',
+      'wearing':'Nicht unverdünnt auf die Haut geben, nicht einnehmen und nicht als selbst hergestelltes Körperprodukt verwenden. Für Räucherzwecke nur in geeigneter, hitzefester Ausstattung verwenden.',
+      'safety':'Rauch kann Atemwege reizen. Nur sparsam und gut belüftet räuchern; Glut nie unbeaufsichtigt lassen. Nicht einnehmen und nicht auf offene Hautstellen auftragen. Bei Unsicherheit zu medizinischer Anwendung keine Selbstbehandlung mit Harzpräparaten.'
     },
     'Bienenwachs': {
       'botanical_name':'Apis mellifera – Wachsprodukt der Honigbiene',
