@@ -113,53 +113,6 @@ class BotanicalTeachingPlate extends StatelessWidget {
     );
   }
 
-  Widget _realPhotoGallery(BuildContext context) {
-    final photos=imagePaths.where((path)=>path.trim().isNotEmpty).toList();
-    return Container(
-      height:320,width:double.infinity,
-      decoration:BoxDecoration(
-        color:const Color(0xFF101722),
-        borderRadius:BorderRadius.circular(13),
-        border:Border.all(color:C.gold.withValues(alpha:.72),width:1.2),
-      ),
-      clipBehavior:Clip.antiAlias,
-      child:photos.isEmpty
-        ? Stack(children:[
-            Positioned.fill(child:CustomPaint(painter:_PhotoFrameOrnamentPainter())),
-            Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(
-              mainAxisSize:MainAxisSize.min,children:[
-                Icon(Icons.add_photo_alternate_outlined,color:C.paleGold,size:48),
-                const SizedBox(height:12),
-                Text('ECHTES MATERIALFOTO',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19,fontStyle:FontStyle.italic)),
-                const SizedBox(height:6),
-                Text('Hier erscheint ein echtes Foto dieses Materials. Noch wurde keines hinzugefügt.',textAlign:TextAlign.center,style:TextStyle(color:C.blue,fontSize:12,height:1.4)),
-                const SizedBox(height:8),
-                Text('Keine schematische Ersatzzeichnung.',style:TextStyle(color:C.gold,fontSize:10,letterSpacing:.5)),
-              ],
-            ))),
-          ])
-        : Stack(children:[
-            PageView.builder(itemCount:photos.length,itemBuilder:(context,index)=>GestureDetector(
-              onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.96),
-                builder:(dialogContext)=>Dialog(backgroundColor:const Color(0xFF101722),insetPadding:const EdgeInsets.all(10),
-                  child:SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
-                    Padding(padding:const EdgeInsets.fromLTRB(14,8,4,8),child:Row(children:[
-                      Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:20,fontStyle:FontStyle.italic))),
-                      IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:Icon(Icons.close,color:C.paleGold)),
-                    ])),
-                    Flexible(child:InteractiveViewer(minScale:1,maxScale:5,child:Image.file(File(photos[index]),fit:BoxFit.contain))),
-                    Padding(padding:const EdgeInsets.all(10),child:Text('Foto ${index+1} von ${photos.length}',style:TextStyle(color:C.blue,fontSize:11))),
-                  ])))),
-              child:Image.file(File(photos[index]),fit:BoxFit.contain,width:double.infinity,
-                errorBuilder:(_,__,___)=>Center(child:Text('Foto konnte nicht geladen werden.',style:TextStyle(color:C.cream)))),
-            )),
-            Positioned(right:9,bottom:9,child:Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),
-              decoration:BoxDecoration(color:Colors.black.withValues(alpha:.78),borderRadius:BorderRadius.circular(18),border:Border.all(color:C.gold.withValues(alpha:.65))),
-              child:Text('${photos.length} echte Fotos · antippen zum Vergrößern',style:TextStyle(color:C.paleGold,fontSize:10)))),
-          ]),
-    );
-  }
-
   Widget _plateRow(String label,String value)=>Padding(
     padding:const EdgeInsets.only(bottom:6),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
