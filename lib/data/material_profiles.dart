@@ -609,4 +609,117 @@ class MaterialProfiles {
     }
     return result;
   }
+
+  /// Category-specific practical guides. Symbolic practices are explicitly
+  /// separated from material-science and health claims.
+  static final Map<String, Map<String, String>> practiceGuides = {
+    'Palo Santo (Bursera graveolens)': {
+      'botanical_name':'Bursera graveolens (Kunth) Triana & Planch.',
+      'properties':'Aromatisches Holz eines Baumes aus der Familie der Balsambaumgewächse. Handelsware muss aus legaler, nachvollziehbarer Quelle stammen.',
+      'body':'Naturkundliche Lehrtafel: Baum, gefiederte Blätter, kleine Blüten und Frucht; Holz mit heller bis goldbrauner Oberfläche. Für eine echte botanische Tafel nach Bursera graveolens suchen.',
+      'traditional_uses':'In Teilen Südamerikas wird das aromatische Holz traditionell verräuchert. In moderner spiritueller Praxis wird der Duft teils mit Reinigung, Neubeginn und Zentrierung verbunden. Das sind kulturelle bzw. persönliche Bedeutungen, keine nachgewiesenen Wirkungen.',
+      'pairings':'Duftlich sparsam mit Weihrauch oder Zedernholz kombinieren. Zunächst einzeln testen; nicht mit unbekannten Hölzern oder Duftölen tränken.',
+      'care':'Trocken, dunkel und gut belüftet lagern. Nur naturbelassenes, ausdrücklich zum Räuchern bestimmtes Holz aus legaler, nachhaltiger Quelle verwenden.',
+      'charging':'Keine energetische Aufladung erforderlich. Eine persönliche Widmung oder kurze Meditation ist als symbolische Praxis möglich.',
+      'wearing':'Nicht auf der Haut anwenden oder einnehmen. Beim Verräuchern nur kleine Mengen verwenden und Rauch nicht direkt einatmen.',
+      'safety':'Nur legal gehandeltes, korrekt bestimmtes Räucherholz. Rauch kann Atemwege reizen; bei Asthma, Atemwegserkrankungen, Schwangerschaft, Kindern oder Haustieren besser auf Rauch verzichten. Nie unbeaufsichtigt glimmen lassen.'
+    },
+    'Weißer Salbei (Salvia apiana)': {
+      'botanical_name':'Salvia apiana Jeps.',
+      'properties':'Immergrüner, aromatischer Strauch aus Kalifornien und Baja California mit silbrig behaarten Blättern und weißen Blüten.',
+      'body':'Botanische Lehrtafel: Verholzter Strauch, silbrig behaarte gegenständige Blätter und Blütenstände mit Lippenblüten. Nicht mit europäischem Echtem Salbei gleichsetzen.',
+      'traditional_uses':'Salvia apiana hat spezifische kulturelle Bedeutung in indigenen Gemeinschaften Nordamerikas. Pauschale Internet-Zuschreibungen wie „universelle Reinigung“ verkürzen diese Traditionen. Moderne persönliche Nutzung sollte respektvoll und herkunftsbewusst erfolgen.',
+      'pairings':'Für Duftversuche eher einzeln oder mit wenig Zedernholz testen. Nicht automatisch mit jedem Salbei oder jeder Räuchermischung gleichsetzen.',
+      'care':'Trocken, dunkel und luftdicht lagern; nur kleine Mengen entnehmen.',
+      'charging':'Keine Aufladung erforderlich. Spirituelle Bedeutung ist kulturell gebunden und nicht als allgemeingültige Methode darzustellen.',
+      'wearing':'Nicht einnehmen oder auf die Haut auftragen. Nur als ausdrücklich geeignetes Räucherwerk verwenden.',
+      'safety':'Rauchbelastung vermeiden, gut lüften und niemals in der Nähe von Kindern, Haustieren oder leicht entzündlichen Materialien glimmen lassen. Herkunft und nachhaltigen Handel prüfen.'
+    },
+    'Wacholderholz zum Räuchern': {
+      'botanical_name':'Juniperus communis L. (Wacholder)',
+      'properties':'Immergrüner Nadelstrauch bzw. kleiner Baum; aromatisches Holz und Nadeln. Wacholderbeeren sind botanisch fleischige Zapfen.',
+      'body':'Botanische Lehrtafel: Immergrüner Wacholder mit nadelförmigen Blättern in Quirlen, kleinen Zapfen und blauschwarzen reifen Beerenzapfen.',
+      'traditional_uses':'Wacholderzweige und -holz wurden in verschiedenen europäischen Regionen in Haus- und Brauchtumsräucherungen verwendet. Regional werden Schutz, Übergang und Reinigung damit verbunden; Bedeutungen variieren.',
+      'pairings':'Duftlich kräftig; mit wenig Weihrauch, Rosmarin oder Fichtenharz kombinierbar. Erst kleine Einzelproben durchführen.',
+      'care':'Vollständig trocken, dunkel und luftig lagern. Nur unbehandeltes, sicher bestimmtes Holz verwenden.',
+      'charging':'Keine Aufladung nötig; symbolische Widmung möglich.',
+      'wearing':'Nicht einnehmen oder als Hautmittel verwenden. Rauch nicht direkt inhalieren.',
+      'safety':'Nicht mit giftigen oder unbekannten Wacholderarten verwechseln. Rauch kann reizen. Keine lackierten, behandelten oder schimmeligen Hölzer verbrennen.'
+    },
+    'Dammarharz': {
+      'botanical_name':'Dammar (verschiedene Dipterocarpaceae-Arten)',
+      'properties':'Helles bis gelbliches Pflanzenharz aus tropischen Bäumen; Handelsnamen können unterschiedliche botanische Quellen umfassen.',
+      'body':'Material-Lehrtafel: Harzstücke, Harzfluss am Stamm und botanische Herkunft der jeweiligen Dammar-Art getrennt darstellen. Handelsname allein bestimmt die Art nicht.',
+      'traditional_uses':'Dammar wird als Räucherharz und historisch auch als Lackrohstoff genutzt. In moderner Räucherfolklore wird es teils mit Licht, Klarheit und Aufhellung verbunden; diese Zuordnungen sind symbolisch und nicht einheitlich.',
+      'pairings':'Mit Weihrauch oder milden Hölzern in kleinen Anteilen testen. Auf dem Sieb kann Dammar weich werden und kleben; geeignete Räucherfolie bzw. Sand nach Geräteanleitung verwenden. Auf Kohle nur winzige Mengen.',
+      'care':'Kühl, trocken und dicht verschlossen lagern; vor Wärme schützen.',
+      'charging':'Keine sachliche Aufladung nötig. Eine persönliche Intention ist symbolisch möglich.',
+      'wearing':'Nicht auf Haut geben oder einnehmen. Nur Räucherqualität nutzen.',
+      'safety':'Harz kann schmelzen und stark erhitzen; Tropfen können Sieb und Gefäß verschmutzen. Hitzebeständige Geräte verwenden, kleine Mengen, gute Lüftung, nie unbeaufsichtigt.'
+    },
+    'Benzoe (Styrax-Harz)': {
+      'botanical_name':'Styrax-Arten, Handelsware botanisch je nach Herkunft prüfen',
+      'properties':'Aromatisches Balsamharz, meist in bernsteinfarbenen bis braunen Stücken oder als Granulat.',
+      'body':'Material-Lehrtafel: Harzfluss, Rindenansicht und getrocknete Harzstücke; die konkrete Styrax-Art muss anhand der Herkunft angegeben werden.',
+      'traditional_uses':'Benzoe wird als Räucherstoff und Duftrohstoff verwendet. In moderner Räucherfolklore wird es häufig mit Wärme, Geborgenheit und Harmonie verbunden; symbolische Deutung, keine belegte Wirkung.',
+      'pairings':'Duftlich mit Weihrauch, Myrrhe, Vanille- oder Zimtnoten kombinierbar. Auf dem Sieb sehr sparsam dosieren; Harz kann schmelzen und kleben.',
+      'care':'Trocken, kühl, dunkel und luftdicht lagern.',
+      'charging':'Keine Aufladung erforderlich; persönliche Widmung möglich.',
+      'wearing':'Nicht unverdünnt auf die Haut geben oder einnehmen.',
+      'safety':'Nur Räucherqualität verwenden. Harzrauch kann reizen; gut lüften, kleine Mengen, Abstand zu Kindern und Tieren und nie unbeaufsichtigt erhitzen.'
+    },
+    'Amethyst': {
+      'charging':'Energetische Aufladung ist eine spirituelle bzw. persönliche Praxis, keine messbare mineralogische Eigenschaft. Sanfte Möglichkeiten: über Nacht ins indirekte Mondlicht legen, auf eine saubere trockene Naturunterlage stellen oder mit einer persönlichen Intention verbinden. Direkte Sonne kann Amethyst ausbleichen. Kein Salzbad; Wasser nur bei sicher bestimmtem, stabilem und unbehandeltem Stück kurz und ohne Metallfassung – im Zweifel trocken reinigen.',
+      'care':'Mit weichem Pinsel oder trockenem Tuch reinigen. Vor längerer direkter Sonne, starken Temperaturwechseln, Säuren und Stößen schützen.',
+      'traditional_uses':'In moderner Steinfolklore wird Amethyst häufig mit Ruhe, Besonnenheit und Klarheit verbunden. Diese Bedeutungen sind symbolisch; eine medizinische oder energetische Wirkung ist nicht wissenschaftlich nachgewiesen.',
+      'pairings':'Symbolische Kombinationen mit Bergkristall oder Rosenquarz sind in moderner Praxis verbreitet, aber nicht verbindlich. Physisch getrennt von härteren bzw. scharfkantigen Mineralen lagern.'
+    },
+    'Bergkristall': {
+      'charging':'In moderner Steinpraxis wird Bergkristall häufig mit Mondlicht, einer trockenen Naturunterlage oder einer bewussten Intention aufgeladen. Das ist ein symbolisches Ritual, keine wissenschaftlich messbare Energieübertragung. Wasser ist bei stabilem, unbehandeltem Quarz meist materialtechnisch möglich, aber für Schmuckfassungen und unbekannte Einschlüsse nicht pauschal empfehlen.',
+      'care':'Mit weichem Tuch reinigen; bei sicherem, unbehandeltem Quarz kurz lauwarm abspülen und vollständig trocknen. Vor Stößen und Kratzern schützen.',
+      'traditional_uses':'Moderne Steinfolklore verbindet Bergkristall oft mit Klarheit und Verstärkung von Absichten. Das ist eine kulturelle Zuschreibung, keine nachgewiesene Wirkung.',
+      'pairings':'In symbolischer Praxis häufig mit Amethyst oder Rosenquarz kombiniert. Keine belegten energetischen Unverträglichkeiten; physische Härte und Kratzschutz beachten.'
+    },
+    'Rosenquarz': {
+      'charging':'Sanfte symbolische Methoden: indirektes Mondlicht, trockene Erde in einem Schälchen oder eine persönliche Widmung. Längere direkte Sonne vermeiden, da die Farbe verblassen kann. Erde nur trocken und sauber, anschließend mit weichem Pinsel entfernen. Wasser ist bei Rohsteinen, Rissen oder Fassungen nicht pauschal zu empfehlen.',
+      'care':'Trocken mit weichem Tuch oder Pinsel reinigen. Vor Sonne, Säuren und Stößen schützen.',
+      'traditional_uses':'In moderner Steinfolklore wird Rosenquarz mit Zuneigung, Selbstfürsorge und Harmonie verbunden; nicht wissenschaftlich belegt.',
+      'pairings':'Symbolisch häufig mit Amethyst oder Bergkristall kombiniert. Keine gesicherten energetischen Konflikte.'
+    },
+    'Hämatit': {
+      'charging':'Hämatit wird in manchen modernen Steintraditionen als Entlade- oder Erdungsstein neben andere Steine gelegt. Als Aufladung für Hämatit selbst eignen sich symbolisch eine trockene Naturunterlage, Mondlicht oder eine persönliche Intention. Nicht ins Wasser legen: Feuchtigkeit kann bei manchen Stücken Rost bzw. Oberflächenveränderungen fördern. Kein Salzbad.',
+      'care':'Trocken mit weichem Tuch reinigen und trocken lagern. Vor Feuchtigkeit, Säuren und Kratzern schützen; beschichtete Trommelsteine besonders schonend behandeln.',
+      'traditional_uses':'Moderne Steinfolklore verbindet Hämatit mit Erdung, Standfestigkeit und Abgrenzung. Das sind symbolische Bedeutungen, keine nachgewiesenen Wirkungen.',
+      'pairings':'In moderner Praxis wird Hämatit teils als Begleitstein zum symbolischen Entladen anderer Steine genutzt. Keine wissenschaftlich belegte Energieübertragung; physisch getrennt lagern, da polierte Oberflächen kratzen können.'
+    },
+    'Selenit': {
+      'charging':'Für Selenit nur trockene, sanfte symbolische Methoden nutzen: Mondlicht an einem trockenen Ort, Klang oder eine persönliche Widmung. Niemals Wasser, Salz oder feuchte Erde verwenden: Gips ist weich und wasserempfindlich.',
+      'care':'Nur trocken mit sehr weichem Tuch oder Pinsel abstauben. Nicht wässern, nicht einweichen, nicht mit Reinigungsmitteln behandeln.',
+      'traditional_uses':'In moderner Steinfolklore wird Selenit mit Klarheit und Ruhe verbunden; diese Zuordnungen sind symbolisch und nicht wissenschaftlich belegt.',
+      'pairings':'Als Ablagefläche für andere Steine nur nutzen, wenn die Oberfläche glatt und stabil ist; Selenit ist weich und kann leicht verkratzen.'
+    },
+    'Pyrit': {
+      'charging':'Symbolisch eignen sich trockene Methoden wie Mondlicht oder eine persönliche Intention. Kein Wasser, Salz oder feuchte Erde: Pyrit kann unter Feuchtigkeit oxidieren und sich verändern.',
+      'care':'Trocken und möglichst luftfeuchtearm lagern. Mit weichem Pinsel abstauben; keine Säuren, Wasserbäder oder Ultraschall.',
+      'traditional_uses':'Moderne Steinfolklore verbindet Pyrit gelegentlich mit Tatkraft und Wohlstand; symbolische Überlieferung, keine nachgewiesene Wirkung.',
+      'pairings':'Symbolische Kombinationen sind individuell. Physisch trocken und getrennt von empfindlichen Mineralien lagern.'
+    },
+    'Fluorit': {
+      'charging':'Symbolisch Mondlicht oder eine persönliche Widmung wählen. Direkte Sonne kann Farben ausbleichen; keine Salz- oder langen Wasserbäder. Bei unbekannter Oberfläche trocken bleiben.',
+      'care':'Sehr schonend mit weichem Tuch reinigen. Fluorit ist relativ weich und spaltbar; vor Stößen, Kratzern und Hitze schützen.',
+      'traditional_uses':'In moderner Steinfolklore mit Konzentration und Ordnung verbunden; nicht wissenschaftlich belegt.',
+      'pairings':'Symbolisch oft mit Bergkristall kombiniert. Wegen der geringeren Härte getrennt von Quarz und harten Schmucksteinen lagern.'
+    },
+    'Schwarzer Turmalin': {
+      'charging':'Symbolische Aufladung mit Mondlicht, trockener Erde in einem Schälchen oder persönlicher Intention. Kein Salzbad und bei Rohstücken, Rissen oder unbekannter Behandlung besser kein Wasser.',
+      'care':'Mit weichem Pinsel oder Tuch trocken reinigen; vor harten Stößen und scharfkantigen Mineralen schützen.',
+      'traditional_uses':'In moderner Steinfolklore häufig mit Schutz und Abgrenzung verbunden; keine wissenschaftlich nachgewiesene Wirkung.',
+      'pairings':'Symbolisch mit Bergkristall oder Hämatit kombiniert; keine gesicherten energetischen Unverträglichkeiten.'
+    },
+  };
+
+  static Map<String, Map<String, String>> get allEntries =>
+      {...entries, ...practiceGuides};
+
+
 }
