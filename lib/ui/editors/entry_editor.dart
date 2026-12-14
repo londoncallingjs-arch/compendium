@@ -372,6 +372,18 @@ class _EntryPageState extends State<EntryPage>{
       const SizedBox(height:8),
       Text(title.text.trim().isEmpty?'Dein Material':title.text.trim(),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:29,height:1.08,shadows:C.headingGlow)),
       if(category.text.trim().isNotEmpty)Padding(padding:const EdgeInsets.only(top:4),child:Text(category.text.trim(),style:TextStyle(color:C.blue,fontSize:12))),
+      const SizedBox(height:12),
+      ClipRRect(borderRadius:BorderRadius.circular(12),child:SizedBox(
+        width:double.infinity,height:270,
+        child:CustomPaint(painter:_BotanicalPlatePainter(
+          title:title.text.trim(),category:category.text.trim()),
+          child:const SizedBox.expand()),
+      )),
+      const SizedBox(height:7),
+      Text('SCHEMATISCHE GRUPPEN-LEHRTAFEL',style:TextStyle(
+        color:C.gold,fontSize:9,letterSpacing:1.2,fontWeight:FontWeight.w700)),
+      Text('Diese Darstellung ordnet das Material seiner Gruppe zu. Eine sichere Art- oder Fundbestimmung ist damit nicht möglich.',
+        style:TextStyle(color:C.blue,fontSize:10,height:1.35)),
       const Divider(height:22),
       _materialInfoRow('ZWECK & VERWENDUNG',intention.text,'Hier festhalten, wofür du das Material nutzen möchtest.'),
       _materialInfoRow('MERKMALE & EIGENSCHAFTEN',properties.text,'Aussehen, Beschaffenheit, Duft oder mineralogische Merkmale.'),
