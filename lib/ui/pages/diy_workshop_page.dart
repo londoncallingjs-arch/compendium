@@ -130,7 +130,7 @@ class _DiyWorkshopPageState extends State<DiyWorkshopPage> {
       child:ListView(padding:const EdgeInsets.fromLTRB(0,0,0,90),children:[
         const IllustratedPageHeader(asset:'assets/illustrations/categories/workshop.png',title:'Die kleine Ideenwerkstatt',subtitle:'Ideen entdecken · Projekte planen · eigene Werke festhalten'),
         Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:panel('Die kleine Ideenwerkstatt','Ideen entdecken, eigene Projekte planen und fertige Werke fotografieren.',Icons.handyman_outlined,[
-          TextField(controller:query,textInputAction:TextInputAction.search,onSubmitted:(_)=>searchIdeas(),decoration:const InputDecoration(labelText:'Was möchtest du machen?',hintText:'z. B. Kräuterglas, Monddeko, Blüten pressen',prefixIcon:Icon(Icons.auto_awesome))),
+          ArchiveSearchField(controller:query,hintText:'Was möchtest du machen? · z. B. Kräuterglas, Monddeko, Blüten pressen',onSubmitted:(_)=>searchIdeas()),
           const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy?null:()=>searchIdeas(),
             icon:busy?const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.travel_explore),
             label:Text(busy?'Suche läuft…':'Ideen online suchen')))])),
