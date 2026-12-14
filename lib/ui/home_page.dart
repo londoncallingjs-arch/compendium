@@ -123,7 +123,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               GrimoireTile(title:'Mond & Kalender',imageAsset:_tileAsset('moon_calendar'),fallbackImageAsset:'assets/illustrations/categories/moon_calendar.png',icon:Icons.nightlight_round,onTap:()=>open(const FestivalPage())),
               GrimoireTile(title:'Meine Sammlung',imageAsset:_tileAsset('collection'),fallbackImageAsset:'assets/illustrations/categories/collection.png',icon:Icons.collections_bookmark,onTap:()=>open(const CollectionManagementPage())),
               GrimoireTile(title:'Zum physischen Grimoire',imageAsset:_tileAsset('physical_grimoire'),fallbackImageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.menu_book,onTap:()=>open(const PhysicalGrimoirePage())),
-              GrimoireTile(title:'eBooks & Bibliothek',imageAsset:_tileAsset('physical_grimoire'),fallbackImageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.library_books,onTap:()=>open(const LibraryPage())),
             ],
           ),
           const SizedBox(height:14),
