@@ -122,7 +122,7 @@ class LibraryRepository {
     String normalize(String value)=>value.toLowerCase()
       .replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue')
       .replaceAll('ß','ss').replaceAll(RegExp(r'[^a-z0-9 ]'),' ')
-      .replaceAll(RegExp(r'\\s+'),' ').trim();
+      .replaceAll(RegExp(r'\s+'),' ').trim();
     final words=normalize(term).split(' ').where((word)=>word.length>1).toSet();
     if(words.isEmpty)return [];
     final rows=await ArchiveDb.instance.db.rawQuery('''
