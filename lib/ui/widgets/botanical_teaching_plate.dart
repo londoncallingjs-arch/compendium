@@ -16,9 +16,6 @@ class BotanicalTeachingPlate extends StatelessWidget {
     if(type.contains('lichen')||name.contains('moos'))return 'FLECHTEN- & MOOS-LEHRTAFEL';
     if(type.contains('harz')||type.contains('boswellia')||type.contains('commiphora')||
       ['weihrauch','myrrhe','bienenwachs','sojawachs','harz','meersalz','steinsalz','tonerde','kaolin','lehm'].any(name.contains))return 'MATERIAL-LEHRTAFEL';
-    if(type.contains('aves')||name.contains('feder'))return 'FEDER-LEHRTAFEL';
-    if(type.contains('insecta')||name.contains('biene'))return 'INSEKTEN-LEHRTAFEL';
-    if(type.contains('lichen')||name.contains('moos'))return 'FLECHTEN- & MOOS-LEHRTAFEL';
     return 'BOTANISCHE LEHRTAFEL';
   }
 
@@ -46,13 +43,30 @@ class BotanicalTeachingPlate extends StatelessWidget {
           Expanded(child:Text(_plateHeading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18))),
           Text('✧  ✧',style:TextStyle(color:C.gold)),
         ]),
-        const SizedBox(height:8),
-        Text(title.toUpperCase(),maxLines:2,overflow:TextOverflow.ellipsis,
-          style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,
-            fontSize:29,height:1.05,shadows:C.headingGlow,letterSpacing:.5)),
-        const SizedBox(height:4),
-        Text(profile['botanical_name']??'Botanischer Name nicht hinterlegt',
-          style:TextStyle(color:C.cream,fontSize:15,fontStyle:FontStyle.italic)),
+        const SizedBox(height:10),
+        Container(
+          width:double.infinity,
+          padding:const EdgeInsets.fromLTRB(14,12,14,13),
+          decoration:BoxDecoration(
+            color:const Color(0xFF29221D),
+            borderRadius:BorderRadius.circular(12),
+            border:Border.all(color:C.gold,width:1.3),
+            boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.13),blurRadius:10)],
+          ),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text('DAS IST DAS MATERIAL',style:TextStyle(
+              color:C.gold,fontSize:11,fontWeight:FontWeight.w800,letterSpacing:1.6)),
+            const SizedBox(height:5),
+            Text(title,softWrap:true,
+              style:TextStyle(color:Colors.white,fontFamily:C.headingFont,
+                fontStyle:FontStyle.italic,fontWeight:FontWeight.w700,
+                fontSize:32,height:1.08,shadows:C.headingGlow)),
+            const SizedBox(height:5),
+            Text(profile['botanical_name']??'Fachbezeichnung noch nicht bestimmt',
+              softWrap:true,style:TextStyle(color:C.cream,fontSize:14,
+                fontWeight:FontWeight.w600,fontStyle:FontStyle.italic,height:1.25)),
+          ]),
+        ),
         const SizedBox(height:13),
         GestureDetector(
           onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.94),
@@ -61,7 +75,13 @@ class BotanicalTeachingPlate extends StatelessWidget {
               insetPadding:const EdgeInsets.all(12),
               child:SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
                 Padding(padding:const EdgeInsets.fromLTRB(16,14,8,6),child:Row(children:[
-                  Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:22,fontStyle:FontStyle.italic))),
+                  Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                    const Text('MATERIAL',style:TextStyle(color:Color(0xFFD8B875),fontSize:10,
+                      fontWeight:FontWeight.w800,letterSpacing:1.8)),
+                    Text(title,softWrap:true,style:TextStyle(color:Colors.white,
+                      fontFamily:C.headingFont,fontSize:25,fontWeight:FontWeight.w700,
+                      fontStyle:FontStyle.italic)),
+                  ])),
                   IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close,color:C.paleGold)),
                 ])),
                 Flexible(child:InteractiveViewer(minScale:1,maxScale:4,child:AspectRatio(
