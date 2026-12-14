@@ -185,7 +185,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
 
 class _PhotoFrameOrnamentPainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size){
-    final p=Paint()..color=C.gold.withValues(alpha:.30)..style=PaintingStyle.stroke..strokeWidth:1;
+    final p=Paint()..color=C.gold.withValues(alpha:.30)..style=PaintingStyle.stroke..strokeWidth=1;
     final inset=12.0;
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(inset,inset,size.width-inset*2,size.height-inset*2),const Radius.circular(9)),p);
     final text=TextPainter(text:TextSpan(text:'✦     ❧     ✦',style:TextStyle(color:C.gold.withValues(alpha:.55),fontSize:18)),textDirection:TextDirection.ltr)..layout();
