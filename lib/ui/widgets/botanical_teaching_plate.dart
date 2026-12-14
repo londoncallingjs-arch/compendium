@@ -29,7 +29,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
       ),
       child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[
-          Icon(Icons.local_florist_outlined,color:C.paleGold,size:25),
+          Icon(_plateHeading.contains('BOTANISCHE')?Icons.local_florist_outlined:_plateHeading.contains('MINERAL')?Icons.diamond:Icons.nature_outlined,color:C.paleGold,size:25),
           const SizedBox(width:9),
           Expanded(child:Text(_plateHeading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18))),
           Text('✧  ✧',style:TextStyle(color:C.gold)),
