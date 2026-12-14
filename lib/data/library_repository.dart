@@ -13,7 +13,7 @@ class LibraryRepository {
   static final instance=LibraryRepository._();
   Future<List<Map<String,Object?>>> books()=>ArchiveDb.instance.db.query('library_books',orderBy:'title COLLATE NOCASE');
 
-  Future<int> importBook(String path,{String title='',String author=''}) async {
+  Future<int> importBook(String path,{String title='',String author='',int? existingBookId}) async {
     final source=File(path);
     if(!await source.exists())throw StateError('Die Buchdatei ist nicht mehr erreichbar.');
     final ext=p.extension(path).toLowerCase().replaceFirst('.','');
@@ -44,7 +44,9 @@ class LibraryRepository {
       final cleanTitle=title.trim().isEmpty?p.basenameWithoutExtension(path):title.trim();
       final reference=storedFile.path;
       return ArchiveDb.instance.db.transaction((txn)async{
-        final found=await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[reference],limit:1);
+        final found=existingBookId==null
+          ? await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[reference],limit:1)
+          : await txn.query('library_books',columns:['id'],where:'id=?',whereArgs:[existingBookId],limit:1);
         final values=<String,Object?>{'title':cleanTitle,'author':author.trim(),'file_path':reference,'file_type':ext,'file_size':bytes.length,'indexed_at':now,'updated':now};
         final int id;
         if(found.isEmpty){id=await txn.insert('library_books',{...values,'created':now});}
