@@ -65,20 +65,32 @@ class _LibraryPageState extends State<LibraryPage> {
     final folder=await FilePicker.platform.getDirectoryPath(dialogTitle:'Ordner mit Grimoire-Büchern auswählen');
     if(folder==null)return;
     setState(()=>importing=true);
+    var imported=0,failed=0;
+    final failures=<String>[];
     try{
-      final files=Directory(folder).list(recursive:true,followLinks:false);
-      await for(final entity in files){
+      final root=Directory(folder);
+      if(!await root.exists())throw StateError('Der ausgewählte Ordner ist nicht direkt lesbar. Bitte wähle die Buchdateien über „Dateien hinzufügen“ aus.');
+      await for(final entity in root.list(recursive:true,followLinks:false)){
         if(entity is! File)continue;
         final ext=p.extension(entity.path).toLowerCase();
         if(!['.pdf','.epub','.txt'].contains(ext))continue;
-        await LibraryRepository.instance.importBook(entity.path);
+        try{
+          await LibraryRepository.instance.importBook(entity.path);
+          imported++;
+        }catch(e){
+          failed++;
+          if(failures.length<4)failures.add('${p.basename(entity.path)}: $e');
+        }
       }
       await _loadBooks();
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ordnerindexierung abgeschlossen. Originaldateien bleiben unverändert.')));
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ordner konnte nicht indexiert werden: $e')));}
+      if(mounted){
+        final detail=failures.isEmpty?'':'\nNicht importiert:\n${failures.join('\n')}';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$imported Buch/Bücher übernommen, $failed fehlgeschlagen.$detail')));
+      }
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Ordner konnte nicht gelesen werden: $e')));}
     finally{if(mounted)setState(()=>importing=false);}
   }
-  Future<void> _search()async{
+    Future<void> _search()async{
     final term=query.text.trim();
     if(term.isEmpty&&mode=='local'){
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Für die eBook-Suche bitte einen Begriff eingeben.')));
@@ -187,7 +199,7 @@ class _LibraryPageState extends State<LibraryPage> {
             child:ListTile(
               leading:Icon(Icons.menu_book,color:C.paleGold,size:28),
               title:Text((b['title']??'Ohne Titel').toString(),style:TextStyle(color:C.paleGold,fontWeight:FontWeight.w600)),
-              subtitle:Text('${(b['author']??'').toString()} · ${(b['file_type']??'').toString().toUpperCase()}',style:TextStyle(color:C.blue,fontSize:11)),
+              subtitle:Text('${(b['author']??'').toString()} · ${(b['file_type']??'').toString().toUpperCase()} · ${(b['indexed_chunks']??0)==0?'Text nicht durchsuchbar':'durchsuchbar'}',style:TextStyle(color:C.blue,fontSize:11)),
               trailing:IconButton(
                 tooltip:canOpen?'Buch öffnen':'Datei erneut verknüpfen',
                 onPressed:importing?null:canOpen?()async{
@@ -196,14 +208,14 @@ class _LibraryPageState extends State<LibraryPage> {
                     if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die Buchdatei ist nicht erreichbar. Bitte verknüpfe sie erneut.')));
                     return;
                   }
-                  final opened=await launchUrl(Uri.file(saved),mode:LaunchMode.externalApplication);
-                  if(!opened&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Keine passende Lese-App gefunden.')));
+                  await Share.shareXFiles([XFile(saved)],text:(b['title']??'Compendium-Buch').toString());
                 }:()=>_relinkBook(b),
                 icon:Icon(canOpen?Icons.open_in_new:Icons.link,color:C.gold),
               ),
               onTap:canOpen?()async{
                 final saved=await LibraryRepository.instance.existingBookPath(id);
-                if(saved!=null)await launchUrl(Uri.file(saved),mode:LaunchMode.externalApplication);
+                if(saved!=null)await Share.shareXFiles([XFile(saved)],text:(b['title']??'Compendium-Buch').toString());
+                else if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die Buchdatei ist nicht erreichbar. Bitte verknüpfe sie erneut.')));
               }:()=>_relinkBook(b),
             ),
           );
