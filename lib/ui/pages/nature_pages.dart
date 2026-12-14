@@ -120,6 +120,30 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
   String _normalizeSearch(String value)=>value.toLowerCase()
     .replaceAll('ä','a').replaceAll('ö','o').replaceAll('ü','u')
     .replaceAll('ß','ss').replaceAll('é','e').replaceAll('è','e');
+  bool _matchesGroup(String? actual,String selected) {
+    final value=(actual??'').trim().toLowerCase();
+    final aliases=<String,List<String>>{
+      'Pflanzen & Kräuter':['Kräuter und Wildpflanzen','Blüten, Blätter und Zierpflanzen','Bäume und Sträucher','Wurzeln und Rinden'],
+      'Gewürze & Samen':['Gewürze und Küchenpflanzen','Früchte, Beeren und Samen'],
+      'Blüten, Wurzeln & Rinden':['Blüten, Blätter und Zierpflanzen','Wurzeln und Rinden'],
+      'Harze, Moose & Pilze':['Harze und Räucherstoffe','Moose, Flechten und Pilze'],
+      'Bäume, Hölzer & Rinden':['Bäume und Sträucher','Wurzeln und Rinden'],
+      'Steine & Mineralien':['Mineralien und Gesteine'],
+      'Heilsteine & Kristalle':['Mineralien und Gesteine'],
+      'Steine, Kristalle & Mineralien':['Mineralien und Gesteine'],
+      'Erde, Sand & Ton':['Wachs, Salz, Erde und Naturmaterialien'],
+      'Salze & Salzmischungen':['Wachs, Salz, Erde und Naturmaterialien'],
+      'Räucherwerk & Räuchermischungen':['Harze und Räucherstoffe'],
+      'Insekten & Häutungen':['Insekten und Spinnentiere'],
+      'Spinnen & Spinnennetze':['Insekten und Spinnentiere'],
+      'Spinnweben & Spinnennetze':['Insekten und Spinnentiere'],
+      'Federn, Eier & Nester':['Federn, Knochen und tierische Naturfunde'],
+      'Knochen, Zähne & Geweih':['Federn, Knochen und tierische Naturfunde'],
+      'Wachs, Salz, Erde und Naturmaterialien':['Wachs, Salz, Erde und Naturmaterialien'],
+    };
+    return value==selected.toLowerCase() ||
+      (aliases[selected]??const <String>[]).any((alias)=>value==alias.toLowerCase());
+  }
   bool _matchesSearch(Map<String,Object?> entry){
     final term=_normalizeSearch(search.text.trim());
     if(term.isEmpty)return true;
@@ -149,7 +173,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
           future:future,builder:(context,snapshot){
             if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
             final rows=snapshot.data!.where((e)=>
-              (selectedGroup==null||e['category']==selectedGroup)&&_matchesSearch(e)).toList();
+              (selectedGroup==null||_matchesGroup(e['category'] as String?,selectedGroup!))&&_matchesSearch(e)).toList();
             if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),
               child:Column(mainAxisSize:MainAxisSize.min,children:[
                 Icon(Icons.spa_outlined,color:C.gold,size:44),const SizedBox(height:12),
