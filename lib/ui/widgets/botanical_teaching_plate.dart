@@ -24,6 +24,9 @@ class BotanicalTeachingPlate extends StatelessWidget {
     final parts=(profile['parts_used']??'').trim();
     final safety=(profile['safety']??'Keine spezifischen Hinweise hinterlegt.').trim();
     final body=(profile['body']??profile['properties']??'').trim();
+    final botanical=_plateHeading=='BOTANISCHE LEHRTAFEL';
+    final mineral=_plateHeading=='MINERALOGISCHE LEHRTAFEL';
+    final referenceQuery=Uri.encodeQueryComponent(profile['botanical_name']??title);
     return Container(
       margin:const EdgeInsets.only(bottom:14),
       padding:const EdgeInsets.all(14),
@@ -103,9 +106,17 @@ class BotanicalTeachingPlate extends StatelessWidget {
         const SizedBox(height:10),
         Text('QUELLEN ZUR PRÜFUNG',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:15)),
         const SizedBox(height:4),
-        _sourceLink(context,'Kew POWO · Taxonomie-Suche: ${profile['botanical_name']??title}','https://powo.science.kew.org/results?q=${Uri.encodeQueryComponent(profile['botanical_name']??title)}'),
-        _sourceLink(context,'FloraWeb · Bundesamt für Naturschutz (Deutschland)','https://www.floraweb.de/'),
-        _sourceLink(context,'BfR · Informationen zu Pflanzen und gesundheitlichen Risiken','https://www.bfr.bund.de/'),
+        if(botanical)...[
+          _sourceLink(context,'Kew POWO · botanische Taxonomie','https://powo.science.kew.org/results?q=$referenceQuery'),
+          _sourceLink(context,'FloraWeb · Bundesamt für Naturschutz','https://www.floraweb.de/'),
+          _sourceLink(context,'BfR · Pflanzen und gesundheitliche Risiken','https://www.bfr.bund.de/'),
+        ] else if(mineral)...[
+          _sourceLink(context,'Mindat · Mineral- und Fundortdatenbank','https://www.mindat.org/search.php?search=$referenceQuery'),
+          _sourceLink(context,'BGR · Bundesanstalt für Geowissenschaften und Rohstoffe','https://www.bgr.bund.de/'),
+        ] else ...[
+          _sourceLink(context,'GBIF · globale Arten- und Funddaten','https://www.gbif.org/occurrence/search?scientific_name=$referenceQuery'),
+          _sourceLink(context,'BfN · Bundesamt für Naturschutz','https://www.bfn.de/'),
+        ],
         const SizedBox(height:4),
         Text('Die Grafik ist eine schematische Lernillustration, keine maßstabsgetreue Bestimmungstafel. Artbestimmung immer anhand mehrerer Merkmale und geeigneter Fachliteratur prüfen.',
           style:TextStyle(color:C.blue,fontSize:10,height:1.3)),
