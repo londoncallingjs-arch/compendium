@@ -119,16 +119,43 @@ class LibraryRepository {
   Future<List<Map<String,Object?>>> searchBooks(String query,{int limit=80}) async {
     final term=query.trim();
     if(term.isEmpty)return [];
-    final words=term.split(RegExp(r'\s+')).where((w)=>w.length>1).take(6).toList();
+    String normalize(String value)=>value.toLowerCase()
+      .replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue')
+      .replaceAll('ß','ss').replaceAll(RegExp(r'[^a-z0-9 ]'),' ')
+      .replaceAll(RegExp(r'\\s+'),' ').trim();
+    final words=normalize(term).split(' ').where((word)=>word.length>1).toSet();
     if(words.isEmpty)return [];
-    final clauses=words.map((_)=>'c.full_text LIKE ?').join(' OR ');
-    final args=words.map((w)=>'%$w%').toList();
-    // Search both indexed passages and book metadata. A title/author hit must
-    // not depend on the words also appearing together in one text chunk.
-    return ArchiveDb.instance.db.rawQuery('''SELECT c.id AS chunk_id,b.id AS book_id,c.chapter,c.page_number,COALESCE(c.text_excerpt,'') AS text_excerpt,COALESCE(c.full_text,'') AS full_text,b.title AS book_title,b.author
-      FROM library_books b LEFT JOIN library_book_chunks c ON c.book_id=b.id
-      WHERE (($clauses) OR b.title LIKE ? OR COALESCE(b.author,'') LIKE ?)
-      ORDER BY CASE WHEN c.full_text LIKE ? THEN 0 ELSE 1 END, b.title COLLATE NOCASE LIMIT ?''',[...args,'%$term%','%$term%','%$term%',limit]);
+    final rows=await ArchiveDb.instance.db.rawQuery('''
+      SELECT c.id AS chunk_id,b.id AS book_id,c.chapter,c.page_number,
+        COALESCE(c.text_excerpt,'') AS text_excerpt,
+        COALESCE(c.full_text,'') AS full_text,b.title AS book_title,b.author
+      FROM library_books b
+      INNER JOIN library_book_chunks c ON c.book_id=b.id
+    ''');
+    final matches=<Map<String,Object?>>[];
+    for(final row in rows){
+      final full=(row['full_text']??'').toString();
+      final metadata='${row['book_title']??''} ${row['author']??''}';
+      final searchable=normalize('$metadata $full');
+      final score=words.where(searchable.contains).length;
+      if(score==0)continue;
+      final hit=Map<String,Object?>.from(row);
+      final lower=full.toLowerCase();
+      final first=words.map((word)=>lower.indexOf(word)).where((index)=>index>=0)
+        .fold<int?>(null,(best,index)=>best==null||index<best?index:best);
+      if(first!=null){
+        final from=(first-100).clamp(0,full.length);
+        final to=(from+280).clamp(0,full.length);
+        hit['text_excerpt']=full.substring(from,to);
+      }
+      hit['_match_score']=score;
+      matches.add(hit);
+    }
+    matches.sort((a,b)=>(b['_match_score'] as int).compareTo(a['_match_score'] as int));
+    return matches.take(limit).map((row){
+      final clean=Map<String,Object?>.from(row)..remove('_match_score');
+      return clean;
+    }).toList();
   }
 
   Future<void> removeBook(int id) async => ArchiveDb.instance.db.delete('library_books',where:'id=?',whereArgs:[id]);
