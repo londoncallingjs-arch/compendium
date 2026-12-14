@@ -309,6 +309,65 @@ class MaterialProfiles {
       'care':'Frisches Rhizom kühl lagern und vor Austrocknung schützen; getrockneten Ingwer trocken, dunkel und luftdicht aufbewahren.',
       'safety':'Bei empfindlichem Magen oder Medikamenteneinnahme individuelle Verträglichkeit beachten. Konzentrierte Extrakte sind nicht mit Küchenmengen gleichzusetzen.'
     },
+
+    'Weihrauch': {
+      'botanical_name':'Boswellia-Arten, insbesondere Boswellia sacra und B. papyrifera',
+      'properties':'Aromatisches Baumharz; Handelsware kann aus verschiedenen Boswellia-Arten stammen. Herkunft und Art möglichst dokumentieren.',
+      'body':'Material-Lehrtafel: Boswellia-Baum mit gefiederten Blättern, kleinen Blüten, Rindenverletzung und austretenden Harztränen. Harzstücke in unterschiedlichen Größen und Farbtönen zeigen.',
+      'traditional_uses':'Weihrauch wird seit Jahrhunderten in religiösen, zeremoniellen und häuslichen Räuchertraditionen verschiedener Regionen verwendet. In moderner Symbolik häufig mit Sammlung, Gebet, Reinigung und Würde verbunden. Das beschreibt Überlieferung, keine medizinische Wirkung.',
+      'pairings':'Kohle: winzige Menge auf vollständig durchgeglühter Kohle für kräftigen Rauch. Sieb: mit Sand- oder geeigneter Räucherfolie arbeiten, da Harz schmilzt und klebt; niedrige Hitze und kleine Stücke. Duftlich mit Myrrhe, Benzoe oder Zedernholz kombinierbar; Mischungen einzeln testen.',
+      'care':'Trocken, kühl, dunkel und luftdicht lagern. Vor Wärme und Feuchtigkeit schützen.',
+      'charging':'Als Naturharz braucht Weihrauch keine energetische Aufladung. Eine symbolische Widmung vor dem Räuchern ist möglich.',
+      'wearing':'Nicht einnehmen und nicht unverdünnt auf die Haut geben. Nur Räucherqualität für den vorgesehenen Zweck verwenden.',
+      'safety':'Rauch nicht direkt einatmen. Gut lüften und bei Asthma, Atemwegserkrankungen, Schwangerschaft, Kindern oder Haustieren auf Rauch verzichten. Glut und Gefäße nie unbeaufsichtigt lassen.'
+    },
+    'Myrrhe': {
+      'botanical_name':'Commiphora-Arten, Handelsware botanisch je nach Herkunft prüfen',
+      'properties':'Rötlich-braunes bis bernsteinfarbenes aromatisches Harz aus Commiphora-Arten; Herkunft und Handelsqualität variieren.',
+      'body':'Material-Lehrtafel: Commiphora-Strauch/Baum, Blätter, Blüten und Harzaustritt an der Rinde; Harztränen im Detail.',
+      'traditional_uses':'Myrrhe ist in verschiedenen antiken und religiösen Duft- und Räuchertraditionen belegt. In moderner Symbolik wird sie teils mit Besinnung, Übergang und Schutz verbunden; regionale Bedeutungen unterscheiden sich.',
+      'pairings':'Kohle: sehr kleine Menge auf vollständig durchgeglühter Kohle, da der Rauch intensiv sein kann. Sieb: niedrige Temperatur, Sand- oder geeignete Räucherfolie gegen klebrige Rückstände. Duftlich mit Weihrauch, Benzoe oder milden Hölzern testen.',
+      'care':'Trocken, dunkel und luftdicht lagern; vor Wärme und Feuchtigkeit schützen.',
+      'charging':'Keine energetische Aufladung erforderlich; persönliche Intention ist eine symbolische Praxis.',
+      'wearing':'Nicht einnehmen oder unverdünnt auf die Haut geben.',
+      'safety':'Nur Räucherqualität verwenden. Rauch kann Atemwege reizen; lüften, kleine Mengen und Glut niemals unbeaufsichtigt lassen.'
+    },
+    'Echter Salbei': {
+      'traditional_uses':'Anwendungen des getrockneten Krauts: Küchengewürz und traditionelles Teekraut; als Räucherstoff wird Salbei in unterschiedlichen europäischen und modernen Ritualtraditionen genutzt. Symbolische Zuschreibungen wie Klärung oder Schutz sind Überlieferung, keine medizinischen Wirkversprechen. Tinkturen, Salben und konzentrierte Extrakte nicht ohne geprüfte Rezeptur und Fachinformation herstellen.',
+      'pairings':'Räucherung: auf dem Sieb bei niedriger Hitze für einen milderen Duft; auf Kohle nur eine kleine Prise, da Blattmaterial schnell verbrennt. Duftlich mit Rosmarin, Wacholder oder wenig Weihrauch kombinierbar. Nicht mit unbekannten Kräutern mischen.',
+      'care':'Blätter luftig und schattig vollständig trocknen. Trocken, dunkel und luftdicht lagern.',
+      'safety':'Enthält je nach Chemotyp Thujon. Ätherisches Öl nicht eigenständig innerlich anwenden. Rauch nicht direkt inhalieren; bei Atemwegsproblemen vermeiden.'
+    },
+    'Lavendel': {
+      'traditional_uses':'Verwendung: Blüten als Duftkissen, Potpourri und Räucherstoff; in der Küche ausschließlich Lebensmittelqualität. Traditionell auch als Tee bekannt, doch Eignung, Dosierung und Gegenanzeigen müssen für die konkrete Zubereitung geprüft werden. Tinkturen, Ölauszüge und Salben sind unterschiedliche Zubereitungen und nicht untereinander austauschbar. Volkskundlich häufig mit Ruhe und Schutz verbunden.',
+      'pairings':'Räucherung: auf dem Sieb bei niedriger Hitze, da Blüten schnell verbrennen; auf Kohle nur winzige Mengen am Rand bzw. auf einer geeigneten Hitzeschutzschicht. Duftlich mit Rose, Melisse oder wenig Weihrauch kombinierbar.',
+      'safety':'Ätherisches Öl ist hoch konzentriert, kann reizen und Allergien auslösen. Nicht unverdünnt anwenden oder einnehmen. Rauch bei Atemwegsproblemen meiden.'
+    },
+    'Echte Kamille': {
+      'traditional_uses':'Blüten werden traditionell als Tee und in äußerlichen Waschungen oder Umschlägen verwendet; kosmetische Produkte benötigen eine geeignete, hygienische Rezeptur. Für Tinkturen und Salben nur geprüfte Fachrezepturen nutzen. Nicht als Ersatz für medizinische Behandlung verstehen.',
+      'pairings':'Für Duftmischungen eher mild und sparsam; Räucherung auf dem Sieb bei niedriger Hitze. Blüten auf Kohle verbrennen schnell und können bitter riechen. Bei Korbblütler-Allergie meiden.',
+      'safety':'Korbblütler können allergische Reaktionen auslösen. Nicht auf unbekannte oder offene Hautstellen geben; nur sichere Pflanzenbestimmung und saubere Ausgangsware.'
+    },
+    'Ringelblume': {
+      'traditional_uses':'Blütenblätter werden traditionell für Ölauszüge und daraus hergestellte Salben sowie für dekorative Kräutermischungen verwendet. Für Hautprodukte nur hygienisch einwandfreie, vollständig getrocknete Blüten und eine fachlich geprüfte Rezeptur nutzen. Kein Ersatz für Wundbehandlung.',
+      'pairings':'Als Duftstoff beim Räuchern eher zurückhaltend; auf dem Sieb mit niedriger Hitze testen. Auf Kohle nur sehr kleine Mengen. In symbolischen Mischungen wird sie teils mit Schutz und Zuversicht verbunden.',
+      'safety':'Korbblütler-Allergie beachten. Selbstgemachte wasserhaltige Salben können mikrobiell verderben; Konservierung und Haltbarkeit nicht schätzen.'
+    },
+    'Rosmarin': {
+      'traditional_uses':'Blätter dienen als Küchengewürz und werden traditionell auch als Duft- und Räucherkraut verwendet. Ölmazerate und Tinkturen sind konzentriertere Zubereitungen; nicht mit ätherischem Öl gleichsetzen. In europäischen Bräuchen regional mit Erinnerung und Schutz verbunden.',
+      'pairings':'Räucherung: auf dem Sieb bei moderater, niedriger Hitze; auf Kohle nur eine kleine Prise, da Nadeln rasch verbrennen. Duftlich mit Wacholder, Salbei oder Weihrauch kombinierbar.',
+      'safety':'Ätherisches Öl ist konzentriert und kann reizen. Keine eigenständige innere Anwendung konzentrierter Präparate. Rauch nicht direkt inhalieren.'
+    },
+    'Beifuß': {
+      'traditional_uses':'Beifuß wurde regional als Gewürz- und Brauchtumspflanze genutzt; getrocknete Blätter und Blütenstände kommen in europäischen Räuchertraditionen vor. Moderne symbolische Zuordnungen umfassen Übergänge und Schutz, sind aber nicht einheitlich. Tee, Tinktur oder Salbe nicht ohne fachliche Prüfung empfehlen.',
+      'pairings':'Räucherung: kleine Mengen auf dem Sieb bei niedriger Hitze; Kohle erzeugt deutlich stärkeren Rauch. Duftlich mit Wacholder, Rosmarin oder wenig Weihrauch kombinierbar. Erst einzeln testen.',
+      'safety':'Artemisia-Arten können allergene und pharmakologisch aktive Inhaltsstoffe enthalten. Nicht zur Selbstmedikation empfehlen; bei Schwangerschaft, Allergien oder Atemwegsproblemen vermeiden. Rauchbelastung beachten.'
+    },
+    'Fichtenharz': {
+      'traditional_uses':'Fichtenharz wurde regional als Werkstoff und Räucherstoff genutzt. In moderner Räucherfolklore wird es teils mit Wald, Erdung und Schutz verbunden; symbolische Zuschreibung, keine nachgewiesene Wirkung.',
+      'pairings':'Sieb: sehr kleine Menge auf Sand oder geeigneter Räucherfolie, da Harz schmilzt und klebt. Kohle: winzige Menge auf vollständig durchgeglühter Kohle. Duftlich mit Wacholderholz oder Weihrauch kombinierbar.',
+      'safety':'Nur sauberes, naturbelassenes Harz verwenden. Harz kann heiß schmelzen und stark rauchen; Rauch nicht einatmen, gut lüften, nie unbeaufsichtigt erhitzen.'
+    },
     'Amethyst': {
       'botanical_name':'Quarz, violette Varietät (SiO₂)',
       'habitat':'Geologische Bildung in Hohlräumen und Klüften verschiedener Gesteine; Fundorte weltweit.',
