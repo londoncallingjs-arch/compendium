@@ -43,7 +43,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
         linked.add('$b:$a');
       }
     }
-    final results=<Map<String,Object?>>[];
+    final bestByPair=<String,Map<String,Object?>>{};
     for(final source in entries) {
       final sourceId=source['id'];
       if(sourceId is! int) continue;
@@ -61,24 +61,26 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
         final targetCategory=_normal((target['category']??'').toString());
         final targetWords=_words(target);
         final overlap=sourceWords.intersection(targetWords);
-        final explicit=sourcePairings.contains(_normal(targetTitle))||
-          _normal((target['pairings']??'').toString()).contains(_normal(sourceTitle));
+        final explicit=(targetTitle.trim().isNotEmpty&&sourcePairings.contains(_normal(targetTitle)))||
+          (sourceTitle.trim().isNotEmpty&&_normal((target['pairings']??'').toString()).contains(_normal(sourceTitle)));
         final sameCategory=sourceCategory.isNotEmpty&&sourceCategory==targetCategory;
         final score=(explicit?8:0)+(sameCategory?3:0)+(overlap.length>4?4:overlap.length);
         if(score<3) continue;
         final key=sourceId<targetId?'$sourceId:$targetId':'$targetId:$sourceId';
         if(_dismissed.contains(key)) continue;
-        results.add({
+        final candidate=<String,Object?>{
           'source':source,'target':target,'score':score,'key':key,
           'reason':explicit?'In den Angaben zu Mischungen/Verbindungen erwähnt':
             sameCategory?'Gleiche Kategorie: ${source['category']}':
             'Gemeinsame Schlagwörter: ${overlap.take(3).join(', ')}',
-        });
+        };
+        final previous=bestByPair[key];
+        if(previous==null||(previous['score'] as int)<score)bestByPair[key]=candidate;
       }
     }
-    results.sort((a,b)=>(b['score'] as int).compareTo(a['score'] as int));
-    final unique=<String>{};
-    return results.where((r)=>unique.add(r['key'] as String)).take(12).toList();
+    final results=bestByPair.values.toList()
+      ..sort((a,b)=>(b['score'] as int).compareTo(a['score'] as int));
+    return results.take(12).toList();
   }
 
   Future<void> _accept(Map<String,Object?> suggestion) async {
