@@ -209,7 +209,7 @@ class ArchiveDb {
     final search=SearchQuery.contains(query,const [
       'title','category','body','notes','tags','sources','intention','materials',
       'tradition','botanical_name','habitat','parts_used','properties','season',
-      'traditional_uses,'pairings','care','charging','wearing',
+      'traditional_uses','pairings','care','charging','wearing',
     ]);
     if(search!=null){clauses.add(search.where);args.addAll(search.arguments);}
     return db.query('entries',where:clauses.isEmpty?null:clauses.join(' AND '),whereArgs:args.isEmpty?null:args,orderBy:'updated DESC');
