@@ -109,8 +109,8 @@ class CompendiumApp extends StatelessWidget {
       cardTheme:CardThemeData(
         color:C.panel,elevation:0,
         shape:RoundedRectangleBorder(
-          borderRadius:BorderRadius.circular(15),
-          side:BorderSide(color:C.gold.withValues(alpha:.48),width:.8))),
+          borderRadius:BorderRadius.circular(17),
+          side:BorderSide(color:C.gold.withValues(alpha:.58),width:.9))),
       dividerTheme:DividerThemeData(color:C.gold.withValues(alpha:.25)),
       textTheme:TextTheme(
         headlineMedium:TextStyle(color:C.paleGold,fontSize:28,
@@ -141,9 +141,9 @@ class CompendiumApp extends StatelessWidget {
         iconTheme:WidgetStateProperty.resolveWith((states)=>
           IconThemeData(color:states.contains(WidgetState.selected)?C.paleGold:C.blue,size:22))),
       chipTheme:ChipThemeData(
-        backgroundColor:C.navy,selectedColor:C.gold.withValues(alpha:.2),
-        side:BorderSide(color:C.gold.withValues(alpha:.4)),
-        labelStyle:TextStyle(color:C.cream)),
+        backgroundColor:C.navy,selectedColor:C.gold.withValues(alpha:.24),
+        side:BorderSide(color:C.gold.withValues(alpha:.58),width:.8),
+        labelStyle:TextStyle(color:C.cream,fontFamily:'EB Garamond',fontSize:13,fontWeight:FontWeight.w600)),
       snackBarTheme:SnackBarThemeData(
         backgroundColor:C.panel,contentTextStyle:TextStyle(color:C.cream)),
       filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
