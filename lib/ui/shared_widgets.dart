@@ -78,6 +78,16 @@ class IllustratedPageHeader extends StatelessWidget {
             ? [C.black.withValues(alpha:.94),C.black.withValues(alpha:.76),C.black.withValues(alpha:.28)]
             : [const Color(0xFFFFF0D8).withValues(alpha:.94),const Color(0xFFFFF0D8).withValues(alpha:.78),const Color(0xFFFFF0D8).withValues(alpha:.22)]))),
         Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:BotanicalCornerPainter()))),
+        Positioned(left:13,right:13,top:7,child:IgnorePointer(child:Row(children:[
+          Expanded(child:Container(height:.7,color:C.gold.withValues(alpha:.55))),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Text('❧  ✦  ❧',style:TextStyle(color:C.gold.withValues(alpha:.85),fontSize:11))),
+          Expanded(child:Container(height:.7,color:C.gold.withValues(alpha:.55))),
+        ]))),
+        Positioned(left:13,right:13,bottom:7,child:IgnorePointer(child:Row(children:[
+          Expanded(child:Container(height:.7,color:C.gold.withValues(alpha:.42))),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Icon(Icons.auto_awesome,color:C.gold.withValues(alpha:.8),size:11)),
+          Expanded(child:Container(height:.7,color:C.gold.withValues(alpha:.42))),
+        ]))),
         Padding(padding:const EdgeInsets.fromLTRB(19,15,54,18),child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Row(children:[
             Container(width:24,height:1,color:C.gold.withValues(alpha:.9)),
