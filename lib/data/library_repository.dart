@@ -123,9 +123,12 @@ class LibraryRepository {
     if(words.isEmpty)return [];
     final clauses=words.map((_)=>'c.full_text LIKE ?').join(' AND ');
     final args=words.map((w)=>'%$w%').toList();
+    // Search both indexed passages and book metadata. A title/author hit must
+    // not depend on the words also appearing together in one text chunk.
     return ArchiveDb.instance.db.rawQuery('''SELECT c.id AS chunk_id,c.book_id,c.chapter,c.page_number,c.text_excerpt,c.full_text,b.title AS book_title,b.author
       FROM library_book_chunks c JOIN library_books b ON b.id=c.book_id
-      WHERE $clauses ORDER BY b.title COLLATE NOCASE LIMIT ?''',[...args,limit]);
+      WHERE (($clauses) OR b.title LIKE ? OR COALESCE(b.author,'') LIKE ?)
+      ORDER BY b.title COLLATE NOCASE LIMIT ?''',[...args,'%$term%','%$term%',limit]);
   }
 
   Future<void> removeBook(int id) async => ArchiveDb.instance.db.delete('library_books',where:'id=?',whereArgs:[id]);
