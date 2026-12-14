@@ -263,6 +263,42 @@ class MaterialProfiles {
       'body':'Materialtafel: Wachs ist ein tierisches Naturprodukt, keine Pflanze. Farbe und Geruch variieren mit Herkunft und Reinigung. Kühl, trocken und vor Staub geschützt lagern.',
       'safety':'Nicht unbeaufsichtigt erhitzen; heißes Wachs kann schwere Verbrennungen verursachen und überhitztes Wachs kann sich entzünden. Kerzen nie ohne Aufsicht brennen lassen.'
     },
+    'Ceylon-Zimt': {
+      'botanical_name':'Cinnamomum verum J.Presl',
+      'habitat':'Tropischer immergrüner Baum; Gewürzhandel überwiegend aus kultivierten Beständen.',
+      'parts_used':'Getrocknete innere Rinde.',
+      'properties':'Aromatische, dünne Rindenschichten; mild-süßliches Aroma. Ceylon-Zimt von Cassia-Zimt unterscheiden.',
+      'season':'Handelsware ganzjährig; Herkunft und Kennzeichnung prüfen.',
+      'body':'Materialtafel: Gewürzrinde mit dünnen, papierartigen Schichten. Botanische Herkunft und Handelsqualität anhand der Produktangaben dokumentieren.',
+      'traditional_uses':'Ceylon-Zimt wird vor allem als Küchengewürz, in Gebäck, Getränken und Duftmischungen verwendet. Historische und symbolische Zuordnungen sind regional verschieden.',
+      'pairings':'Kulinarisch häufig mit Ingwer, Kardamom, Nelke, Apfel und Kakao kombiniert. Bei Gewürzmischungen die Mengen sparsam abstimmen.',
+      'care':'Trocken, kühl, dunkel und luftdicht lagern. Vor Feuchtigkeit und Fremdgerüchen schützen.',
+      'safety':'Gewürz nicht mit konzentriertem Zimtöl verwechseln. Keine hoch dosierte oder medizinische Anwendung aus kulinarischen Rezepten ableiten.'
+    },
+    'Gewürznelke': {
+      'botanical_name':'Syzygium aromaticum (L.) Merr. & L.M.Perry',
+      'habitat':'Tropischer immergrüner Baum; Gewürznelken sind getrocknete Blütenknospen.',
+      'parts_used':'Getrocknete, ungeöffnete Blütenknospen.',
+      'properties':'Dunkelbraune, stark aromatische Knospen mit charakteristischer Nagelform.',
+      'season':'Handelsware ganzjährig; Herkunft und Qualität variieren.',
+      'body':'Materialtafel: Die Gewürznelke ist eine Blütenknospe, keine Rinde oder Frucht. Kopf und Stiel sind gut erkennbar.',
+      'traditional_uses':'Nelken werden als Küchengewürz, in Duftpotpourris und traditionellen Wintermischungen verwendet. Volkskundliche Bedeutungen sind nicht einheitlich.',
+      'pairings':'Kulinarisch häufig mit Zimt, Sternanis, Kardamom, Orange und Apfel kombiniert. Wegen des intensiven Aromas sparsam dosieren.',
+      'care':'Ganz und luftdicht, trocken und dunkel lagern. Gemahlene Nelken verlieren schneller Aroma.',
+      'safety':'Nelkenöl ist hoch konzentriert und kann reizen. Das Gewürz nicht mit ätherischem Öl gleichsetzen oder hoch dosiert innerlich anwenden.'
+    },
+    'Ingwer': {
+      'botanical_name':'Zingiber officinale Roscoe',
+      'habitat':'Tropische Staude; das Gewürz stammt aus dem unterirdischen Rhizom.',
+      'parts_used':'Frisches oder getrocknetes Rhizom.',
+      'properties':'Knotiges, aromatisches Rhizom mit würzig-scharfem Geschmack; oberirdische Pflanzenteile sind grasartig.',
+      'season':'Erntezeit abhängig von Anbau und Reife; Handelsware ganzjährig.',
+      'body':'Botanische Tafel: Verwendet wird das Rhizom, kein Wurzelgeflecht. Schnittflächen und Verzweigungen dokumentieren.',
+      'traditional_uses':'Ingwer wird traditionell als Küchengewürz, in Getränken und in regionalen Hausmitteltraditionen verwendet. Daraus folgt keine gesicherte medizinische Wirkung.',
+      'pairings':'Kulinarisch häufig mit Zimt, Kardamom, Nelke, Kurkuma, Zitrusfrüchten und Honig kombiniert.',
+      'care':'Frisches Rhizom kühl lagern und vor Austrocknung schützen; getrockneten Ingwer trocken, dunkel und luftdicht aufbewahren.',
+      'safety':'Bei empfindlichem Magen oder Medikamenteneinnahme individuelle Verträglichkeit beachten. Konzentrierte Extrakte sind nicht mit Küchenmengen gleichzusetzen.'
+    },
     'Amethyst': {
       'botanical_name':'Quarz, violette Varietät (SiO₂)',
       'habitat':'Geologische Bildung in Hohlräumen und Klüften verschiedener Gesteine; Fundorte weltweit.',
