@@ -347,6 +347,44 @@ class _EntryPageState extends State<EntryPage>{
       builder:(_)=>DiyProjectEditor(row:row));
     if(saved==true&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('DIY-Idee in deiner Werkstatt gespeichert.')));
   }
+  Widget _materialOverview()=>Container(
+    margin:const EdgeInsets.only(bottom:14),
+    padding:const EdgeInsets.all(16),
+    decoration:BoxDecoration(
+      gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.cardStart,C.cardEnd]),
+      borderRadius:BorderRadius.circular(18),
+      border:Border.all(color:C.gold.withValues(alpha:.72)),
+      boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.10),blurRadius:15)],
+    ),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Row(children:[
+        Icon(Icons.auto_awesome_mosaic,color:C.paleGold,size:24),
+        const SizedBox(width:9),
+        Expanded(child:Text('MATERIAL-LEHRTAFEL',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18))),
+        Icon(Icons.zoom_in,color:C.gold,size:20),
+      ]),
+      const SizedBox(height:8),
+      Text(title.text.trim().isEmpty?'Dein Material':title.text.trim(),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:29,height:1.08,shadows:C.headingGlow)),
+      if(category.text.trim().isNotEmpty)Padding(padding:const EdgeInsets.only(top:4),child:Text(category.text.trim(),style:TextStyle(color:C.blue,fontSize:12))),
+      const Divider(height:22),
+      _materialInfoRow('ZWECK & VERWENDUNG',intention.text,'Hier festhalten, wofür du das Material nutzen möchtest.'),
+      _materialInfoRow('MERKMALE & EIGENSCHAFTEN',properties.text,'Aussehen, Beschaffenheit, Duft oder mineralogische Merkmale.'),
+      _materialInfoRow('KOMBINATIONEN & VERTRÄGLICHKEIT',materials.text.isNotEmpty?materials.text:related.text,'Geeignete Kombinationen, mögliche Konflikte und getrennte Aufbewahrung dokumentieren.'),
+      _materialInfoRow('REINIGEN · ENTLADEN · AUFLADEN · TRAGEN',method.text,'Pflege, sichere Reinigung, symbolische Aufladung und Tragehinweise.'),
+      if(safety.text.trim().isNotEmpty)_materialInfoRow('SICHERHEIT',safety.text,''),
+      Text('Hinweis: Symbolische Bedeutungen und Aufladepraktiken sind traditionsabhängig und nicht wissenschaftlich nachgewiesen. Materialpflege und Sicherheitsangaben werden davon getrennt.',style:TextStyle(color:C.blue,fontSize:10,height:1.35)),
+    ]),
+  );
+
+  Widget _materialInfoRow(String label,String value,String emptyHint)=>Padding(
+    padding:const EdgeInsets.only(bottom:10),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(label,style:TextStyle(color:C.gold,fontSize:10,letterSpacing:1,fontWeight:FontWeight.w700)),
+      const SizedBox(height:3),
+      Text(value.trim().isEmpty?emptyHint:value.trim(),style:TextStyle(color:value.trim().isEmpty?C.muted:C.cream,fontSize:12,height:1.4)),
+    ]),
+  );
+
   Widget section(String title,String subtitle,IconData icon,List<Widget> children,{bool expanded=false})=>Container(
     margin:const EdgeInsets.only(bottom:10),
     decoration:BoxDecoration(
@@ -371,6 +409,7 @@ class _EntryPageState extends State<EntryPage>{
     body:ListView(padding:EdgeInsets.fromLTRB(15,14,15,28),children:[
       if(kind=='Material'&&MaterialProfiles.entries[title.text.trim()]!=null)
         BotanicalTeachingPlate(title:title.text.trim(),profile:MaterialProfiles.entries[title.text.trim()]!),
+      if(kind=='Material')_materialOverview(),
       Container(padding:EdgeInsets.all(16),margin:const EdgeInsets.only(bottom:15),
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),
           gradient:LinearGradient(colors:[C.gradientStart,C.gradientEnd]),
