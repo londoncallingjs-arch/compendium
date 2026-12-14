@@ -137,7 +137,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
       const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Video-Rezepte',subtitle:'Transkripte automatisch strukturieren · Materialien erkennen · Ritual-Rezepte erstellen'),
       Text('Rezept ins Compendium übernehmen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
-      Text('Transkribiere Videos bei Bedarf außerhalb der App und füge den Text hier ein. Compendium führt keine kostenpflichtigen KI- oder Transkriptionsaufrufe aus.',style:TextStyle(color:C.blue,fontSize:12)),
+      Text('Füge ein Transkript ein. Titel, erkannte Materialien und Arbeitsschritte werden beim Speichern automatisch in ein Ritual-Rezept übernommen.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:12),
       _field(link,'Original-Link (optional)'),
       const SizedBox(height:13),
@@ -334,7 +334,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:const Text('Rezeptarchiv')),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
-      const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Video-Rezepte',subtitle:'Manuell übernommene Rezepte · Quellen · strukturierte Rezeptkarten'),
+      const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Video-Rezepte',subtitle:'Transkripte automatisch strukturieren · Materialien erkennen · Ritual-Rezepte erstellen'),
       Text('Rezept ins Compendium übernehmen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23)),
       Text('Transkribiere Videos bei Bedarf außerhalb der App und füge den Text hier ein. Compendium führt keine kostenpflichtigen KI- oder Transkriptionsaufrufe aus.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:12),
