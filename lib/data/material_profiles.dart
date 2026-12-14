@@ -777,6 +777,176 @@ class MaterialProfiles {
     },
   };
 
+
+    'Mondwasser': {
+      'properties':'Wasser, das während einer Mondphase bewusst im Freien oder am Fenster platziert wird. Es gibt keine naturwissenschaftlich nachgewiesene Veränderung durch Mondlicht.',
+      'body':'Wissenskarte Wasserbrauch: Mondphase, Datum, Wetter, Gefäß und Standort dokumentieren. Mondlicht muss das Gefäß nicht direkt treffen.',
+      'traditional_uses':'In moderner Hexen- und Ritualpraxis wird Mondwasser je nach Phase mit Reflexion, Neubeginn, Loslassen oder Vollendung verbunden. Diese Bedeutungen sind moderne bzw. traditionsabhängige Symbolik.',
+      'traditional_uses':'Herstellung: Trinkwasserqualität in ein sauberes, verschließbares Gefäß füllen. Beschriften mit Datum und gewünschter Symbolik. Für einige Stunden an einen sicheren Platz im Mondlicht stellen; anschließend sofort verschließen. Verwendung: ausschließlich als symbolisches Ritualwasser, etwa für einen Platz auf dem Altar oder zum Befeuchten eines Gegenstands, nicht als Heilmittel.',
+      'pairings':'Vollmondwasser wird modern oft mit Vollendung und Klarheit, Neumondwasser mit Neubeginn verbunden. Phasenzuordnungen sind nicht einheitlich.',
+      'care':'Wenn es Trinkwasser bleibt: hygienisch arbeiten, kühl lagern und zeitnah verbrauchen. Wasser, das offen im Freien stand, nicht trinken oder für Kosmetik verwenden.',
+      'safety':'Kein Wasser aus Pfützen, Dachrinnen oder ungeschützten Gefäßen trinken. Nicht für Augen, Wunden, Inhalation oder Lebensmittel verwenden, wenn es draußen stand.'
+    },
+    'Vollmondwasser': {
+      'properties':'Eine Form von Mondwasser, das während des Vollmonds angesetzt wird. Der Mond verleiht dem Wasser keine nachgewiesene besondere physikalische oder medizinische Eigenschaft.',
+      'body':'Dokumentiere Datum, Mondphase, Wetter und Gefäß. Ein geschützter Fensterplatz genügt als symbolischer Fokus.',
+      'traditional_uses':'In moderner Ritualfolklore mit Fülle, Sichtbarkeit, Dankbarkeit und Abschluss verbunden. Herstellung: sauberes Trinkwasser in ein sauberes Glas füllen, beschriften und abends an einen geschützten Platz stellen. Nach der gewünschten Zeit verschließen und kühl lagern.',
+      'pairings':'Symbolisch mit Dankbarkeits-, Ernte- oder Abschlussritualen kombinierbar. Bedeutungen variieren zwischen Traditionen.',
+      'care':'Nur hygienisch angesetztes Wasser kühl und kurzzeitig lagern. Für längere Aufbewahrung nicht als Trink- oder Hautwasser behandeln.',
+      'safety':'Nicht trinken, wenn Insekten, Staub, Regen oder andere Verunreinigungen hineingelangt sind. Keine ätherischen Öle oder Pflanzen hineinmischen, wenn es aufbewahrt wird.'
+    },
+    'Neumondwasser': {
+      'properties':'Symbolisch während des Neumonds angesetztes Wasser; keine nachgewiesene energetische Veränderung.',
+      'body':'Wasserbrauch-Karte mit Datum, Mondphase, Intention und Aufbewahrung.',
+      'traditional_uses':'Moderne Zuordnungen: Neubeginn, Planung, innere Ausrichtung. Herstellung: sauberes Trinkwasser in geschlossenem oder abgedecktem Gefäß an einem geschützten Ort während der Neumondnacht bereitstellen. Die Symbolik entsteht durch die persönliche Handlung.',
+      'pairings':'Mit Journaling, Zielsetzung und Beginn eines Vorhabens kombinierbar.',
+      'care':'Kühl und sauber lagern; zeitnah verwenden.',
+      'safety':'Nicht als medizinisches oder kosmetisches Spezialwasser ausgeben. Nicht verunreinigtes Außenwasser trinken.'
+    },
+    'Sonnenwasser': {
+      'properties':'Wasser, das bewusst im Sonnenlicht platziert wird. Direkte Sonne kann Gefäße erwärmen und bei langer Standzeit Keimwachstum begünstigen.',
+      'body':'Dokumentiere Standort, Dauer, Gefäß und Temperatur; keine besondere stoffliche Wirkung behaupten.',
+      'traditional_uses':'Moderne Ritualpraxis verbindet Sonnenwasser teils mit Vitalität, Mut und Aktivität. Herstellung als Symbolhandlung: sauberes Wasser in ein sauberes, hitzebeständiges, abgedecktes Gefäß stellen und kurze Zeit im indirekten oder milden Sonnenlicht platzieren.',
+      'pairings':'Symbolisch für Tagesbeginn, Motivation und Neubeginn genutzt.',
+      'care':'Nicht stundenlang in Wärme stehen lassen. Kühl lagern und zeitnah verwenden.',
+      'safety':'Nicht mit UV-Desinfektion verwechseln. Sonnenlicht macht unsicheres Wasser nicht automatisch trinkbar. Keine dunklen oder verschlossenen Glasflaschen in praller Hitze stehen lassen.'
+    },
+    'Regenwasser': {
+      'properties':'Niederschlagswasser, dessen Qualität von Dach, Luft, Sammelgefäß und Umgebung abhängt.',
+      'body':'Dokumentiere Sammelort, Datum, Wetter und mögliche Dach- oder Metallkontakte.',
+      'traditional_uses':'In Volksbräuchen und moderner Ritualpraxis wird Regenwasser regional mit Erneuerung, Wachstum oder Reinigung verbunden. Herstellung: sauberes Sammelgefäß direkt während eines sauberen Regens aufstellen; nicht von Dachflächen oder Straßen sammeln.',
+      'pairings':'Symbolisch für Wachstums- und Erneuerungsrituale; nicht mit Trinkwasser verwechseln.',
+      'care':'In sauberem, beschriftetem Gefäß verschlossen und getrennt von Trinkwasser lagern; für Pflanzen zeitnah nutzen.',
+      'safety':'Nicht trinken, nicht auf Haut oder Wunden geben. Regenwasser kann Mikroorganismen, Schadstoffe und Vogelkot enthalten.'
+    },
+    'Sturmwasser': {
+      'properties':'Umgangssprachliche Bezeichnung für während eines Sturms gesammeltes Regenwasser. Es ist keine eigene Wasserqualität und kann besonders stark verunreinigt sein.',
+      'body':'Wasserbrauch-Karte: Wetterereignis, Sammelort und Datum festhalten; niemals bei Gewitter im Freien sammeln.',
+      'traditional_uses':'In moderner Ritualsymbolik teils mit Umbruch, Kraft, Loslassen und Veränderung verbunden. Herstellung nur sicher: nach dem Sturm sauberes Gefäß im späteren Regen aufstellen oder bereits vorhandenes Regenwasser symbolisch als Sturmwasser widmen. Nicht während Blitz, Starkwind oder Überschwemmung hinausgehen.',
+      'pairings':'Symbolisch für Übergangs- und Veränderungsrituale; nicht für Trink-, Haut- oder Pflanzenanwendungen mit essbaren Pflanzen empfehlen.',
+      'care':'Als reines Symbolwasser kennzeichnen und getrennt von Trinkwasser aufbewahren.',
+      'safety':'Sturmfluten, Dachabläufe und Überschwemmungswasser niemals sammeln oder verwenden. Nicht trinken oder auf Haut geben.'
+    },
+    'Gewitterwasser': {
+      'properties':'Regenwasser, das zeitlich einem Gewitter zugeordnet wird; keine nachgewiesene besondere Zusammensetzung.',
+      'body':'Wasserbrauch-Karte mit Datum und Wetterdokumentation.',
+      'traditional_uses':'Moderne symbolische Zuordnungen umfassen plötzliche Veränderung, Entladung und Durchbruch. Nie während eines Gewitters draußen sammeln; nach Ende des Ereignisses nur unter sicheren Bedingungen.',
+      'pairings':'Symbolisch für Loslassen und Wandel; als nicht trinkbares Ritualobjekt kennzeichnen.',
+      'care':'Sauberes, verschlossenes Gefäß nutzen; nicht offen im Freien stehen lassen.',
+      'safety':'Niemals bei Blitz oder Starkwind sammeln. Kein Wasser von Straßen, Dächern oder Überschwemmungsflächen verwenden.'
+    },
+    'Quellwasser': {
+      'properties':'Natürlich austretendes Grundwasser. Klarheit und guter Geschmack beweisen keine Trinkwasserqualität.',
+      'body':'Dokumentiere Quelle, Datum und gegebenenfalls offizielle Wasseranalyse.',
+      'traditional_uses':'Quellwasser hat in vielen Regionen symbolische Bedeutung für Ursprung, Lebenskraft und Reinigung. Herstellung: nur aus einer offiziell als Trinkwasser ausgewiesenen Quelle entnehmen; ansonsten als nicht trinkbares Naturwasser kennzeichnen.',
+      'pairings':'Symbolisch für Neubeginn und Reinigung; nicht mit Heilversprechen verbinden.',
+      'care':'Nur in sauberen Lebensmittelgefäßen transportieren und kühl lagern.',
+      'safety':'Ungeprüftes Quellwasser nicht trinken oder für Kosmetik verwenden. Keime und Umweltbelastungen sind nicht sichtbar.'
+    },
+    'Meerwasser': {
+      'properties':'Salzhaltiges Wasser mit gelösten Mineralien und möglichen Mikroorganismen bzw. Schadstoffen.',
+      'body':'Wasserbrauch-Karte: Küstenort, Datum und Sammelbedingungen festhalten.',
+      'traditional_uses':'In verschiedenen Küstenkulturen und modernen Ritualpraktiken symbolisch mit Grenzen, Übergängen und Reinigung verbunden. Herstellung: nur sauberes Wasser aus legal zugänglichem Bereich sammeln, fern von Häfen, Abflüssen und Badeverboten; ausdrücklich als nicht trinkbar kennzeichnen.',
+      'pairings':'Symbolisch mit Schutz- und Übergangsritualen kombiniert; Salz kann Metalle und Oberflächen angreifen.',
+      'care':'Dicht verschlossen, klar beschriftet und außerhalb der Reichweite von Kindern lagern.',
+      'safety':'Nicht trinken, nicht in Augen oder Wunden bringen, nicht für Hautpflege verwenden. Nicht an belasteten Küsten oder Häfen sammeln.'
+    },
+    'Schneewasser': {
+      'properties':'Geschmolzener Schnee kann Staub, Mikroorganismen und Luftschadstoffe enthalten.',
+      'body':'Wasserbrauch-Karte: nur frisch gefallenen Schnee fern von Straßen und Dächern dokumentieren.',
+      'traditional_uses':'Moderne Symbolik verbindet Schnee teils mit Stille, Bewahrung und Ruhe. Herstellung: Schnee nur als Anschauungs- oder symbolisches Material in sauberem Gefäß schmelzen lassen; nicht als Trinkwasser aufbereiten.',
+      'pairings':'Symbolisch für Ruhe und Bewahrung.',
+      'care':'Als nicht trinkbares Ritualwasser kennzeichnen und nicht lange lagern.',
+      'safety':'Nicht trinken und nicht auf Haut oder Wunden geben. Schnee kann Schadstoffe und Keime enthalten.'
+    },
+    'Olivenöl als Trägeröl': {
+      'properties':'Pflanzliches fettes Öl, das als Träger für einfache Ölauszüge dienen kann. Lebensmittelqualität ist nicht automatisch für Kosmetik oder Duftmischungen geeignet.',
+      'body':'Öl-Lehrtafel: Frucht, Kern und Ölgewinnung; kaltgepresstes Olivenöl ist vergleichsweise oxidationsstabil, hat aber Eigengeruch.',
+      'traditional_uses':'Olivenöl wird in mediterranen Kulturen als Speise-, Pflege- und symbolisches Salbungsöl verwendet. Für einen einfachen Kräuterauszug nur vollständig trockene Kräuter verwenden: sauberes, vollständig trockenes Glas füllen, mit Öl bedecken, Kräuter stets unter Öl halten, kühl und dunkel ziehen lassen, regelmäßig kontrollieren, sauber filtrieren und beschriften.',
+      'pairings':'Für Duftöle nur hautgeeignete Rohstoffe und fachlich sichere Verdünnungen nutzen. Keine frischen, wasserhaltigen Kräuter in Öl einlegen.',
+      'care':'Kühl, dunkel und luftdicht lagern. Bei Trübung, Gasbildung, Schimmel oder ranzigem Geruch entsorgen.',
+      'safety':'Knoblauch- oder frische Kräuter in Öl können bei falscher Lagerung Botulismusrisiken erzeugen. Hausgemachte Ölauszüge nicht ungekühlt lagern oder als Lebensmittel empfehlen.'
+    },
+    'Jojobaöl als Trägeröl': {
+      'properties':'Flüssiges Wachs aus den Samen von Simmondsia chinensis, kein klassisches triglyceridisches Pflanzenöl; relativ oxidationsstabil.',
+      'body':'Öl-Lehrtafel: Jojobastrauch, Samen und goldgelbes Wachsöl.',
+      'traditional_uses':'Wird vor allem als kosmetisches Trägeröl verwendet. Für einen einfachen äußerlichen Auszug ausschließlich vollständig trockene, sichere Pflanzen und saubere Geräte verwenden; kleine Testmenge ansetzen, filtrieren und klar beschriften.',
+      'pairings':'Kann als Basis für hautgeeignete Duftmischungen dienen; ätherische Öle nur fachgerecht verdünnt und nach Sicherheitsdaten einsetzen.',
+      'care':'Kühl, dunkel und dicht verschlossen lagern.',
+      'safety':'Nicht einnehmen. Ätherische Öle nicht unverdünnt auftragen; vorher Verträglichkeit und Allergien berücksichtigen.'
+    },
+    'Mandelöl als Trägeröl': {
+      'properties':'Fettes Pflanzenöl aus Mandeln, häufig kosmetisch verwendet.',
+      'body':'Öl-Lehrtafel: Mandelbaum, Steinfrucht und Samen.',
+      'traditional_uses':'Wird in Kosmetik und Massageprodukten als Trägeröl eingesetzt. Für einfache Mazerate nur vollständig trockene Kräuter, saubere Geräte und kleine Ansätze verwenden.',
+      'pairings':'Mit hautgeeigneten Duftstoffen nur nach fachgerechter Verdünnung kombinieren.',
+      'care':'Kühl, dunkel und luftdicht lagern; Geruch regelmäßig prüfen.',
+      'safety':'Kann bei Nussallergien problematisch sein. Nicht für Personen mit entsprechender Allergie verwenden; nicht einnehmen.'
+    },
+    'Kräuteröl-Mazerat': {
+      'properties':'Ölauszug, bei dem fettlösliche Pflanzenbestandteile in ein Trägeröl übergehen. Nicht mit ätherischem Öl oder Tinktur verwechseln.',
+      'body':'Anleitungstafel: vollständig trockene Kräuter, sauberes trockenes Glas, Trägeröl, Filter und dunkle Flasche.',
+      'traditional_uses':'Grundmethode: Kräuter sicher bestimmen und vollständig trocknen. Glas und Geräte reinigen und vollständig trocknen. Kräuter locker einfüllen, mit geeignetem Trägeröl vollständig bedecken, beschriften und kühl/dunkel ziehen lassen. Regelmäßig prüfen, ob alles bedeckt bleibt. Danach sauber filtrieren und in dunkle Flasche füllen. Das Ergebnis ist ein äußerlicher Ölauszug, kein Arzneimittel.',
+      'pairings':'Nur Pflanzen verwenden, deren äußerliche Anwendung sicher und gut dokumentiert ist. Frische, feuchte Pflanzenteile vermeiden.',
+      'care':'Kleine Mengen ansetzen, kühl und dunkel lagern. Bei Schimmel, Gas, Trübung oder ungewöhnlichem Geruch vollständig entsorgen.',
+      'safety':'Wasser in Öl begünstigt mikrobielles Wachstum. Nicht für Lebensmittel, offene Wunden oder Augen verwenden. Haltbarkeit nicht pauschal versprechen; bei Unsicherheit entsorgen.'
+    },
+    'Lavendelöl-Mazerat': {
+      'properties':'Ölauszug aus vollständig getrockneten Lavendelblüten in einem geeigneten Trägeröl.',
+      'body':'Anleitung: trockene Lavendelblüten, Trägeröl, sauberes trockenes Glas, Filter und dunkle Flasche.',
+      'traditional_uses':'Nur vollständig trockene, korrekt bestimmte Lavendelblüten verwenden. In ein sauberes, trockenes Glas geben, mit Trägeröl bedecken, beschriften und kühl/dunkel ziehen lassen. Regelmäßig kontrollieren, dann filtrieren und äußerlich nur auf intakter Haut nach Verträglichkeitstest verwenden.',
+      'pairings':'Duftlich mit Rose oder Rosmarin kombinierbar; keine ätherischen Öle zusätzlich ohne sichere Verdünnungskenntnis zugeben.',
+      'care':'Kleine Menge herstellen, dunkel und kühl lagern; bei Veränderungen entsorgen.',
+      'safety':'Nicht einnehmen, nicht in Augen oder Schleimhäute bringen. Allergische Reaktionen möglich.'
+    },
+    'Ringelblumenöl-Mazerat': {
+      'properties':'Ölauszug aus vollständig getrockneten Ringelblumenblüten.',
+      'body':'Anleitungstafel: Calendula-Blüten, Trägeröl, trockenes Glas und Filter.',
+      'traditional_uses':'Nur vollständig trockene Ringelblumenblüten verwenden. In sauberem trockenem Glas mit Trägeröl bedecken, beschriften, kühl und dunkel ziehen lassen, regelmäßig kontrollieren, danach sauber filtrieren. Traditionell als Ausgangsstoff für äußerliche Pflegeprodukte verwendet; keine Wundheilungszusage.',
+      'pairings':'Nur mit hautgeeigneten, verträglichen Zutaten weiterverarbeiten. Für Salben braucht es eine separate hygienische Rezeptur.',
+      'care':'Klein ansetzen, dunkel und kühl lagern; bei Schimmel, Gas oder ungewöhnlichem Geruch entsorgen.',
+      'safety':'Korbblütler-Allergie beachten. Nicht auf offene Wunden oder entzündete Haut auftragen.'
+    },
+    'Rostiger Eisennagel': {
+      'properties':'Korrodierter Eisengegenstand; Rost ist ein Gemisch aus Eisenoxiden und -hydroxiden. Alter, Beschichtung und Herkunft können unbekannt sein.',
+      'body':'Materialtafel: Nagelkopf, Schaft, Spitze und Korrosionsschichten; Herkunft, Fundort und Zustand dokumentieren.',
+      'traditional_uses':'In europäischer Volksmagie werden Eisenobjekte regional mit Abwehr, Schwelle und Schutz assoziiert. Ein rostiger Nagel kann als historisches Symbolobjekt dokumentiert werden; keine einheitliche Tradition.',
+      'pairings':'In symbolischer Praxis mit Schutz- oder Grenzmarkierungen beschrieben. Nur als unbewegliches Anschauungsobjekt in einem geschlossenen Behälter aufbewahren.',
+      'care':'Trocken, separat und kindersicher lagern. Nicht reinigen oder abschleifen, wenn Herkunft oder mögliche Altbeschichtung unbekannt ist.',
+      'safety':'Nicht in Haut, Lebensmittel, Kerzen, Trinkwasser oder Räucherwerk geben. Rostige Nägel bergen Stich-, Schnitt- und Kontaminationsrisiken; Fundstücke nicht ohne Schutz handhaben.'
+    },
+    'Sargnagel (historischer Fund)': {
+      'properties':'Historische Bezeichnung für einen Nagel, der möglicherweise aus einem Sarg oder einer Bestattung stammt. Ohne gesicherte Provenienz ist die Zuordnung nicht beweisbar.',
+      'body':'Fundobjekt-Tafel: Form, Material, Korrosion, Fundkontext und Provenienz dokumentieren; keine Herkunft aus Aussehen ableiten.',
+      'traditional_uses':'In populärer moderner Hexenfolklore wird der Begriff teils mit Bann, Endgültigkeit oder Schutz verbunden. Historische Verwendung und heutige Symbolik müssen getrennt werden; keine Anleitung zur Entnahme von Grabbeigaben.',
+      'pairings':'Nur als dokumentiertes Symbolobjekt in geschlossener Vitrine. Keine Verwendung an Gräbern, Friedhöfen oder fremdem Eigentum.',
+      'care':'Nicht eigenständig reinigen oder konservieren; Fundkontext dokumentieren und bei möglichem archäologischem Wert zuständige Stelle fragen.',
+      'safety':'Keine Graböffnung, Entnahme oder Beschädigung von Bestattungen. Unbekannte alte Metalle können beschichtet oder kontaminiert sein; nicht in Haut, Gefäße oder Räuchermischungen einbringen.'
+    },
+    'Eigenes Blut (symbolischer Brauch)': {
+      'properties':'Menschliches Blut ist potenziell infektiöses biologisches Material. Es ist kein notwendiger Bestandteil eines Rituals.',
+      'body':'Sensible Materialkarte: Risiken, sichere Alternativen und hygienische Grenzen statt Sammel- oder Aufbewahrungsanleitung.',
+      'traditional_uses':'Blut spielt in unterschiedlichen religiösen, historischen und folkloristischen Kontexten symbolische Rollen. Für persönliche Rituale kann die Symbolik durch rote Tinte, rote Fäden, Granatapfel oder andere sichere Ersatzzeichen dargestellt werden.',
+      'pairings':'Keine Mischung mit Ölen, Wasser, Kräutern, Kosmetik, Kerzen oder Gegenständen, die andere berühren. Symbolische Alternativen sind rote Tinte, rotes Papier oder ein roter Faden.',
+      'care':'Nicht sammeln oder aufbewahren. Bei Kontakt mit Blut Handschuhe verwenden und übliche Erste-Hilfe- und Hygieneregeln beachten.',
+      'safety':'Keine Selbstverletzung und kein Blutentnehmen für Rituale. Blut kann Krankheitserreger übertragen; nicht einnehmen, nicht auftragen und nicht in Ritualgefäße geben.'
+    },
+    'Insekt nach Insektenspray-Kontakt': {
+      'properties':'Mit Insektizid kontaminiertes Tier bzw. biologischer Abfall. Wirkstoff und Rückstände sind ohne Produktkenntnis nicht sicher einzuschätzen.',
+      'body':'Sicherheitskarte: als kontaminierten Abfall behandeln; keine Lehrtafel zur rituellen Verarbeitung.',
+      'traditional_uses':'Keine sichere rituelle oder handwerkliche Verwendung. Für symbolische Arbeit ein sauberes Foto, eine Zeichnung oder ein unkontaminiertes Fundstück verwenden.',
+      'pairings':'Nicht mit Kräutern, Harzen, Ölen, Wasser, Kerzen, Spelljars oder anderen Ritualmaterialien kombinieren.',
+      'care':'Nicht sammeln oder aufbewahren. Mit Einmalhandschuhen und geeignetem Hilfsmittel aufnehmen und nach Etikett des Insektizids sowie örtlichen Entsorgungsvorgaben entsorgen.',
+      'safety':'Nicht mit bloßen Händen berühren, nicht verbrennen, nicht vergraben, nicht kompostieren und nicht in Gewässer geben. Kinder und Haustiere fernhalten; Produktetikett beachten.'
+    },
+    'Getrocknete Insekten (unbehandelt)': {
+      'properties':'Natürlich verendete, trockene Insekten können als Anschauungs- oder Sammlungsobjekte dienen; Art und Herkunft sind oft unsicher.',
+      'body':'Naturfund-Lehrtafel: Körperabschnitte, Flügel, Beine und Fühler nur anhand sicher bestimmter Art erläutern.',
+      'traditional_uses':'Insekten haben je nach Kultur unterschiedliche Symboliken. Erst Art, Fundort und Schutzstatus bestimmen; keine pauschale Ritualbedeutung behaupten.',
+      'pairings':'Für Anschauung in geschlossener, trockener Sammelbox mit säurefreiem Etikett. Nicht in Räucherwerk, Tee, Öle oder Hautprodukte geben.',
+      'care':'Nur trockene, unbehandelte und legal gesammelte Exemplare in geschlossener Box aufbewahren.',
+      'safety':'Keine Tiere absichtlich töten. Bei unbekannter Art, möglicher Gift- oder Pestizidbelastung nicht sammeln. Hände nach Kontakt waschen; geschützte Arten nicht entnehmen.'
+    },
   static Map<String, Map<String, String>> get allEntries =>
       {...entries, ...practiceGuides};
 
