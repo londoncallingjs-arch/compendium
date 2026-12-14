@@ -136,8 +136,9 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:Column(children:[
         Padding(padding:const EdgeInsets.fromLTRB(14,12,14,8),child:ArchiveSearchField(controller:search,hintText:'Material, Stein, Muschel, Kraut oder Gewürz suchen …',onChanged:(_)=>reload())),
-        Padding(padding:const EdgeInsets.fromLTRB(12,2,12,10),child:Wrap(
-          spacing:7,runSpacing:7,
+        SizedBox(height:46,child:ListView(
+          scrollDirection:Axis.horizontal,
+          padding:const EdgeInsets.symmetric(horizontal:12,vertical:2),
           children:[_groupChip('Alle',null),...materialGroups.map((g)=>_groupChip(g,g))],
         )),
         Padding(padding:const EdgeInsets.fromLTRB(14,0,14,7),child:Align(alignment:Alignment.centerLeft,child:Text(
