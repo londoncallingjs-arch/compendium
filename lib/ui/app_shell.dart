@@ -58,7 +58,7 @@ class _ShellState extends State<Shell> {
 
   @override Widget build(BuildContext context)=>ValueListenableBuilder<bool>(
     valueListenable:compendiumDarkMode,
-    builder:(context,isDark,_)=>Scaffold(
+    builder:(context,_,__)=>Scaffold(
       body:SafeArea(child:IndexedStack(index:tab,children:[
         const HomePage(),const LibraryPage(),const CollectionPage(initialFavoritesOnly:true),const JournalPage(),const SettingsPage()])),
       bottomNavigationBar: _buildNavigationBar(),
@@ -91,11 +91,7 @@ class _ShellState extends State<Shell> {
             final selected=tab==index;
             return Expanded(child:InkWell(
               borderRadius:BorderRadius.circular(12),
-              onTap:(){
-                if(index==1){
-                  Navigator.push(context,MaterialPageRoute(builder:(_)=>const LibraryPage()));
-                }else{setState(()=>tab=index);}
-              },
+              onTap:()=>setState(()=>tab=index),
               child:AnimatedContainer(
                 duration:const Duration(milliseconds:200),
                 padding:const EdgeInsets.symmetric(vertical:5,horizontal:1),
