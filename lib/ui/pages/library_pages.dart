@@ -24,20 +24,30 @@ class _LibraryPageState extends State<LibraryPage> {
     final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:true,withData:false);
     if(picked==null)return;
     setState(()=>importing=true);
+    var imported=0,failed=0;
+    final failures=<String>[];
     try{
       for(final file in picked.files){
         final path=file.path;
-        if(path==null)continue;
-        final details=await _bookDetails(file.name);
-        if(details==null)continue;
-        await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'');
+        if(path==null){failed++;continue;}
+        try{
+          final details=await _bookDetails(file.name);
+          if(details==null)continue;
+          await LibraryRepository.instance.importBook(path,title:details['title']??'',author:details['author']??'');
+          imported++;
+        }catch(e){
+          failed++;
+          if(failures.length<4)failures.add('${file.name}: $e');
+        }
       }
       await _loadBooks();
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bücher wurden indexiert. Die Originaldateien bleiben an ihrem Speicherort.')));
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Buchimport fehlgeschlagen: $e')));}
-    finally{if(mounted)setState(()=>importing=false);}
+      if(mounted){
+        final detail=failures.isEmpty?'':'\nNicht importiert:\n${failures.join('\n')}';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$imported Buch/Bücher übernommen, $failed fehlgeschlagen.$detail')));
+      }
+    }finally{if(mounted)setState(()=>importing=false);}
   }
-  Future<void> _relinkBook(Map<String,Object?> book)async{
+    Future<void> _relinkBook(Map<String,Object?> book)async{
     final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:false,withData:false);
     if(picked==null||picked.files.isEmpty)return;
     final path=picked.files.single.path;
