@@ -134,20 +134,21 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
         const SizedBox(height:6),
         Text(item['reason'] as String,style:TextStyle(color:C.blue,fontSize:11)),
         const SizedBox(height:9),
-        Row(children:[
-          Expanded(child:TextButton.icon(
-            onPressed:()=>_open(a),icon:const Icon(Icons.open_in_new,size:15),
-            label:const Text('Eintrag A'))),
-          Expanded(child:TextButton.icon(
-            onPressed:()=>_open(b),icon:const Icon(Icons.open_in_new,size:15),
-            label:const Text('Eintrag B'))),
-          FilledButton.tonalIcon(
-            onPressed:()=>_accept(item),
-            icon:const Icon(Icons.add_link,size:16),label:const Text('Verbinden')),
-          IconButton(tooltip:'Vorschlag ausblenden',
-            onPressed:()=>setState(()=>_dismissed.add(item['key'] as String)),
-            icon:Icon(Icons.close,color:C.blue,size:18)),
-        ]),
+        Wrap(spacing:4,runSpacing:2,alignment:WrapAlignment.spaceBetween,
+          children:[
+            TextButton.icon(
+              onPressed:()=>_open(a),icon:const Icon(Icons.open_in_new,size:15),
+              label:const Text('Eintrag A')),
+            TextButton.icon(
+              onPressed:()=>_open(b),icon:const Icon(Icons.open_in_new,size:15),
+              label:const Text('Eintrag B')),
+            FilledButton.tonalIcon(
+              onPressed:()=>_accept(item),
+              icon:const Icon(Icons.add_link,size:16),label:const Text('Verbinden')),
+            IconButton(tooltip:'Vorschlag ausblenden',
+              onPressed:()=>setState(()=>_dismissed.add(item['key'] as String)),
+              icon:Icon(Icons.close,color:C.blue,size:18)),
+          ]),
       ]),
     );
   }
