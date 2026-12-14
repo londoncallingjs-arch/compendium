@@ -58,7 +58,29 @@ class MaterialCatalog {
       'Palo Santo (Bursera graveolens)','Weißer Salbei (Salvia apiana)',
       'Wacholderholz zum Räuchern','Dammarharz','Benzoe (Styrax-Harz)',
     ],
-    'Mineralien und Gesteine': [
+    'Wasserarten': [
+      'Mondwasser','Sonnenwasser','Regenwasser','Sturmwasser','Gewitterwasser',
+      'Quellwasser','Flusswasser','Bachwasser','Meerwasser','Ozeanwasser',
+      'Schneewasser','Tauwasser','Nebelwasser','Morgenwasser','Neumondwasser',
+      'Vollmondwasser','Finsterniswasser','Morgenregenwasser','Brunnenwasser',
+    ],
+    'Öle und Ölauszüge': [
+      'Olivenöl als Trägeröl','Mandelöl als Trägeröl','Jojobaöl als Trägeröl',
+      'Sonnenblumenöl als Trägeröl','Rapsöl als Trägeröl','Kokosöl als Trägeröl',
+      'Kräuteröl-Mazerat','Lavendelöl-Mazerat','Ringelblumenöl-Mazerat',
+      'Rosmarinöl-Mazerat','Johanniskrautöl-Mazerat','Knoblauchöl-Mazerat',
+      'Rosenöl-Mazerat','Zitronenschalenöl-Mazerat','Duftöl-Mischung',
+    ],
+    'Nägel, Metall und Fundstücke': [
+      'Rostiger Eisennagel','Alter Eisennagel','Sargnagel (historischer Fund)',
+      'Schmiedeeiserner Nagel','Eisenspäne','Schlüssel aus Eisen',
+    ],
+    'Körperbezogene und sensible Materialien': [
+      'Eigenes Blut (symbolischer Brauch)','Haar','Nagelabschnitt',
+      'Speichel','Getrocknete Insekten (unbehandelt)','Insekt nach Insektenspray-Kontakt',
+      'Totes Insekt (Fundstück, Herkunft unbekannt)',
+    ],
+    'Mineralien und Gesteine':
       'Amethyst','Bergkristall','Rosenquarz','Rauchquarz','Citrin',
       'Schwarzer Turmalin','Aventurin','Achat','Jaspis','Karneol',
       'Mondstein','Labradorit','Fluorit','Lapislazuli','Sodalith',
