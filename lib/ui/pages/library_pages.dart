@@ -36,6 +36,30 @@ class _LibraryPageState extends State<LibraryPage> {
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Buchimport fehlgeschlagen: $e')));}
     finally{if(mounted)setState(()=>importing=false);}
   }
+  Future<void> _relinkBook(Map<String,Object?> book)async{
+    final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:false,withData:false);
+    if(picked==null||picked.files.isEmpty)return;
+    final path=picked.files.single.path;
+    if(path==null){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die ausgewählte Datei konnte nicht geöffnet werden.')));
+      return;
+    }
+    setState(()=>importing=true);
+    try{
+      await LibraryRepository.instance.importBook(
+        path,
+        title:(book['title']??'').toString(),
+        author:(book['author']??'').toString(),
+        existingBookId:book['id'] as int,
+      );
+      await _loadBooks();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchdatei wurde dauerhaft verknüpft und neu indexiert.')));
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Verknüpfen fehlgeschlagen: $e')));
+    }finally{
+      if(mounted)setState(()=>importing=false);
+    }
+  }
   Future<void> _addFolder()async{
     final folder=await FilePicker.platform.getDirectoryPath(dialogTitle:'Ordner mit Grimoire-Büchern auswählen');
     if(folder==null)return;
@@ -121,8 +145,8 @@ class _LibraryPageState extends State<LibraryPage> {
             subtitle:Text('${b['author']??''} · ${(b['file_type']??'').toString().toUpperCase()} · Indexiert ${b['indexed_at']}',
               style:TextStyle(color:C.blue,fontSize:10)),
             trailing:IconButton(
-              tooltip:canOpen?'Buch öffnen':'Datei erneut hinzufügen',
-              onPressed:canOpen?()async{
+              tooltip:canOpen?'Buch öffnen':'Datei erneut verknüpfen',
+              onPressed:importing?null:canOpen?()async{
                 final saved=await LibraryRepository.instance.existingBookPath(id);
                 if(saved==null){
                   if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die Originaldatei ist nicht mehr erreichbar. Bitte füge das Buch erneut hinzu.')));
@@ -130,8 +154,8 @@ class _LibraryPageState extends State<LibraryPage> {
                 }
                 final opened=await launchUrl(Uri.file(saved),mode:LaunchMode.externalApplication);
                 if(!opened&&mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Für dieses Dateiformat wurde keine passende Lese-App gefunden.')));
-              }:null,
-              icon:Icon(canOpen?Icons.open_in_new:Icons.warning_amber_rounded,color:C.gold)),
+              } : ()=>_relinkBook(b),
+              icon:Icon(canOpen?Icons.open_in_new:Icons.link,color:C.gold)),
           );
         }).toList()),
       const Divider(height:28),
