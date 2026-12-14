@@ -148,7 +148,8 @@ class BotanicalTeachingPlate extends StatelessWidget {
 
 class _BotanicalPlatePainter extends CustomPainter {
   final String title;
-  const _BotanicalPlatePainter({this.title=''});
+  final String category;
+  const _BotanicalPlatePainter({this.title='',this.category=''});
 
   static const _ink=Color(0xFF344A3B);
   static const _gold=Color(0xFF8A6738);
@@ -212,15 +213,16 @@ class _BotanicalPlatePainter extends CustomPainter {
       Rect.fromLTWH(7,7,size.width-14,size.height-14),const Radius.circular(7)),frame);
 
     final n=title.toLowerCase();
-    final mineral=['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge','turmalin'].any(n.contains);
-    final shell=n.contains('muschel')||n.contains('schnecke');
-    final insect=n.contains('biene')||n.contains('insekt');
-    final feather=n.contains('feder');
-    final resin=n.contains('weihrauch')||n.contains('myrrhe')||n.contains('harz')||n.contains('wachs');
-    final lichen=n.contains('moos')||n.contains('flechte');
-    final fruit=n.contains('beere')||n.contains('hagebutte');
-    final tree=n.contains('eiche')||n.contains('birke')||n.contains('holunder');
-    final herb=n.contains('minze')||n.contains('melisse')||n.contains('salbei')||
+    final group=category.toLowerCase();
+    final mineral=group.contains('mineral')||group.contains('gestein')||['amethyst','bergkristall','rosenquarz','citrin','fluorit','selenit','obsidian','labradorit','tigerauge','turmalin'].any(n.contains);
+    final shell=group.contains('muschel')||group.contains('schale')||n.contains('muschel')||n.contains('schnecke');
+    final insect=group.contains('insekt')||n.contains('biene')||n.contains('insekt');
+    final feather=group.contains('feder')||group.contains('knochen')||n.contains('feder');
+    final resin=group.contains('harz')||group.contains('wachs')||n.contains('weihrauch')||n.contains('myrrhe')||n.contains('harz')||n.contains('wachs');
+    final lichen=group.contains('moos')||group.contains('flecht')||n.contains('moos')||n.contains('flechte');
+    final fruit=group.contains('frucht')||group.contains('beere')||n.contains('beere')||n.contains('hagebutte');
+    final tree=group.contains('baum')||group.contains('strauch')||n.contains('eiche')||n.contains('birke')||n.contains('holunder');
+    final herb=group.contains('kräuter')||group.contains('pflanze')||n.contains('minze')||n.contains('melisse')||n.contains('salbei')||
       n.contains('brennnessel')||n.contains('bärlauch')||n.contains('spitzwegerich')||
       n.contains('rosmarin')||n.contains('thymian')||n.contains('wermut')||
       n.contains('beifuß')||n.contains('waldmeister');
@@ -464,6 +466,6 @@ class _BotanicalPlatePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BotanicalPlatePainter oldDelegate)=>oldDelegate.title!=title;
+  bool shouldRepaint(covariant _BotanicalPlatePainter oldDelegate)=>oldDelegate.title!=title||oldDelegate.category!=category;
 }
 
