@@ -143,6 +143,76 @@ class MaterialCatalog {
             where: 'id = ?', whereArgs: [rows.first['id']]);
         }
       }
+
+      // Seed a small Simmerpot collection without touching existing user recipes.
+      final simmerpots = <Map<String, String>>[
+        {
+          'title':'Winterwald – Orange, Tanne & Zimt',
+          'purpose':'Warmer, waldig-würziger Raumduft für die Winterzeit; symbolisch mit Geborgenheit und Ruhe verbunden.',
+          'ingredients':'1 Liter Wasser; 3 Orangenscheiben; 1 kleine Zimtstange; 1 Zweig unbehandelte Tanne oder Fichte; 2 Nelken.',
+          'method':'Alles in einen offenen Topf geben und langsam erhitzen. Nur sanft simmern lassen, nicht sprudelnd kochen. Wasserstand regelmäßig prüfen und bei Bedarf heißes Wasser nachfüllen. Niemals unbeaufsichtigt lassen.',
+          'preparation_time':'5 Minuten Vorbereitung',
+          'steeping_time':'30–90 Minuten unter Aufsicht; Duft nach Wunsch anpassen.',
+          'shelf_life':'Frisch zubereiten; Reste nach vollständigem Abkühlen entsorgen oder kurzfristig gekühlt aufbewahren und zeitnah verbrauchen.',
+          'storage':'Nicht unbeaufsichtigt auf dem Herd stehen lassen. Nicht zum Verzehr bestimmt.',
+          'notes':'Nur sicher bestimmte, unbehandelte Pflanzen verwenden. Keine ätherischen Öle zugeben. Von Kindern und Haustieren fernhalten.'
+        },
+        {
+          'title':'Klarer Morgen – Zitrone, Rosmarin & Lorbeer',
+          'purpose':'Frischer, krautig-zitrischer Duft für einen klaren Start; symbolisch mit Neubeginn und Fokus verbunden.',
+          'ingredients':'1 Liter Wasser; 2–3 Scheiben unbehandelte Zitrone; 1 kleiner Rosmarinzweig; 1–2 Lorbeerblätter.',
+          'method':'Zutaten in einen Topf mit Wasser geben, langsam erwärmen und auf kleinster Stufe sanft simmern lassen. Nicht austrocknen lassen; bei Bedarf Wasser ergänzen.',
+          'preparation_time':'5 Minuten',
+          'steeping_time':'20–60 Minuten unter Aufsicht',
+          'shelf_life':'Am selben Tag verwenden; Reste nicht über mehrere Tage stehen lassen.',
+          'storage':'Topf und Herd während des gesamten Vorgangs beaufsichtigen.',
+          'notes':'Zitrusschalen können bei empfindlichen Personen reizen. Nur frische, saubere und unbehandelte Zutaten nutzen.'
+        },
+        {
+          'title':'Frühlingsgarten – Apfel, Rose & Lavendel',
+          'purpose':'Weicher blumig-fruchtiger Duft; symbolisch mit Leichtigkeit, Freundlichkeit und Aufbruch verbunden.',
+          'ingredients':'1 Liter Wasser; ½ Apfel in Scheiben; 1 EL lebensmitteltaugliche getrocknete Rosenblüten; 1 TL getrocknete Lavendelblüten.',
+          'method':'Apfel und Wasser langsam erhitzen. Rosen- und Lavendelblüten erst später zugeben und nur sanft ziehen bzw. simmern lassen. Bei zu intensivem Duft Wasser ergänzen.',
+          'preparation_time':'5 Minuten',
+          'steeping_time':'15–30 Minuten unter Aufsicht',
+          'shelf_life':'Frisch zubereiten und am selben Tag entsorgen.',
+          'storage':'Nicht trinken. Während des Erhitzens nie unbeaufsichtigt lassen.',
+          'notes':'Nur eindeutig bestimmte, unbehandelte Blüten ohne Pestizide verwenden. Bei Duftstoffallergien weglassen.'
+        },
+        {
+          'title':'Kräuterhaus – Thymian, Salbei & Apfel',
+          'purpose':'Herb-fruchtiger Küchenduft; symbolisch mit Ordnung und Behaglichkeit verbunden.',
+          'ingredients':'1 Liter Wasser; 2 Apfelscheiben; 1 kleiner Zweig Thymian; 1 kleines Salbeiblatt.',
+          'method':'Alles in Wasser geben, langsam erwärmen und nur leicht simmern lassen. Mit sehr kleinen Kräutermengen beginnen, da Salbei und Thymian intensiv duften.',
+          'preparation_time':'5 Minuten',
+          'steeping_time':'15–25 Minuten unter Aufsicht',
+          'shelf_life':'Frisch zubereiten; Reste nach dem Abkühlen entsorgen.',
+          'storage':'Topf nicht trockenkochen lassen. Von Kindern und Haustieren fernhalten.',
+          'notes':'Raumduft, kein Tee und keine Inhalationsmischung. Bei Asthma oder Duftempfindlichkeit nicht verwenden.'
+        }
+      ];
+      final knownRecipes=(await txn.query('recipes',columns:['title']))
+        .map((row)=>(row['title'] as String? ?? '').toLowerCase()).toSet();
+      for(final recipe in simmerpots){
+        if(!knownRecipes.add(recipe['title']!.toLowerCase()))continue;
+        await txn.insert('recipes',{
+          'title':recipe['title'],
+          'recipe_type':'Simmerpot',
+          'purpose':recipe['purpose'],
+          'ingredients':recipe['ingredients'],
+          'method':recipe['method'],
+          'preparation_time':recipe['preparation_time'],
+          'steeping_time':recipe['steeping_time'],
+          'shelf_life':recipe['shelf_life'],
+          'storage':recipe['storage'],
+          'notes':recipe['notes'],
+          'sources':'Compendium-Grundrezept; Duft- und Symbolzuordnungen sind subjektiv.',
+          'ingredient_entry_ids':'[]',
+          'created':now,
+          'updated':now,
+        });
+        inserted++;
+      }
     });
     return inserted;
   }
