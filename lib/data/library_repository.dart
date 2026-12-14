@@ -11,7 +11,7 @@ import 'repositories.dart';
 class LibraryRepository {
   LibraryRepository._();
   static final instance=LibraryRepository._();
-  Future<List<Map<String,Object?>>> books()=>ArchiveDb.instance.db.query('library_books',orderBy:'title COLLATE NOCASE');
+  Future<List<Map<String,Object?>>> books()=>ArchiveDb.instance.db.rawQuery('SELECT b.*, COUNT(c.id) AS indexed_chunks FROM library_books b LEFT JOIN library_book_chunks c ON c.book_id=b.id GROUP BY b.id ORDER BY b.title COLLATE NOCASE');
 
   Future<int> importBook(String path,{String title='',String author='',int? existingBookId}) async {
     final source=File(path);
@@ -39,13 +39,12 @@ class LibraryRepository {
     try {
       final bytes=await storedFile.readAsBytes();
       final pages=await _extract(bytes,ext,path:storedFile.path);
-      if(pages.isEmpty)throw const FormatException('In der Datei wurde kein durchsuchbarer Text gefunden.');
       final now=DateTime.now().toIso8601String();
       final cleanTitle=title.trim().isEmpty?p.basenameWithoutExtension(path):title.trim();
       final reference=storedFile.path;
       return await ArchiveDb.instance.db.transaction((txn)async{
         final found=existingBookId==null
-          ? await txn.query('library_books',columns:['id'],where:'file_path=?',whereArgs:[reference],limit:1)
+          ? await txn.query('library_books',columns:['id'],where:'file_path=? OR (title=? AND file_size=?)',whereArgs:[reference,cleanTitle,bytes.length],limit:1)
           : await txn.query('library_books',columns:['id'],where:'id=?',whereArgs:[existingBookId],limit:1);
         final values=<String,Object?>{'title':cleanTitle,'author':author.trim(),'file_path':reference,'file_type':ext,'file_size':bytes.length,'indexed_at':now,'updated':now};
         final int id;
