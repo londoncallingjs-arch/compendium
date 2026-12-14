@@ -135,7 +135,7 @@ class _MaterialLexiconPageState extends State<MaterialLexiconPage> {
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
       child:Column(children:[
-        Padding(padding:const EdgeInsets.fromLTRB(14,12,14,8),child:ArchiveSearchField(controller:search,hintText:'Material, Stein, Muschel, Kraut oder Gewürz suchen …',onChanged:(_)=>reload())),
+        Padding(padding:const EdgeInsets.fromLTRB(14,12,14,8),child:ArchiveSearchField(controller:search,hintText:'Material, Stein, Muschel, Kraut oder Gewürz suchen …',onChanged:(_)=>setState((){}))),
         SizedBox(height:46,child:ListView(
           scrollDirection:Axis.horizontal,
           padding:const EdgeInsets.symmetric(horizontal:12,vertical:2),
