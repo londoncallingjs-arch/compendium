@@ -9,7 +9,7 @@ class ArchiveSchema {
         sources TEXT, favorite INTEGER DEFAULT 0, transferred INTEGER DEFAULT 0,
         book TEXT, page TEXT, intention TEXT, materials TEXT, method TEXT,
         tradition TEXT, safety TEXT, inventory TEXT DEFAULT 'Unbekannt',
-        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, reorder_needed INTEGER DEFAULT 0, reorder_note TEXT, related TEXT, botanical_name TEXT, habitat TEXT, parts_used TEXT, properties TEXT, season TEXT, photos TEXT, created TEXT, updated TEXT)''');
+        status TEXT DEFAULT 'Gesammelt', quantity TEXT, storage_location TEXT, reorder_needed INTEGER DEFAULT 0, reorder_note TEXT, related TEXT, botanical_name TEXT, habitat TEXT, parts_used TEXT, properties TEXT, season TEXT, traditional_uses TEXT, pairings TEXT, care TEXT, charging TEXT, wearing TEXT, photos TEXT, created TEXT, updated TEXT)''');
       await db.execute('CREATE TABLE app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)');
       await db.execute('''CREATE TABLE observations(id INTEGER PRIMARY KEY AUTOINCREMENT, observed_at TEXT NOT NULL, place TEXT, weather TEXT, condition TEXT, notes TEXT, plant_entry_id INTEGER, photos TEXT)''');
       await db.execute('''CREATE TABLE entry_links (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER NOT NULL, target_id INTEGER NOT NULL, UNIQUE(source_id,target_id), FOREIGN KEY(source_id) REFERENCES entries(id) ON DELETE CASCADE, FOREIGN KEY(target_id) REFERENCES entries(id) ON DELETE CASCADE)''');
@@ -102,6 +102,11 @@ class ArchiveSchema {
       }
       if (oldVersion < 21) {
         await createDiyProjectTables(db);
+      }
+      if (oldVersion < 22) {
+        for(final column in ['traditional_uses TEXT','pairings TEXT','care TEXT','charging TEXT','wearing TEXT']) {
+          await db.execute('ALTER TABLE entries ADD COLUMN $column');
+        }
       }
       // Re-apply indexes on every upgrade; IF NOT EXISTS keeps this safe.
       await createPerformanceIndexes(db);
