@@ -271,3 +271,35 @@ class GlobalGrimoireFramePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant GlobalGrimoireFramePainter oldDelegate) => true;
 }
+
+
+class ArchiveSearchField extends StatelessWidget {
+  final TextEditingController controller;
+  final String hintText;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final TextInputAction textInputAction;
+  const ArchiveSearchField({
+    super.key,
+    required this.controller,
+    required this.hintText,
+    this.onChanged,
+    this.onSubmitted,
+    this.textInputAction=TextInputAction.search,
+  });
+  @override Widget build(BuildContext context)=>TextField(
+    controller:controller,
+    onChanged:onChanged,
+    onSubmitted:onSubmitted,
+    textInputAction:textInputAction,
+    decoration:InputDecoration(
+      prefixIcon:const Icon(Icons.search),
+      hintText:hintText,
+      suffixIcon:controller.text.isEmpty?null:IconButton(
+        tooltip:'Suche löschen',
+        onPressed:(){controller.clear();onChanged?.call('');},
+        icon:const Icon(Icons.close),
+      ),
+    ),
+  );
+}
