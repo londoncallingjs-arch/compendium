@@ -64,7 +64,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
         final explicit=sourcePairings.contains(_normal(targetTitle))||
           _normal((target['pairings']??'').toString()).contains(_normal(sourceTitle));
         final sameCategory=sourceCategory.isNotEmpty&&sourceCategory==targetCategory;
-        final score=(explicit?8:0)+(sameCategory?3:0)+overlap.length.clamp(0,4);
+        final score=(explicit?8:0)+(sameCategory?3:0)+(overlap.length>4?4:overlap.length);
         if(score<3) continue;
         final key=sourceId<targetId?'$sourceId:$targetId':'$targetId:$sourceId';
         if(_dismissed.contains(key)) continue;
@@ -160,7 +160,7 @@ class _KnowledgeMapPageState extends State<KnowledgeMapPage> {
       onTap:()=>_open(entry),
       leading:Icon(entry['kind']=='Material'?Icons.eco_outlined:Icons.auto_awesome,
         color:C.paleGold),
-      title:Text(entry['title'] as String???'Ohne Titel',
+      title:Text(entry['title'] as String? ?? 'Ohne Titel',
         style:TextStyle(color:C.cream,fontSize:14)),
       subtitle:Text('${entry['kind']??'Eintrag'} · $connections Verknüpfungen',
         style:TextStyle(color:C.blue,fontSize:11)),
