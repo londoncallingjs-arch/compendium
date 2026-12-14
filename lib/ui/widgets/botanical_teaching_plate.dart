@@ -219,6 +219,13 @@ class _CategoryTeachingPlateArtworkState extends State<CategoryTeachingPlateArtw
     if(k.contains('feder'))return 'ornithological feather plate';
     if(k.contains('naturfund'))return 'conchology shell plate';
     if(k.contains('flechten'))return 'lichen botanical plate';
+    final n=widget.title.toLowerCase();
+    if(n.contains('weihrauch')||n.contains('myrrhe')||n.contains('harz'))return 'resin botanical identification plate';
+    if(n.contains('salz'))return 'salt mineralogical scientific plate';
+    if(n.contains('ton')||n.contains('lehm')||n.contains('kaolin')||n.contains('erde'))return 'soil mineralogical profile plate';
+    if(n.contains('wachs')||n.contains('kerze'))return 'wax material scientific plate';
+    if(n.contains('räucher')||n.contains('rauch'))return 'incense plant identification plate';
+    if(n.contains('spelljar')||n.contains('zauberglas')||n.contains('hexenglas'))return 'historical ethnology illustration';
     return 'natural history scientific plate';
   }
   Future<Map<String,String>?> _findPlate() async {
