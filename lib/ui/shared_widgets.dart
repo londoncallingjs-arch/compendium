@@ -180,7 +180,7 @@ class TileFiligreePainter extends CustomPainter {
     canvas.drawCircle(Offset(size.width-10,10),1.6,dot);
     canvas.drawCircle(Offset(10,size.height-10),1.6,dot);
     canvas.drawCircle(Offset(size.width-10,size.height-10),1.6,dot);
-    final curl=Paint()..color=C.gold.withValues(alpha:.72)..style=PaintingStyle.stroke..strokeWidth:.8;
+    final curl=Paint()..color=C.gold.withValues(alpha:.72)..style=PaintingStyle.stroke..strokeWidth=.8;
     for(final corner in [
       Offset(8,8),Offset(size.width-8,8),
       Offset(8,size.height-8),Offset(size.width-8,size.height-8),
