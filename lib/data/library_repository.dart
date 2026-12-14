@@ -144,8 +144,8 @@ class LibraryRepository {
       final first=words.map((word)=>lower.indexOf(word)).where((index)=>index>=0)
         .fold<int?>(null,(best,index)=>best==null||index<best?index:best);
       if(first!=null){
-        final from=(first-100).clamp(0,full.length);
-        final to=(from+280).clamp(0,full.length);
+        final from=(first-100).clamp(0,full.length).toInt();
+        final to=(from+280).clamp(0,full.length).toInt();
         hit['text_excerpt']=full.substring(from,to);
       }
       hit['_match_score']=score;
