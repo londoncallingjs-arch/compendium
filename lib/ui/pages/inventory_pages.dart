@@ -243,16 +243,7 @@ class _CollectionPageState extends State<CollectionPage>{
           decoration:BoxDecoration(color:C.panel.withValues(alpha:.8),
             borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.35))),
           child:Column(children:[
-            TextField(controller:q,onChanged:(_)=>setState((){}),
-              textInputAction:TextInputAction.search,
-              decoration:InputDecoration(
-                prefixIcon:const Icon(Icons.search),
-                hintText:'Einfach einen Namen oder Begriff eingeben …',
-                suffixIcon:q.text.isEmpty?null:IconButton(
-                  tooltip:'Suche löschen',icon:const Icon(Icons.close),
-                  onPressed:(){q.clear();setState((){});},
-                ),
-              )),
+            ArchiveSearchField(controller:q,hintText:'Einfach einen Namen oder Begriff eingeben …',onChanged:(_)=>setState((){})),
             const SizedBox(height:5),
             ExpansionTile(
               tilePadding:EdgeInsets.zero,
