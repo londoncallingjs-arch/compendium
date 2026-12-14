@@ -387,23 +387,38 @@ class _EntryPageState extends State<EntryPage>{
   );
 
   Widget section(String title,String subtitle,IconData icon,List<Widget> children,{bool expanded=false})=>Container(
-    margin:const EdgeInsets.only(bottom:10),
+    margin:const EdgeInsets.only(bottom:13),
     decoration:BoxDecoration(
-      borderRadius:BorderRadius.circular(16),
+      borderRadius:BorderRadius.circular(18),
       gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
         colors:[C.cardStart,C.cardEnd]),
-      border:Border.all(color:C.gold.withValues(alpha:.45))),
-    child:Theme(data:Theme.of(context).copyWith(dividerColor:Colors.transparent),
-      child:ExpansionTile(
-        initiallyExpanded:expanded,
-        tilePadding:const EdgeInsets.symmetric(horizontal:14,vertical:2),
-        childrenPadding:const EdgeInsets.fromLTRB(14,0,14,15),
-        leading:Icon(icon,color:C.paleGold,size:21),
-        title:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:19)),
-        subtitle:Text(subtitle,style:TextStyle(color:C.blue,fontSize:11)),
-        iconColor:C.gold,collapsedIconColor:C.gold,
-        children:children,
-      )),
+      border:Border.all(color:C.gold.withValues(alpha:.62),width:.9),
+      boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.24),blurRadius:10,offset:const Offset(0,3))]),
+    child:ClipRRect(
+      borderRadius:BorderRadius.circular(17),
+      child:Stack(children:[
+        Positioned(right:-12,top:-17,child:Icon(Icons.auto_awesome,color:C.gold.withValues(alpha:.10),size:94)),
+        Theme(data:Theme.of(context).copyWith(dividerColor:Colors.transparent),
+          child:ExpansionTile(
+            initiallyExpanded:expanded,
+            tilePadding:const EdgeInsets.fromLTRB(15,8,14,8),
+            childrenPadding:const EdgeInsets.fromLTRB(16,0,16,17),
+            leading:Container(
+              width:43,height:43,
+              decoration:BoxDecoration(
+                shape:BoxShape.circle,
+                gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.navy,C.cardDeep]),
+                border:Border.all(color:C.gold.withValues(alpha:.68)),
+                boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.10),blurRadius:8)]),
+              child:Icon(icon,color:C.paleGold,size:21),
+            ),
+            title:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
+            subtitle:Padding(padding:const EdgeInsets.only(top:3),child:Text(subtitle,style:TextStyle(color:C.blue,fontSize:11,height:1.25))),
+            iconColor:C.gold,collapsedIconColor:C.gold,
+            children:children,
+          )),
+      ]),
+    ),
   );
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(
     appBar:AppBar(title:Text(widget.row==null?tr('new_entry'):tr('edit_entry'))),
