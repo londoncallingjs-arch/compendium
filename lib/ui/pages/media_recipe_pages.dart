@@ -82,6 +82,43 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
         }
       }
     }
+    const aliases=<String,List<String>>{
+      'Lavendel':['lavendel','lavendelblüten','lavendelblüten'],
+      'Rosmarin':['rosmarin','rosmarinzweige'],
+      'Echter Salbei':['salbei','salbeiblätter','weisser salbei','weißer salbei'],
+      'Ringelblume':['ringelblume','ringelblumenblüten','calendula'],
+      'Echte Kamille':['kamille','kamillenblüten','kamillenblüten'],
+      'Pfefferminze':['pfefferminze','minze','minzblätter'],
+      'Thymian':['thymian'],
+      'Weihrauch':['weihrauch','olibanum','frankincense'],
+      'Myrrhe':['myrrhe'],
+      'Zimt':['zimt','zimtstange','zimtpulver'],
+      'Nelke':['nelken','gewürznelken'],
+      'Lorbeer':['lorbeer','lorbeerblatt','lorbeerblätter'],
+      'Honig':['honig'],
+      'Salz':['salz','meersalz','salzkristalle'],
+      'Mondwasser':['mondwasser'],
+      'Regenwasser':['regenwasser'],
+      'Rosenquarz':['rosenquarz'],
+      'Amethyst':['amethyst'],
+      'Bergkristall':['bergkristall','quarz']
+    };
+    for(final entry in entries){
+      final id=entry['id'] as int?;
+      if(id==null)continue;
+      final title=(entry['title']??'').toString();
+      final extra=aliases.entries.where((a)=>a.key.toLowerCase()==title.toLowerCase()).expand((a)=>a.value);
+      final names=<String>{
+        ...[entry['title'],entry['botanical_name']].whereType<String>(),
+        ...extra,
+      }.map((v)=>v.trim()).where((v)=>v.length>=3);
+      for(final name in names){
+        if(RegExp('(^|[^a-zA-Z0-9äöüÄÖÜß])'+RegExp.escape(name)+'([^a-zA-Z0-9äöüÄÖÜß]|$)',caseSensitive:false).hasMatch(raw)){
+          detected.add(id);
+          break;
+        }
+      }
+    }
     selectedEntries=detected;
     if(foundIngredients.isEmpty&&detected.isNotEmpty){
       foundIngredients.addAll(entries.where((e)=>detected.contains(e['id'])).map((e)=>e['title'] as String));
