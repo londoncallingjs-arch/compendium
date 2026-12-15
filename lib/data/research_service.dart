@@ -113,13 +113,10 @@ class ResearchService {
       'diy_projects':'Bastelanleitung DIY Schritt für Schritt Materialliste Werkzeug Anleitung Sicherheit deutschsprachige Anleitung',
     }[profile.id] ?? 'deutschsprachige Fachinformationen'
         : profile.queryTerms.join(' ');
-    final germanSites = german
-        ? '(site:.de OR site:.at OR site:.ch OR site:deutschlandfunk.de OR site:wissenschaft.de)'
-        : '';
-    final languageHint = german
-        ? 'deutsch OR deutschsprachig -English'
-        : 'English';
-    return '${term.trim()} $profileTerms $safety $languageHint $germanSites';
+    final languageHint = german ? 'German OR deutschsprachig OR English' : 'English OR German';
+    // Do not constrain by country or language: folklore and modern practice
+    // are often documented in English-language communities and archives.
+    return '${term.trim()} $profileTerms $safety $languageHint';
   }
 
   static int _germanLanguageScore(String title, String snippet) {
@@ -248,7 +245,7 @@ class ResearchService {
     } catch (e) {
       lastError = e;
     }
-    if (found.length < 5) {
+    {
       try {
         final extra = await _searchStartpage(
           query: query, profile: profile, language: language,
