@@ -93,7 +93,16 @@ class LibraryRepository {
       final content=file.content;
       if(content is! List<int>)continue;
       final doc=html_parser.parse(utf8.decode(content,allowMalformed:true));
-      final text=doc.body?.text??doc.documentElement?.text??'';
+      final body = doc.body;
+      final structured = body == null
+          ? ''
+          : body.querySelectorAll('h1,h2,h3,h4,p,li,blockquote')
+              .map((node) => node.text.trim())
+              .where((value) => value.isNotEmpty)
+              .join('\\n\\n');
+      final text=structured.trim().isNotEmpty
+          ? structured
+          : (body?.text??doc.documentElement?.text??'');
       if(text.trim().isEmpty)continue;
       final chapter=p.basenameWithoutExtension(file.name);
       result.addAll(_chunks(text,5000).asMap().entries.map((e)=>_BookPage(chapter,null,e.value)));
@@ -102,17 +111,39 @@ class LibraryRepository {
   }
 
   List<String> _chunks(String text,int max){
-    final normalized=text.replaceAll(RegExp(r'\s+'),' ').trim();
+    final normalized=text
+        .replaceAll('\\r\\n','\\n')
+        .replaceAll('\\r','\\n')
+        .split(RegExp(r'\\n[ \\t]*\\n+'))
+        .map((paragraph)=>paragraph.replaceAll(RegExp(r'[ \\t]+'),' ').trim())
+        .where((paragraph)=>paragraph.isNotEmpty)
+        .toList();
     if(normalized.isEmpty)return [];
-    final words=normalized.split(' ');
     final out=<String>[];
-    var buffer=<String>[];
-    var length=0;
-    for(final word in words){
-      if(length+word.length+1>max&&buffer.isNotEmpty){out.add(buffer.join(' '));buffer=[];length=0;}
-      buffer.add(word);length+=word.length+1;
+    var buffer='';
+    void flush(){
+      if(buffer.trim().isNotEmpty)out.add(buffer.trim());
+      buffer='';
     }
-    if(buffer.isNotEmpty)out.add(buffer.join(' '));
+    for(final paragraph in normalized){
+      if(paragraph.length<=max){
+        final candidate=buffer.isEmpty?paragraph:'$buffer\\n\\n$paragraph';
+        if(candidate.length<=max){buffer=candidate;continue;}
+        flush();
+        buffer=paragraph;
+        continue;
+      }
+      flush();
+      final words=paragraph.split(' ');
+      var part='';
+      for(final word in words){
+        final candidate=part.isEmpty?word:'$part $word';
+        if(candidate.length>max&&part.isNotEmpty){out.add(part);part=word;}
+        else{part=candidate;}
+      }
+      if(part.isNotEmpty)buffer=part;
+    }
+    flush();
     return out;
   }
 
