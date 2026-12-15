@@ -300,15 +300,21 @@ class MaterialCatalog {
       _groupGuidance[group] ?? const <String, String>{};
 
   static Future<void> _attachCategorySources(
-    dynamic txn, int entryId, String group, String now,
+    DatabaseExecutor txn, int entryId, String group, String now,
+    Map<String, int> sourceCache,
   ) async {
     final refs = _categorySources[group] ?? const <Map<String, String>>[];
     for (final reference in refs) {
       final url = reference['url']!;
-      var rows = await txn.query('sources', columns: ['id'],
-          where: 'url = ?', whereArgs: [url], limit: 1);
-      int sourceId;
-      if (rows.isEmpty) {
+      int? sourceId = sourceCache[url];
+      if (sourceId == null) {
+        final rows = await txn.query('sources', columns: ['id'],
+            where: 'url = ?', whereArgs: [url], limit: 1);
+        if (rows.isNotEmpty) {
+          sourceId = rows.first['id'] as int;
+        }
+      }
+      if (sourceId == null) {
         sourceId = await txn.insert('sources', {
           'title': reference['title']!,
           'source_type': 'Fachquelle / Orientierung',
@@ -318,9 +324,8 @@ class MaterialCatalog {
           'created': now,
           'updated': now,
         });
-      } else {
-        sourceId = rows.first['id'] as int;
       }
+      sourceCache[url] = sourceId;
       await txn.insert('source_links', {
         'source_id': sourceId,
         'target_type': 'entry',
@@ -392,6 +397,7 @@ class MaterialCatalog {
 
       // Fill category-level starter guidance only in still-empty fields.
       // User-authored content and detailed profile text are never overwritten.
+      final sourceCache = <String, int>{};
       final catalogRows = await txn.query(
         'entries',
         columns: ['id', 'category', 'title', 'tags', 'traditional_uses', 'pairings', 'care', 'safety', 'body', 'sources'],
@@ -416,7 +422,7 @@ class MaterialCatalog {
           updates['updated'] = now;
           await txn.update('entries', updates, where: 'id = ?', whereArgs: [row['id']]);
         }
-        await _attachCategorySources(txn, row['id'] as int, group, now);
+        await _attachCategorySources(txn, row['id'] as int, group, now, sourceCache);
       }
 
       // Seed a small Simmerpot collection without touching existing user recipes.
