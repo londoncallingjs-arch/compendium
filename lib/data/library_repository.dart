@@ -214,7 +214,8 @@ class LibraryRepository {
       source['source_type']=='Lokales Buch' &&
       source['title']==title &&
       (source['author']??'').toString()==author &&
-      (source['locator']??'').toString()==locator
+      (source['locator']??'').toString()==locator &&
+      (source['original_text']??'').toString()==(hit['full_text']??'').toString()
     ).toList();
     final int sourceId;
     if(existing.isEmpty){
