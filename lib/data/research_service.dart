@@ -151,6 +151,54 @@ class ResearchService {
     return 'unclassified';
   }
 
+  static Future<List<Map<String,String>>> _fallbackEncyclopediaSearch({
+    required String term,
+    required ResearchProfile profile,
+    required String language,
+  }) async {
+    if(term.trim().isEmpty)return const [];
+    final languages=language=='Deutsch'?<String>['de','en']:<String>['en','de'];
+    final results=<Map<String,String>>[];
+    for(final lang in languages){
+      final uri=Uri.https('$lang.wikipedia.org','/w/api.php',{
+        'action':'query','format':'json','generator':'search',
+        'gsrsearch':term.trim(),'gsrnamespace':'0','gsrlimit':'8',
+        'prop':'extracts|info','exintro':'1','explaintext':'1',
+        'inprop':'url','origin':'*',
+      });
+      try{
+        final response=await http.get(uri,headers:{'User-Agent':'CompendiumArchive/1.0 (educational reference app)'})
+          .timeout(const Duration(seconds:12));
+        if(response.statusCode!=200)continue;
+        final json=jsonDecode(response.body) as Map<String,dynamic>;
+        final pages=(json['query']?['pages'] as Map<String,dynamic>?)?.values??const [];
+        for(final raw in pages){
+          final page=raw as Map<String,dynamic>;
+          final title=(page['title']??'').toString();
+          final extract=(page['extract']??'').toString();
+          final url=(page['fullurl']??'').toString();
+          if(title.isEmpty||url.isEmpty||extract.isEmpty)continue;
+          if(results.any((item)=>item['url']==url))continue;
+          results.add({
+            'title':title,
+            'url':url,
+            'snippet':extract.length>900?'${extract.substring(0,900)}…':extract,
+            'host':'$lang.wikipedia.org',
+            'profile':profile.id,
+            'profile_label':'${profile.label} · Enzyklopädie-Fallback',
+            'evidence_type':'unclassified',
+            'confidence':'limited',
+            'safety_flags':'',
+            'safety_review':'needs_review',
+            'source_note':'Wikipedia-Fallback, keine Fachquelle; Angaben anhand der verlinkten Originalquellen prüfen.',
+          });
+        }
+        if(results.length>=8)break;
+      }catch(_){continue;}
+    }
+    return results.take(8).toList();
+  }
+
   static Future<List<Map<String, String>>> searchProfile({
     required String term,
     required ResearchProfile profile,
@@ -163,7 +211,9 @@ class ResearchService {
       'Accept': 'text/html,application/xhtml+xml',
     }).timeout(const Duration(seconds: 25));
     if (response.statusCode != 200) {
-      throw Exception('Suchdienst antwortet mit HTTP ${response.statusCode}.');
+      final fallback=await _fallbackEncyclopediaSearch(term:term,profile:profile,language:language);
+      if(fallback.isNotEmpty)return fallback;
+      throw Exception('Die Websuche ist vorübergehend nicht erreichbar (HTTP ${response.statusCode}). Die lokale Suche im Compendium-Archiv funktioniert unabhängig davon.');
     }
     final document = html_parser.parse(response.body);
     final found = <Map<String, String>>[];
