@@ -113,12 +113,14 @@ class _LibraryPageState extends State<LibraryPage> {
     if(mode!='web'){
       jobs.add(LibraryRepository.instance.searchBooks(term).then((hits){localHits=hits;})
         .catchError((Object e){localError=e.toString();}));
-      if(term.isNotEmpty){
-        jobs.add(EntryRepository.instance.all(query:term).then((hits){archiveHits=hits;}).catchError((Object e){localError='$localError\\nArchiv: $e';}));
-        jobs.add(RecipeRepository.instance.recipes(query:term).then((hits){recipeHits=hits;}).catchError((Object e){localError='$localError\\nRezepte: $e';}));
-        jobs.add(SourceRepository.instance.sources(query:term).then((hits){sourceHits=hits;}).catchError((Object e){localError='$localError\\nQuellen: $e';}));
-        jobs.add(DiyProjectRepository.instance.projects(query:term).then((hits){projectHits=hits;}).catchError((Object e){localError='$localError\\nDIY: $e';}));
-      }
+    }
+    // The Compendium archive is always searched, even when "Nur Internet"
+    // is selected. The selector controls books/web, not the user's own archive.
+    if(term.isNotEmpty){
+      jobs.add(EntryRepository.instance.all(query:term).then((hits){archiveHits=hits;}).catchError((Object e){localError='$localError\\nArchiv: $e';}));
+      jobs.add(RecipeRepository.instance.recipes(query:term).then((hits){recipeHits=hits;}).catchError((Object e){localError='$localError\\nRezepte: $e';}));
+      jobs.add(SourceRepository.instance.sources(query:term).then((hits){sourceHits=hits;}).catchError((Object e){localError='$localError\\nQuellen: $e';}));
+      jobs.add(DiyProjectRepository.instance.projects(query:term).then((hits){projectHits=hits;}).catchError((Object e){localError='$localError\\nDIY: $e';}));
     }
     if(mode!='local'){
       jobs.add(ResearchService.search(topic:topic,term:term,language:compendiumLanguage.value=='en'?'English':'Deutsch')
