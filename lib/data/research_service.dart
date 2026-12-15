@@ -86,13 +86,49 @@ class ResearchService {
   ResearchService._();
 
   static String _resultUrl(String href) {
-    if (href.startsWith('//')) href = 'https:$href';
-    final parsed = Uri.tryParse(href);
+    final raw = href.trim();
+    if (raw.isEmpty || raw.startsWith('#') || raw.startsWith('javascript:')) return '';
+    final absolute = raw.startsWith('//') ? 'https:$raw' : raw;
+    final parsed = Uri.tryParse(absolute);
     if (parsed == null) return '';
-    final value = parsed.queryParameters['uddg'] ?? href;
+    var value = parsed.queryParameters['uddg'] ??
+        parsed.queryParameters['url'] ??
+        parsed.queryParameters['target'] ??
+        absolute;
+    for (var depth = 0; depth < 2; depth++) {
+      final redirect = Uri.tryParse(value);
+      if (redirect == null) break;
+      final nested = redirect.queryParameters['uddg'] ??
+          redirect.queryParameters['url'] ??
+          redirect.queryParameters['target'];
+      if (nested == null || nested.isEmpty) break;
+      value = nested;
+    }
     final uri = Uri.tryParse(value);
-    return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty ? uri.toString() : '';
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty || uri.userInfo.isNotEmpty) return '';
+    return uri.replace(fragment: '').toString();
+  }
+
+  static String _snippetFor(dynamic anchor, List<String> selectors) {
+    dynamic node = anchor.parent;
+    for (var depth = 0; depth < 4 && node != null; depth++) {
+      for (final selector in selectors) {
+        final candidate = node.querySelector(selector);
+        final text = candidate?.text.trim() ?? '';
+        if (text.isNotEmpty) return text;
+      }
+      node = node.parent;
+    }
+    return '';
+  }
+
+  static bool _isSearchResultHost(String host) {
+    return host.isNotEmpty &&
+        !host.contains('duckduckgo.com') &&
+        !host.contains('startpage.com') &&
+        !host.contains('google.com') &&
+        !host.contains('bing.com');
   }
 
   static String _host(String url) => Uri.tryParse(url)?.host.toLowerCase() ?? '';
@@ -136,10 +172,24 @@ class ResearchService {
   }
 
   static String evidenceTypeFor(ResearchProfile profile, String host, String text) {
-    if (profile.id == 'folklore_symbolism') return 'historical';
-    if (host.contains('pubmed') || host.contains('ema.europa') ||
-        host.contains('echa.europa') || host.contains('who.int') ||
-        host.contains('umweltbundesamt')) return 'scientific';
+    final lowerHost = host.toLowerCase();
+    final lowerText = text.toLowerCase();
+    if (lowerHost.contains('pubmed') || lowerHost.contains('ema.europa') ||
+        lowerHost.contains('echa.europa') || lowerHost.contains('who.int') ||
+        lowerHost.contains('umweltbundesamt') || lowerHost.contains('kew.org') ||
+        lowerHost.contains('mindat.org') || lowerHost.contains('geology.com')) return 'scientific';
+    if (profile.id == 'folklore_symbolism') {
+      if (lowerHost.contains('reddit.com') || lowerHost.contains('tumblr.com') ||
+          lowerHost.contains('patheos.com') ||
+          lowerText.contains('modern witchcraft') || lowerText.contains('contemporary practice')) return 'modern_practice';
+      if (lowerHost.contains('archive.org') || lowerHost.contains('gutenberg.org') ||
+          lowerHost.contains('wikisource') || lowerHost.contains('openedition') ||
+          lowerHost.contains('deutsche-digitale-bibliothek') ||
+          lowerHost.contains('volkskundemuseum')) return 'historical';
+      if (lowerText.contains('traditional') || lowerText.contains('tradition') ||
+          lowerText.contains('folklore') || lowerText.contains('folk belief')) return 'traditional';
+      return 'unclassified';
+    }
     if (host.contains('cites.org') || host.contains('bfn.de') ||
         host.contains('iucnredlist')) return 'historical';
     if (text.toLowerCase().contains('traditional') ||
@@ -164,16 +214,18 @@ class ResearchService {
     final document = html_parser.parse(response.body);
     final found = <Map<String, String>>[];
     final anchors = document.querySelectorAll(
-      'a.w-gl__result-title, a.result-link, a[href^="http"]',
+      'a.w-gl__result-title, a.result-link, a[data-testid="result-title-a"]',
     );
     for (final anchor in anchors) {
       final title = anchor.text.trim();
       final url = _resultUrl(anchor.attributes['href'] ?? '');
       final host = _host(url);
-      if (title.isEmpty || url.isEmpty || host.contains('startpage.com') ||
+      if (title.isEmpty || url.isEmpty || !_isSearchResultHost(host) ||
           found.any((item) => item['url'] == url)) continue;
-      final parentText = anchor.parent?.parent?.text ?? anchor.parent?.text ?? '';
-      final snippet = parentText.replaceAll(title, '').trim();
+      final snippet = _snippetFor(anchor, [
+        '.w-gl__description', '.result-description', '[data-testid="result-description"]',
+        '.result-snippet', 'p',
+      ]).replaceAll(title, '').trim();
       final combined = '$title $snippet';
       final flags = safetyFlags(profile, combined);
       if (language == 'Deutsch' &&
@@ -221,13 +273,15 @@ class ResearchService {
         throw Exception('DuckDuckGo HTTP ${response.statusCode}');
       }
       final document = html_parser.parse(response.body);
-      for (final anchor in document.querySelectorAll('a.result__a')) {
+      for (final anchor in document.querySelectorAll('a.result__a, a[data-testid="result-title-a"]')) {
         final title = anchor.text.trim();
         final url = _resultUrl(anchor.attributes['href'] ?? '');
-        final container = anchor.parent?.parent;
-        final snippet = (container?.querySelector('.result__snippet')?.text ?? '').trim();
+        final snippet = _snippetFor(anchor, [
+          '.result__snippet', '[data-testid="result-snippet"]', '.result__body',
+        ]).trim();
         if (title.isEmpty || url.isEmpty || found.any((item) => item['url'] == url)) continue;
         final host = _host(url);
+        if (!_isSearchResultHost(host)) continue;
         final combined = '$title $snippet';
         final flags = safetyFlags(profile, combined);
         final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
@@ -283,10 +337,12 @@ class ResearchService {
   }) async {
     if (term.trim().isEmpty) return const [];
     final profiles = ResearchProfiles.all;
+    final profileFailures = <String>[];
     final batches = await Future.wait(profiles.map((profile) async {
       try {
         return await searchProfile(term: term, profile: profile, language: language);
-      } catch (_) {
+      } catch (error) {
+        profileFailures.add('${profile.id}: $error');
         return <Map<String, String>>[];
       }
     }));
@@ -307,6 +363,13 @@ class ResearchService {
     if (merged.isEmpty) {
       throw Exception('Die Websuche ist aktuell über die verfügbaren Suchanbieter nicht erreichbar. Deine lokale Bibliothek und das Compendium-Archiv wurden trotzdem durchsucht.');
     }
-    return merged.take(40).toList();
+    final results = merged.take(60).toList();
+    final covered = results.map((item) => item['profile']).whereType<String>().toSet();
+    for (final result in results) {
+      result['profiles_searched'] = profiles.map((profile) => profile.id).join(',');
+      result['profiles_with_results'] = covered.join(',');
+      result['profile_failures'] = profileFailures.join(' | ');
+    }
+    return results;
   }
 }
