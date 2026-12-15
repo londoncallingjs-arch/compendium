@@ -147,7 +147,7 @@ class _LibraryPageState extends State<LibraryPage> {
     final existing=await SourceRepository.instance.sourcesByUrl(url);
     final targets=[{'target_type':'recipe','target_id':id}];
     if(existing.isEmpty){
-      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':topic,'locator':hit['profile_label']??'Recherche','notes':'Vertrauens-Einstufung: ${hit['confidence']??'limited'} · Evidenz: ${hit['evidence_type']??'unclassified'} · Sicherheitsmarker: ${hit['safety_flags']??'keine'} · ${hit['snippet']??''}','original_text':hit['snippet']??''},targets:targets);
+      await SourceRepository.instance.saveSource({'title':hit['title']??'Webfund','source_type':'Internet-Recherche','url':url,'tradition':hit['profile_label']??topic,'locator':hit['search_engine']??'Recherche','notes':'Vertrauens-Einstufung: ${hit['confidence']??'limited'} · Evidenz: ${hit['evidence_type']??'unclassified'} · Sicherheitsmarker: ${hit['safety_flags']??'keine'} · ${hit['snippet']??''}','original_text':hit['snippet']??''},targets:targets);
     }else{
       final sourceId=existing.first['id'] as int;
       final current=await SourceRepository.instance.sourcesForTarget('recipe',id);
@@ -184,7 +184,7 @@ class _LibraryPageState extends State<LibraryPage> {
       ArchiveSearchField(controller:query,hintText:'Ritual, Kraut, Fluch oder Thema',onSubmitted:(_)=>_search()),
       const SizedBox(height:9),
       SegmentedButton<String>(segments:const [ButtonSegment(value:'local',label:Text('Nur meine Bücher')),ButtonSegment(value:'web',label:Text('Nur Internet')),ButtonSegment(value:'both',label:Text('Beides'))],selected:{mode},onSelectionChanged:(v)=>setState(()=>mode=v.first)),
-      if(mode!='local')Padding(padding:const EdgeInsets.only(top:8),child:DropdownButtonFormField<String>(initialValue:topic,decoration:const InputDecoration(labelText:'Rechercheprofil'),items:const ['Rituale','Flüche','Kräuter & Materialien','Folklore & Überlieferungen','Steine & Mineralien','Öle & Salze'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>topic=v??topic))),
+      if(mode!='local')Padding(padding:const EdgeInsets.only(top:5,bottom:3),child:Text('Die Internetsuche durchsucht automatisch alle passenden Bereiche: Pflanzen, Kräuter, Steine, Harze, Öle, Fundstoffe, Tiermaterialien sowie Zauber, Flüche, Bann- und Schutzzauber, Spell Jars, Folklore und moderne Praxis.',style:TextStyle(color:C.blue,fontSize:12,height:1.35))),
       const SizedBox(height:8),
       FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
       if(mode!='local')Align(alignment:Alignment.centerLeft,child:TextButton.icon(
