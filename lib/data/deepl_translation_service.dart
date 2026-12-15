@@ -19,9 +19,15 @@ class DeepLTranslationService {
   }
 
   Future<String> translateEnglishToGerman(String source) async {
+    final results = await translateEnglishToGermanBatch([source]);
+    return results.first;
+  }
+
+  Future<List<String>> translateEnglishToGermanBatch(List<String> sources) async {
     final key = (await _storage.read(key: _keyName))?.trim() ?? '';
     if (key.isEmpty) throw StateError('Bitte hinterlege zuerst deinen DeepL-API-Schlüssel.');
-    if (source.trim().isEmpty) return '';
+    if (sources.isEmpty) return [];
+    if (sources.length > 50) throw ArgumentError('Pro Anfrage sind höchstens 50 Textabschnitte erlaubt.');
     final response = await http.post(
       Uri.parse('https://api-free.deepl.com/v2/translate'),
       headers: {
@@ -29,13 +35,13 @@ class DeepLTranslationService {
         'Content-Type': 'application/json',
       },
       body: jsonEncode({
-        'text': [source],
+        'text': sources,
         'source_lang': 'EN',
         'target_lang': 'DE',
         'formality': 'prefer_less',
         'preserve_formatting': true,
       }),
-    ).timeout(const Duration(seconds: 45));
+    ).timeout(const Duration(seconds: 60));
     if (response.statusCode == 403 || response.statusCode == 401) {
       throw StateError('DeepL hat den API-Schlüssel abgelehnt. Bitte prüfe ihn in den Übersetzungseinstellungen.');
     }
@@ -50,11 +56,13 @@ class DeepLTranslationService {
     }
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     final translations = decoded['translations'] as List<dynamic>?;
-    if (translations == null || translations.isEmpty) {
-      throw StateError('DeepL hat keine Übersetzung zurückgegeben.');
+    if (translations == null || translations.length != sources.length) {
+      throw StateError('DeepL hat nicht alle Textabschnitte übersetzt.');
     }
-    final translated = (translations.first as Map<String, dynamic>)['text']?.toString() ?? '';
-    if (translated.isEmpty) throw StateError('Die Übersetzung war leer.');
-    return translated;
+    return translations.map((item) {
+      final translated = (item as Map<String, dynamic>)['text']?.toString() ?? '';
+      if (translated.isEmpty) throw StateError('Eine Teilübersetzung war leer.');
+      return translated;
+    }).toList();
   }
 }
