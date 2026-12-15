@@ -41,10 +41,10 @@ workflows:
               raise SystemExit("Android app Gradle file not found.")
           text = gradle.read_text()
           if gradle.suffix == ".kts":
-              pattern = r"(?m)^(\\s*)minSdk\\s*=\\s*[^\\n]+"
-              replacement = r"\\g<1>minSdk = 23"
+              pattern = r"(?m)^(\s*)minSdk\s*=\s*[^\n]+"
+              replacement = r"\g<1>minSdk = 23"
           else:
-              pattern = r"(?m)^(\\s*)minSdkVersion\\s+[^\\n]+|^(\\s*)minSdk\\s+[^\\n]+"
+              pattern = r"(?m)^(\s*)minSdkVersion\s+[^\n]+|^(\s*)minSdk\s+[^\n]+"
               replacement = lambda match: (match.group(1) or match.group(2)) + "minSdkVersion 23"
           updated, count = re.subn(pattern, replacement, text, count=1)
           if count == 0:
