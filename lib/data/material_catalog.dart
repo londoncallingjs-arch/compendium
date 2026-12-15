@@ -80,7 +80,7 @@ class MaterialCatalog {
       'Speichel','Getrocknete Insekten (unbehandelt)','Insekt nach Insektenspray-Kontakt',
       'Totes Insekt (Fundstück, Herkunft unbekannt)',
     ],
-    'Mineralien und Gesteine':
+    'Mineralien und Gesteine': [
       'Amethyst','Bergkristall','Rosenquarz','Rauchquarz','Citrin',
       'Schwarzer Turmalin','Aventurin','Achat','Jaspis','Karneol',
       'Mondstein','Labradorit','Fluorit','Lapislazuli','Sodalith',
