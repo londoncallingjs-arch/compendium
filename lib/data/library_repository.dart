@@ -112,10 +112,10 @@ class LibraryRepository {
 
   List<String> _chunks(String text,int max){
     final normalized=text
-        .replaceAll('\\r\\n','\\n')
-        .replaceAll('\\r','\\n')
-        .split(RegExp(r'\\n[ \\t]*\\n+'))
-        .map((paragraph)=>paragraph.replaceAll(RegExp(r'[ \\t]+'),' ').trim())
+        .replaceAll('\r\n','\n')
+        .replaceAll('\r','\n')
+        .split(RegExp(r'\n[ \t]*\n+'))
+        .map((paragraph)=>paragraph.replaceAll(RegExp(r'[ \t]+'),' ').trim())
         .where((paragraph)=>paragraph.isNotEmpty)
         .toList();
     if(normalized.isEmpty)return [];
@@ -127,7 +127,7 @@ class LibraryRepository {
     }
     for(final paragraph in normalized){
       if(paragraph.length<=max){
-        final candidate=buffer.isEmpty?paragraph:'$buffer\\n\\n$paragraph';
+        final candidate=buffer.isEmpty?paragraph:'$buffer\n\n$paragraph';
         if(candidate.length<=max){buffer=candidate;continue;}
         flush();
         buffer=paragraph;
