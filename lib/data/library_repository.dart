@@ -159,6 +159,20 @@ class LibraryRepository {
 
   Future<void> removeBook(int id) async => ArchiveDb.instance.db.delete('library_books',where:'id=?',whereArgs:[id]);
 
+  Future<List<Map<String,Object?>>> translationChunks(int bookId) =>
+      ArchiveDb.instance.db.query('library_book_chunks',where:'book_id=?',whereArgs:[bookId],orderBy:'id ASC');
+
+  Future<String?> cachedTranslation(int bookId,int chunkId) async {
+    final key='book_translation_${bookId}_${chunkId}';
+    final rows=await ArchiveDb.instance.db.query('app_settings',columns:['setting_value'],where:'setting_key=?',whereArgs:[key],limit:1);
+    return rows.isEmpty?null:rows.first['setting_value']?.toString();
+  }
+
+  Future<void> saveCachedTranslation(int bookId,int chunkId,String translated) async {
+    final key='book_translation_${bookId}_${chunkId}';
+    await ArchiveDb.instance.db.insert('app_settings',{'setting_key':key,'setting_value':translated},conflictAlgorithm:ConflictAlgorithm.replace);
+  }
+
   Future<int> saveBookHit(Map<String,Object?> hit,{String? targetType,int? targetId}) async {
     final title=(hit['book_title']??'Unbekanntes Buch').toString();
     final locator=[hit['chapter'],hit['page_number']==null?null:'Seite ${hit['page_number']}'].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · ');
