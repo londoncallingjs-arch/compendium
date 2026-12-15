@@ -228,12 +228,12 @@ class LibraryRepository {
       sourceId=existing.first['id'] as int;
     }
     if(targetType!=null&&targetId!=null){
-      final linked=await SourceRepository.instance.sourceLinks(sourceId);
+      final linked=await ArchiveDb.instance.sourceLinks(sourceId);
       final targets=linked.map((link)=> <String,Object?>{
         'target_type':link['target_type'],'target_id':link['target_id'],
       }).toList();
       targets.add({'target_type':targetType,'target_id':targetId});
-      await SourceRepository.instance.setSourceLinks(sourceId,targets);
+      await ArchiveDb.instance.setSourceLinks(sourceId,targets);
     }
     return sourceId;
   }
