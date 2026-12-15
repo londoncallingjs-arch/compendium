@@ -187,11 +187,7 @@ class _LibraryPageState extends State<LibraryPage> {
       if(mode!='local')Padding(padding:const EdgeInsets.only(top:5,bottom:3),child:Text('Die Internetsuche durchsucht automatisch alle passenden Bereiche: Pflanzen, Kräuter, Steine, Harze, Öle, Fundstoffe, Tiermaterialien sowie Zauber, Flüche, Bann- und Schutzzauber, Spell Jars, Folklore und moderne Praxis.',style:TextStyle(color:C.blue,fontSize:12,height:1.35))),
       const SizedBox(height:8),
       FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
-      if(mode!='local')Align(alignment:Alignment.centerLeft,child:TextButton.icon(
-        onPressed:searching?null:()=>_search(),
-        icon:const Icon(Icons.auto_awesome_outlined),
-        label:const Text('Rechercheprofil ohne Suchbegriff entdecken'),
-      )),
+
       if(error.isNotEmpty)Padding(padding:const EdgeInsets.all(8),child:Text(error,style:TextStyle(color:C.gold))),
       if(localHits.isNotEmpty)...[
         Text('Treffer aus deinen Büchern (${localHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
