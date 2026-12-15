@@ -3,6 +3,7 @@ import 'archive_backup.dart';
 import 'photo_storage.dart';
 import 'archive_schema.dart';
 import 'material_catalog.dart';
+import 'practice_catalog.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
 import '../core/search_query.dart';
@@ -19,6 +20,7 @@ class ArchiveDb {
     onUpgrade: (db, oldVersion, newVersion) =>
         ArchiveSchema.upgrade(db, oldVersion, newVersion));
     await MaterialCatalog.seed(_db!);
+    await PracticeCatalog.seed(_db!);
   }
   Database get db => _db!;
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {
