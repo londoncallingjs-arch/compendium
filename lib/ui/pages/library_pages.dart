@@ -350,16 +350,17 @@ class _BookTranslationPageState extends State<BookTranslationPage> {
     }
     setState((){translating=true;error='';});
     try{
-      for(final chunk in chunks){
-        final id=chunk['id'] as int;
-        if(translations.containsKey(id))continue;
-        final source=(chunk['full_text']??'').toString();
-        if(source.trim().isEmpty)continue;
-        final translated=await DeepLTranslationService.instance.translateEnglishToGerman(source);
-        await LibraryRepository.instance.saveCachedTranslation(widget.bookId,id,translated);
-        if(!mounted)return;
-        setState((){translations[id]=translated;completed=translations.length;});
-        await Future<void>.delayed(const Duration(milliseconds:250));
+      final pending=chunks.where((chunk)=>!translations.containsKey(chunk['id'] as int)&&((chunk['full_text']??'').toString().trim().isNotEmpty)).toList();
+      for(var offset=0;offset<pending.length;offset+=10){
+        final batch=pending.skip(offset).take(10).toList();
+        final originals=batch.map((chunk)=>(chunk['full_text']??'').toString()).toList();
+        final results=await DeepLTranslationService.instance.translateEnglishToGermanBatch(originals);
+        for(var i=0;i<batch.length;i++){
+          final id=batch[i]['id'] as int;
+          await LibraryRepository.instance.saveCachedTranslation(widget.bookId,id,results[i]);
+          if(!mounted)return;
+          setState((){translations[id]=results[i];completed=translations.length;});
+        }
       }
     }catch(e){
       if(mounted)setState(()=>error=e.toString());
