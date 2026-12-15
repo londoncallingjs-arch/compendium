@@ -9,7 +9,7 @@ class _LibraryPageState extends State<LibraryPage> {
   final query=TextEditingController();
   String mode='both',topic='Folklore & Überlieferungen';
   bool searching=false,importing=false;
-  List<Map<String,Object?>> books=[],localHits=[];
+  List<Map<String,Object?>> books=[],localHits=[],archiveHits=[],recipeHits=[],sourceHits=[],projectHits=[];
   List<Map<String,String>> webHits=[];
   String error='';
   @override void initState(){super.initState();query.text=widget.initialQuery;_loadBooks();if(widget.initialQuery.trim().isNotEmpty){WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)_search();});}}
@@ -113,6 +113,12 @@ class _LibraryPageState extends State<LibraryPage> {
     if(mode!='web'){
       jobs.add(LibraryRepository.instance.searchBooks(term).then((hits){localHits=hits;})
         .catchError((Object e){localError=e.toString();}));
+      if(term.isNotEmpty){
+        jobs.add(EntryRepository.instance.all(query:term).then((hits){archiveHits=hits;}).catchError((Object e){localError='$localError\\nArchiv: $e';}));
+        jobs.add(RecipeRepository.instance.recipes(query:term).then((hits){recipeHits=hits;}).catchError((Object e){localError='$localError\\nRezepte: $e';}));
+        jobs.add(SourceRepository.instance.sources(query:term).then((hits){sourceHits=hits;}).catchError((Object e){localError='$localError\\nQuellen: $e';}));
+        jobs.add(DiyProjectRepository.instance.projects(query:term).then((hits){projectHits=hits;}).catchError((Object e){localError='$localError\\nDIY: $e';}));
+      }
     }
     if(mode!='local'){
       jobs.add(ResearchService.search(topic:topic,term:term,language:compendiumLanguage.value=='en'?'English':'Deutsch')
@@ -189,8 +195,24 @@ class _LibraryPageState extends State<LibraryPage> {
         Text('Treffer aus deinen Büchern (${localHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
         ...localHits.map((h)=>Card(child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>BookPassagePage(hit:h))),child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text((h['book_title']??'Unbenanntes Buch').toString(),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),const SizedBox(height:5),Text((h['chapter']??'Textstelle').toString()+(h['page_number']==null?'':' · Seite '+h['page_number'].toString()),style:TextStyle(color:C.blue,fontSize:12)),const SizedBox(height:10),Text((h['text_excerpt']??'').toString(),maxLines:7,overflow:TextOverflow.fade,style:TextStyle(color:C.cream,fontSize:15,height:1.45)),const SizedBox(height:9),Row(children:[TextButton.icon(onPressed:()=>_saveLocal(h),icon:const Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),const Spacer(),TextButton.icon(onPressed:()=>_saveToRecipe(h),icon:const Icon(Icons.receipt_long),label:const Text('An Rezept hängen')),Icon(Icons.menu_book,color:C.gold)])]))))),
       ],
-      if(!searching&&query.text.trim().isNotEmpty&&localHits.isEmpty&&webHits.isEmpty&&error.isEmpty)
+      if(!searching&&query.text.trim().isNotEmpty&&localHits.isEmpty&&archiveHits.isEmpty&&recipeHits.isEmpty&&sourceHits.isEmpty&&projectHits.isEmpty&&webHits.isEmpty&&error.isEmpty)
         Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Text('Keine Treffer gefunden. Prüfe den Suchbegriff oder ändere den Suchbereich.',style:TextStyle(color:C.blue,fontSize:12))),
+      if(archiveHits.isNotEmpty)...[
+        Text('Treffer im Compendium-Archiv (${archiveHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+        ...archiveHits.map((h)=>Card(child:ListTile(leading:Icon(Icons.auto_stories,color:C.gold),title:Text((h['title']??'Ohne Titel').toString(),style:TextStyle(color:C.paleGold)),subtitle:Text('${h['kind']??'Eintrag'} · ${h['category']??''} · ${h['botanical_name']??''}',style:TextStyle(color:C.blue,fontSize:11)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryDetailPage(entry:h)))))),
+      ],
+      if(recipeHits.isNotEmpty)...[
+        Text('Treffer in Rezepten & Mischungen (${recipeHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+        ...recipeHits.map((h)=>Card(child:ListTile(leading:Icon(Icons.local_florist,color:C.gold),title:Text((h['title']??'Ohne Titel').toString(),style:TextStyle(color:C.paleGold)),subtitle:Text((h['purpose']??h['recipe_type']??'Rezept').toString(),style:TextStyle(color:C.blue,fontSize:11))))),
+      ],
+      if(sourceHits.isNotEmpty)...[
+        Text('Treffer im Quellenarchiv (${sourceHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+        ...sourceHits.map((h)=>Card(child:ListTile(leading:Icon(Icons.menu_book,color:C.gold),title:Text((h['title']??'Quelle').toString(),style:TextStyle(color:C.paleGold)),subtitle:Text((h['source_type']??'Quelle').toString(),style:TextStyle(color:C.blue,fontSize:11))))),
+      ],
+      if(projectHits.isNotEmpty)...[
+        Text('Treffer in DIY-Projekten (${projectHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
+        ...projectHits.map((h)=>Card(child:ListTile(leading:Icon(Icons.handyman,color:C.gold),title:Text((h['title']??'Projekt').toString(),style:TextStyle(color:C.paleGold)),subtitle:Text((h['description']??h['notes']??'DIY-Projekt').toString(),maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11))))),
+      ],
       if(webHits.isNotEmpty)...[
         Text('Internet-Treffer (${webHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
         ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'} · ${h['evidence_type']??'unclassified'}${(h['safety_flags']??'').isEmpty?'':' · Hinweis: '+h['safety_flags']!}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
