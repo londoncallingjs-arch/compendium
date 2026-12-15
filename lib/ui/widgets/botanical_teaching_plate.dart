@@ -112,7 +112,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
           _sourceLink(context,'BfN · Bundesamt für Naturschutz','https://www.bfn.de/'),
         ],
         const SizedBox(height:4),
-        Text('Historische bzw. wissenschaftliche Lehrtafel aus Wikimedia Commons. Bildnachweis und Lizenz werden direkt an der Abbildung angezeigt. Fachangaben und Artbestimmung bitte anhand der angegebenen Fachquellen prüfen.',style:TextStyle(color:C.blue,fontSize:10,height:1.3)),
+        Text('Materialspezifische Abbildung aus Wikimedia Commons. Urheber, Lizenz und Originaldatei werden direkt an der Abbildung angezeigt. Fachangaben und Artbestimmung bitte anhand der angegebenen Fachquellen prüfen.',style:TextStyle(color:C.blue,fontSize:10,height:1.3)),
       ]),
     );
   }
@@ -189,11 +189,11 @@ class _CategoryTeachingPlateArtworkState extends State<CategoryTeachingPlateArtw
   Future<Map<String,String>?> _findPlate() async {
     final subject=widget.scientificName.trim().isNotEmpty?widget.scientificName.trim():widget.title.trim();
     final queries=<Map<String,String>>[
-      {'query':'$subject watercolor botanical illustration','kind':'Aquarell-Lehrtafel'},
-      {'query':'$subject historical botanical illustration','kind':'Historische Lehrtafel'},
-      {'query':'$subject natural history illustration','kind':'Naturkundliche Abbildung'},
-      {'query':'$subject plant specimen photograph','kind':'Passendes Materialfoto'},
-      {'query':'$subject close up plant photo','kind':'Passendes Detailfoto'},
+      {'query':'$subject ${_group} watercolor illustration','kind':'Aquarell-Lehrtafel'},
+      {'query':'$subject ${_group} historical illustration','kind':'Historische Lehrtafel'},
+      {'query':'$subject ${_group} specimen photograph','kind':'Passendes Materialfoto'},
+      {'query':'$subject ${_group} close up detail','kind':'Passendes Detailfoto'},
+      {'query':'$subject scientific identification plate','kind':'Wissenschaftliche Bestimmungstafel'},
     ];
     for(final candidate in queries){
       final uri=Uri.https('commons.wikimedia.org','/w/api.php',{
