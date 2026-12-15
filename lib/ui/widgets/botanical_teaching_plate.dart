@@ -70,7 +70,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
           ]),
         ),
         const SizedBox(height:13),
-        CategoryTeachingPlateArtwork(title:title,scientificName:profile['botanical_name']??'',kind:_plateHeading),
+        CategoryTeachingPlateArtwork(title:title,scientificName:profile['botanical_name']??'',kind:_plateHeading,imagePaths:imagePaths),
         const SizedBox(height:10),
         _plateRow(botanical?'BOTANISCHER NAME':'FACHBEZEICHNUNG',profile['botanical_name']??'Noch nicht bestimmt'),
         _plateRow('STANDORT',profile['habitat']??'Keine Angabe'),
@@ -153,7 +153,8 @@ class CategoryTeachingPlateArtwork extends StatefulWidget {
   final String title;
   final String scientificName;
   final String kind;
-  const CategoryTeachingPlateArtwork({super.key,required this.title,required this.scientificName,required this.kind});
+  final List<String> imagePaths;
+  const CategoryTeachingPlateArtwork({super.key,required this.title,required this.scientificName,required this.kind,this.imagePaths=const []});
   @override State<CategoryTeachingPlateArtwork> createState()=>_CategoryTeachingPlateArtworkState();
 }
 
@@ -229,16 +230,18 @@ class _CategoryTeachingPlateArtworkState extends State<CategoryTeachingPlateArtw
         width:double.infinity,
         decoration:BoxDecoration(color:const Color(0xFF101722),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.72),width:1.2)),
         child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          SizedBox(height:320,child:data==null
-            ? Center(child:Padding(padding:const EdgeInsets.all(22),child:Column(mainAxisSize:MainAxisSize.min,children:[
-                if(snapshot.connectionState==ConnectionState.waiting)const CircularProgressIndicator()
-                else Icon(Icons.menu_book_outlined,color:C.paleGold,size:42),
-                const SizedBox(height:12),
-                Text(snapshot.connectionState==ConnectionState.waiting?'Passende wissenschaftliche Lehrtafel wird gesucht …':'Keine passende Lehrtafel gefunden',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18,fontStyle:FontStyle.italic),textAlign:TextAlign.center),
-                const SizedBox(height:6),
-                Text('Es wird keine Ersatzzeichnung eingesetzt. Die Suche nutzt den konkreten Materialnamen und die passende Fachkategorie.',style:TextStyle(color:C.blue,fontSize:12,height:1.4),textAlign:TextAlign.center),
-              ])))
-            :GestureDetector(
+          SizedBox(height:320,child:data==null&&widget.imagePaths.isNotEmpty
+            ? PageView(children:widget.imagePaths.map((path)=>Image.file(File(path),fit:BoxFit.contain,errorBuilder:(_,__,___)=>Center(child:Text('Gespeichertes Materialfoto nicht verfügbar.',style:TextStyle(color:C.cream))))).toList())
+            :data==null
+              ? Center(child:Padding(padding:const EdgeInsets.all(22),child:Column(mainAxisSize:MainAxisSize.min,children:[
+                  if(snapshot.connectionState==ConnectionState.waiting)const CircularProgressIndicator()
+                  else Icon(Icons.menu_book_outlined,color:C.paleGold,size:42),
+                  const SizedBox(height:12),
+                  Text(snapshot.connectionState==ConnectionState.waiting?'Passende Aquarell-Lehrtafel oder ein Materialfoto wird gesucht …':'Keine passende Abbildung gefunden',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18,fontStyle:FontStyle.italic),textAlign:TextAlign.center),
+                  const SizedBox(height:6),
+                  Text('Es wird keine beliebige Ersatzzeichnung angezeigt. Du kannst eigene Fotos unter „Bilder & Beobachtungen“ hinterlegen.',style:TextStyle(color:C.blue,fontSize:12,height:1.4),textAlign:TextAlign.center),
+                ])))
+              :GestureDetector(
               onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.96),builder:(ctx)=>Dialog(backgroundColor:const Color(0xFF101722),insetPadding:const EdgeInsets.all(8),child:SafeArea(child:InteractiveViewer(minScale:1,maxScale:5,child:Image.network(data['image']!,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox.shrink()))))),
               child:Image.network(data['image']!,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Center(child:Text('Lehrtafel konnte nicht geladen werden.',style:TextStyle(color:C.cream)))),
             )),
