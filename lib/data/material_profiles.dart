@@ -775,10 +775,6 @@ class MaterialProfiles {
       'traditional_uses':'In moderner Steinfolklore häufig mit Schutz und Abgrenzung verbunden; keine wissenschaftlich nachgewiesene Wirkung.',
       'pairings':'Symbolisch mit Bergkristall oder Hämatit kombiniert; keine gesicherten energetischen Unverträglichkeiten.'
     },
-  };
-
-
-  static final Map<String, Map<String, String>> practiceGuides = {
     'Mondwasser': {
       'properties':'Wasser, das während einer Mondphase bewusst im Freien oder am Fenster platziert wird. Es gibt keine naturwissenschaftlich nachgewiesene Veränderung durch Mondlicht.',
       'body':'Wissenskarte Wasserbrauch: Mondphase, Datum, Wetter, Gefäß und Standort dokumentieren. Mondlicht muss das Gefäß nicht direkt treffen.',
