@@ -191,7 +191,7 @@ class ResearchService {
       return 'unclassified';
     }
     if (host.contains('cites.org') || host.contains('bfn.de') ||
-        host.contains('iucnredlist')) return 'historical';
+        host.contains('iucnredlist')) return 'regulatory';
     if (text.toLowerCase().contains('traditional') ||
         text.toLowerCase().contains('tradition') ||
         text.toLowerCase().contains('folklore')) return 'traditional';
@@ -363,7 +363,21 @@ class ResearchService {
     if (merged.isEmpty) {
       throw Exception('Die Websuche ist aktuell über die verfügbaren Suchanbieter nicht erreichbar. Deine lokale Bibliothek und das Compendium-Archiv wurden trotzdem durchsucht.');
     }
-    final results = merged.take(60).toList();
+    // Interleave profiles so the first few domains cannot crowd out later ones.
+    final byProfile = <String, List<Map<String, String>>>{};
+    for (final result in merged) {
+      final profileId = result['profile'] ?? 'unknown';
+      byProfile.putIfAbsent(profileId, () => <Map<String, String>>[]).add(result);
+    }
+    final results = <Map<String, String>>[];
+    final profileLists = byProfile.values.toList();
+    var index = 0;
+    while (results.length < 60 && profileLists.any((items) => index < items.length)) {
+      for (final items in profileLists) {
+        if (index < items.length && results.length < 60) results.add(items[index]);
+      }
+      index++;
+    }
     final covered = results.map((item) => item['profile']).whereType<String>().toSet();
     for (final result in results) {
       result['profiles_searched'] = profiles.map((profile) => profile.id).join(',');
