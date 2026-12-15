@@ -778,6 +778,7 @@ class MaterialProfiles {
   };
 
 
+  static final Map<String, Map<String, String>> practiceGuides = {
     'Mondwasser': {
       'properties':'Wasser, das während einer Mondphase bewusst im Freien oder am Fenster platziert wird. Es gibt keine naturwissenschaftlich nachgewiesene Veränderung durch Mondlicht.',
       'body':'Wissenskarte Wasserbrauch: Mondphase, Datum, Wetter, Gefäß und Standort dokumentieren. Mondlicht muss das Gefäß nicht direkt treffen.',
