@@ -76,7 +76,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
       final names=[entry['title'],entry['botanical_name']]
         .whereType<String>().map((v)=>v.trim()).where((v)=>v.length>=4).toSet();
       for(final name in names){
-        if(RegExp('(^|[^a-zA-Z0-9äöüÄÖÜß])'+RegExp.escape(name)+'([^a-zA-Z0-9äöüÄÖÜß]|$)',caseSensitive:false).hasMatch(raw)){
+        if(RegExp(r'(^|[^a-zA-Z0-9äöüÄÖÜß])'+RegExp.escape(name)+r'([^a-zA-Z0-9äöüÄÖÜß]|$)',caseSensitive:false).hasMatch(raw)){
           detected.add(id);
           break;
         }
@@ -113,7 +113,7 @@ class _MediaRecipePageState extends State<MediaRecipePage> {
         ...extra,
       }.map((v)=>v.trim()).where((v)=>v.length>=3);
       for(final name in names){
-        if(RegExp('(^|[^a-zA-Z0-9äöüÄÖÜß])'+RegExp.escape(name)+'([^a-zA-Z0-9äöüÄÖÜß]|$)',caseSensitive:false).hasMatch(raw)){
+        if(RegExp(r'(^|[^a-zA-Z0-9äöüÄÖÜß])'+RegExp.escape(name)+r'([^a-zA-Z0-9äöüÄÖÜß]|$)',caseSensitive:false).hasMatch(raw)){
           detected.add(id);
           break;
         }
