@@ -151,52 +151,53 @@ class ResearchService {
     return 'unclassified';
   }
 
-  static Future<List<Map<String,String>>> _fallbackEncyclopediaSearch({
-    required String term,
+  static Future<List<Map<String, String>>> _searchStartpage({
+    required String query,
     required ResearchProfile profile,
     required String language,
   }) async {
-    if(term.trim().isEmpty)return const [];
-    final languages=language=='Deutsch'?<String>['de','en']:<String>['en','de'];
-    final results=<Map<String,String>>[];
-    for(final lang in languages){
-      final uri=Uri.https('$lang.wikipedia.org','/w/api.php',{
-        'action':'query','format':'json','generator':'search',
-        'gsrsearch':term.trim(),'gsrnamespace':'0','gsrlimit':'8',
-        'prop':'extracts|info','exintro':'1','explaintext':'1',
-        'inprop':'url','origin':'*',
-      });
-      try{
-        final response=await http.get(uri,headers:{'User-Agent':'CompendiumArchive/1.0 (educational reference app)'})
-          .timeout(const Duration(seconds:12));
-        if(response.statusCode!=200)continue;
-        final json=jsonDecode(response.body) as Map<String,dynamic>;
-        final pages=(json['query']?['pages'] as Map<String,dynamic>?)?.values??const [];
-        for(final raw in pages){
-          final page=raw as Map<String,dynamic>;
-          final title=(page['title']??'').toString();
-          final extract=(page['extract']??'').toString();
-          final url=(page['fullurl']??'').toString();
-          if(title.isEmpty||url.isEmpty||extract.isEmpty)continue;
-          if(results.any((item)=>item['url']==url))continue;
-          results.add({
-            'title':title,
-            'url':url,
-            'snippet':extract.length>900?'${extract.substring(0,900)}…':extract,
-            'host':'$lang.wikipedia.org',
-            'profile':profile.id,
-            'profile_label':'${profile.label} · Enzyklopädie-Fallback',
-            'evidence_type':'unclassified',
-            'confidence':'limited',
-            'safety_flags':'',
-            'safety_review':'needs_review',
-            'source_note':'Wikipedia-Fallback, keine Fachquelle; Angaben anhand der verlinkten Originalquellen prüfen.',
-          });
-        }
-        if(results.length>=8)break;
-      }catch(_){continue;}
+    final uri = Uri.https('www.startpage.com', '/sp/search', {'query': query});
+    final response = await http.get(uri, headers: {
+      'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml',
+    }).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('Startpage HTTP ${response.statusCode}');
     }
-    return results.take(8).toList();
+    final document = html_parser.parse(response.body);
+    final found = <Map<String, String>>[];
+    final anchors = document.querySelectorAll(
+      'a.w-gl__result-title, a.result-link, a[href^="http"]',
+    );
+    for (final anchor in anchors) {
+      final title = anchor.text.trim();
+      final url = _resultUrl(anchor.attributes['href'] ?? '');
+      final host = _host(url);
+      if (title.isEmpty || url.isEmpty || host.contains('startpage.com') ||
+          found.any((item) => item['url'] == url)) continue;
+      final parentText = anchor.parent?.parent?.text ?? anchor.parent?.text ?? '';
+      final snippet = parentText.replaceAll(title, '').trim();
+      final combined = '$title $snippet';
+      final flags = safetyFlags(profile, combined);
+      if (language == 'Deutsch' &&
+          _germanLanguageScore(title, snippet) < -1) continue;
+      final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
+      found.add({
+        'title': title,
+        'url': url,
+        'snippet': snippet.length > 700 ? '${snippet.substring(0, 700)}…' : snippet,
+        'profile': profile.id,
+        'profile_label': profile.label,
+        'evidence_type': evidenceTypeFor(profile, host, combined),
+        'confidence': preferred ? 'moderate' : 'limited',
+        'safety_flags': flags.join(', '),
+        'safety_review': flags.isEmpty ? 'needs_review' : 'safety_attention',
+        'preferred_source': preferred ? 'true' : 'false',
+        'host': host,
+        'search_engine': 'Startpage',
+      });
+    }
+    return found.take(10).toList();
   }
 
   static Future<List<Map<String, String>>> searchProfile({
@@ -205,78 +206,110 @@ class ResearchService {
     String language = 'Deutsch',
   }) async {
     final query = _queryFor(profile, term, language);
-    final uri = Uri.https('html.duckduckgo.com', '/html/', {'q': query, if(language == 'Deutsch') 'kl':'de-de' else 'kl':'us-en'});
-    final response = await http.get(uri, headers: {
+    final headers = {
       'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml',
-    }).timeout(const Duration(seconds: 25));
-    if (response.statusCode != 200) {
-      final fallback=await _fallbackEncyclopediaSearch(term:term,profile:profile,language:language);
-      if(fallback.isNotEmpty)return fallback;
-      throw Exception('Die Websuche ist vorübergehend nicht erreichbar (HTTP ${response.statusCode}). Die lokale Suche im Compendium-Archiv funktioniert unabhängig davon.');
-    }
-    final document = html_parser.parse(response.body);
+    };
     final found = <Map<String, String>>[];
-    for (final anchor in document.querySelectorAll('a.result__a')) {
-      final title = anchor.text.trim();
-      final url = _resultUrl(anchor.attributes['href'] ?? '');
-      final container = anchor.parent?.parent;
-      final snippet = (container?.querySelector('.result__snippet')?.text ?? '').trim();
-      if (title.isEmpty || url.isEmpty || found.any((item) => item['url'] == url)) continue;
-      final host = _host(url);
-      final combined = '$title $snippet';
-      final flags = safetyFlags(profile, combined);
-      if (term.trim().isNotEmpty) {
-        String normalize(String value) => value.toLowerCase()
-          .replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue')
-          .replaceAll('ß','ss').replaceAll(RegExp(r'[^a-z0-9 ]'),' ')
-          .replaceAll(RegExp(r'\s+'),' ').trim();
-        const ignored = {'und','oder','mit','für','von','der','die','das','ein','eine','einer','eines','zum','zur','bei','aus','the','and','with','for'};
-        final words = normalize(term).split(' ')
-          .where((word) => word.length >= 6 && !ignored.contains(word)).toSet();
-        final searchable = normalize(combined);
-        if (words.isNotEmpty && !words.any((word) => searchable.contains(word))) continue;
-      }
-      final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
-      if(language == 'Deutsch') {
-        final score=_germanLanguageScore(title,snippet);
-        final germanDomain=['.de','.at','.ch'].any((suffix)=>host.endsWith(suffix));
-        if(score<=-1 || (score==0 && !germanDomain)) continue;
-      }
-      found.add({
-        'title': title, 'url': url, 'snippet': snippet,
-        'profile': profile.id, 'profile_label': profile.label,
-        'evidence_type': evidenceTypeFor(profile, host, combined),
-        'confidence': preferred ? 'moderate' : 'limited',
-        'safety_flags': flags.join(', '),
-        'safety_review': flags.isEmpty ? 'needs_review' : 'safety_attention',
-        'preferred_source': preferred ? 'true' : 'false',
-        'host': host,
+    Object? lastError;
+    // Independent public search providers: a failure of one does not end research.
+    try {
+      final uri = Uri.https('html.duckduckgo.com', '/html/', {
+        'q': query,
+        'kl': language == 'Deutsch' ? 'de-de' : 'us-en',
       });
-    }
-    // Preferred domain results appear first without hiding less-established sources.
-    found.sort((a, b) {
-      if(language == 'Deutsch') {
-        final aScore=_germanLanguageScore(a['title']??'',a['snippet']??'');
-        final bScore=_germanLanguageScore(b['title']??'',b['snippet']??'');
-        final languageOrder=bScore.compareTo(aScore);
-        if(languageOrder!=0)return languageOrder;
-        final aGerman=['.de','.at','.ch'].any((suffix)=>(a['host']??'').endsWith(suffix));
-        final bGerman=['.de','.at','.ch'].any((suffix)=>(b['host']??'').endsWith(suffix));
-        if(aGerman!=bGerman)return aGerman?-1:1;
+      final response = await http.get(uri, headers: headers)
+          .timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        throw Exception('DuckDuckGo HTTP ${response.statusCode}');
       }
-      return (b['preferred_source']=='true'?1:0).compareTo(a['preferred_source']=='true'?1:0);
+      final document = html_parser.parse(response.body);
+      for (final anchor in document.querySelectorAll('a.result__a')) {
+        final title = anchor.text.trim();
+        final url = _resultUrl(anchor.attributes['href'] ?? '');
+        final container = anchor.parent?.parent;
+        final snippet = (container?.querySelector('.result__snippet')?.text ?? '').trim();
+        if (title.isEmpty || url.isEmpty || found.any((item) => item['url'] == url)) continue;
+        final host = _host(url);
+        final combined = '$title $snippet';
+        final flags = safetyFlags(profile, combined);
+        final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
+        found.add({
+          'title': title, 'url': url, 'snippet': snippet,
+          'profile': profile.id, 'profile_label': profile.label,
+          'evidence_type': evidenceTypeFor(profile, host, combined),
+          'confidence': preferred ? 'moderate' : 'limited',
+          'safety_flags': flags.join(', '),
+          'safety_review': flags.isEmpty ? 'needs_review' : 'safety_attention',
+          'preferred_source': preferred ? 'true' : 'false',
+          'host': host, 'search_engine': 'DuckDuckGo',
+        });
+      }
+    } catch (e) {
+      lastError = e;
+    }
+    if (found.length < 5) {
+      try {
+        final extra = await _searchStartpage(
+          query: query, profile: profile, language: language,
+        );
+        for (final item in extra) {
+          if (!found.any((existing) => existing['url'] == item['url'])) {
+            found.add(item);
+          }
+        }
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    if (found.isEmpty && lastError != null) {
+      throw Exception('Keine der öffentlichen Websuchmaschinen ist erreichbar. Lokale Bücher und dein Compendium-Archiv bleiben unabhängig davon durchsuchbar. Details: $lastError');
+    }
+    found.sort((a, b) {
+      final aPreferred = a['preferred_source'] == 'true';
+      final bPreferred = b['preferred_source'] == 'true';
+      if (aPreferred != bPreferred) return aPreferred ? -1 : 1;
+      if (language == 'Deutsch') {
+        return _germanLanguageScore(b['title'] ?? '', b['snippet'] ?? '')
+            .compareTo(_germanLanguageScore(a['title'] ?? '', a['snippet'] ?? ''));
+      }
+      return 0;
     });
     return found.take(12).toList();
   }
 
-  /// Backwards-compatible search used by the general online research page.
+  /// Broad search across all relevant knowledge domains, not one selected profile.
   static Future<List<Map<String, String>>> search({
     required String topic,
     required String term,
     required String language,
   }) async {
-    final profile = ResearchProfiles.suggest(topic, title: term);
-    return searchProfile(term: term, profile: profile, language: language);
+    if (term.trim().isEmpty) return const [];
+    final profiles = ResearchProfiles.all;
+    final batches = await Future.wait(profiles.map((profile) async {
+      try {
+        return await searchProfile(term: term, profile: profile, language: language);
+      } catch (_) {
+        return <Map<String, String>>[];
+      }
+    }));
+    final merged = <Map<String, String>>[];
+    final seen = <String>{};
+    for (final batch in batches) {
+      for (final result in batch) {
+        final url = result['url'] ?? '';
+        if (url.isNotEmpty && seen.add(url)) merged.add(result);
+      }
+    }
+    merged.sort((a, b) {
+      final ap = a['preferred_source'] == 'true';
+      final bp = b['preferred_source'] == 'true';
+      if (ap != bp) return ap ? -1 : 1;
+      return 0;
+    });
+    if (merged.isEmpty) {
+      throw Exception('Die Websuche ist aktuell über die verfügbaren Suchanbieter nicht erreichbar. Deine lokale Bibliothek und das Compendium-Archiv wurden trotzdem durchsucht.');
+    }
+    return merged.take(40).toList();
   }
 }
