@@ -946,6 +946,8 @@ class MaterialProfiles {
       'care':'Nur trockene, unbehandelte und legal gesammelte Exemplare in geschlossener Box aufbewahren.',
       'safety':'Keine Tiere absichtlich töten. Bei unbekannter Art, möglicher Gift- oder Pestizidbelastung nicht sammeln. Hände nach Kontakt waschen; geschützte Arten nicht entnehmen.'
     },
+  };
+
   static Map<String, Map<String, String>> get allEntries =>
       {...entries, ...practiceGuides};
 
