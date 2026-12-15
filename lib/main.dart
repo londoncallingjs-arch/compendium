@@ -11,7 +11,7 @@ import 'data/collection_repository.dart';
 import 'data/media_recipe_service.dart';
 import 'data/material_profiles.dart';
 import 'data/library_repository.dart';
-import 'data/deepl_translation_service.dart';
+import 'data/on_device_translation_service.dart';
 import 'data/compendium_widget_service.dart';
 import 'package:home_widget/home_widget.dart';
 import 'data/research_service.dart';
