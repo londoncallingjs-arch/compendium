@@ -123,6 +123,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ]),
             ),
           ),
+          const SizedBox(height:12),
+          const MoonPhaseCard(),
           const SizedBox(height:10),
           Container(
             decoration:BoxDecoration(
