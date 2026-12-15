@@ -299,7 +299,7 @@ class ResearchService {
     } catch (e) {
       lastError = e;
     }
-    {
+    if (found.length < 5) {
       try {
         final extra = await _searchStartpage(
           query: query, profile: profile, language: language,
@@ -309,8 +309,8 @@ class ResearchService {
             found.add(item);
           }
         }
-      } catch (e) {
-        lastError = e;
+      } catch (error) {
+        lastError = lastError == null ? error : '$lastError; Startpage: $error';
       }
     }
     if (found.isEmpty && lastError != null) {
