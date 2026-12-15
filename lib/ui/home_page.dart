@@ -72,7 +72,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         opacity:AlwaysStoppedAnimation<double>(C.dark ? .16 : .22),
         errorBuilder:(context,error,stack)=>ColoredBox(color:C.black))),
       ListView(
-        padding:const EdgeInsets.fromLTRB(12,8,12,18),
+        padding:const EdgeInsets.fromLTRB(12,8,12,112),
         children:[
           Container(
             margin:const EdgeInsets.only(bottom:3),
@@ -162,7 +162,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           const SizedBox(height:14),
           GridView.count(
             crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-            crossAxisSpacing:8,mainAxisSpacing:9,childAspectRatio:.78,
+            crossAxisSpacing:8,mainAxisSpacing:10,childAspectRatio:.88,
             children:[
               GrimoireTile(title:tr('tile_rituals'),imageAsset:_tileAsset('rituals'),fallbackImageAsset:'assets/illustrations/categories/rituals.png',icon:Icons.auto_awesome,onTap:()=>open(const CollectionPage(filter:'Ritual'))),
               GrimoireTile(title:tr('tile_materials'),imageAsset:_tileAsset('materials'),fallbackImageAsset:'assets/illustrations/categories/materials.png',icon:Icons.eco,onTap:()=>open(const MaterialLexiconPage())),
