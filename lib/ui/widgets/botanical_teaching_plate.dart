@@ -183,32 +183,42 @@ class _CategoryTeachingPlateArtworkState extends State<CategoryTeachingPlateArtw
   }
   Future<Map<String,String>?> _findPlate() async {
     final subject=widget.scientificName.trim().isNotEmpty?widget.scientificName.trim():widget.title.trim();
-    final query='$subject $_group';
-    final uri=Uri.https('commons.wikimedia.org','/w/api.php',{
-      'action':'query','format':'json','generator':'search','gsrsearch':query,
-      'gsrnamespace':'6','gsrlimit':'12','prop':'imageinfo',
-      'iiprop':'url|extmetadata','iiurlwidth':'1600','origin':'*'
-    });
-    try {
-      final response=await http.get(uri,headers:{'User-Agent':'CompendiumArchive/1.0 (educational reference app)'});
-      if(response.statusCode!=200)return null;
-      final decoded=jsonDecode(response.body) as Map<String,dynamic>;
-      final pages=(decoded['query']?['pages'] as Map<String,dynamic>?)?.values.toList()??[];
-      for(final raw in pages){
-        final page=raw as Map<String,dynamic>;
-        final infos=page['imageinfo'] as List?;
-        if(infos==null||infos.isEmpty)continue;
-        final info=infos.first as Map<String,dynamic>;
-        final imageUrl=(info['thumburl']??info['url'])?.toString()??'';
-        final pageUrl=(info['descriptionurl'])?.toString()??'';
-        if(imageUrl.isEmpty||pageUrl.isEmpty)continue;
-        final meta=info['extmetadata'] as Map<String,dynamic>? ?? {};
-        String metaValue(String key)=>((meta[key] as Map<String,dynamic>?)?['value']??'').toString().replaceAll(RegExp(r'<[^>]*>'),' ').replaceAll('&nbsp;',' ').trim();
-        final license=metaValue('LicenseShortName');
-        final artist=metaValue('Artist');
-        return {'image':imageUrl,'page':pageUrl,'license':license.isEmpty?'Lizenzangabe auf der Quelldatei':license,'artist':artist.isEmpty?'Urheberangabe siehe Quelldatei':artist,'name':(page['title']??subject).toString()};
+    final queries=<Map<String,String>>[
+      {'query':'$subject watercolor botanical illustration','kind':'Aquarell-Lehrtafel'},
+      {'query':'$subject historical botanical illustration','kind':'Historische Lehrtafel'},
+      {'query':'$subject natural history illustration','kind':'Naturkundliche Abbildung'},
+      {'query':'$subject plant specimen photograph','kind':'Passendes Materialfoto'},
+      {'query':'$subject close up plant photo','kind':'Passendes Detailfoto'},
+    ];
+    for(final candidate in queries){
+      final uri=Uri.https('commons.wikimedia.org','/w/api.php',{
+        'action':'query','format':'json','generator':'search',
+        'gsrsearch':candidate['query']!,'gsrnamespace':'6','gsrlimit':'16',
+        'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':'1600','origin':'*'
+      });
+      try {
+        final response=await http.get(uri,headers:{'User-Agent':'CompendiumArchive/1.0 (educational reference app)'});
+        if(response.statusCode!=200)continue;
+        final decoded=jsonDecode(response.body) as Map<String,dynamic>;
+        final pages=(decoded['query']?['pages'] as Map<String,dynamic>?)?.values.toList()??[];
+        for(final raw in pages){
+          final page=raw as Map<String,dynamic>;
+          final infos=page['imageinfo'] as List?;
+          if(infos==null||infos.isEmpty)continue;
+          final info=infos.first as Map<String,dynamic>;
+          final imageUrl=(info['thumburl']??info['url'])?.toString()??'';
+          final pageUrl=(info['descriptionurl'])?.toString()??'';
+          if(imageUrl.isEmpty||pageUrl.isEmpty)continue;
+          final meta=info['extmetadata'] as Map<String,dynamic>? ?? {};
+          String metaValue(String key)=>((meta[key] as Map<String,dynamic>?)?['value']??'').toString().replaceAll(RegExp(r'<[^>]*>'),' ').replaceAll('&nbsp;',' ').trim();
+          final license=metaValue('LicenseShortName');
+          final artist=metaValue('Artist');
+          return {'image':imageUrl,'page':pageUrl,'license':license.isEmpty?'Lizenzangabe auf der Quelldatei':license,'artist':artist.isEmpty?'Urheberangabe siehe Quelldatei':artist,'name':(page['title']??subject).toString(),'kind':candidate['kind']!};
+        }
+      } catch (_) {
+        continue;
       }
-    } catch (_) {}
+    }
     return null;
   }
   @override Widget build(BuildContext context)=>FutureBuilder<Map<String,String>?>(
@@ -234,7 +244,7 @@ class _CategoryTeachingPlateArtworkState extends State<CategoryTeachingPlateArtw
             )),
           if(data!=null)Padding(padding:const EdgeInsets.fromLTRB(10,8,10,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(data['name']!,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.paleGold,fontSize:11,fontWeight:FontWeight.w600)),
-            Text('Urheber: ${data['artist']} · Lizenz: ${data['license']}',maxLines:3,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:10)),
+            Text('${data['kind']} · Urheber: ${data['artist']} · Lizenz: ${data['license']}',maxLines:3,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:10)),
             Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>launchUrl(Uri.parse(data['page']!),mode:LaunchMode.externalApplication),icon:const Icon(Icons.open_in_new,size:14),label:const Text('Originalquelle & Lizenz'))),
           ])),
         ]),
