@@ -21,7 +21,7 @@ class OnDeviceTranslationService {
           isWifiRequired: true,
         );
         if (!downloaded) {
-          throw StateError('Das Sprachmodell für ${language.name} konnte nicht heruntergeladen werden. Bitte WLAN und freien Speicher prüfen.');
+          throw StateError('Das Sprachmodell für ${language.bcpCode} konnte nicht heruntergeladen werden. Bitte WLAN und freien Speicher prüfen.');
         }
       }
     }
