@@ -5,6 +5,7 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:read_pdf_text/read_pdf_text.dart';
+import 'package:sqflite/sqflite.dart';
 import 'archive_db.dart';
 import 'repositories.dart';
 
