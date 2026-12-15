@@ -179,8 +179,9 @@ class ResearchService {
     final lowerText = text.toLowerCase();
     if (lowerHost.contains('pubmed') || lowerHost.contains('ema.europa') ||
         lowerHost.contains('echa.europa') || lowerHost.contains('who.int') ||
-        lowerHost.contains('umweltbundesamt') || lowerHost.contains('kew.org') ||
-        lowerHost.contains('mindat.org') || lowerHost.contains('geology.com')) return 'scientific';
+        lowerHost.contains('umweltbundesamt')) return 'scientific';
+    if (lowerHost.contains('kew.org') || lowerHost.contains('mindat.org') ||
+        lowerHost.contains('geology.com') || lowerHost.contains('gbif.org')) return 'reference';
     if (profile.id == 'folklore_symbolism') {
       if (lowerHost.contains('reddit.com') || lowerHost.contains('tumblr.com') ||
           lowerHost.contains('patheos.com') ||
