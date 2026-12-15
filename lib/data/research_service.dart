@@ -133,6 +133,9 @@ class ResearchService {
 
   static String _host(String url) => Uri.tryParse(url)?.host.toLowerCase() ?? '';
 
+  static bool _isPreferredDomain(String host, String domain) =>
+      host == domain || host.endsWith('.$domain');
+
   static String _queryFor(ResearchProfile profile, String term, String language) {
     final german = language == 'Deutsch';
     final safety = profile.id == 'folklore_symbolism'
@@ -228,7 +231,7 @@ class ResearchService {
       ]).replaceAll(title, '').trim();
       final combined = '$title $snippet';
       final flags = safetyFlags(profile, combined);
-      final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
+      final preferred = profile.preferredDomains.any((domain) => _isPreferredDomain(host, domain));
       found.add({
         'title': title,
         'url': url,
@@ -282,7 +285,7 @@ class ResearchService {
         if (!_isSearchResultHost(host)) continue;
         final combined = '$title $snippet';
         final flags = safetyFlags(profile, combined);
-        final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
+        final preferred = profile.preferredDomains.any((domain) => _isPreferredDomain(host, domain));
         found.add({
           'title': title, 'url': url, 'snippet': snippet,
           'profile': profile.id, 'profile_label': profile.label,
