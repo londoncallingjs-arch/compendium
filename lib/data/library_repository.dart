@@ -207,12 +207,33 @@ class LibraryRepository {
 
   Future<int> saveBookHit(Map<String,Object?> hit,{String? targetType,int? targetId}) async {
     final title=(hit['book_title']??'Unbekanntes Buch').toString();
+    final author=(hit['author']??'').toString();
     final locator=[hit['chapter'],hit['page_number']==null?null:'Seite ${hit['page_number']}'].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · ');
-    final sourceId=await SourceRepository.instance.saveSource({
-      'title':title,'source_type':'Lokales Buch','author':hit['author']??'',
-      'locator':locator,'notes':hit['text_excerpt']??'','original_text':hit['full_text']??'',
-      'tradition':'Eigene Bibliothek',
-    },targets:targetType!=null&&targetId!=null?[{'target_type':targetType,'target_id':targetId}]:null);
+    final candidates=await SourceRepository.instance.sources();
+    final existing=candidates.where((source)=>
+      source['source_type']=='Lokales Buch' &&
+      source['title']==title &&
+      (source['author']??'').toString()==author &&
+      (source['locator']??'').toString()==locator
+    ).toList();
+    final int sourceId;
+    if(existing.isEmpty){
+      sourceId=await SourceRepository.instance.saveSource({
+        'title':title,'source_type':'Lokales Buch','author':author,
+        'locator':locator,'notes':hit['text_excerpt']??'','original_text':hit['full_text']??'',
+        'tradition':'Eigene Bibliothek',
+      });
+    }else{
+      sourceId=existing.first['id'] as int;
+    }
+    if(targetType!=null&&targetId!=null){
+      final linked=await SourceRepository.instance.sourceLinks(sourceId);
+      final targets=linked.map((link)=> <String,Object?>{
+        'target_type':link['target_type'],'target_id':link['target_id'],
+      }).toList();
+      targets.add({'target_type':targetType,'target_id':targetId});
+      await SourceRepository.instance.setSourceLinks(sourceId,targets);
+    }
     return sourceId;
   }
 }
