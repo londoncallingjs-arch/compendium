@@ -199,7 +199,7 @@ class _LibraryPageState extends State<LibraryPage> {
         Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Text('Keine Treffer gefunden. Prüfe den Suchbegriff oder ändere den Suchbereich.',style:TextStyle(color:C.blue,fontSize:12))),
       if(archiveHits.isNotEmpty)...[
         Text('Treffer im Compendium-Archiv (${archiveHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
-        ...archiveHits.map((h)=>Card(child:ListTile(leading:Icon(Icons.auto_stories,color:C.gold),title:Text((h['title']??'Ohne Titel').toString(),style:TextStyle(color:C.paleGold)),subtitle:Text('${h['kind']??'Eintrag'} · ${h['category']??''} · ${h['botanical_name']??''}',style:TextStyle(color:C.blue,fontSize:11)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryDetailPage(entry:h)))))),
+        ...archiveHits.map((h)=>Card(child:ListTile(leading:Icon(Icons.auto_stories,color:C.gold),title:Text((h['title']??'Ohne Titel').toString(),style:TextStyle(color:C.paleGold)),subtitle:Text('${h['kind']??'Eintrag'} · ${h['category']??''} · ${h['botanical_name']??''}',style:TextStyle(color:C.blue,fontSize:11)),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>EntryPage(row:h)))))),
       ],
       if(recipeHits.isNotEmpty)...[
         Text('Treffer in Rezepten & Mischungen (${recipeHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
