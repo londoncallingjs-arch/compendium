@@ -366,6 +366,30 @@ class MaterialCatalog {
           inserted++;
         }
       }
+      for (final profile in MaterialProfiles.allEntries.entries) {
+        final rows = await txn.query(
+          'entries',
+          columns: ['id', ...profile.value.keys],
+          where: "kind = ? AND title = ? COLLATE NOCASE AND tags LIKE ?",
+          whereArgs: ['Material', profile.key, '%Grundkatalog%'],
+          limit: 1,
+        );
+        if (rows.isEmpty) continue;
+        // Only fill empty catalog fields. Never overwrite the user's own edits.
+        final updates = <String, Object?>{};
+        for (final field in profile.value.entries) {
+          final current = rows.first[field.key];
+          if (current == null || current.toString().trim().isEmpty) {
+            updates[field.key] = field.value;
+          }
+        }
+        if (updates.isNotEmpty) {
+          updates['updated'] = now;
+          await txn.update('entries', updates,
+            where: 'id = ?', whereArgs: [rows.first['id']]);
+        }
+      }
+
       // Fill category-level starter guidance only in still-empty fields.
       // User-authored content and detailed profile text are never overwritten.
       final catalogRows = await txn.query(
@@ -393,30 +417,6 @@ class MaterialCatalog {
           await txn.update('entries', updates, where: 'id = ?', whereArgs: [row['id']]);
         }
         await _attachCategorySources(txn, row['id'] as int, group, now);
-      }
-
-      for (final profile in MaterialProfiles.allEntries.entries) {
-        final rows = await txn.query(
-          'entries',
-          columns: ['id', ...profile.value.keys],
-          where: "kind = ? AND title = ? COLLATE NOCASE AND tags LIKE ?",
-          whereArgs: ['Material', profile.key, '%Grundkatalog%'],
-          limit: 1,
-        );
-        if (rows.isEmpty) continue;
-        // Only fill empty catalog fields. Never overwrite the user's own edits.
-        final updates = <String, Object?>{};
-        for (final field in profile.value.entries) {
-          final current = rows.first[field.key];
-          if (current == null || current.toString().trim().isEmpty) {
-            updates[field.key] = field.value;
-          }
-        }
-        if (updates.isNotEmpty) {
-          updates['updated'] = now;
-          await txn.update('entries', updates,
-            where: 'id = ?', whereArgs: [rows.first['id']]);
-        }
       }
 
       // Seed a small Simmerpot collection without touching existing user recipes.
