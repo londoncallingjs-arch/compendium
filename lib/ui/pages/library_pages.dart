@@ -233,6 +233,11 @@ class _LibraryPageState extends State<LibraryPage> {
               subtitle:Text('${(b['author']??'').toString()} · ${(b['file_type']??'').toString().toUpperCase()} · ${(b['indexed_chunks']??0)==0?'Text nicht durchsuchbar':'durchsuchbar'}',style:TextStyle(color:C.blue,fontSize:11)),
               trailing:Wrap(mainAxisSize:MainAxisSize.min,children:[
                 IconButton(
+                  tooltip:'Im Compendium lesen',
+                  onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>BookReaderPage(bookId:id,title:(b['title']??'Buch').toString(),author:(b['author']??'').toString()))),
+                  icon:Icon(Icons.chrome_reader_mode_outlined,color:C.gold),
+                ),
+                IconButton(
                   tooltip:'Buch übersetzen',
                   onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>BookTranslationPage(bookId:id,title:(b['title']??'Buch').toString()))),
                   icon:Icon(Icons.translate,color:C.gold),
@@ -250,11 +255,7 @@ class _LibraryPageState extends State<LibraryPage> {
                   icon:Icon(canOpen?Icons.open_in_new:Icons.link,color:C.gold),
                 ),
               ]),
-              onTap:canOpen?()async{
-                final saved=await LibraryRepository.instance.existingBookPath(id);
-                if(saved!=null)await Share.shareXFiles([XFile(saved)],text:(b['title']??'Compendium-Buch').toString());
-                else if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Die Buchdatei ist nicht erreichbar. Bitte verknüpfe sie erneut.')));
-              }:()=>_relinkBook(b),
+              onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>BookReaderPage(bookId:id,title:(b['title']??'Buch').toString(),author:(b['author']??'').toString()))),
             ),
           );
         }),
@@ -265,6 +266,107 @@ class _LibraryPageState extends State<LibraryPage> {
   );
 }
 
+
+class BookReaderPage extends StatefulWidget {
+  const BookReaderPage({super.key,required this.bookId,required this.title,this.author='' });
+  final int bookId;
+  final String title;
+  final String author;
+  @override State<BookReaderPage> createState()=>_BookReaderPageState();
+}
+
+class _BookReaderPageState extends State<BookReaderPage> {
+  final searchController=TextEditingController();
+  List<Map<String,Object?>> chunks=[];
+  bool loading=true;
+  String query='';
+  @override void initState(){super.initState();_load();}
+  @override void dispose(){searchController.dispose();super.dispose();}
+  Future<void> _load()async{
+    try{
+      final rows=await LibraryRepository.instance.translationChunks(widget.bookId);
+      if(mounted)setState(()=>chunks=rows);
+    }catch(e){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Buch konnte nicht geladen werden: $e')));
+    }finally{if(mounted)setState(()=>loading=false);}
+  }
+  List<Map<String,Object?>> get visibleChunks{
+    final term=query.trim().toLowerCase();
+    if(term.isEmpty)return chunks;
+    return chunks.where((chunk)=>
+      (chunk['chapter']??'').toString().toLowerCase().contains(term)||
+      (chunk['full_text']??'').toString().toLowerCase().contains(term)
+    ).toList();
+  }
+  Future<void> _link(Map<String,Object?> chunk)async{
+    final entries=await EntryRepository.instance.all();
+    if(!mounted)return;
+    var filter='';
+    final selected=await showDialog<int>(context:context,builder:(dialogContext)=>
+      StatefulBuilder(builder:(dialogContext,setDialogState)=>AlertDialog(
+        title:const Text('Buchstelle mit Eintrag verknüpfen'),
+        content:SizedBox(width:420,height:430,child:Column(children:[
+          TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Eintrag suchen'),onChanged:(value)=>setDialogState(()=>filter=value.toLowerCase())),
+          const SizedBox(height:8),
+          Expanded(child:ListView(children:entries.where((entry)=>filter.isEmpty||
+            ['title','category','kind','tags'].any((key)=>(entry[key]??'').toString().toLowerCase().contains(filter))
+          ).map((entry)=>ListTile(
+            title:Text((entry['title']??'Ohne Titel').toString()),
+            subtitle:Text('${entry['kind']??''} · ${entry['category']??''}'),
+            onTap:()=>Navigator.pop(dialogContext,entry['id'] as int),
+          )).toList())),
+        ])),
+        actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext),child:const Text('Abbrechen'))],
+      )),
+    );
+    if(selected==null)return;
+    await LibraryRepository.instance.saveBookHit({
+      'book_title':widget.title,'author':widget.author,
+      'chapter':chunk['chapter'],'page_number':chunk['page_number'],
+      'full_text':chunk['full_text'],'text_excerpt':chunk['text_excerpt'],
+    },targetType:'entry',targetId:selected);
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchstelle ist jetzt als Quelle mit dem Eintrag verknüpft.')));
+  }
+  Future<void> _save(Map<String,Object?> chunk)async{
+    await LibraryRepository.instance.saveBookHit({
+      'book_title':widget.title,'author':widget.author,
+      'chapter':chunk['chapter'],'page_number':chunk['page_number'],
+      'full_text':chunk['full_text'],'text_excerpt':chunk['text_excerpt'],
+    });
+    if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Buchstelle im Quellenarchiv gespeichert.')));
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:Text(widget.title,maxLines:1,overflow:TextOverflow.ellipsis)),
+    body:Container(
+      decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.navy,C.black])),
+      child:loading?const Center(child:CircularProgressIndicator()):Column(children:[
+        Padding(padding:const EdgeInsets.fromLTRB(14,10,14,4),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          if(widget.author.trim().isNotEmpty)Text(widget.author,style:TextStyle(color:C.blue,fontSize:12)),
+          TextField(controller:searchController,decoration:InputDecoration(prefixIcon:const Icon(Icons.search),hintText:'In diesem Buch suchen',suffixIcon:query.isEmpty?null:IconButton(icon:const Icon(Icons.clear),onPressed:(){searchController.clear();setState(()=>query='');})),onChanged:(value)=>setState(()=>query=value)),
+          const SizedBox(height:5),
+          Text('${visibleChunks.length} von ${chunks.length} Textabschnitten',style:TextStyle(color:C.blue,fontSize:11)),
+        ])),
+        Expanded(child:visibleChunks.isEmpty
+          ?Center(child:Text(chunks.isEmpty?'Dieses Buch enthält keinen auslesbaren Text.':'Keine passende Textstelle gefunden.',style:TextStyle(color:C.blue)))
+          :ListView.builder(padding:const EdgeInsets.fromLTRB(12,6,12,24),itemCount:visibleChunks.length,itemBuilder:(context,index){
+            final chunk=visibleChunks[index];
+            final page=chunk['page_number'];
+            final label='${chunk['chapter']??'Abschnitt'}${page==null?'':' · Seite $page'}';
+            return Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(label,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18)),
+              const SizedBox(height:8),
+              SelectableText((chunk['full_text']??'').toString(),style:TextStyle(color:C.cream,fontFamily:'EB Garamond',fontSize:16,height:1.55)),
+              const Divider(height:22),
+              Wrap(spacing:4,runSpacing:4,children:[
+                TextButton.icon(onPressed:()=>_save(chunk),icon:const Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),
+                TextButton.icon(onPressed:()=>_link(chunk),icon:const Icon(Icons.link),label:const Text('Mit Eintrag verknüpfen')),
+              ]),
+            ])));
+          })),
+      ]),
+    ),
+  );
+}
 
 class BookPassagePage extends StatelessWidget {
   const BookPassagePage({super.key,required this.hit});
