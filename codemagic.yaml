@@ -6,6 +6,28 @@ workflows:
     environment:
       flutter: stable
     scripts:
+      - name: Resolve packages
+        script: flutter pub get
+      - name: Analyze Dart and Flutter code
+        script: flutter analyze --no-pub
+      - name: Run automated tests
+        script: flutter test --no-pub
+
+  compendium-android:
+    name: COMPENDIUM Android Debug
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Generate Android platform files if missing
+        script: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org app.compendium .
+            # Flutter's scaffold may generate a placeholder test that references MyApp.
+            # COMPENDIUM has its own test suite in test/compendium_test.dart.
+            rm -f test/widget_test.dart
+          fi
       - name: Set Android minimum SDK for on-device translation
         script: |
           set -e
@@ -31,28 +53,6 @@ workflows:
           print("Configured Android minSdk 23 for Google ML Kit translation.")
           PY
           grep -nE 'minSdk(Version)?' android/app/build.gradle*
-      - name: Resolve packages
-        script: flutter pub get
-      - name: Analyze Dart and Flutter code
-        script: flutter analyze --no-pub
-      - name: Run automated tests
-        script: flutter test --no-pub
-
-  compendium-android:
-    name: COMPENDIUM Android Debug
-    max_build_duration: 60
-    instance_type: mac_mini_m2
-    environment:
-      flutter: stable
-    scripts:
-      - name: Generate Android platform files if missing
-        script: |
-          if [ ! -d android ]; then
-            flutter create --platforms=android --org app.compendium .
-            # Flutter's scaffold may generate a placeholder test that references MyApp.
-            # COMPENDIUM has its own test suite in test/compendium_test.dart.
-            rm -f test/widget_test.dart
-          fi
       - name: Configure native Android home-screen widgets
         script: python3 tool/setup_android_widgets.py
       - name: Enable internet access for in-app research
