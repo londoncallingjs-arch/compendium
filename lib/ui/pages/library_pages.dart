@@ -20,29 +20,6 @@ class _LibraryPageState extends State<LibraryPage> {
     final result=await showDialog<Map<String,String>>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Buchdaten'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:title,decoration:const InputDecoration(labelText:'Buchtitel')),TextField(controller:author,decoration:const InputDecoration(labelText:'Autor:in'))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,{'title':title.text,'author':author.text}),child:const Text('Indexieren'))]));
     title.dispose();author.dispose();return result;
   }
-  Future<void> _configureTranslation()async{
-    final controller=TextEditingController();
-    final saved=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-      title:const Text('DeepL-Übersetzung einrichten'),
-      content:Column(mainAxisSize:MainAxisSize.min,children:[
-        const Text('Für gute Englisch-Deutsch-Übersetzungen benötigt Compendium einen persönlichen DeepL-API-Schlüssel. Der Schlüssel wird verschlüsselt auf diesem Gerät gespeichert und nicht in deinem Bucharchiv oder im GitHub-Projekt abgelegt.'),
-        const SizedBox(height:10),
-        TextField(controller:controller,obscureText:true,autocorrect:false,enableSuggestions:false,decoration:const InputDecoration(labelText:'DeepL-API-Schlüssel',hintText:'API-Schlüssel einfügen')),
-        Align(alignment:Alignment.centerLeft,child:TextButton.icon(onPressed:()=>launchUrl(Uri.parse('https://www.deepl.com/de/pro-api'),mode:LaunchMode.externalApplication),icon:const Icon(Icons.open_in_new),label:const Text('DeepL API öffnen'))),
-        const Text('Der kostenlose Developer-Zugang ist begrenzt. Compendium schaltet niemals automatisch einen kostenpflichtigen Tarif frei.',style:TextStyle(fontSize:12)),
-      ]),
-      actions:[
-        TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Abbrechen')),
-        TextButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Speichern')),
-      ],
-    ));
-    if(saved==true){
-      await DeepLTranslationService.instance.saveApiKey(controller.text);
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(controller.text.trim().isEmpty?'DeepL-Schlüssel entfernt.':'DeepL-Schlüssel sicher auf diesem Gerät gespeichert.')));
-    }
-    controller.dispose();
-  }
-
   Future<void> _addBook()async{
     final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf','epub','txt'],allowMultiple:true,withData:false);
     if(picked==null)return;
@@ -203,7 +180,7 @@ class _LibraryPageState extends State<LibraryPage> {
       Text('PDF, EPUB und TXT werden in deiner privaten App-Bibliothek dauerhaft abgelegt und durchsuchbar gemacht. Du kannst sie hier jederzeit öffnen.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:8),
       Row(children:[Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addBook,icon:const Icon(Icons.library_add),label:const Text('Dateien hinzufügen'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open),label:const Text('Ordner verbinden')))]),
-      OutlinedButton.icon(onPressed:_configureTranslation,icon:const Icon(Icons.translate),label:const Text('Englische eBooks übersetzen · DeepL einrichten')) ,
+      OutlinedButton.icon(onPressed:null,icon:const Icon(Icons.translate),label:const Text('Kostenlose Übersetzung direkt auf dem Gerät')) ,
       Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
       ArchiveSearchField(controller:query,hintText:'Ritual, Kraut, Fluch oder Thema',onSubmitted:(_)=>_search()),
       const SizedBox(height:9),
@@ -342,25 +319,18 @@ class _BookTranslationPageState extends State<BookTranslationPage> {
   }
 
   Future<void> _translate()async{
-    final configured=await DeepLTranslationService.instance.isConfigured();
-    if(!configured){
-      if(!mounted)return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Bitte zuerst oben in der Bibliothek deinen DeepL-API-Schlüssel einrichten.')));
-      return;
-    }
+    
     setState((){translating=true;error='';});
     try{
+      await OnDeviceTranslationService.instance.downloadModels();
       final pending=chunks.where((chunk)=>!translations.containsKey(chunk['id'] as int)&&((chunk['full_text']??'').toString().trim().isNotEmpty)).toList();
-      for(var offset=0;offset<pending.length;offset+=10){
-        final batch=pending.skip(offset).take(10).toList();
-        final originals=batch.map((chunk)=>(chunk['full_text']??'').toString()).toList();
-        final results=await DeepLTranslationService.instance.translateEnglishToGermanBatch(originals);
-        for(var i=0;i<batch.length;i++){
-          final id=batch[i]['id'] as int;
-          await LibraryRepository.instance.saveCachedTranslation(widget.bookId,id,results[i]);
-          if(!mounted)return;
-          setState((){translations[id]=results[i];completed=translations.length;});
-        }
+      for(final chunk in pending){
+        final id=chunk['id'] as int;
+        final original=(chunk['full_text']??'').toString();
+        final translated=await OnDeviceTranslationService.instance.translateEnglishToGerman(original);
+        await LibraryRepository.instance.saveCachedTranslation(widget.bookId,id,translated);
+        if(!mounted)return;
+        setState((){translations[id]=translated;completed=translations.length;});
       }
     }catch(e){
       if(mounted)setState(()=>error=e.toString());
@@ -379,13 +349,13 @@ class _BookTranslationPageState extends State<BookTranslationPage> {
           Text('ENGLISCH → DEUTSCH',style:TextStyle(color:C.gold,fontSize:11,letterSpacing:1.5,fontWeight:FontWeight.w700)),
           const SizedBox(height:8),
           Text('Kapitelweise Übersetzung',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:24)),
-          Text('Das englische Original bleibt unverändert. Fertige Abschnitte werden lokal gespeichert und bei einem Abbruch nicht erneut berechnet.',style:TextStyle(color:C.blue,fontSize:13,height:1.4)),
+          Text('Kostenlos und direkt auf deinem Handy. Beim ersten Start werden die englischen und deutschen Sprachmodelle einmalig über WLAN geladen. Danach erfolgt die Übersetzung offline; deine Buchtexte werden nicht an einen Übersetzungsdienst gesendet. Das Original bleibt unverändert.',style:TextStyle(color:C.blue,fontSize:13,height:1.4)),
           const SizedBox(height:12),
           Text('${translations.length} von ${chunks.length} Abschnitten übersetzt',style:TextStyle(color:C.cream)),
           const SizedBox(height:6),
           LinearProgressIndicator(value:chunks.isEmpty?0:translations.length/chunks.length),
           const SizedBox(height:10),
-          FilledButton.icon(onPressed:translating||translations.length==chunks.length?null:_translate,icon:const Icon(Icons.translate),label:Text(translating?'Übersetzung läuft …':'Übersetzung fortsetzen')),
+          FilledButton.icon(onPressed:translating||translations.length==chunks.length?null:_translate,icon:const Icon(Icons.translate),label:Text(translating?'Übersetzung läuft …':translations.isEmpty?'Modelle laden & übersetzen':'Übersetzung fortsetzen')),
           if(translating)const Padding(padding:EdgeInsets.symmetric(vertical:8),child:LinearProgressIndicator()),
           if(error.isNotEmpty)Padding(padding:const EdgeInsets.all(10),child:Text(error,style:TextStyle(color:C.gold))),
           const SizedBox(height:12),
