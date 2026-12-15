@@ -180,7 +180,7 @@ class _LibraryPageState extends State<LibraryPage> {
       Text('PDF, EPUB und TXT werden in deiner privaten App-Bibliothek dauerhaft abgelegt und durchsuchbar gemacht. Du kannst sie hier jederzeit öffnen.',style:TextStyle(color:C.blue,fontSize:12)),
       const SizedBox(height:8),
       Row(children:[Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addBook,icon:const Icon(Icons.library_add),label:const Text('Dateien hinzufügen'))),const SizedBox(width:8),Expanded(child:OutlinedButton.icon(onPressed:importing?null:_addFolder,icon:const Icon(Icons.folder_open),label:const Text('Ordner verbinden')))]),
-      OutlinedButton.icon(onPressed:null,icon:const Icon(Icons.translate),label:const Text('Kostenlose Übersetzung direkt auf dem Gerät')) ,
+      Padding(padding:const EdgeInsets.only(top:6,bottom:10),child:Text('Kostenlose Offline-Übersetzung · ohne Konto und ohne API-Schlüssel',style:TextStyle(color:C.blue,fontSize:12))),
       Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
       ArchiveSearchField(controller:query,hintText:'Ritual, Kraut, Fluch oder Thema',onSubmitted:(_)=>_search()),
       const SizedBox(height:9),
@@ -303,7 +303,6 @@ class _BookTranslationPageState extends State<BookTranslationPage> {
   List<Map<String,Object?>> chunks=[];
   final Map<int,String> translations={};
   bool loading=true,translating=false;
-  int completed=0;
   String error='';
 
   @override void initState(){super.initState();_load();}
@@ -315,7 +314,7 @@ class _BookTranslationPageState extends State<BookTranslationPage> {
       final cached=await LibraryRepository.instance.cachedTranslation(widget.bookId,id);
       if(cached!=null&&cached.isNotEmpty)loaded[id]=cached;
     }
-    if(mounted)setState((){chunks=rows;translations.addAll(loaded);loading=false;completed=loaded.length;});
+    if(mounted)setState((){chunks=rows;translations.addAll(loaded);loading=false;});
   }
 
   Future<void> _translate()async{
@@ -330,7 +329,7 @@ class _BookTranslationPageState extends State<BookTranslationPage> {
         final translated=await OnDeviceTranslationService.instance.translateEnglishToGerman(original);
         await LibraryRepository.instance.saveCachedTranslation(widget.bookId,id,translated);
         if(!mounted)return;
-        setState((){translations[id]=translated;completed=translations.length;});
+        setState((){translations[id]=translated;});
       }
     }catch(e){
       if(mounted)setState(()=>error=e.toString());
