@@ -100,6 +100,10 @@ class BotanicalTeachingPlate extends StatelessWidget {
           _sourceLink(context,'Kew POWO · botanische Taxonomie','https://powo.science.kew.org/results?q=$referenceQuery'),
           _sourceLink(context,'FloraWeb · Bundesamt für Naturschutz','https://www.floraweb.de/'),
           _sourceLink(context,'BfR · Pflanzen und gesundheitliche Risiken','https://www.bfr.bund.de/'),
+          if(title=='Lavendel')_sourceLink(context,'EMA/HMPC · Lavendelblüten und traditionelle Anwendung','https://www.ema.europa.eu/en/medicines/herbal/lavandulae-flos'),
+          if(title=='Rosmarin')_sourceLink(context,'EMA/HMPC · Rosmarinblätter und traditionelle Anwendung','https://www.ema.europa.eu/en/documents/herbal-summary/rosemary-leaf-assessment-report-summary-public-arsp_en.pdf'),
+          if(title=='Echte Kamille')_sourceLink(context,'EMA/HMPC · Kamillenblüten und traditionelle Anwendung','https://www.ema.europa.eu/de/documents/herbal-summary/matricaria-flower-summary-public_de.pdf'),
+          if(title=='Ringelblume')_sourceLink(context,'EMA/HMPC · Ringelblumenblüten und traditionelle Anwendung','https://www.ema.europa.eu/en/medicines/herbal/calendulae-flos'),
         ] else if(mineral)...[
           _sourceLink(context,'Mindat · Mineral- und Fundortdatenbank','https://www.mindat.org/search.php?search=$referenceQuery'),
           _sourceLink(context,'BGR · Bundesanstalt für Geowissenschaften und Rohstoffe','https://www.bgr.bund.de/'),
