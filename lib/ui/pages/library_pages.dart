@@ -106,7 +106,7 @@ class _LibraryPageState extends State<LibraryPage> {
       if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Für die eBook-Suche bitte einen Begriff eingeben.')));
       return;
     }
-    setState((){searching=true;error='';localHits=[];webHits=[];});
+    setState((){searching=true;error='';localHits=[];archiveHits=[];recipeHits=[];sourceHits=[];projectHits=[];webHits=[];});
     var localError='';
     var webError='';
     final jobs=<Future<void>>[];
