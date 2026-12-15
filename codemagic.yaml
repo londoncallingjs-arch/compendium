@@ -6,6 +6,31 @@ workflows:
     environment:
       flutter: stable
     scripts:
+      - name: Set Android minimum SDK for on-device translation
+        script: |
+          set -e
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
+          gradle = next((path for path in candidates if path.exists()), None)
+          if gradle is None:
+              raise SystemExit("Android app Gradle file not found.")
+          text = gradle.read_text()
+          if gradle.suffix == ".kts":
+              pattern = r"(?m)^(\\s*)minSdk\\s*=\\s*[^\\n]+"
+              replacement = r"\\g<1>minSdk = 23"
+          else:
+              pattern = r"(?m)^(\\s*)minSdkVersion\\s+[^\\n]+|^(\\s*)minSdk\\s+[^\\n]+"
+              replacement = lambda match: (match.group(1) or match.group(2)) + "minSdkVersion 23"
+          updated, count = re.subn(pattern, replacement, text, count=1)
+          if count == 0:
+              raise SystemExit("Could not find minSdk declaration in Android defaultConfig.")
+          gradle.write_text(updated)
+          print("Configured Android minSdk 23 for Google ML Kit translation.")
+          PY
+          grep -nE 'minSdk(Version)?' android/app/build.gradle*
       - name: Resolve packages
         script: flutter pub get
       - name: Analyze Dart and Flutter code
