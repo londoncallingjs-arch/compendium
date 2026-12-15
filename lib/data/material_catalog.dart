@@ -238,7 +238,7 @@ class MaterialCatalog {
     ],
     'Blüten, Blätter und Zierpflanzen': [
       {'title':'Plants of the World Online','url':'https://powo.science.kew.org/'},
-      {'title':'Giftinformationszentrum – Informationsübersicht','url':'https://www.bfr.bund.de/'},
+      {'title':'BfR – Bundesinstitut für Risikobewertung','url':'https://www.bfr.bund.de/'},
     ],
     'Gewürze und Küchenpflanzen': [
       {'title':'EMA – Herbal medicinal products','url':'https://www.ema.europa.eu/en/human-regulatory-overview/herbal-medicinal-products'},
@@ -273,7 +273,7 @@ class MaterialCatalog {
       {'title':'BfR – Bundesinstitut für Risikobewertung','url':'https://www.bfr.bund.de/'},
     ],
     'Nägel, Metall und Fundstücke': [
-      {'title':'Bundesamt für Materialforschung und -prüfung','url':'https://www.bam.de/'},
+      {'title':'Bundesanstalt für Materialforschung und -prüfung','url':'https://www.bam.de/'},
     ],
     'Körperbezogene und sensible Materialien': [
       {'title':'Robert Koch-Institut – Infektionsschutz','url':'https://www.rki.de/'},
