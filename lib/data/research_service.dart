@@ -228,8 +228,6 @@ class ResearchService {
       ]).replaceAll(title, '').trim();
       final combined = '$title $snippet';
       final flags = safetyFlags(profile, combined);
-      if (language == 'Deutsch' &&
-          _germanLanguageScore(title, snippet) < -1) continue;
       final preferred = profile.preferredDomains.any((domain) => host.endsWith(domain));
       found.add({
         'title': title,
