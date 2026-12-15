@@ -184,7 +184,7 @@ class _LibraryPageState extends State<LibraryPage> {
       Text('Kombinierte Recherche',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:21)),
       ArchiveSearchField(controller:query,hintText:'Ritual, Kraut, Fluch oder Thema',onSubmitted:(_)=>_search()),
       const SizedBox(height:9),
-      SegmentedButton<String>(segments:const [ButtonSegment(value:'local',label:Text('Nur meine Bücher')),ButtonSegment(value:'web',label:Text('Nur Internet')),ButtonSegment(value:'both',label:Text('Beides'))],selected:{mode},onSelectionChanged:(v)=>setState(()=>mode=v.first)),
+      SegmentedButton<String>(segments:const [ButtonSegment(value:'local',label:Text('Nur lokal')),ButtonSegment(value:'web',label:Text('Nur Internet')),ButtonSegment(value:'both',label:Text('Beides'))],selected:{mode},onSelectionChanged:(v)=>setState(()=>mode=v.first)),
       if(mode!='local')Padding(padding:const EdgeInsets.only(top:5,bottom:3),child:Text('Die Internetsuche durchsucht automatisch alle passenden Bereiche: Pflanzen, Kräuter, Steine, Harze, Öle, Fundstoffe, Tiermaterialien sowie Zauber, Flüche, Bann- und Schutzzauber, Spell Jars, Folklore und moderne Praxis.',style:TextStyle(color:C.blue,fontSize:12,height:1.35))),
       const SizedBox(height:8),
       FilledButton.icon(onPressed:searching?null:_search,icon:const Icon(Icons.travel_explore),label:Text(searching?'Suche läuft …':'Suchen')),
@@ -213,6 +213,16 @@ class _LibraryPageState extends State<LibraryPage> {
         ...projectHits.map((h)=>Card(child:ListTile(leading:Icon(Icons.handyman,color:C.gold),title:Text((h['title']??'Projekt').toString(),style:TextStyle(color:C.paleGold)),subtitle:Text((h['description']??h['notes']??'DIY-Projekt').toString(),maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11))))),
       ],
       if(webHits.isNotEmpty)...[
+        Builder(builder:(context){
+          final searched=(webHits.first['profiles_searched']??'').split(',').where((value)=>value.isNotEmpty).length;
+          final covered=(webHits.first['profiles_with_results']??'').split(',').where((value)=>value.isNotEmpty).length;
+          final failures=(webHits.first['profile_failures']??'').trim();
+          return Padding(padding:const EdgeInsets.only(bottom:7),child:Text(
+            'Wissensprofile abgefragt: $searched · mit Treffern: $covered'
+            +(failures.isEmpty?'':' · einzelne Profile ohne Suchergebnis oder Anbieterfehler'),
+            style:TextStyle(color:C.blue,fontSize:11),
+          ));
+        }),
         Text('Internet-Treffer (${webHits.length})',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:19)),
         ...webHits.map((h)=>Card(child:ExpansionTile(title:Text(h['title']??'',style:TextStyle(color:C.paleGold)),subtitle:Text('${h['host']??''} · Vertrauens-Einstufung: ${h['confidence']??'unbewertet'} · ${h['evidence_type']??'unclassified'}${(h['safety_flags']??'').isEmpty?'':' · Hinweis: '+h['safety_flags']!}',style:TextStyle(color:C.blue,fontSize:11)),children:[Padding(padding:const EdgeInsets.all(12),child:Text(h['snippet']??'')),Wrap(alignment:WrapAlignment.end,children:[TextButton.icon(onPressed:()=>_saveWeb(h),icon:Icon(Icons.bookmark_add),label:const Text('Quelle speichern')),TextButton.icon(onPressed:()=>_saveWebToRecipe(h),icon:Icon(Icons.receipt_long),label:const Text('An Ritual hängen'))])]))),
       ],
