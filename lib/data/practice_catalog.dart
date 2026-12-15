@@ -107,7 +107,7 @@ class PracticeCatalog {
           inserted++;
         }
         final urls = (entry['sources'] ?? '')
-            .split('\\n')
+            .split('\n')
             .where((line) => line.contains('https://'))
             .map((line) => line.substring(line.indexOf('https://')).trim())
             .toSet();
