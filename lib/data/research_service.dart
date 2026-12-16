@@ -85,30 +85,39 @@ class ResearchProfiles {
 class ResearchService {
   ResearchService._();
 
-  static String _resultUrl(String href) {
+  /// Resolves only known search-provider redirect links. A normal result URL
+  /// may legitimately contain its own `url=` or `target=` query parameter;
+  /// those must never be mistaken for a search redirect.
+  static String resultUrlFromSearchLink(String href) {
     final raw = href.trim();
-    if (raw.isEmpty || raw.startsWith('#') || raw.startsWith('javascript:')) return '';
+    if (raw.isEmpty || raw.startsWith('#') ||
+        raw.toLowerCase().startsWith('javascript:')) return '';
     final absolute = raw.startsWith('//') ? 'https:$raw' : raw;
-    final parsed = Uri.tryParse(absolute);
-    if (parsed == null) return '';
-    var value = parsed.queryParameters['uddg'] ??
-        parsed.queryParameters['url'] ??
-        parsed.queryParameters['target'] ??
-        absolute;
-    for (var depth = 0; depth < 2; depth++) {
-      final redirect = Uri.tryParse(value);
-      if (redirect == null) break;
-      final nested = redirect.queryParameters['uddg'] ??
-          redirect.queryParameters['url'] ??
-          redirect.queryParameters['target'];
-      if (nested == null || nested.isEmpty) break;
-      value = nested;
+    var uri = Uri.tryParse(absolute);
+    if (uri == null) return '';
+
+    for (var depth = 0; depth < 3; depth++) {
+      final host = uri.host.toLowerCase();
+      String? target;
+      if (host == 'duckduckgo.com' || host.endsWith('.duckduckgo.com')) {
+        target = uri.queryParameters['uddg'];
+      } else if (host == 'startpage.com' || host.endsWith('.startpage.com')) {
+        target = uri.queryParameters['url'] ??
+            uri.queryParameters['target'] ??
+            uri.queryParameters['uddg'];
+      }
+      if (target == null || target.trim().isEmpty) break;
+      final next = Uri.tryParse(target.trim());
+      if (next == null) return '';
+      uri = next;
     }
-    final uri = Uri.tryParse(value);
-    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https') ||
+
+    if ((uri.scheme != 'http' && uri.scheme != 'https') ||
         uri.host.isEmpty || uri.userInfo.isNotEmpty) return '';
     return uri.replace(fragment: '').toString();
   }
+
+  static String _resultUrl(String href) => resultUrlFromSearchLink(href);
 
   static String _snippetFor(dynamic anchor, List<String> selectors) {
     dynamic node = anchor.parent;
