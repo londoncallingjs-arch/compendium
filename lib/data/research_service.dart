@@ -93,8 +93,9 @@ class ResearchService {
     if (raw.isEmpty || raw.startsWith('#') ||
         raw.toLowerCase().startsWith('javascript:')) return '';
     final absolute = raw.startsWith('//') ? 'https:$raw' : raw;
-    var uri = Uri.tryParse(absolute);
-    if (uri == null) return '';
+    final parsed = Uri.tryParse(absolute);
+    if (parsed == null) return '';
+    var uri = parsed;
 
     for (var depth = 0; depth < 3; depth++) {
       final host = uri.host.toLowerCase();
