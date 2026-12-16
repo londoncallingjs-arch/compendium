@@ -191,6 +191,32 @@ void main() {
     });
   });
 
+  group('online research result URL parsing', () {
+    test('unwraps DuckDuckGo and Startpage redirect links', () {
+      expect(
+        ResearchService.resultUrlFromSearchLink(
+          'https://duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org%2Farticle%3Fx%3D1',
+        ),
+        'https://example.org/article?x=1',
+      );
+      expect(
+        ResearchService.resultUrlFromSearchLink(
+          'https://www.startpage.com/sp/click?url=https%3A%2F%2Fexample.org%2Fherbs',
+        ),
+        'https://example.org/herbs',
+      );
+    });
+
+    test('preserves ordinary result query parameters and rejects unsafe links', () {
+      const ordinary = 'https://example.org/article?url=https%3A%2F%2Fcdn.example.org%2Ffile&target=chapter';
+      expect(ResearchService.resultUrlFromSearchLink(ordinary), ordinary);
+      expect(ResearchService.resultUrlFromSearchLink('javascript:alert(1)'), '');
+      expect(ResearchService.resultUrlFromSearchLink('#result'), '');
+      expect(ResearchService.resultUrlFromSearchLink('ftp://example.org/file'), '');
+      expect(ResearchService.resultUrlFromSearchLink('https://user:pass@example.org/'), '');
+    });
+  });
+
   group('intelligent research profiles', () {
     test('provides all seven distinct specialist profiles', () {
       expect(ResearchProfiles.all.map((profile) => profile.id).toSet(), {
