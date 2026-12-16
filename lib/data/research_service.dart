@@ -339,10 +339,11 @@ class ResearchService {
   }) async {
     if (term.trim().isEmpty) return const [];
     final profiles = ResearchProfiles.all;
+    final searchTerm = [topic.trim(), term.trim()].where((part) => part.isNotEmpty).join(' ');
     final profileFailures = <String>[];
     final batches = await Future.wait(profiles.map((profile) async {
       try {
-        return await searchProfile(term: term, profile: profile, language: language);
+        return await searchProfile(term: searchTerm, profile: profile, language: language);
       } catch (error) {
         profileFailures.add('${profile.id}: $error');
         return <Map<String, String>>[];
