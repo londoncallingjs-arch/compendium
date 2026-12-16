@@ -131,7 +131,7 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
           Wrap(spacing:7,runSpacing:7,children:['Schutzritual','Reinigungsritual','Liebeszauber','Bannspruch','Fluch Überlieferung','Schutz-Spelljar','Glücksritual','Mondritual','Räuchermischung'].map((v)=>ActionChip(label:Text(v),onPressed:searching?null:()=>quickSearch(v))).toList())
         ]),
         Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.25))),
-          child:Text('Die Suche nutzt DuckDuckGo. Webseiten werden von ihren jeweiligen Betreibern bereitgestellt und können sich ändern. COMPENDIUM prüft Inhalte nicht automatisch auf Richtigkeit oder Herkunft. Gespeichert werden Titel, URL und der verfügbare Suchausschnitt; den vollständigen Webseiteninhalt kannst du in der Leseseite ansehen.',style:TextStyle(color:C.cream,fontSize:11,height:1.45)))
+          child:Text('Die Suche nutzt DuckDuckGo und bei Bedarf Startpage als zweite Suchquelle. Webseiten werden von ihren jeweiligen Betreibern bereitgestellt und können sich ändern. COMPENDIUM prüft Inhalte nicht automatisch auf Richtigkeit oder Herkunft. Gespeichert werden Titel, URL und der verfügbare Suchausschnitt; den vollständigen Webseiteninhalt kannst du in der Leseseite ansehen.',style:TextStyle(color:C.cream,fontSize:11,height:1.45)))
       ])));
 }
 
