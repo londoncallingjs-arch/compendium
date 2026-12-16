@@ -241,7 +241,7 @@ class _LibraryPageState extends State<LibraryPage> {
               leading:Icon(Icons.menu_book,color:C.paleGold,size:28),
               title:Text((b['title']??'Ohne Titel').toString(),style:TextStyle(color:C.paleGold,fontWeight:FontWeight.w600)),
               subtitle:Text('${(b['author']??'').toString()} · ${(b['file_type']??'').toString().toUpperCase()} · ${(b['indexed_chunks']??0)==0?'Text nicht durchsuchbar':'durchsuchbar'}',style:TextStyle(color:C.blue,fontSize:11)),
-              trailing:Wrap(mainAxisSize:MainAxisSize.min,children:[
+              trailing:Row(mainAxisSize:MainAxisSize.min,children:[
                 IconButton(
                   tooltip:'Im Compendium lesen',
                   onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>BookReaderPage(bookId:id,title:(b['title']??'Buch').toString(),author:(b['author']??'').toString()))),
