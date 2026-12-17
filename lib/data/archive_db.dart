@@ -4,6 +4,7 @@ import 'photo_storage.dart';
 import 'archive_schema.dart';
 import 'material_catalog.dart';
 import 'practice_catalog.dart';
+import 'magical_oil_recipe_seed.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
 import '../core/search_query.dart';
@@ -21,6 +22,7 @@ class ArchiveDb {
         ArchiveSchema.upgrade(db, oldVersion, newVersion));
     await MaterialCatalog.seed(_db!);
     await PracticeCatalog.seed(_db!);
+    await MagicalOilRecipeSeed.seed(_db!);
   }
   Database get db => _db!;
   Future<List<Map<String,Object?>>> recipes({String? type,String query=''}) async {
