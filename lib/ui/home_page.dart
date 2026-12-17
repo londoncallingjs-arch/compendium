@@ -127,7 +127,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           const SizedBox(height:6),
           Container(
             decoration:BoxDecoration(
-              color:C.dark?const Color(0xFF0C1726):const Color(0xFFFFF1D9),
+              color:C.dark?const Color(0xFF2A201A):const Color(0xFFFFF1D9),
               borderRadius:BorderRadius.circular(22),
               border:Border.all(color:C.gold,width:.8),
               boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.12),blurRadius:9)],
