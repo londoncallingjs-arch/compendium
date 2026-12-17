@@ -20,7 +20,6 @@ import 'ui/confirmations.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
-import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
