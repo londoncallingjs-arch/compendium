@@ -87,7 +87,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               borderRadius:BorderRadius.circular(17),
               child:Column(mainAxisSize:MainAxisSize.min,children:[
                 AspectRatio(
-                  aspectRatio:4.7,
+                  aspectRatio:2.35,
                   child:Image.asset(headerAsset,fit:BoxFit.cover,
                     errorBuilder:(context,error,stack)=>DecoratedBox(
                       decoration:BoxDecoration(gradient:LinearGradient(
@@ -129,13 +129,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           Container(
             decoration:BoxDecoration(
               color:C.dark?const Color(0xFF0C1726):const Color(0xFFFFF1D9),
-              borderRadius:BorderRadius.circular(28),
-              border:Border.all(color:C.gold,width:1.35),
+              borderRadius:BorderRadius.circular(22),
+              border:Border.all(color:C.gold,width:.8),
               boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.12),blurRadius:9)],
             ),
             child:TextField(
               controller:search,textInputAction:TextInputAction.search,onSubmitted:(_)=>openSearch(),
-              style:TextStyle(color:C.cream,fontFamily:'EB Garamond',fontSize:17),
+              style:TextStyle(color:C.cream,fontFamily:C.bodyFont,fontSize:17),
               decoration:InputDecoration(
                 filled:false,border:InputBorder.none,
                 hintText:tr('home_search'),
