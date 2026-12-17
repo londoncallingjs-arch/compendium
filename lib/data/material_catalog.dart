@@ -29,11 +29,11 @@ class MaterialCatalog {
       'Gänseblümchenblüte','Holunderblüte','Lindenblüte','Hibiskus','Lavendelblüte',
     ],
     'Gewürze und Küchenpflanzen': [
-      'Ceylon-Zimt','Gewürznelke','Schwarzer Pfeffer','Koriander','Kreuzkümmel',
+      'Ceylon-Zimt','Gewürznelke','Schwarzer Pfeffer','Bunter Pfeffer','Piment','Koriander','Kreuzkümmel',
       'Fenchel','Anis','Kardamom','Kurkuma','Ingwer',
       'Muskatnuss','Sternanis','Vanille','Safran','Paprika',
       'Oregano','Majoran','Basilikum','Dill','Petersilie',
-      'Schnittlauch','Lorbeer','Kümmel','Bockshornklee','Senf',
+      'Schnittlauch','Lorbeer','Kümmel','Bockshornklee','Senf','Zwiebel','Knoblauch','Chili',
     ],
     'Früchte, Beeren und Samen': [
       'Hagebutte','Holunderbeere','Brombeere','Himbeere','Heidelbeere',
@@ -98,6 +98,10 @@ class MaterialCatalog {
       'Honigbiene','Hummel','Marienkäfer','Schmetterling','Nachtfalter',
       'Libelle','Florfliege','Ameise','Ohrwurm','Glühwürmchen',
       'Mistkäfer','Rosenkäfer','Hirschkäfer','Weberknecht','Kreuzspinne',
+      'Stubenfliege','Schmeißfliege','Fruchtfliege','Trauermücke','Schwebfliege',
+      'Stechmücke','Wespe','Deutsche Wespe','Gemeine Wespe','Hornisse',
+      'Wildbiene','Hummelkönigin','Tagpfauenauge','Kleiner Fuchs','Admiral',
+      'Kohlweißling','Zitronenfalter','Maikäfer','Marienkäfer (Siebenpunkt)','Ohrwurm',
     ],
     'Federn, Knochen und tierische Naturfunde': [
       'Mauserfeder','Schwungfeder','Steuerfeder','Daunenfeder','Eierschale',
