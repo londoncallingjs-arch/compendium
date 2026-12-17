@@ -153,109 +153,191 @@ class _PhotoFrameOrnamentPainter extends CustomPainter {
 
 
 
-class CategoryTeachingPlateArtwork extends StatefulWidget {
+class CategoryTeachingPlateArtwork extends StatelessWidget {
   final String title;
   final String scientificName;
   final String kind;
   final List<String> imagePaths;
   const CategoryTeachingPlateArtwork({super.key,required this.title,required this.scientificName,required this.kind,this.imagePaths=const []});
-  @override State<CategoryTeachingPlateArtwork> createState()=>_CategoryTeachingPlateArtworkState();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width:double.infinity,
+    padding:const EdgeInsets.all(10),
+    decoration:BoxDecoration(
+      color:const Color(0xFF17191D),
+      border:Border.all(color:C.gold.withValues(alpha:.62),width:.8),
+      borderRadius:BorderRadius.circular(10),
+    ),
+    child:Column(children:[
+      CustomPaint(
+        size:const Size(double.infinity,286),
+        painter:_CompendiumEtchingPainter(title:title,kind:kind),
+      ),
+      const SizedBox(height:6),
+      Text('OFFLINE-KUPFERSTICH · SCHEMATISCHE SCHAUTAFEL',
+        textAlign:TextAlign.center,
+        style:TextStyle(color:C.paleGold,fontSize:9,letterSpacing:1.15)),
+      if(imagePaths.isNotEmpty)...[
+        const SizedBox(height:8),
+        SizedBox(height:150,child:PageView(
+          children:imagePaths.map((path)=>Image.file(File(path),fit:BoxFit.contain,
+            errorBuilder:(_,__,___)=>Center(child:Text('Foto nicht verfügbar',style:TextStyle(color:C.cream))))).toList(),
+        )),
+      ],
+    ]),
+  );
 }
 
-class _CategoryTeachingPlateArtworkState extends State<CategoryTeachingPlateArtwork> {
-  Future<Map<String,String>?>? _future;
-  @override void initState(){super.initState();_future=_findPlate();}
-  @override void didUpdateWidget(covariant CategoryTeachingPlateArtwork oldWidget){
-    super.didUpdateWidget(oldWidget);
-    if(oldWidget.title!=widget.title||oldWidget.scientificName!=widget.scientificName||oldWidget.kind!=widget.kind)_future=_findPlate();
+class _CompendiumEtchingPainter extends CustomPainter {
+  final String title;
+  final String kind;
+  _CompendiumEtchingPainter({required this.title,required this.kind});
+
+  @override
+  void paint(Canvas canvas,Size size) {
+    final ink=Paint()..color=const Color(0xFFD8C39A)..style=PaintingStyle.stroke..strokeWidth=.72..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
+    final faint=Paint()..color=const Color(0xFFB99B69).withValues(alpha:.52)..style=PaintingStyle.stroke..strokeWidth=.42;
+    final gold=Paint()..color=const Color(0xFFC5A46B)..style=PaintingStyle.stroke..strokeWidth:.9;
+    final frame=Rect.fromLTWH(5,5,size.width-10,size.height-10);
+    canvas.drawRect(frame,gold);
+    canvas.drawRect(frame.deflate(5),faint);
+    for(final corner in [
+      Offset(12,12),Offset(size.width-12,12),
+      Offset(12,size.height-12),Offset(size.width-12,size.height-12),
+    ]) {
+      canvas.drawCircle(corner,3.2,ink);
+      canvas.drawCircle(corner,1.1,gold);
+    }
+    final center=Offset(size.width*.5,size.height*.47);
+    final kindLower=kind.toLowerCase();
+    final name=title.toLowerCase();
+    if(kindLower.contains('mineral')||kindLower.contains('material')&&
+      ['quarz','pyrit','calcit','fluorit','obsidian','stein','kristall','achat','granat'].any(name.contains)) {
+      _crystal(canvas,center,size,ink,faint);
+    } else if(name.contains('öl')||name.contains('mazerat')||name.contains('jojoba')||name.contains('mandel')) {
+      _bottle(canvas,center,size,ink,faint);
+    } else if(name.contains('weihrauch')||name.contains('myrrhe')||name.contains('harz')||name.contains('benzoe')||name.contains('copal')) {
+      _resin(canvas,center,size,ink,faint);
+    } else if(kindLower.contains('insekten')||name.contains('biene')||name.contains('käfer')||name.contains('spinne')||name.contains('schmetterling')) {
+      _insect(canvas,center,size,ink,faint);
+    } else if(name.contains('zimt')||name.contains('pfeffer')||name.contains('kardamom')||name.contains('anis')||name.contains('nelke')||name.contains('gewürz')) {
+      _spice(canvas,center,size,ink,faint);
+    } else {
+      _botanical(canvas,center,size,ink,faint);
+    }
+    final baseline=size.height-31;
+    canvas.drawLine(Offset(23,baseline),Offset(size.width-23,baseline),faint);
+    canvas.drawLine(Offset(23,baseline+4),Offset(size.width-23,baseline+4),faint);
+    for(var x=26.0;x<size.width-24;x+=12) {
+      canvas.drawLine(Offset(x,baseline-2),Offset(x,baseline+2),faint);
+    }
+    _label(canvas,title,Offset(size.width/2,size.height-20),size.width-36);
+    // Fine engraved hatching gives the plate a printed, not icon-like finish.
+    for(var j=0;j<7;j++) {
+      final x=15.0+j*4;
+      canvas.drawLine(Offset(x,size.height*.22),Offset(x+12,size.height*.22-12),faint);
+      canvas.drawLine(Offset(size.width-x,size.height*.68),Offset(size.width-x-10,size.height*.68+10),faint);
+    }
   }
-  String get _group {
-    final k=widget.kind.toLowerCase();
-    if(k.contains('botan'))return 'botanical illustration';
-    if(k.contains('mineral'))return 'mineralogical plate';
-    if(k.contains('insekten'))return 'entomological plate';
-    if(k.contains('feder'))return 'ornithological feather plate';
-    if(k.contains('naturfund'))return 'conchology shell plate';
-    if(k.contains('flechten'))return 'lichen botanical plate';
-    final n=widget.title.toLowerCase();
-    if(n.contains('weihrauch')||n.contains('myrrhe')||n.contains('harz'))return 'resin botanical identification plate';
-    if(n.contains('salz'))return 'salt mineralogical scientific plate';
-    if(n.contains('ton')||n.contains('lehm')||n.contains('kaolin')||n.contains('erde'))return 'soil mineralogical profile plate';
-    if(n.contains('wachs')||n.contains('kerze'))return 'wax material scientific plate';
-    if(n.contains('räucher')||n.contains('rauch'))return 'incense plant identification plate';
-    if(n.contains('spelljar')||n.contains('zauberglas')||n.contains('hexenglas'))return 'historical ethnology illustration';
-    return 'natural history scientific plate';
+
+  void _label(Canvas c,String text,Offset at,double maxWidth) {
+    final tp=TextPainter(text:TextSpan(text:text.toUpperCase(),style:const TextStyle(color:Color(0xFFD8C39A),fontSize:8,letterSpacing:1.0)),textDirection:TextDirection.ltr,maxLines:1,ellipsis:'…')..layout(maxWidth:maxWidth);
+    tp.paint(c,Offset(at.dx-tp.width/2,at.dy-tp.height/2));
   }
-  Future<Map<String,String>?> _findPlate() async {
-    final subject=widget.scientificName.trim().isNotEmpty?widget.scientificName.trim():widget.title.trim();
-    final queries=<Map<String,String>>[
-      {'query':'$subject ${_group} watercolor illustration','kind':'Aquarell-Lehrtafel'},
-      {'query':'$subject ${_group} historical illustration','kind':'Historische Lehrtafel'},
-      {'query':'$subject ${_group} specimen photograph','kind':'Passendes Materialfoto'},
-      {'query':'$subject ${_group} close up detail','kind':'Passendes Detailfoto'},
-      {'query':'$subject scientific identification plate','kind':'Wissenschaftliche Bestimmungstafel'},
+
+  void _crystal(Canvas c,Offset o,Size s,Paint p,Paint h) {
+    final path=Path()..moveTo(o.dx-68,o.dy+72)..lineTo(o.dx-58,o.dy-25)..lineTo(o.dx-32,o.dy-91)..lineTo(o.dx-8,o.dy-27)..lineTo(o.dx+1,o.dy+72)..close();
+    path.moveTo(o.dx-8,o.dy+72)..lineTo(o.dx+9,o.dy-53)..lineTo(o.dx+31,o.dy-111)..lineTo(o.dx+53,o.dy-46)..lineTo(o.dx+59,o.dy+72);
+    path.moveTo(o.dx+34,o.dy+72)..lineTo(o.dx+63,o.dy-7)..lineTo(o.dx+79,o.dy+72);
+    c.drawPath(path,p);
+    c.drawLine(Offset(o.dx-32,o.dy-91),Offset(o.dx-29,o.dy+45),h);
+    c.drawLine(Offset(o.dx+31,o.dy-111),Offset(o.dx+19,o.dy+48),h);
+    c.drawLine(Offset(o.dx+31,o.dy-111),Offset(o.dx+53,o.dy-46),h);
+    for(var i=0;i<8;i++) c.drawLine(Offset(o.dx-55+i*5,o.dy+53),Offset(o.dx-35+i*5,o.dy+33),h);
+    c.drawOval(Rect.fromCenter(center:Offset(o.dx,o.dy+76),width:150,height:15),h);
+  }
+
+  void _bottle(Canvas c,Offset o,Size s,Paint p,Paint h) {
+    final body=RRect.fromRectAndRadius(Rect.fromCenter(center:Offset(o.dx,o.dy+18),width:78,height:130),const Radius.circular(9));
+    c.drawRRect(body,p);
+    c.drawRect(Rect.fromLTWH(o.dx-17,o.dy-67,34,18),p);
+    c.drawRect(Rect.fromLTWH(o.dx-12,o.dy-83,24,16),p);
+    c.drawLine(Offset(o.dx-28,o.dy+30),Offset(o.dx+28,o.dy+30),h);
+    c.drawOval(Rect.fromCenter(center:Offset(o.dx,o.dy+54),width:48,height:23),h);
+    c.drawLine(Offset(o.dx-22,o.dy-28),Offset(o.dx-22,o.dy+57),h);
+    for(var i=0;i<5;i++) c.drawLine(Offset(o.dx+43+i*3,o.dy-15+i*9),Offset(o.dx+52+i*3,o.dy-19+i*9),h);
+  }
+
+  void _resin(Canvas c,Offset o,Size s,Paint p,Paint h) {
+    final shapes=[
+      Rect.fromCenter(center:Offset(o.dx-42,o.dy+15),width:54,height:72),
+      Rect.fromCenter(center:Offset(o.dx+19,o.dy+34),width:65,height:47),
+      Rect.fromCenter(center:Offset(o.dx+44,o.dy-38),width:30,height:48),
     ];
-    for(final candidate in queries){
-      final uri=Uri.https('commons.wikimedia.org','/w/api.php',{
-        'action':'query','format':'json','generator':'search',
-        'gsrsearch':candidate['query']!,'gsrnamespace':'6','gsrlimit':'16',
-        'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':'1600','origin':'*'
-      });
-      try {
-        final response=await http.get(uri,headers:{'User-Agent':'CompendiumArchive/1.0 (educational reference app)'});
-        if(response.statusCode!=200)continue;
-        final decoded=jsonDecode(response.body) as Map<String,dynamic>;
-        final pages=(decoded['query']?['pages'] as Map<String,dynamic>?)?.values.toList()??[];
-        for(final raw in pages){
-          final page=raw as Map<String,dynamic>;
-          final infos=page['imageinfo'] as List?;
-          if(infos==null||infos.isEmpty)continue;
-          final info=infos.first as Map<String,dynamic>;
-          final imageUrl=(info['thumburl']??info['url'])?.toString()??'';
-          final pageUrl=(info['descriptionurl'])?.toString()??'';
-          if(imageUrl.isEmpty||pageUrl.isEmpty)continue;
-          final meta=info['extmetadata'] as Map<String,dynamic>? ?? {};
-          String metaValue(String key)=>((meta[key] as Map<String,dynamic>?)?['value']??'').toString().replaceAll(RegExp(r'<[^>]*>'),' ').replaceAll('&nbsp;',' ').trim();
-          final license=metaValue('LicenseShortName');
-          final artist=metaValue('Artist');
-          return {'image':imageUrl,'page':pageUrl,'license':license.isEmpty?'Lizenzangabe auf der Quelldatei':license,'artist':artist.isEmpty?'Urheberangabe siehe Quelldatei':artist,'name':(page['title']??subject).toString(),'kind':candidate['kind']!};
-        }
-      } catch (_) {
-        continue;
+    for(var i=0;i<shapes.length;i++) {
+      c.drawOval(shapes[i],p);
+      c.drawArc(shapes[i].deflate(5),-2.4,1.3,false,h);
+      c.drawLine(Offset(shapes[i].left+9,shapes[i].bottom-8),Offset(shapes[i].right-8,shapes[i].top+9),h);
+    }
+    final drop=Path()..moveTo(o.dx-5,o.dy-86)..cubicTo(o.dx-34,o.dy-48,o.dx-30,o.dy-27,o.dx-5,o.dy-25)..cubicTo(o.dx+18,o.dy-28,o.dx+20,o.dy-51,o.dx-5,o.dy-86);
+    c.drawPath(drop,p);
+    for(var i=0;i<9;i++) c.drawLine(Offset(o.dx-62+i*13,o.dy+75),Offset(o.dx-55+i*13,o.dy+66),h);
+  }
+
+  void _spice(Canvas c,Offset o,Size s,Paint p,Paint h) {
+    c.drawCircle(o,42,p);
+    for(var i=0;i<8;i++) {
+      final a=i*math.pi/4;
+      final end=Offset(o.dx+math.cos(a)*76,o.dy+math.sin(a)*76);
+      c.drawLine(o,end,p);
+      c.drawOval(Rect.fromCenter(center:end,width:18,height:10),p);
+      c.drawLine(Offset(o.dx+math.cos(a)*48,o.dy+math.sin(a)*48),Offset(o.dx+math.cos(a)*68,o.dy+math.sin(a)*68),h);
+    }
+    c.drawCircle(o,12,h);
+    for(var i=0;i<6;i++) c.drawLine(Offset(o.dx-43+i*17,o.dy+88),Offset(o.dx-34+i*17,o.dy+78),h);
+  }
+
+  void _insect(Canvas c,Offset o,Size s,Paint p,Paint h) {
+    c.drawOval(Rect.fromCenter(center:Offset(o.dx,o.dy+25),width:25,height:93),p);
+    c.drawCircle(Offset(o.dx,o.dy-30),15,p);
+    c.drawOval(Rect.fromCenter(center:Offset(o.dx-34,o.dy-4),width:49,height:75),p);
+    c.drawOval(Rect.fromCenter(center:Offset(o.dx+34,o.dy-4),width:49,height:75),p);
+    for(var side in [-1.0,1.0]) {
+      for(var i=0;i<3;i++) {
+        final y=o.dy+8+i*23;
+        final knee=Offset(o.dx+side*(24+i*3),y+9);
+        final foot=Offset(o.dx+side*(58+i*4),y+28);
+        c.drawLine(Offset(o.dx+side*9,y),knee,p);
+        c.drawLine(knee,foot,p);
+        c.drawLine(foot,Offset(foot.dx+side*8,foot.dy+3),h);
       }
     }
-    return null;
+    c.drawLine(Offset(o.dx-7,o.dy-41),Offset(o.dx-28,o.dy-66),p);
+    c.drawLine(Offset(o.dx+7,o.dy-41),Offset(o.dx+28,o.dy-66),p);
+    for(var i=0;i<9;i++) c.drawLine(Offset(o.dx-15+i*4,o.dy+14),Offset(o.dx-13+i*4,o.dy+43),h);
   }
-  @override Widget build(BuildContext context)=>FutureBuilder<Map<String,String>?>(
-    future:_future,
-    builder:(context,snapshot){
-      final data=snapshot.data;
-      return Container(
-        width:double.infinity,
-        decoration:BoxDecoration(color:const Color(0xFF101722),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.72),width:1.2)),
-        child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          SizedBox(height:320,child:data==null&&widget.imagePaths.isNotEmpty
-            ? PageView(children:widget.imagePaths.map((path)=>Image.file(File(path),fit:BoxFit.contain,errorBuilder:(_,__,___)=>Center(child:Text('Gespeichertes Materialfoto nicht verfügbar.',style:TextStyle(color:C.cream))))).toList())
-            :data==null
-              ? Center(child:Padding(padding:const EdgeInsets.all(22),child:Column(mainAxisSize:MainAxisSize.min,children:[
-                  if(snapshot.connectionState==ConnectionState.waiting)const CircularProgressIndicator()
-                  else Icon(Icons.menu_book_outlined,color:C.paleGold,size:42),
-                  const SizedBox(height:12),
-                  Text(snapshot.connectionState==ConnectionState.waiting?'Passende Aquarell-Lehrtafel oder ein Materialfoto wird gesucht …':'Keine passende Abbildung gefunden',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:18,fontStyle:FontStyle.italic),textAlign:TextAlign.center),
-                  const SizedBox(height:6),
-                  Text('Es wird keine beliebige Ersatzzeichnung angezeigt. Du kannst eigene Fotos unter „Bilder & Beobachtungen“ hinterlegen.',style:TextStyle(color:C.blue,fontSize:12,height:1.4),textAlign:TextAlign.center),
-                ])))
-              :GestureDetector(
-              onTap:()=>showDialog<void>(context:context,barrierColor:Colors.black.withValues(alpha:.96),builder:(ctx)=>Dialog(backgroundColor:const Color(0xFF101722),insetPadding:const EdgeInsets.all(8),child:SafeArea(child:InteractiveViewer(minScale:1,maxScale:5,child:Image.network(data['image']!,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox.shrink()))))),
-              child:Image.network(data['image']!,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Center(child:Text('Lehrtafel konnte nicht geladen werden.',style:TextStyle(color:C.cream)))),
-            )),
-          if(data!=null)Padding(padding:const EdgeInsets.fromLTRB(10,8,10,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(data['name']!,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.paleGold,fontSize:11,fontWeight:FontWeight.w600)),
-            Text('${data['kind']} · Urheber: ${data['artist']} · Lizenz: ${data['license']}',maxLines:3,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:10)),
-            Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>launchUrl(Uri.parse(data['page']!),mode:LaunchMode.externalApplication),icon:const Icon(Icons.open_in_new,size:14),label:const Text('Originalquelle & Lizenz'))),
-          ])),
-        ]),
-      );
-    },
-  );
+
+  void _botanical(Canvas c,Offset o,Size s,Paint p,Paint h) {
+    final stem=Path()..moveTo(o.dx,o.dy+94)..cubicTo(o.dx-9,o.dy+31,o.dx+13,o.dy-29,o.dx+3,o.dy-99);
+    c.drawPath(stem,p);
+    for(var i=0;i<6;i++) {
+      final y=o.dy+55-i*25;
+      final side=i.isEven?-1.0:1.0;
+      final leaf=Path()..moveTo(o.dx,y)..quadraticBezierTo(o.dx+side*65,y-42,o.dx+side*77,y-5)..quadraticBezierTo(o.dx+side*43,y+23,o.dx,y)..close();
+      c.drawPath(leaf,p);
+      c.drawLine(Offset(o.dx,y),Offset(o.dx+side*68,y-5),h);
+      for(var j=1;j<5;j++) c.drawLine(Offset(o.dx+side*j*13,y-1),Offset(o.dx+side*j*14,y-10),h);
+    }
+    for(var i=0;i<5;i++) {
+      final a=i*math.pi*2/5;
+      final end=Offset(o.dx+math.cos(a)*25,o.dy-112+math.sin(a)*22);
+      c.drawOval(Rect.fromCenter(center:end,width:18,height:30),p);
+    }
+    c.drawCircle(Offset(o.dx,o.dy-112),8,p);
+    c.drawLine(Offset(o.dx-55,o.dy+102),Offset(o.dx+55,o.dy+102),h);
+  }
+
+  @override bool shouldRepaint(covariant _CompendiumEtchingPainter oldDelegate)=>
+    oldDelegate.title!=title||oldDelegate.kind!=kind;
 }
