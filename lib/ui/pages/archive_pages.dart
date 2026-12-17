@@ -206,18 +206,38 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> backup() async {
     setState(()=>busy=true);
     try {
-      final dir=await getApplicationDocumentsDirectory();
-      final file=File('${dir.path}/COMPENDIUM_Backup_${DateTime.now().toIso8601String().substring(0,10)}.json');
-      await file.writeAsString(await ArchiveSettingsRepository.instance.makeBackup());
-      await Share.shareXFiles([XFile(file.path)],text:'COMPENDIUM Datensicherung');
-      if(mounted)setState(()=>message='Sicherungsdatei wurde erstellt.');
+      final date=DateTime.now();
+      final stamp='${date.year.toString().padLeft(4,'0')}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}';
+      final fileName='Compendium_Backup_$stamp.json';
+      final raw=await ArchiveSettingsRepository.instance.makeBackup();
+      final bytes=Uint8List.fromList(utf8.encode(raw));
+      final savedPath=await FilePicker.platform.saveFile(
+        dialogTitle:'COMPENDIUM-Backup speichern',
+        fileName:fileName,
+        type:FileType.custom,
+        allowedExtensions:['json'],
+        bytes:bytes,
+      );
+      if(savedPath==null){
+        if(mounted)setState(()=>message='Speichern abgebrochen. Es wurde keine Datei abgelegt.');
+        return;
+      }
+      final temp=await getTemporaryDirectory();
+      final shareFile=File('${temp.path}/$fileName');
+      await shareFile.writeAsBytes(bytes,flush:true);
+      if(mounted)setState(()=>message='Backup gespeichert: Downloads/$fileName (bzw. im ausgewählten Speicherort). Der Teilen-Dialog wird geöffnet.');
+      await Share.shareXFiles([XFile(shareFile.path,mimeType:'application/json',name:fileName)],text:'COMPENDIUM Datensicherung');
     } catch(e) { if(mounted)setState(()=>message='Sicherung fehlgeschlagen: $e'); }
     finally { if(mounted)setState(()=>busy=false); }
   }
   Future<void> restore() async {
-    final result=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['json']);
-    if(result==null || result.files.single.path==null || !mounted)return;
-    final fileName=result.files.single.name;
+    final result=await FilePicker.platform.pickFiles(
+      type:FileType.custom,allowedExtensions:['json'],withData:true,
+      dialogTitle:'COMPENDIUM-Backup aus Downloads auswählen',
+    );
+    if(result==null || result.files.isEmpty || !mounted)return;
+    final selected=result.files.single;
+    final fileName=selected.name;
     final confirmed=await showDialog<bool>(
       context:context,
       builder:(dialogContext)=>AlertDialog(
@@ -238,7 +258,11 @@ class _SettingsPageState extends State<SettingsPage> {
     if(confirmed!=true || !mounted)return;
     setState(()=>busy=true);
     try {
-      final raw=await File(result.files.single.path!).readAsString();
+      final raw=selected.bytes!=null
+        ? utf8.decode(selected.bytes!,allowMalformed:false)
+        : selected.path!=null
+          ? await File(selected.path!).readAsString()
+          : throw const FormatException('Die ausgewählte Datei konnte nicht gelesen werden.');
       final count=await ArchiveSettingsRepository.instance.restoreBackup(raw);
       if(mounted)setState(()=>message='$count Einträge wurden wiederhergestellt bzw. ergänzt.');
     } catch(e) { if(mounted)setState(()=>message='Wiederherstellung fehlgeschlagen: $e'); }
