@@ -79,7 +79,6 @@ class _ShellState extends State<Shell> {
       child:SafeArea(top:false,child:Padding(
         padding:const EdgeInsets.fromLTRB(8,7,8,5),
         child:Row(children:List.generate(5,(index){
-          Row(children:List.generate(5,(index){
             final selected=tab==index;
             return Expanded(child:InkWell(
               borderRadius:BorderRadius.circular(12),
@@ -94,10 +93,10 @@ class _ShellState extends State<Shell> {
                   border:Border.all(color:C.gold.withValues(alpha:selected ? .82 : .12),width:selected?1:.55),
                 ),
                 child:Column(mainAxisSize:MainAxisSize.min,children:[
-                  Icon(icons[index],size:selected?24:22,color:selected?C.paleGold:const Color(0xFFD8C29B)),
+                  Icon(icons[index],size:selected?24:22,color:selected?C.paleGold:C.muted),
                   const SizedBox(height:2),
                   Text(labels[index],maxLines:1,overflow:TextOverflow.ellipsis,
-                    style:TextStyle(color:selected?C.paleGold:const Color(0xFFE7D8BC),
+                    style:TextStyle(color:selected?C.paleGold:C.cream,
                       fontFamily:C.headingFont,fontStyle:FontStyle.italic,
                       fontSize:10.5,fontWeight:selected?FontWeight.w700:FontWeight.w500)),
                   const SizedBox(height:2),
