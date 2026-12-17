@@ -116,10 +116,13 @@ class MaterialCatalog {
       // Remove only the exact legacy machine-generated starter text from
       // catalog rows. User-authored edits and custom entries remain untouched.
       await txn.rawUpdate(
-        "UPDATE entries SET body = '', notes = ?, updated = ? "
+        "UPDATE entries SET body = '', "
+        "notes = CASE WHEN notes = ? THEN '' ELSE notes END, updated = ? "
         "WHERE kind = ? AND tags LIKE ? AND body LIKE ?",
         [
-          '',
+          'Vorinstallierter Katalogeintrag. Persönliche Beobachtungen '
+              'und Ergänzungen bleiben erhalten. Bei Wildfunden vor Verwendung '
+              'Art, Herkunft und mögliche Verwechslungen fachkundig prüfen.',
           now,
           'Material',
           '%Grundkatalog%',
