@@ -557,66 +557,9 @@ class MaterialProfiles {
       'wearing':'Nicht als Schmuck- oder Kosmetikmaterial verwenden, wenn Herkunft und Verträglichkeit ungeprüft sind. Für Dekoration außerhalb der Reichweite von Kindern und Haustieren lagern.',
       'safety':'Nicht als essbare oder medizinische Pflanze empfehlen. Pflanzenteile nicht einnehmen oder verräuchern, wenn Eignung und sichere Bestimmung nicht fachlich geprüft sind.',
     };
-    final result=<String,Map<String,String>>{};
-    for(final entry in expanded.entries) {
-      final name=entry.key;
-      final p=Map<String,String>.from(entry.value);
-      final botanical=(p['botanical_name']??'').toLowerCase();
-      final mineral=botanical.contains('quarz')||botanical.contains('mineral')||
-        botanical.contains('sio2')||name=='Schwarzer Turmalin'||
-        ['Amethyst','Bergkristall','Rosenquarz','Citrin','Fluorit','Selenit',
-          'Obsidian','Labradorit','Tigerauge'].contains(name);
-      final animal=['Muschelschale','Mauserfeder','Honigbiene'].contains(name);
-      if(!p.containsKey('traditional_uses')) {
-        p['traditional_uses']=mineral
-          ? 'In der modernen Stein- und Sammelkultur wird $name teils symbolisch verwendet. Bedeutungen unterscheiden sich je nach Quelle und Tradition; eine wissenschaftlich belegte Heilwirkung ist daraus nicht abzuleiten.'
-          : animal
-            ? '$name kann als Naturfund beziehungsweise Anschauungs- oder Sammlungsobjekt dokumentiert werden. Kulturelle Bedeutungen sind regional verschieden; Herkunft und Schutzstatus haben Vorrang.'
-            : name=='Bienenwachs'||name=='Sojawachs'
-              ? '$name wird vor allem als Werkstoff für Kerzen, Wachsmischungen und dekorative Anwendungen genutzt. Die konkrete Eignung hängt von Qualität und Herstellerangaben ab.'
-              : name=='Meersalz'
-                ? 'Meersalz wird traditionell als Küchen- und Konservierungszutat sowie in manchen regionalen Bräuchen verwendet. Symbolische Bedeutungen sind keine naturwissenschaftlichen Wirkungen.'
-                : 'Für $name gibt es regionale Anwendungen in Kräuter-, Garten-, Duft- oder Hauskultur. Konkrete Bräuche und Verwendungen unterscheiden sich; diese Angabe ist keine medizinische Empfehlung.';
-      }
-      if(!p.containsKey('pairings')) {
-        p['pairings']=mineral
-          ? 'Symbolische Stein-Kombinationen sind nicht einheitlich überliefert. Nach Härte, Spaltbarkeit und Oberflächenbeschaffenheit getrennt lagern; weiche oder empfindliche Stücke vor Kratzern schützen.'
-          : animal
-            ? 'Für Anschauung und Präsentation mit säurefreien Etiketten, Papier oder geeigneten Sammelboxen kombinierbar. Keine lebenden Tiere oder geschützten Arten entnehmen.'
-            : name=='Bienenwachs'||name=='Sojawachs'
-              ? 'Mit Docht und geeigneten, hitzebeständigen Gefäßen kombinieren. Duftöle, Farbstoffe und andere Wachse nur verwenden, wenn sie ausdrücklich für Kerzenherstellung geeignet sind; Herstellerdosierung beachten.'
-              : name=='Meersalz'
-                ? 'In Rezepturen nur mit ausdrücklich geeigneten trockenen Zutaten mischen. Feuchtigkeit fördert Verklumpung; Metalle können durch Salz korrodieren.'
-                : 'Kombinationen richten sich nach Verwendungszweck und sicherer Bestimmung. Bei Duft- oder Räuchermischungen zunächst einzeln prüfen; nicht jede Pflanze ist zum Verbrennen, Verzehr oder zur Hautanwendung geeignet.';
-      }
-      if(!p.containsKey('care')) {
-        p['care']=mineral
-          ? 'Trocken und getrennt von härteren oder scharfkantigen Stücken lagern. Reinigung an Härte, Spaltbarkeit und möglicher Wasserempfindlichkeit ausrichten; keine unbekannten Chemikalien oder Ultraschallbäder verwenden.'
-          : animal
-            ? 'Trocken, kühl und vor direkter Sonne geschützt aufbewahren. Für Sammlungsstücke säurefreie Beschriftung und geschlossene, trockene Aufbewahrung nutzen; Fundort und Datum dokumentieren.'
-            : name=='Bienenwachs'||name=='Sojawachs'
-              ? 'Kühl, trocken und lichtgeschützt lagern. Vor Staub, Wärmequellen und starken Temperaturschwankungen schützen; Rohstoff- und Chargenangaben aufbewahren.'
-              : name=='Meersalz'
-                ? 'Luftdicht und trocken lagern, damit es keine Feuchtigkeit aufnimmt. Saubere, trockene Entnahmegeräte verwenden.'
-                : 'Pflanzenteile nur sicher bestimmt und unbelastet sammeln. Dünn ausgebreitet luftig und schattig trocknen; vollständig trocken, dunkel und luftdicht lagern. Bei Schimmel, Feuchtigkeit oder auffälligem Geruch entsorgen.';
-      }
-      if(!p.containsKey('charging')) {
-        p['charging']=mineral
-          ? 'Wenn du mit symbolischen Bedeutungen arbeitest, genügt eine persönliche Widmung oder stille Betrachtung. Wasser, Salz, Sonne und Rauch sind nicht für jedes Mineral geeignet und können Oberflächen beschädigen.'
-          : 'Eine energetische Aufladung ist für dieses Naturmaterial nicht wissenschaftlich belegt und sachlich nicht erforderlich. Eine persönliche symbolische Widmung ist möglich; aufwendige Wasser-, Salz- oder Rauchrituale vermeiden.';
-      }
-      if(!p.containsKey('wearing')) {
-        p['wearing']=mineral
-          ? 'Als Schmuck oder Handschmeichler nur verwenden, wenn Oberfläche, Kanten und Fassung unbeschädigt sind. Rohstaub nicht einatmen und unbekannte Minerale nicht schleifen.'
-          : animal
-            ? 'Als Fundstück besser in einer geschützten Vitrine oder Sammelbox aufbewahren. Bei Federn und Schalen Herkunft, Artenschutz und Hygiene beachten; nicht an lebenden Tieren entnehmen.'
-            : name=='Bienenwachs'||name=='Sojawachs'||name=='Meersalz'
-              ? 'Nicht als Schmuck- oder Hautpflegeprodukt zweckentfremden. Nur für die vorgesehene Anwendung und nach Produkt- beziehungsweise Herstellerhinweisen verwenden.'
-              : 'Für Duftbeutel, Dekoration oder geeignete Bastelarbeiten kann vollständig getrocknetes Pflanzenmaterial verwendet werden. Nicht ohne gesonderte Prüfung auf die Haut geben, einnehmen oder verräuchern.';
-      }
-      result[name]=p;
-    }
-    return result;
+    // Keep only explicitly curated, material-specific fields. Missing details
+    // remain absent instead of being filled with generic category boilerplate.
+    return expanded;
   }
 
   /// Category-specific practical guides. Symbolic practices are explicitly
