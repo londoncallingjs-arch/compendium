@@ -72,18 +72,18 @@ class _ShellState extends State<Shell> {
     const icons=[Icons.home_rounded,Icons.search_rounded,Icons.favorite_rounded,Icons.menu_book_rounded,Icons.settings_rounded];
     return Container(
       decoration:BoxDecoration(
-        gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-          colors:[Color(0xFF2A1D13),Color(0xFF100B08),Color(0xFF070605)]),
+        gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+          colors:[C.cardStart,C.cardEnd,C.black]),
         border:Border(top:BorderSide(color:C.gold,width:1.5),bottom:BorderSide(color:C.gold.withValues(alpha:.72),width:1)),
         boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.55),blurRadius:15,offset:const Offset(0,-5))],
       ),
       child:SafeArea(top:false,child:Stack(children:[
         Positioned.fill(child:Image.asset('assets/illustrations/home/footer_ornament_dark.jpg',
           fit:BoxFit.cover,
-          errorBuilder:(context,error,stack)=>const ColoredBox(color:Color(0xFF100B08)))),
+          errorBuilder:(context,error,stack)=>ColoredBox(color:C.black))),
         Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(
           gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-            colors:[Color(0xCC160F0A),Color(0x99100B08),Color(0xDD070605)])))),
+            colors:[C.black.withValues(alpha:.78),C.black.withValues(alpha:.66),C.black.withValues(alpha:.9)])))),
         Padding(
         padding:const EdgeInsets.fromLTRB(8,4,8,4),
         child:Column(mainAxisSize:MainAxisSize.min,children:[
@@ -103,8 +103,8 @@ class _ShellState extends State<Shell> {
                 duration:const Duration(milliseconds:200),
                 padding:const EdgeInsets.symmetric(vertical:5,horizontal:1),
                 decoration:BoxDecoration(
-                  gradient:selected?const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-                    colors:[Color(0xFF594126),Color(0xFF24170E)]):null,
+                  gradient:selected?LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                    colors:[C.cardStart,C.cardEnd]):null,
                   borderRadius:BorderRadius.circular(11),
                   border:Border.all(color:C.gold.withValues(alpha:selected ? .82 : .12),width:selected?1:.55),
                 ),
