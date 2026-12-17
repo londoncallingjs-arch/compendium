@@ -119,8 +119,6 @@ class ResearchService {
     return uri.removeFragment().toString();
   }
 
-  static String _resultUrl(String href) => resultUrlFromSearchLink(href);
-
   static String _host(String url) => Uri.tryParse(url)?.host.toLowerCase() ?? '';
 
   static bool _isPreferredDomain(String host, String domain) =>
