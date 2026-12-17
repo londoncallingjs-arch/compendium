@@ -198,7 +198,7 @@ class _CompendiumEtchingPainter extends CustomPainter {
   void paint(Canvas canvas,Size size) {
     final ink=Paint()..color=const Color(0xFFD8C39A)..style=PaintingStyle.stroke..strokeWidth=.72..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
     final faint=Paint()..color=const Color(0xFFB99B69).withValues(alpha:.52)..style=PaintingStyle.stroke..strokeWidth=.42;
-    final gold=Paint()..color=const Color(0xFFC5A46B)..style=PaintingStyle.stroke..strokeWidth:.9;
+    final gold=Paint()..color=const Color(0xFFC5A46B)..style=PaintingStyle.stroke..strokeWidth=.9;
     final frame=Rect.fromLTWH(5,5,size.width-10,size.height-10);
     canvas.drawRect(frame,gold);
     canvas.drawRect(frame.deflate(5),faint);
@@ -248,8 +248,8 @@ class _CompendiumEtchingPainter extends CustomPainter {
 
   void _crystal(Canvas c,Offset o,Size s,Paint p,Paint h) {
     final path=Path()..moveTo(o.dx-68,o.dy+72)..lineTo(o.dx-58,o.dy-25)..lineTo(o.dx-32,o.dy-91)..lineTo(o.dx-8,o.dy-27)..lineTo(o.dx+1,o.dy+72)..close();
-    path.moveTo(o.dx-8,o.dy+72)..lineTo(o.dx+9,o.dy-53)..lineTo(o.dx+31,o.dy-111)..lineTo(o.dx+53,o.dy-46)..lineTo(o.dx+59,o.dy+72);
-    path.moveTo(o.dx+34,o.dy+72)..lineTo(o.dx+63,o.dy-7)..lineTo(o.dx+79,o.dy+72);
+    path..moveTo(o.dx-8,o.dy+72)..lineTo(o.dx+9,o.dy-53)..lineTo(o.dx+31,o.dy-111)..lineTo(o.dx+53,o.dy-46)..lineTo(o.dx+59,o.dy+72);
+    path..moveTo(o.dx+34,o.dy+72)..lineTo(o.dx+63,o.dy-7)..lineTo(o.dx+79,o.dy+72);
     c.drawPath(path,p);
     c.drawLine(Offset(o.dx-32,o.dy-91),Offset(o.dx-29,o.dy+45),h);
     c.drawLine(Offset(o.dx+31,o.dy-111),Offset(o.dx+19,o.dy+48),h);
