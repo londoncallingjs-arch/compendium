@@ -113,6 +113,19 @@ class MaterialCatalog {
     final now = DateTime.now().toIso8601String();
     var inserted = 0;
     await db.transaction((txn) async {
+      // Remove only the exact legacy machine-generated starter text from
+      // catalog rows. User-authored edits and custom entries remain untouched.
+      await txn.rawUpdate(
+        "UPDATE entries SET body = '', notes = ?, updated = ? "
+        "WHERE kind = ? AND tags LIKE ? AND body LIKE ?",
+        [
+          '',
+          now,
+          'Material',
+          '%Grundkatalog%',
+          'Offline-Grunddatensatz im Compendium-Naturarchiv.%',
+        ],
+      );
       final existing = await txn.query(
         'entries', columns: ['title'],
         where: 'kind = ?', whereArgs: ['Material'],
@@ -127,13 +140,8 @@ class MaterialCatalog {
             'kind': 'Material',
             'title': title,
             'category': group.key,
-            'body': 'Offline-Grunddatensatz im Compendium-Naturarchiv. '
-                'Dieser Eintrag ist als Material- und Bestimmungsnotiz angelegt. '
-                'Eine sichere Artbestimmung ist anhand des Namens allein nicht möglich. '
-                'Bitte Fundort, Merkmale und eigene Beobachtungen ergänzen.',
-            'notes': 'Vorinstallierter Katalogeintrag. Persönliche Beobachtungen '
-                'und Ergänzungen bleiben erhalten. Bei Wildfunden vor Verwendung '
-                'Art, Herkunft und mögliche Verwechslungen fachkundig prüfen.',
+            'body': '',
+            'notes': '',
             'tags': 'Grundkatalog, offline, ${group.key}',
             'inventory': 'Unbekannt',
             'status': 'Gesammelt',
