@@ -66,17 +66,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   @override Widget build(BuildContext context) {
     final headerAsset='assets/illustrations/header_watercolor.png';
     final backgroundAsset=C.dark?'assets/illustrations/home/background_dark.jpg':'assets/illustrations/home/background_light.jpg';
-    final footerAsset=C.dark?'assets/illustrations/home/footer_ornament_dark.jpg':'assets/illustrations/home/footer_ornament_light.jpg';
     return Stack(children:[
       Positioned.fill(child:Image.asset(backgroundAsset,fit:BoxFit.cover,repeat:ImageRepeat.repeat,
         opacity:AlwaysStoppedAnimation<double>(C.dark ? .16 : .22),
         errorBuilder:(context,error,stack)=>ColoredBox(color:C.black))),
       ListView(
-        padding:const EdgeInsets.fromLTRB(12,8,12,112),
+        padding:const EdgeInsets.fromLTRB(12,4,12,88),
         children:[
           Container(
-            margin:const EdgeInsets.only(bottom:3),
-            padding:const EdgeInsets.all(2),
+            margin:const EdgeInsets.only(bottom:0),
+            padding:const EdgeInsets.all(1),
             decoration:BoxDecoration(
               borderRadius:BorderRadius.circular(19),
               gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
@@ -87,7 +86,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               borderRadius:BorderRadius.circular(17),
               child:Column(mainAxisSize:MainAxisSize.min,children:[
                 AspectRatio(
-                  aspectRatio:2.35,
+                  aspectRatio:2.85,
                   child:Image.asset(headerAsset,fit:BoxFit.cover,
                     errorBuilder:(context,error,stack)=>DecoratedBox(
                       decoration:BoxDecoration(gradient:LinearGradient(
@@ -99,33 +98,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   ),
                 ),
                 Container(
-                  height:136,width:double.infinity,
-                  padding:const EdgeInsets.symmetric(horizontal:20,vertical:12),
+                  height:68,width:double.infinity,
+                  padding:const EdgeInsets.symmetric(horizontal:16,vertical:7),
                   decoration:BoxDecoration(
                     gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
                       colors:[C.nightTop,C.nightMiddle,C.nightBottom]),
                   ),
                   child:Row(children:[
-                    const Icon(Icons.nightlight_round,color:Color(0xFFE7D09B),size:48),
-                    const SizedBox(width:16),
+                    const Icon(Icons.nightlight_round,color:Color(0xFFE7D09B),size:30),
+                    const SizedBox(width:11),
                     Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,
                       crossAxisAlignment:CrossAxisAlignment.start,children:[
                         Text('Dein persönliches Wissensarchiv',
                           style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,
-                            fontStyle:FontStyle.italic,fontSize:21,shadows:C.headingGlow)),
-                        const SizedBox(height:4),
-                        Text('Materialien · Überlieferungen · Bücher · eigene Notizen',
-                          style:TextStyle(color:C.blue,fontSize:11)),
+                            fontStyle:FontStyle.italic,fontSize:17,shadows:C.headingGlow)),
+                        const SizedBox(height:1),
+                        Text('Materialien · Überlieferungen · Bücher · Notizen',
+                          style:TextStyle(color:C.blue,fontSize:9)),
                       ])),
-                    const Icon(Icons.auto_awesome,color:Color(0xFFD8B875),size:25),
+                    const Icon(Icons.auto_awesome,color:Color(0xFFD8B875),size:18),
                   ]),
                 ),
               ]),
             ),
           ),
-          const SizedBox(height:12),
+          const SizedBox(height:5),
           const MoonPhaseCard(),
-          const SizedBox(height:10),
+          const SizedBox(height:6),
           Container(
             decoration:BoxDecoration(
               color:C.dark?const Color(0xFF0C1726):const Color(0xFFFFF1D9),
@@ -146,23 +145,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
             ),
           ),
-          const SizedBox(height:10),
-          SizedBox(width:double.infinity,child:OutlinedButton.icon(
-            onPressed:()=>open(const LibraryPage()),
-            icon:const Icon(Icons.menu_book),
-            label:const Text('Meine eBooks öffnen'),
-            style:OutlinedButton.styleFrom(
-              foregroundColor:C.paleGold,
-              side:BorderSide(color:C.gold.withValues(alpha:.8)),
-              padding:const EdgeInsets.symmetric(vertical:13),
-              backgroundColor:C.navy.withValues(alpha:.72),
-              textStyle:const TextStyle(fontSize:15,fontWeight:FontWeight.w600),
-            ),
-          )),
-          const SizedBox(height:14),
+          const SizedBox(height:6),
           GridView.count(
             crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-            crossAxisSpacing:8,mainAxisSpacing:10,childAspectRatio:.88,
+            crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:.96,
             children:[
               GrimoireTile(title:tr('tile_rituals'),imageAsset:_tileAsset('rituals'),fallbackImageAsset:'assets/illustrations/categories/rituals.png',icon:Icons.auto_awesome,onTap:()=>open(const CollectionPage(filter:'Ritual'))),
               GrimoireTile(title:tr('tile_materials'),imageAsset:_tileAsset('materials'),fallbackImageAsset:'assets/illustrations/categories/materials.png',icon:Icons.eco,onTap:()=>open(const MaterialLexiconPage())),
@@ -175,7 +161,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               GrimoireTile(title:'Zum physischen Grimoire',imageAsset:_tileAsset('physical_grimoire'),fallbackImageAsset:'assets/illustrations/categories/physical_grimoire.png',icon:Icons.menu_book,onTap:()=>open(const PhysicalGrimoirePage())),
             ],
           ),
-          const SizedBox(height:14),
+          const SizedBox(height:10),
+          SizedBox(width:double.infinity,child:OutlinedButton.icon(
+            onPressed:()=>open(const LibraryPage()),
+            icon:const Icon(Icons.menu_book),
+            label:const Text('Meine eBooks öffnen'),
+            style:OutlinedButton.styleFrom(
+              foregroundColor:C.paleGold,
+              side:BorderSide(color:C.gold.withValues(alpha:.8)),
+              padding:const EdgeInsets.symmetric(vertical:11),
+              backgroundColor:C.navy.withValues(alpha:.72),
+              textStyle:const TextStyle(fontSize:14,fontWeight:FontWeight.w600),
+            ),
+          )),
+          const SizedBox(height:12),
           _sectionTitle('Weitere Wissensräume'),
           _chamber('Wissen & Rituale','Wissenslandkarte, Quellenarchiv',Icons.auto_stories,[
             _link('Wissenslandkarte',Icons.hub,()=>open(const KnowledgeMapPage())),
@@ -197,9 +196,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             _link('Einstellungen',Icons.settings,()=>open(const SettingsPage())),
           ]),
           const SizedBox(height:8),
-          ClipRRect(borderRadius:BorderRadius.circular(10),child:Image.asset(footerAsset,
-            height:72,fit:BoxFit.cover,
-            errorBuilder:(context,error,stack)=>const OrnamentalDivider())),
           const SizedBox(height:8),
           Center(child:Text(tr('home_footer'),textAlign:TextAlign.center,
             style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
