@@ -167,7 +167,6 @@ class MaterialCatalog {
         );
         if (rows.isEmpty) continue;
         final row = rows.first;
-        final group = (row['category'] as String?) ?? '';
         final updates = <String, Object?>{};
 
         // Catalog rows are marked explicitly. Replace only exact machine-seeded
