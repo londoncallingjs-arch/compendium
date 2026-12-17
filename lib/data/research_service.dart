@@ -261,77 +261,167 @@ class ResearchService {
     return found.take(10).toList();
   }
 
+  static Set<String> _queryWords(String value) {
+    const ignored = {
+      'und', 'oder', 'der', 'die', 'das', 'ein', 'eine', 'einer', 'eines',
+      'mit', 'von', 'für', 'auf', 'aus', 'zum', 'zur', 'the', 'and', 'for',
+      'with', 'from', 'into', 'about', 'what', 'how', 'use', 'uses',
+    };
+    return value.toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9äöüß]+'), ' ')
+        .split(RegExp(r'\s+'))
+        .where((word) => word.length >= 3 && !ignored.contains(word))
+        .toSet();
+  }
+
+  /// Conservative relevance gate: a result must mention the actual requested
+  /// subject, not merely the broad profile vocabulary added to the query.
+  static int relevanceScore(String requestedTerm, String title, String snippet) {
+    final words = _queryWords(requestedTerm);
+    if (words.isEmpty) return 0;
+    final titleWords = _queryWords(title);
+    final bodyWords = _queryWords(snippet);
+    final titleText = title.toLowerCase();
+    var score = 0;
+    var matched = 0;
+    for (final word in words) {
+      if (titleWords.contains(word)) {
+        score += 4;
+        matched++;
+      } else if (bodyWords.contains(word)) {
+        score += 1;
+        matched++;
+      }
+    }
+    final normalizedPhrase = requestedTerm.toLowerCase().trim();
+    final exactTitle = normalizedPhrase.length >= 4 && titleText.contains(normalizedPhrase);
+    if (exactTitle) score += 5;
+    if (words.length >= 2 && matched < 2 && !exactTitle) return 0;
+    return score;
+  }
+
+  static Future<List<Map<String, String>>> _searchBing({
+    required String query,
+    required ResearchProfile profile,
+    required String requestedTerm,
+  }) async {
+    final uri = Uri.https('www.bing.com', '/search', {'q': query});
+    final response = await http.get(uri, headers: {
+      'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml',
+    }).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('Bing HTTP \${response.statusCode}');
+    }
+    final document = html_parser.parse(response.body);
+    final found = <Map<String, String>>[];
+    for (final anchor in document.querySelectorAll('li.b_algo h2 a')) {
+      final title = anchor.text.trim();
+      final url = _resultUrl(anchor.attributes['href'] ?? '');
+      final host = _host(url);
+      if (title.isEmpty || url.isEmpty || !_isSearchResultHost(host)) continue;
+      final snippet = _snippetFor(anchor, ['.b_caption p', '.b_snippet', 'p']).trim();
+      final score = relevanceScore(requestedTerm, title, snippet);
+      if (score == 0) continue;
+      final combined = '$title $snippet';
+      final flags = safetyFlags(profile, combined);
+      final preferred = profile.preferredDomains.any((domain) => _isPreferredDomain(host, domain));
+      found.add({
+        'title': title,
+        'url': url,
+        'snippet': snippet.length > 700 ? '\${snippet.substring(0, 700)}…' : snippet,
+        'profile': profile.id,
+        'profile_label': profile.label,
+        'evidence_type': evidenceTypeFor(profile, host, combined),
+        'confidence': preferred ? 'moderate' : 'limited',
+        'relevance_score': score.toString(),
+        'safety_flags': flags.join(', '),
+        'safety_review': flags.isEmpty ? 'needs_review' : 'safety_attention',
+        'preferred_source': preferred ? 'true' : 'false',
+        'host': host,
+        'search_engine': 'Bing',
+      });
+    }
+    return found;
+  }
+
   static Future<List<Map<String, String>>> searchProfile({
     required String term,
     required ResearchProfile profile,
     String language = 'Deutsch',
   }) async {
     final query = _queryFor(profile, term, language);
+    final requestedTerm = term.trim();
     final headers = {
       'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml',
     };
-    final found = <Map<String, String>>[];
-    Object? lastError;
-    // Independent public search providers: a failure of one does not end research.
-    try {
-      final uri = Uri.https('html.duckduckgo.com', '/html/', {
-        'q': query,
-        'kl': language == 'Deutsch' ? 'de-de' : 'us-en',
-      });
-      final response = await http.get(uri, headers: headers)
-          .timeout(const Duration(seconds: 20));
-      if (response.statusCode != 200) {
-        throw Exception('DuckDuckGo HTTP ${response.statusCode}');
-      }
-      final document = html_parser.parse(response.body);
-      for (final anchor in document.querySelectorAll('a.result__a, a[data-testid="result-title-a"]')) {
-        final title = anchor.text.trim();
-        final url = _resultUrl(anchor.attributes['href'] ?? '');
-        final snippet = _snippetFor(anchor, [
-          '.result__snippet', '[data-testid="result-snippet"]', '.result__body',
-        ]).trim();
-        if (title.isEmpty || url.isEmpty || found.any((item) => item['url'] == url)) continue;
-        final host = _host(url);
-        if (!_isSearchResultHost(host)) continue;
-        final combined = '$title $snippet';
-        final flags = safetyFlags(profile, combined);
-        final preferred = profile.preferredDomains.any((domain) => _isPreferredDomain(host, domain));
-        found.add({
-          'title': title, 'url': url, 'snippet': snippet,
-          'profile': profile.id, 'profile_label': profile.label,
-          'evidence_type': evidenceTypeFor(profile, host, combined),
-          'confidence': preferred ? 'moderate' : 'limited',
-          'safety_flags': flags.join(', '),
-          'safety_review': flags.isEmpty ? 'needs_review' : 'safety_attention',
-          'preferred_source': preferred ? 'true' : 'false',
-          'host': host, 'search_engine': 'DuckDuckGo',
+    final attempts = await Future.wait([
+      () async {
+        final uri = Uri.https('html.duckduckgo.com', '/html/', {
+          'q': query,
+          'kl': language == 'Deutsch' ? 'de-de' : 'us-en',
         });
-      }
-    } catch (e) {
-      lastError = e;
-    }
-    if (found.length < 5) {
-      try {
-        final extra = await _searchStartpage(
-          query: query, profile: profile, language: language,
-        );
-        for (final item in extra) {
-          if (!found.any((existing) => existing['url'] == item['url'])) {
-            found.add(item);
-          }
+        final response = await http.get(uri, headers: headers)
+            .timeout(const Duration(seconds: 20));
+        if (response.statusCode != 200) throw Exception('DuckDuckGo HTTP \${response.statusCode}');
+        final document = html_parser.parse(response.body);
+        final results = <Map<String, String>>[];
+        for (final anchor in document.querySelectorAll('a.result__a, a[data-testid="result-title-a"]')) {
+          final title = anchor.text.trim();
+          final url = _resultUrl(anchor.attributes['href'] ?? '');
+          final snippet = _snippetFor(anchor, [
+            '.result__snippet', '[data-testid="result-snippet"]', '.result__body',
+          ]).trim();
+          final host = _host(url);
+          if (title.isEmpty || url.isEmpty || !_isSearchResultHost(host)) continue;
+          final score = relevanceScore(requestedTerm, title, snippet);
+          if (score == 0) continue;
+          final combined = '$title $snippet';
+          final flags = safetyFlags(profile, combined);
+          final preferred = profile.preferredDomains.any((domain) => _isPreferredDomain(host, domain));
+          results.add({
+            'title': title, 'url': url, 'snippet': snippet,
+            'profile': profile.id, 'profile_label': profile.label,
+            'evidence_type': evidenceTypeFor(profile, host, combined),
+            'confidence': preferred ? 'moderate' : 'limited',
+            'relevance_score': score.toString(),
+            'safety_flags': flags.join(', '),
+            'safety_review': flags.isEmpty ? 'needs_review' : 'safety_attention',
+            'preferred_source': preferred ? 'true' : 'false',
+            'host': host, 'search_engine': 'DuckDuckGo',
+          });
         }
-      } catch (error) {
-        lastError = lastError == null ? error : '$lastError; Startpage: $error';
+        return results;
+      }(),
+      _searchStartpage(query: query, profile: profile, language: language)
+          .then((items) => items.where((item) =>
+              relevanceScore(requestedTerm, item['title'] ?? '', item['snippet'] ?? '') > 0).toList()),
+      _searchBing(query: query, profile: profile, requestedTerm: requestedTerm),
+    ]);
+    final found = <Map<String, String>>[];
+    final seen = <String>{};
+    for (final batch in attempts) {
+      for (final item in batch) {
+        final url = item['url'] ?? '';
+        if (url.isNotEmpty && seen.add(url)) {
+          item['relevance_score'] ??= relevanceScore(
+            requestedTerm, item['title'] ?? '', item['snippet'] ?? '',
+          ).toString();
+          found.add(item);
+        }
       }
     }
-    if (found.isEmpty && lastError != null) {
-      throw Exception('Keine der öffentlichen Websuchmaschinen ist erreichbar. Lokale Bücher und dein Compendium-Archiv bleiben unabhängig davon durchsuchbar. Details: $lastError');
+    if (found.isEmpty) {
+      throw Exception('Keine ausreichend passenden Treffer für „$requestedTerm“ gefunden. Die Suche wurde über mehrere unabhängige Suchanbieter ausgeführt; bitte den Suchbegriff präzisieren oder später erneut versuchen.');
     }
     found.sort((a, b) {
-      final aPreferred = a['preferred_source'] == 'true';
-      final bPreferred = b['preferred_source'] == 'true';
-      if (aPreferred != bPreferred) return aPreferred ? -1 : 1;
+      final preferredA = a['preferred_source'] == 'true';
+      final preferredB = b['preferred_source'] == 'true';
+      if (preferredA != preferredB) return preferredA ? -1 : 1;
+      final score = (int.tryParse(b['relevance_score'] ?? '') ?? 0)
+          .compareTo(int.tryParse(a['relevance_score'] ?? '') ?? 0);
+      if (score != 0) return score;
       if (language == 'Deutsch') {
         return _germanLanguageScore(b['title'] ?? '', b['snippet'] ?? '')
             .compareTo(_germanLanguageScore(a['title'] ?? '', a['snippet'] ?? ''));
