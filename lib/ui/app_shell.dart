@@ -72,28 +72,13 @@ class _ShellState extends State<Shell> {
     const icons=[Icons.home_rounded,Icons.search_rounded,Icons.favorite_rounded,Icons.menu_book_rounded,Icons.settings_rounded];
     return Container(
       decoration:BoxDecoration(
-        gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-          colors:[C.cardStart,C.cardEnd,C.black]),
-        border:Border(top:BorderSide(color:C.gold,width:1.5),bottom:BorderSide(color:C.gold.withValues(alpha:.72),width:1)),
-        boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.55),blurRadius:15,offset:const Offset(0,-5))],
+        color:C.dark?const Color(0xFF211813):const Color(0xFFFFF8EA),
+        border:Border(top:BorderSide(color:C.gold,width:1.2)),
+        boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.22),blurRadius:8,offset:const Offset(0,-2))],
       ),
-      child:SafeArea(top:false,child:Stack(children:[
-        Positioned.fill(child:Image.asset('assets/illustrations/home/footer_ornament_dark.jpg',
-          fit:BoxFit.cover,
-          errorBuilder:(context,error,stack)=>ColoredBox(color:C.black))),
-        Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(
-          gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
-            colors:[C.black.withValues(alpha:.78),C.black.withValues(alpha:.66),C.black.withValues(alpha:.9)])))),
-        Padding(
-        padding:const EdgeInsets.fromLTRB(8,4,8,4),
-        child:Column(mainAxisSize:MainAxisSize.min,children:[
-          Row(children:[
-            Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
-            Padding(padding:const EdgeInsets.symmetric(horizontal:9),child:Text('❧  ✦  ☾  ✦  ❧',
-              style:TextStyle(color:C.paleGold,fontSize:12,letterSpacing:1.2))),
-            Expanded(child:Container(height:1,color:C.gold.withValues(alpha:.45))),
-          ]),
-          const SizedBox(height:3),
+      child:SafeArea(top:false,child:Padding(
+        padding:const EdgeInsets.fromLTRB(8,7,8,5),
+        child:Row(children:List.generate(5,(index){
           Row(children:List.generate(5,(index){
             final selected=tab==index;
             return Expanded(child:InkWell(
@@ -122,9 +107,8 @@ class _ShellState extends State<Shell> {
               ),
             ));
           })),
-        ]),
         ),
-      ])),
+      )),
     );
   }
 }
