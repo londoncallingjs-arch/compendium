@@ -21,7 +21,7 @@ class _MoonPhaseCardState extends State<MoonPhaseCard> {
   @override Widget build(BuildContext context){
     final percent=(phase.illumination*100).round();
     return Container(margin:EdgeInsets.only(bottom:19),padding:const EdgeInsets.fromLTRB(16,14,16,14),
-      decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold.withValues(alpha:.68),width:1.1)),
+      decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold.withValues(alpha:.68),width:1.1)),
       child:Row(children:[
         SizedBox(width:76,height:76,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation))),
         SizedBox(width:15),
@@ -61,14 +61,14 @@ class IllustratedPageHeader extends StatelessWidget {
   @override Widget build(BuildContext context)=>Container(
     height:148,margin:const EdgeInsets.fromLTRB(14,14,14,12),padding:const EdgeInsets.all(3),
     decoration:BoxDecoration(
-      borderRadius:BorderRadius.circular(21),
+      borderRadius:BorderRadius.circular(22),
       gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.paleGold,C.gold,C.blue.withValues(alpha:.72),C.gold]),
       boxShadow:[BoxShadow(color:C.deepShadow.withValues(alpha:.48),blurRadius:15,offset:const Offset(0,5))],
     ),
     child:Container(
       clipBehavior:Clip.antiAlias,
       decoration:BoxDecoration(
-        borderRadius:BorderRadius.circular(18),
+        borderRadius:BorderRadius.circular(22),
         border:Border.all(color:C.gold.withValues(alpha:.62),width:.8),
       ),
       child:Stack(fit:StackFit.expand,children:[
@@ -123,7 +123,7 @@ class GrimoireTile extends StatelessWidget {
   @override Widget build(BuildContext context)=>Material(
     color:Colors.transparent,
     child:InkWell(
-      borderRadius:BorderRadius.circular(17),
+      borderRadius:BorderRadius.circular(22),
       onTap:onTap,
       child:Container(
         clipBehavior:Clip.antiAlias,
@@ -132,7 +132,7 @@ class GrimoireTile extends StatelessWidget {
             colors:C.dark
               ? const [Color(0xFF17243A),Color(0xFF0A111D)]
               : const [Color(0xFFFFF3DF),Color(0xFFE9D3AC),Color(0xFFFFF0D5)]),
-          borderRadius:BorderRadius.circular(17),
+          borderRadius:BorderRadius.circular(22),
           border:Border.all(color:C.gold.withValues(alpha:C.dark ? .92 : .98),width:1.25),
           boxShadow:[
             BoxShadow(color:C.deepShadow.withValues(alpha:C.dark ? .58 : .42),blurRadius:11,offset:const Offset(0,4)),
