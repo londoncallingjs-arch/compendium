@@ -13,15 +13,7 @@ class _CollectionManagementPageState extends State<CollectionManagementPage> {
   @override void initState(){super.initState();_reload();}
   @override void dispose(){search.dispose();collectionScrollController.dispose();super.dispose();}
   void _reload(){future=CollectionRepository.instance.entries(query:search.text,status:status,category:category,listId:listId);listsFuture=CollectionRepository.instance.lists();categoriesFuture=CollectionRepository.instance.categories();}
-  void refresh(){
-    final offset=collectionScrollController.hasClients?collectionScrollController.offset:0.0;
-    setState(_reload);
-    WidgetsBinding.instance.addPostFrameCallback((_){
-      if(!mounted||!collectionScrollController.hasClients)return;
-      final position=collectionScrollController.position;
-      collectionScrollController.jumpTo(offset.clamp(0.0,position.maxScrollExtent));
-    });
-  }
+  void refresh()=>setState(_reload);
   Future<void> _addName(String title,Future<void> Function(String) save)async{
     final c=TextEditingController();
     final value=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(title:Text(title),content:TextField(controller:c,autofocus:true,decoration:const InputDecoration(labelText:'Name')),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Abbrechen')),FilledButton(onPressed:()=>Navigator.pop(ctx,c.text),child:const Text('Speichern'))]));
