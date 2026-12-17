@@ -1,6 +1,6 @@
 part of '../../main.dart';
 
-const recipeTypes=['Öle','Salze','Räuchermischungen','Spelljars'];
+const recipeTypes=['Öle','Salze','Räuchermischungen','Spelljars','Ritual-Rezept'];
 class RecipePage extends StatefulWidget{const RecipePage({super.key});@override State<RecipePage> createState()=>_RecipePageState();}
 class _RecipePageState extends State<RecipePage>{
   final search=TextEditingController();String? selectedType;
