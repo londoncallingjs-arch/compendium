@@ -1,0 +1,298 @@
+name: COMPENDIUM Android APK (manual only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compendium-android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Analyze and build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform files if missing
+        shell: bash
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org app.compendium .
+            # COMPENDIUM has its own test suite.
+            rm -f test/widget_test.dart
+          fi
+
+      - name: Configure native Android home-screen widgets
+        run: python3 tool/setup_android_widgets.py
+
+      - name: Enable internet access for in-app research
+        shell: bash
+        run: |
+          set -e
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "Android manifest not found."
+            exit 1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          permission = '    <uses-permission android:name="android.permission.INTERNET" />' + chr(10)
+          if "android.permission.INTERNET" not in content:
+              content = content.replace("    <application", permission + "    <application", 1)
+              manifest.write_text(content)
+          PY
+          grep -n 'android.permission.INTERNET' "$MANIFEST"
+
+      - name: Set Android app label
+        shell: bash
+        run: |
+          set -e
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "Android manifest not found."
+            exit 1
+          fi
+          sed -i 's/android:label="compendium"/android:label="COMPENDIUM"/' "$MANIFEST"
+          grep -n 'android:label' "$MANIFEST"
+
+      - name: Set Android compile SDK
+        shell: bash
+        run: |
+          set -e
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i -E 's/^[[:space:]]*compileSdk[[:space:]]*=.*/    compileSdk = 37/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i -E 's/^[[:space:]]*compileSdkVersion[[:space:]]+.*/    compileSdkVersion 37/; s/^[[:space:]]*compileSdk[[:space:]]+.*/    compileSdkVersion 37/' android/app/build.gradle
+          else
+            echo "Android app Gradle file not found."
+            exit 1
+          fi
+          grep -nE 'compileSdk(Version)?[[:space:]]*(=|[0-9])' android/app/build.gradle* || true
+
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: Restore and verify COMPENDIUM launcher artwork
+        shell: bash
+        run: |
+          set -e
+          if [ ! -f assets/icons/compendium.png.base64 ]; then
+            echo "Launcher icon source is missing."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          source = Path("assets/icons/compendium.png.base64")
+          target = Path("assets/icons/compendium.png")
+          target.write_bytes(base64.b64decode(source.read_text().strip(), validate=True))
+          print(f"Restored launcher icon source: {target} ({target.stat().st_size} bytes)")
+          PY
+          python3 - <<'PY'
+          import struct
+          import zlib
+          from pathlib import Path
+          path = Path("assets/icons/compendium.png")
+          data = path.read_bytes()
+          signature = bytes([137, 80, 78, 71, 13, 10, 26, 10])
+          if not data.startswith(signature):
+              raise SystemExit("Launcher artwork is not a PNG file.")
+          offset = len(signature)
+          image_data = bytearray()
+          width = height = None
+          saw_end = False
+          while offset + 12 <= len(data):
+              length = struct.unpack(">I", data[offset:offset + 4])[0]
+              kind = data[offset + 4:offset + 8]
+              end = offset + 12 + length
+              if end > len(data):
+                  raise SystemExit("PNG contains a truncated chunk.")
+              payload = data[offset + 8:offset + 8 + length]
+              expected_crc = struct.unpack(">I", data[offset + 8 + length:end])[0]
+              actual_crc = zlib.crc32(kind + payload) & 0xffffffff
+              if actual_crc != expected_crc:
+                  raise SystemExit("PNG checksum failed for " + kind.decode("ascii"))
+              if kind == b"IHDR":
+                  width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+                  valid_depths = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
+                  if color not in valid_depths or depth not in valid_depths[color] or interlace not in (0, 1):
+                      raise SystemExit("PNG uses an unsupported color format.")
+              elif kind == b"IDAT":
+                  image_data.extend(payload)
+              elif kind == b"IEND":
+                  saw_end = True
+                  offset = end
+                  break
+              offset = end
+          if not saw_end or offset != len(data):
+              raise SystemExit("PNG end marker or file length is invalid.")
+          if not width or not height:
+              raise SystemExit("PNG dimensions are missing.")
+          try:
+              zlib.decompress(bytes(image_data))
+          except zlib.error as error:
+              raise SystemExit("PNG pixel data is corrupt: " + str(error))
+          print(f"Verified launcher PNG: {width}x{height}, {len(data)} bytes")
+          PY
+
+      - name: Generate Android launcher icon
+        run: dart run flutter_launcher_icons -f pubspec.yaml
+
+      - name: Set Android plugin compile SDK
+        shell: bash
+        run: |
+          set -e
+          PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
+          PUB_HOSTED="$PUB_CACHE/hosted/pub.dev"
+          FILE_PICKER_DIR=$(find "$PUB_HOSTED" -mindepth 1 -maxdepth 1 -type d -name 'file_picker-*' -print -quit)
+          if [ -z "$FILE_PICKER_DIR" ]; then
+            echo "file_picker package directory was not found in the Pub cache."
+            exit 1
+          fi
+          FILE_PICKER_GRADLE="$FILE_PICKER_DIR/android/build.gradle"
+          if [ ! -f "$FILE_PICKER_GRADLE" ]; then
+            FILE_PICKER_GRADLE="$FILE_PICKER_DIR/android/build.gradle.kts"
+          fi
+          if [ ! -f "$FILE_PICKER_GRADLE" ]; then
+            echo "file_picker main Android Gradle file was not found."
+            exit 1
+          fi
+          echo "Patching package Gradle file: $FILE_PICKER_GRADLE"
+          if ! grep -qE 'compileSdk(Version)?' "$FILE_PICKER_GRADLE"; then
+            echo "No compileSdk declaration found in file_picker main Gradle file."
+            exit 1
+          fi
+          sed -i -E \
+            -e 's/^[[:space:]]*compileSdkVersion[[:space:]]+.*/    compileSdkVersion 37/' \
+            -e 's/^[[:space:]]*compileSdk[[:space:]]*=[[:space:]]*.*/    compileSdk = 37/' \
+            -e 's/^[[:space:]]*compileSdk[[:space:]]+.*/    compileSdk 37/' \
+            "$FILE_PICKER_GRADLE"
+          grep -nE 'compileSdk(Version)?' "$FILE_PICKER_GRADLE" || true
+          if ! grep -qE 'compileSdkVersion 37|compileSdk 37|compileSdk = 37' "$FILE_PICKER_GRADLE"; then
+            echo "file_picker was not successfully updated to compileSdk 37."
+            exit 1
+          fi
+          echo "Plugin compile SDK verification passed."
+
+      - name: Set home_widget compile SDK and align Java/Kotlin targets
+        shell: bash
+        run: |
+          set -e
+          PUB_CACHE="${PUB_CACHE:-$HOME/.pub-cache}"
+          PUB_HOSTED="$PUB_CACHE/hosted/pub.dev"
+          HOME_WIDGET_DIR=$(find "$PUB_HOSTED" -mindepth 1 -maxdepth 1 -type d -name 'home_widget-*' -print -quit)
+          if [ -z "$HOME_WIDGET_DIR" ]; then
+            echo "home_widget package directory was not found."
+            exit 1
+          fi
+          HOME_WIDGET_GRADLE="$HOME_WIDGET_DIR/android/build.gradle"
+          if [ ! -f "$HOME_WIDGET_GRADLE" ]; then
+            HOME_WIDGET_GRADLE="$HOME_WIDGET_DIR/android/build.gradle.kts"
+          fi
+          if [ ! -f "$HOME_WIDGET_GRADLE" ]; then
+            echo "home_widget Android Gradle file was not found."
+            exit 1
+          fi
+          python3 - "$HOME_WIDGET_GRADLE" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          text = path.read_text()
+          is_kts = path.suffix == ".kts"
+          def android_block_bounds(source):
+              match = re.search(r"\bandroid\s*\{", source)
+              if not match:
+                  raise SystemExit("home_widget Android block was not found.")
+              opening = source.find("{", match.start())
+              depth = 0
+              for index in range(opening, len(source)):
+                  if source[index] == "{":
+                      depth += 1
+                  elif source[index] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          return opening, index
+              raise SystemExit("home_widget Android block is malformed.")
+          opening, closing = android_block_bounds(text)
+          block = text[opening + 1:closing]
+          if is_kts:
+              sdk_pattern = r"(?m)^([ \\t]*)compileSdk\\s*=\\s*[^\\n]+"
+              sdk_line = "    compileSdk = 37"
+              compile_block = """    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_11
+                  targetCompatibility = JavaVersion.VERSION_11
+              }
+              kotlinOptions {
+                  jvmTarget = "11"
+              }
+          """
+          else:
+              sdk_pattern = r"(?m)^([ \\t]*)compileSdkVersion[ \\t]+[^\\n]+|^([ \\t]*)compileSdk[ \\t]+[^\\n]+"
+              sdk_line = "    compileSdkVersion 37"
+              compile_block = """    compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_11
+                  targetCompatibility JavaVersion.VERSION_11
+              }
+              kotlinOptions {
+                  jvmTarget = "11"
+              }
+          """
+          if re.search(sdk_pattern, block):
+              block = re.sub(sdk_pattern, sdk_line, block, count=1)
+          else:
+              block = "\\n" + sdk_line + "\\n" + block
+          block = re.sub(r"(?ms)^\s*compileOptions\s*\{[^{}]*\}\s*", "", block)
+          block = re.sub(r"(?ms)^\s*kotlinOptions\s*\{[^{}]*\}\s*", "", block)
+          block = block.rstrip() + "\\n" + compile_block
+          text = text[:opening + 1] + block + text[closing:]
+          path.write_text(text)
+          updated = path.read_text()
+          _, updated_closing = android_block_bounds(updated)
+          updated_block = updated[updated.index("{", re.search(r"\bandroid\s*\{", updated).start()) + 1:updated_closing]
+          if is_kts:
+              valid_sdk = re.search(r"(?m)^\s*compileSdk\s*=\s*37\s*$", updated_block)
+          else:
+              valid_sdk = re.search(r"(?m)^\s*compileSdkVersion\s+37\s*$", updated_block)
+          if not valid_sdk or 'jvmTarget = "11"' not in updated_block or "VERSION_11" not in updated_block:
+              raise SystemExit("home_widget SDK/JVM 11 configuration verification failed.")
+          print("Verified home_widget compile SDK 37 and Java/Kotlin JVM 11.")
+          PY
+          grep -n -A9 -B2 -E 'compileSdk|compileOptions|kotlinOptions|jvmTarget' "$HOME_WIDGET_GRADLE"
+
+      - name: Analyze
+        run: flutter analyze --no-pub --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test --no-pub
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: compendium-android-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
