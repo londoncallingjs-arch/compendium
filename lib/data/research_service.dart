@@ -126,28 +126,6 @@ class ResearchService {
   static bool _isPreferredDomain(String host, String domain) =>
       host == domain || host.endsWith('.$domain');
 
-  static String _queryFor(ResearchProfile profile, String term, String language) {
-    final german = language == 'Deutsch';
-    final safety = profile.id == 'folklore_symbolism'
-        ? (german ? 'historische Quellen regionale Überlieferungen Volkskunde Brauchtum Ritualgeschichte' : 'historical sources regional folklore ethnography ritual history')
-        : (german ? 'Sicherheit Giftigkeit Gefahren Anwendungshinweise' : 'safety toxicology hazards precautions');
-    final profileTerms = german ? {
-      'plants_herbs':'Pflanzenbestimmung botanischer Name traditionelle Verwendung Giftigkeit Gegenanzeigen',
-      'stones_minerals':'Mineral Zusammensetzung Geologie Eigenschaften Symbolik Staubgefahr',
-      'resins_incense':'Harz Herkunft Räucherwerk Rauch Sicherheit Allergien',
-      'oils_salts':'Zusammensetzung chemische Sicherheit Hautreizung Einnahmerisiken traditionelle Verwendung',
-      'animal_materials':'Artbestimmung Artenschutz Hygiene Herkunft Volkskunde',
-      'water_earth_found':'Umweltbelastung Verunreinigung Probenahme Sicherheit regionale Überlieferung',
-      'folklore_symbolism':'Zauber Spelljars Zauberglas Hexenglas Zaubersprüche Sprüche Beschwörungen Bannzauber Schutzzauber Liebeszauber Volkskunde historische Quellen regionale Bräuche Überlieferungen',
-      'diy_projects':'Bastelanleitung DIY Schritt für Schritt Materialliste Werkzeug Anleitung Sicherheit deutschsprachige Anleitung',
-    }[profile.id] ?? 'deutschsprachige Fachinformationen'
-        : profile.queryTerms.join(' ');
-    final languageHint = german ? 'German OR deutschsprachig OR English' : 'English OR German';
-    // Do not constrain by country or language: folklore and modern practice
-    // are often documented in English-language communities and archives.
-    return '${term.trim()} $profileTerms $safety $languageHint';
-  }
-
   static int _germanLanguageScore(String title, String snippet) {
     final text = ' ${title.toLowerCase()} ${snippet.toLowerCase()} ';
     const german = [' der ', ' die ', ' das ', ' und ', ' mit ', ' von ', ' für ', ' über ', ' nicht ', ' sind ', ' wird ', ' werden ', ' kann ', ' können ', ' verwendung ', ' eigenschaften ', ' bedeutung ', ' pflanzen ', ' mineralien ', ' wirkung ', ' herkunft ', ' beschreibung ', ' pflege ', ' reinigen ', ' aufladen '];
@@ -238,7 +216,7 @@ class ResearchService {
       .replaceAll('&#39;', "'")
       .replaceAll('&lt;', '<')
       .replaceAll('&gt;', '>')
-      .replaceAll(RegExp(r'\\s+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 
   static Future<Map<String,dynamic>> _getJson(Uri uri) async {
