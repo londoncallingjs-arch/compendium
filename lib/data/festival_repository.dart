@@ -84,7 +84,7 @@ class FestivalRepository {
     final value=(row['date_value']??'').toString();
     final rule=(row['date_rule']??'').toString();
     if(type=='fixed') {
-      final match=RegExp(r'(\\d{1,2})\\.\\s*([\\p{L}]+)',unicode:true).firstMatch(value);
+      final match=RegExp(r'(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]+)').firstMatch(value);
       if(match==null)return null;
       const months=<String,int>{
         'januar':1,'februar':2,'märz':3,'maerz':3,'april':4,'mai':5,
