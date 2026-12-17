@@ -311,7 +311,7 @@ class ResearchService {
       'Accept': 'text/html,application/xhtml+xml',
     }).timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
-      throw Exception('Bing HTTP \${response.statusCode}');
+      throw Exception('Bing HTTP ${response.statusCode}');
     }
     final document = html_parser.parse(response.body);
     final found = <Map<String, String>>[];
@@ -329,7 +329,7 @@ class ResearchService {
       found.add({
         'title': title,
         'url': url,
-        'snippet': snippet.length > 700 ? '\${snippet.substring(0, 700)}…' : snippet,
+        'snippet': snippet.length > 700 ? '${snippet.substring(0, 700)}…' : snippet,
         'profile': profile.id,
         'profile_label': profile.label,
         'evidence_type': evidenceTypeFor(profile, host, combined),
@@ -375,7 +375,7 @@ class ResearchService {
         });
         final response = await http.get(uri, headers: headers)
             .timeout(const Duration(seconds: 20));
-        if (response.statusCode != 200) throw Exception('DuckDuckGo HTTP \${response.statusCode}');
+        if (response.statusCode != 200) throw Exception('DuckDuckGo HTTP ${response.statusCode}');
         final document = html_parser.parse(response.body);
         final results = <Map<String, String>>[];
         for (final anchor in document.querySelectorAll('a.result__a, a[data-testid="result-title-a"]')) {
