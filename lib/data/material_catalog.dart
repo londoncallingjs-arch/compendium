@@ -374,24 +374,56 @@ class MaterialCatalog {
       for (final profile in MaterialProfiles.allEntries.entries) {
         final rows = await txn.query(
           'entries',
-          columns: ['id', ...profile.value.keys],
+          columns: ['id', 'body', 'notes', 'category', 'tags', ...profile.value.keys],
           where: "kind = ? AND title = ? COLLATE NOCASE AND tags LIKE ?",
           whereArgs: ['Material', profile.key, '%Grundkatalog%'],
           limit: 1,
         );
         if (rows.isEmpty) continue;
-        // Only fill empty catalog fields. Never overwrite the user's own edits.
+        final row = rows.first;
+        final group = (row['category'] as String?) ?? '';
+        final guidance = _guidanceFor(group);
         final updates = <String, Object?>{};
+
+        // Catalog rows are marked explicitly. Replace only exact machine-seeded
+        // placeholder text or unchanged category boilerplate; never overwrite
+        // a user's edited text, notes, or a separately created entry.
+        final body = (row['body'] as String?) ?? '';
+        final generatedBody = body.startsWith(
+          'Offline-Grunddatensatz im Compendium-Naturarchiv.',
+        );
+        final curatedBody = profile.value['body'];
+        if (generatedBody && curatedBody != null && curatedBody.trim().isNotEmpty) {
+          updates['body'] = curatedBody;
+        }
+
+        final notes = (row['notes'] as String?) ?? '';
+        final generatedNotes = notes ==
+            'Vorinstallierter Katalogeintrag. Persönliche Beobachtungen '
+            'und Ergänzungen bleiben erhalten. Bei Wildfunden vor Verwendung '
+            'Art, Herkunft und mögliche Verwechslungen fachkundig prüfen.';
+        if (generatedNotes) {
+          updates['notes'] =
+              'Vorinstalliertes Compendium-Wissensprofil. Persönliche '
+              'Beobachtungen und Ergänzungen können jederzeit hinzugefügt werden. '
+              'Fachliche Aussagen und symbolische Überlieferungen sind getrennt '
+              'zu betrachten; Quellen stehen beim Eintrag.';
+        }
+
         for (final field in profile.value.entries) {
-          final current = rows.first[field.key];
-          if (current == null || current.toString().trim().isEmpty) {
+          final current = row[field.key];
+          final isEmpty = current == null || current.toString().trim().isEmpty;
+          final isUnchangedBoilerplate =
+              guidance.containsKey(field.key) &&
+              current == guidance[field.key];
+          if (isEmpty || isUnchangedBoilerplate) {
             updates[field.key] = field.value;
           }
         }
         if (updates.isNotEmpty) {
           updates['updated'] = now;
           await txn.update('entries', updates,
-            where: 'id = ?', whereArgs: [rows.first['id']]);
+            where: 'id = ?', whereArgs: [row['id']]);
         }
       }
 
