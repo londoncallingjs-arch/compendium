@@ -376,7 +376,7 @@ class _EntryPageState extends State<EntryPage>{
       Container(
         height:270,width:double.infinity,
         clipBehavior:Clip.antiAlias,
-        decoration:BoxDecoration(color:const Color(0xFF101722),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.72))),
+        decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(22),border:Border.all(color:C.gold.withValues(alpha:.72))),
         child:photoPaths.isEmpty
           ? Stack(children:[
               Positioned.fill(child:CustomPaint(painter:_PhotoFrameOrnamentPainter())),
