@@ -19,6 +19,16 @@ bool isValidCompendiumBackup(dynamic decoded) {
     return true;
   }
   if(!validRows('entries',['title','kind']))return false;
+  if(decoded['app_settings']!=null){
+    final settings=decoded['app_settings'];
+    if(settings is! List)return false;
+    final keys=<String>{};
+    for(final item in settings){
+      if(item is! Map || item['setting_key'] is! String || item['setting_value'] is! String)return false;
+      final key=(item['setting_key'] as String).trim();
+      if(key.isEmpty || !keys.add(key))return false;
+    }
+  }
   if(!validRows('observations',['observed_at']))return false;
   bool validPhotoLists(String key){
     final rows=decoded[key];
