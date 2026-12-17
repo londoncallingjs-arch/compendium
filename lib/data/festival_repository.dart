@@ -79,6 +79,30 @@ class FestivalRepository {
     await _archive.db.delete('festival_traditions',where:'id=? AND is_custom=1',whereArgs:[id]);
   }
 
+  DateTime? _festivalOccurrence(Map<String,Object?> row,DateTime today) {
+    final type=(row['date_type']??'').toString();
+    final value=(row['date_value']??'').toString();
+    final rule=(row['date_rule']??'').toString();
+    if(type=='fixed') {
+      final match=RegExp(r'(\\d{1,2})\\.\\s*([\\p{L}]+)',unicode:true).firstMatch(value);
+      if(match==null)return null;
+      const months=<String,int>{
+        'januar':1,'februar':2,'märz':3,'maerz':3,'april':4,'mai':5,
+        'juni':6,'juli':7,'august':8,'september':9,'oktober':10,'november':11,'dezember':12,
+      };
+      final month=months[match.group(2)!.toLowerCase()];
+      final day=int.tryParse(match.group(1)!);
+      if(month==null||day==null)return null;
+      var date=DateTime(today.year,month,day);
+      if(date.month!=month||date.day!=day)return null;
+      if(date.isBefore(DateTime(today.year,today.month,today.day)))date=DateTime(today.year+1,month,day);
+      return date;
+    }
+    return FestivalDateCalculator.nextOccurrence(
+      dateType:type,dateValue:value,dateRule:rule,from:today,
+    );
+  }
+
   Future<List<Map<String,Object?>>> festivals({int? traditionId,String query=''}) async {
     final clauses=<String>[],args=<Object?>[];
     if(traditionId!=null){clauses.add('f.tradition_id=?');args.add(traditionId);}
@@ -86,12 +110,32 @@ class FestivalRepository {
       clauses.add('(f.name LIKE ? OR f.customs LIKE ? OR f.region LIKE ? OR t.name LIKE ?)');
       final term='%${query.trim()}%';args.addAll([term,term,term,term]);
     }
-    return _archive.db.rawQuery('''
+    final rows=await _archive.db.rawQuery('''
       SELECT f.*,t.name AS tradition_name,t.region AS tradition_region
       FROM festivals f JOIN festival_traditions t ON t.id=f.tradition_id
       ${clauses.isEmpty?'':'WHERE ${clauses.join(' AND ')}'}
-      ORDER BY f.name COLLATE NOCASE
     ''',args);
+    final today=DateTime.now();
+    final todayDate=DateTime(today.year,today.month,today.day);
+    final dated=<Map<String,Object?>>[];
+    for(final raw in rows) {
+      final row=Map<String,Object?>.from(raw);
+      final occurrence=_festivalOccurrence(row,todayDate);
+      row['occurrence_date']=occurrence?.toIso8601String();
+      final isToday=occurrence!=null&&occurrence.year==todayDate.year&&occurrence.month==todayDate.month&&occurrence.day==todayDate.day;
+      row['occurrence_status']=occurrence==null?'undated':isToday?'today':occurrence.isAfter(todayDate)?'upcoming':'past';
+      dated.add(row);
+    }
+    dated.sort((a,b) {
+      int rank(Map<String,Object?> row)=>switch(row['occurrence_status']){'today'=>0,'upcoming'=>1,'past'=>2,_=>3};
+      final byStatus=rank(a).compareTo(rank(b));
+      if(byStatus!=0)return byStatus;
+      final aDate=DateTime.tryParse((a['occurrence_date']??'').toString());
+      final bDate=DateTime.tryParse((b['occurrence_date']??'').toString());
+      if(aDate==null||bDate==null)return (a['name']??'').toString().compareTo((b['name']??'').toString());
+      return rank(a)==2?bDate.compareTo(aDate):aDate.compareTo(bDate);
+    });
+    return dated;
   }
 
   Future<Map<String,Object?>?> festival(int id) async {
