@@ -345,19 +345,30 @@ class ResearchService {
     return found;
   }
 
+  static Future<List<Map<String, String>>> _safeProviderSearch(
+    Future<List<Map<String, String>>> Function() search,
+  ) async {
+    try {
+      return await search();
+    } catch (_) {
+      return <Map<String, String>>[];
+    }
+  }
+
   static Future<List<Map<String, String>>> searchProfile({
     required String term,
     required ResearchProfile profile,
     String language = 'Deutsch',
+    String? relevanceTerm,
   }) async {
     final query = _queryFor(profile, term, language);
-    final requestedTerm = term.trim();
+    final requestedTerm = (relevanceTerm ?? term).trim();
     final headers = {
       'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml',
     };
     final attempts = await Future.wait([
-      () async {
+      _safeProviderSearch(() async {
         final uri = Uri.https('html.duckduckgo.com', '/html/', {
           'q': query,
           'kl': language == 'Deutsch' ? 'de-de' : 'us-en',
@@ -393,11 +404,15 @@ class ResearchService {
           });
         }
         return results;
-      }(),
-      _searchStartpage(query: query, profile: profile, language: language)
-          .then((items) => items.where((item) =>
-              relevanceScore(requestedTerm, item['title'] ?? '', item['snippet'] ?? '') > 0).toList()),
-      _searchBing(query: query, profile: profile, requestedTerm: requestedTerm),
+      }),
+      _safeProviderSearch(() async => (await _searchStartpage(
+        query: query, profile: profile, language: language,
+      )).where((item) => relevanceScore(
+        requestedTerm, item['title'] ?? '', item['snippet'] ?? '',
+      ) > 0).toList()),
+      _safeProviderSearch(() => _searchBing(
+        query: query, profile: profile, requestedTerm: requestedTerm,
+      )),
     ]);
     final found = <Map<String, String>>[];
     final seen = <String>{};
@@ -443,7 +458,7 @@ class ResearchService {
     final profileFailures = <String>[];
     final batches = await Future.wait(profiles.map((profile) async {
       try {
-        return await searchProfile(term: searchTerm, profile: profile, language: language);
+        return await searchProfile(term: searchTerm, profile: profile, language: language, relevanceTerm: term);
       } catch (error) {
         profileFailures.add('${profile.id}: $error');
         return <Map<String, String>>[];
