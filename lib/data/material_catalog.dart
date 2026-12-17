@@ -178,21 +178,9 @@ class MaterialCatalog {
           'Offline-Grunddatensatz im Compendium-Naturarchiv.',
         );
         final curatedBody = profile.value['body'];
-        if (generatedBody && curatedBody != null && curatedBody.trim().isNotEmpty) {
+        if ((body.trim().isEmpty || generatedBody) &&
+            curatedBody != null && curatedBody.trim().isNotEmpty) {
           updates['body'] = curatedBody;
-        }
-
-        final notes = (row['notes'] as String?) ?? '';
-        final generatedNotes = notes ==
-            'Vorinstallierter Katalogeintrag. Persönliche Beobachtungen '
-            'und Ergänzungen bleiben erhalten. Bei Wildfunden vor Verwendung '
-            'Art, Herkunft und mögliche Verwechslungen fachkundig prüfen.';
-        if (generatedNotes) {
-          updates['notes'] =
-              'Vorinstalliertes Compendium-Wissensprofil. Persönliche '
-              'Beobachtungen und Ergänzungen können jederzeit hinzugefügt werden. '
-              'Fachliche Aussagen und symbolische Überlieferungen sind getrennt '
-              'zu betrachten; Quellen stehen beim Eintrag.';
         }
 
         for (final field in profile.value.entries) {
@@ -209,20 +197,43 @@ class MaterialCatalog {
         }
       }
 
-      // Convert curated per-material source strings into real source records
-      // and link them idempotently. Only explicit title/URL pairs are imported.
+      // Import individual source references into the source archive and link
+      // them idempotently to their material entry.
       final sourceRows = await txn.query(
         'entries',
         columns: ['id', 'title', 'category', 'sources', 'tags'],
         where: "kind = ? AND tags LIKE ? AND sources IS NOT NULL AND TRIM(sources) != ''",
         whereArgs: ['Material', '%Grundkatalog%'],
       );
-      final sourcePattern = RegExp(r'([^:;\n]+):\s*(https?://[^\s;]+)');
+      final sourcePattern = RegExp(r'([^:;\\n]+):\\s*(https?://[^\\s;]+)');
       for (final entry in sourceRows) {
         final rawSources = entry['sources'] as String? ?? '';
         for (final match in sourcePattern.allMatches(rawSources)) {
           final sourceTitle = match.group(1)!.trim();
-          final url = match.group(2)!.trim().replaceAll(RegExp(r'[.,)]+      // Only explicitly curated MaterialProfiles fields are applied above.
+          final url = match.group(2)!.trim().replaceAll(RegExp(r'[.,)]+$'), '');
+          if (sourceTitle.isEmpty || url.isEmpty) continue;
+          final existingSources = await txn.query(
+            'sources', columns: ['id'], where: 'url = ?', whereArgs: [url], limit: 1,
+          );
+          final sourceId = existingSources.isNotEmpty
+              ? existingSources.first['id'] as int
+              : await txn.insert('sources', {
+                  'title': sourceTitle,
+                  'source_type': 'Individuelle Fachquelle',
+                  'url': url,
+                  'tradition': entry['category'] as String? ?? '',
+                  'notes': 'Aus Materialprofil „${entry['title']}“ übernommen.',
+                  'created': now,
+                  'updated': now,
+                });
+          await txn.insert('source_links', {
+            'source_id': sourceId,
+            'target_type': 'entry',
+            'target_id': entry['id'] as int,
+          }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        }
+      }
+
       // Seed a small Simmerpot collection without touching existing user recipes.
       final simmerpots = <Map<String, String>>[
         {
