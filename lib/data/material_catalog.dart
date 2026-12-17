@@ -205,7 +205,7 @@ class MaterialCatalog {
         where: "kind = ? AND tags LIKE ? AND sources IS NOT NULL AND TRIM(sources) != ''",
         whereArgs: ['Material', '%Grundkatalog%'],
       );
-      final sourcePattern = RegExp(r'([^:;\\n]+):\\s*(https?://[^\\s;]+)');
+      final sourcePattern = RegExp(r'([^:;\n]+):\s*(https?://[^\s;]+)');
       for (final entry in sourceRows) {
         final rawSources = entry['sources'] as String? ?? '';
         for (final match in sourcePattern.allMatches(rawSources)) {
