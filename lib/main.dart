@@ -102,7 +102,9 @@ class CompendiumApp extends StatelessWidget {
       brightness: brightness,
       useMaterial3:true,
       colorScheme:scheme,
-      scaffoldBackgroundColor:C.black,\n      canvasColor:C.black,\n      visualDensity:VisualDensity.standard,
+      scaffoldBackgroundColor:C.black,
+      canvasColor:C.black,
+      visualDensity:VisualDensity.standard,
       appBarTheme:AppBarTheme(
         backgroundColor:C.black,foregroundColor:C.cream,
         centerTitle:false,elevation:0,
