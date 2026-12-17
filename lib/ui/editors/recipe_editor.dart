@@ -8,6 +8,10 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
   late final title=TextEditingController(text:widget.row?['title'] as String? ?? '');
   late final imageAsset=TextEditingController(text:widget.row?['image_asset'] as String? ?? '');
   late final purpose=TextEditingController(text:widget.row?['purpose'] as String? ?? '');
+  late final bestTime=TextEditingController(text:widget.row?['best_time'] as String? ?? '');
+  late final moonPhase=TextEditingController(text:widget.row?['moon_phase'] as String? ?? '');
+  late final weekday=TextEditingController(text:widget.row?['weekday'] as String? ?? '');
+  late final festival=TextEditingController(text:widget.row?['festival'] as String? ?? '');
   late final ingredients=TextEditingController(text:widget.row?['ingredients'] as String? ?? '');
   late final method=TextEditingController(text:widget.row?['method'] as String? ?? '');
   late final preparation=TextEditingController(text:widget.row?['preparation_time'] as String? ?? '');
@@ -127,11 +131,18 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     });
     if(result!=null&&mounted){setState(()=>selectedEntryIds=result);_markDirty();}
   }
-  @override void dispose(){for(final c in [title,imageAsset,purpose,ingredients,method,preparation,steeping,shelfLife,storage,notes,sources]){c.dispose();}super.dispose();}
+  @override void dispose(){for(final c in [title,imageAsset,purpose,bestTime,moonPhase,weekday,festival,ingredients,method,preparation,steeping,shelfLife,storage,notes,sources]){c.dispose();}super.dispose();}
   Widget field(TextEditingController c,String label,{int lines=1})=>Padding(padding:const EdgeInsets.only(top:11),child:TextField(controller:c,minLines:lines,maxLines:lines==1?2:lines,onChanged:(_)=>_markDirty(),decoration:InputDecoration(labelText:label)));
   Widget panel(String heading,String subtitle,IconData icon,List<Widget> children)=>Container(margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(14),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Icon(icon,color:C.paleGold),const SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(heading,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19)),Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))]))]),const Divider(),...children]));
   @override Widget build(BuildContext context)=>UnsavedChangesGuard(hasUnsavedChanges:_hasUnsavedChanges&&!_skipUnsavedGuard,child:Scaffold(appBar:AppBar(title:Text(widget.row==null?tr('new_recipe'):tr('edit_recipe')),actions:[if(widget.row!=null)IconButton(icon:const Icon(Icons.delete_outline),onPressed:()async{final ok=await confirmPermanentDelete(context,title:'Rezept löschen?',message:'Das Rezept und seine Quellenverknüpfungen werden dauerhaft gelöscht.');if(ok&&mounted){await RecipeRepository.instance.deleteRecipe(widget.row!['id'] as int);if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}}})]),body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:ListView(padding:const EdgeInsets.all(14),children:[
     panel(tr('recipe_basics'),tr('blend_purpose'),Icons.auto_awesome,[DropdownButtonFormField<String>(initialValue:type,decoration:InputDecoration(labelText:tr('recipe_area')),items:recipeTypes.map((t)=>DropdownMenuItem(value:t,child:Text(t))).toList(),onChanged:(v){setState(()=>type=v??type);_markDirty();}),field(title,tr('recipe_name')),Container(margin:const EdgeInsets.only(top:10),padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.35))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Rezeptbild',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:17)),if(imageAsset.text.trim().isNotEmpty)Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Text(imageAsset.text.split('/').last,style:TextStyle(color:C.blue,fontSize:11))),Wrap(spacing:8,children:[OutlinedButton.icon(onPressed:_chooseRecipeImage,icon:const Icon(Icons.add_photo_alternate_outlined),label:const Text('Bild auswählen')),if(imageAsset.text.trim().isNotEmpty)TextButton.icon(onPressed:(){setState(()=>imageAsset.clear());_markDirty();},icon:const Icon(Icons.delete_outline),label:const Text('Entfernen'))])])),field(purpose,'Wofür ist das Rezept gedacht? / Bedeutung und Zuordnung',lines:3)]),
+    if(type=='Ritual-Rezept')panel('Ritualplanung','Absicht und passender Zeitpunkt',Icons.nightlight_round,[
+      field(purpose,'Absicht / Ziel des Rituals',lines:3),
+      field(bestTime,'Bester Zeitpunkt / Tageszeit'),
+      DropdownButtonFormField<String>(initialValue:moonPhase.text.isEmpty?null:moonPhase.text,decoration:const InputDecoration(labelText:'Mondphase'),items:const ['Neumond','Zunehmender Mond','Erstes Viertel','Zunehmender Dreiviertelmond','Vollmond','Abnehmender Dreiviertelmond','Letztes Viertel','Abnehmender Mond','Kein bestimmter Mondstand'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){moonPhase.text=v??'';_markDirty();}),
+      DropdownButtonFormField<String>(initialValue:weekday.text.isEmpty?null:weekday.text,decoration:const InputDecoration(labelText:'Wochentag'),items:const ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag','Beliebig'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){weekday.text=v??'';_markDirty();}),
+      field(festival,'Fest / Jahreskreis (optional)'),
+    ]),
     panel('Zutaten','Mengen, Einheiten und Bestandteile',Icons.spa_outlined,[
       Text(tr('lexicon_ingredients'),style:TextStyle(color:C.paleGold,fontSize:14)),
       Text('Wähle vorhandene Pflanzen, Gewürze, Öle, Salze, Steine oder andere Materialien aus deinem Archiv.',style:TextStyle(color:C.blue,fontSize:11)),
@@ -190,7 +201,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage>{
     try{
       await sourcesLoadFuture;
       if(!mounted)return;
-      await RecipeRepository.instance.saveRecipe({'title':title.text.trim(),'image_asset':imageAsset.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?,sourceIds:selectedSourceIds);
+      await RecipeRepository.instance.saveRecipe({'title':title.text.trim(),'image_asset':imageAsset.text.trim(),'recipe_type':type,'purpose':purpose.text.trim(),'best_time':bestTime.text.trim(),'moon_phase':moonPhase.text.trim(),'weekday':weekday.text.trim(),'festival':festival.text.trim(),'ingredients':ingredients.text,'method':method.text,'preparation_time':preparation.text,'steeping_time':steeping.text,'shelf_life':shelfLife.text,'storage':storage.text,'notes':notes.text,'sources':sources.text,'ingredient_entry_ids':jsonEncode(selectedEntryIds)},id:widget.row?['id'] as int?,sourceIds:selectedSourceIds);
       _hasUnsavedChanges=false;
       if(mounted){setState(()=>_skipUnsavedGuard=true);WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)Navigator.pop(context);});}
     }catch(e){
