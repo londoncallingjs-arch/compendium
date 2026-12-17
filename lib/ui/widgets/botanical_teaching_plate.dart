@@ -37,8 +37,8 @@ class BotanicalTeachingPlate extends StatelessWidget {
       decoration:BoxDecoration(
         color:const Color(0xFF17191D),
         borderRadius:BorderRadius.circular(17),
-        border:Border.all(color:C.gold.withValues(alpha:.72)),
-        boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.08),blurRadius:16)],
+        border:Border.all(color:C.gold.withValues(alpha:0.72)),
+        boxShadow:[BoxShadow(color:C.gold.withValues(alpha:0.08),blurRadius:16)],
       ),
       child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[
@@ -55,7 +55,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
             color:const Color(0xFF29221D),
             borderRadius:BorderRadius.circular(12),
             border:Border.all(color:C.gold,width:1.3),
-            boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.13),blurRadius:10)],
+            boxShadow:[BoxShadow(color:C.gold.withValues(alpha:0.13),blurRadius:10)],
           ),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('DAS IST DAS MATERIAL',style:TextStyle(
@@ -86,7 +86,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
         Container(
           margin:const EdgeInsets.only(top:10),
           padding:const EdgeInsets.all(11),
-          decoration:BoxDecoration(color:const Color(0xFF29221D),borderRadius:BorderRadius.circular(10),border:Border.all(color:C.gold.withValues(alpha:.45))),
+          decoration:BoxDecoration(color:const Color(0xFF29221D),borderRadius:BorderRadius.circular(10),border:Border.all(color:C.gold.withValues(alpha:0.45))),
           child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
             const Icon(Icons.warning_amber_rounded,color:Color(0xFFE5B86B),size:19),
             const SizedBox(width:8),
@@ -141,10 +141,10 @@ class BotanicalTeachingPlate extends StatelessWidget {
 
 class _PhotoFrameOrnamentPainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size){
-    final p=Paint()..color=C.gold.withValues(alpha:.30)..style=PaintingStyle.stroke..strokeWidth=1;
+    final p=Paint()..color=C.gold.withValues(alpha:0.30)..style=PaintingStyle.stroke..strokeWidth=1;
     final inset=12.0;
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(inset,inset,size.width-inset*2,size.height-inset*2),const Radius.circular(9)),p);
-    final text=TextPainter(text:TextSpan(text:'✦     ❧     ✦',style:TextStyle(color:C.gold.withValues(alpha:.55),fontSize:18)),textDirection:TextDirection.ltr)..layout();
+    final text=TextPainter(text:TextSpan(text:'✦     ❧     ✦',style:TextStyle(color:C.gold.withValues(alpha:0.55),fontSize:18)),textDirection:TextDirection.ltr)..layout();
     text.paint(canvas,Offset((size.width-text.width)/2,24));
   }
   @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
@@ -166,7 +166,7 @@ class CategoryTeachingPlateArtwork extends StatelessWidget {
     padding:const EdgeInsets.all(10),
     decoration:BoxDecoration(
       color:const Color(0xFF17191D),
-      border:Border.all(color:C.gold.withValues(alpha:.62),width:.8),
+      border:Border.all(color:C.gold.withValues(alpha:0.62),width:0.8),
       borderRadius:BorderRadius.circular(10),
     ),
     child:Column(children:[
@@ -196,9 +196,9 @@ class _CompendiumEtchingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas,Size size) {
-    final ink=Paint()..color=const Color(0xFFD8C39A)..style=PaintingStyle.stroke..strokeWidth=.72..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
-    final faint=Paint()..color=const Color(0xFFB99B69).withValues(alpha:.52)..style=PaintingStyle.stroke..strokeWidth=.42;
-    final gold=Paint()..color=const Color(0xFFC5A46B)..style=PaintingStyle.stroke..strokeWidth=.9;
+    final ink=Paint()..color=const Color(0xFFD8C39A)..style=PaintingStyle.stroke..strokeWidth=0.72..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
+    final faint=Paint()..color=const Color(0xFFB99B69).withValues(alpha:0.52)..style=PaintingStyle.stroke..strokeWidth=0.42;
+    final gold=Paint()..color=const Color(0xFFC5A46B)..style=PaintingStyle.stroke..strokeWidth=0.9;
     final frame=Rect.fromLTWH(5,5,size.width-10,size.height-10);
     canvas.drawRect(frame,gold);
     canvas.drawRect(frame.deflate(5),faint);
@@ -209,7 +209,7 @@ class _CompendiumEtchingPainter extends CustomPainter {
       canvas.drawCircle(corner,3.2,ink);
       canvas.drawCircle(corner,1.1,gold);
     }
-    final center=Offset(size.width*.5,size.height*.47);
+    final center=Offset(size.width*0.5,size.height*0.47);
     final kindLower=kind.toLowerCase();
     final name=title.toLowerCase();
     if(kindLower.contains('mineral')||kindLower.contains('material')&&
@@ -236,8 +236,8 @@ class _CompendiumEtchingPainter extends CustomPainter {
     // Fine engraved hatching gives the plate a printed, not icon-like finish.
     for(var j=0;j<7;j++) {
       final x=15.0+j*4;
-      canvas.drawLine(Offset(x,size.height*.22),Offset(x+12,size.height*.22-12),faint);
-      canvas.drawLine(Offset(size.width-x,size.height*.68),Offset(size.width-x-10,size.height*.68+10),faint);
+      canvas.drawLine(Offset(x,size.height*0.22),Offset(x+12,size.height*0.22-12),faint);
+      canvas.drawLine(Offset(size.width-x,size.height*0.68),Offset(size.width-x-10,size.height*0.68+10),faint);
     }
   }
 
@@ -248,8 +248,14 @@ class _CompendiumEtchingPainter extends CustomPainter {
 
   void _crystal(Canvas c,Offset o,Size s,Paint p,Paint h) {
     final path=Path()..moveTo(o.dx-68,o.dy+72)..lineTo(o.dx-58,o.dy-25)..lineTo(o.dx-32,o.dy-91)..lineTo(o.dx-8,o.dy-27)..lineTo(o.dx+1,o.dy+72)..close();
-    path..moveTo(o.dx-8,o.dy+72)..lineTo(o.dx+9,o.dy-53)..lineTo(o.dx+31,o.dy-111)..lineTo(o.dx+53,o.dy-46)..lineTo(o.dx+59,o.dy+72);
-    path..moveTo(o.dx+34,o.dy+72)..lineTo(o.dx+63,o.dy-7)..lineTo(o.dx+79,o.dy+72);
+    path.moveTo(o.dx-8,o.dy+72);
+    path.lineTo(o.dx+9,o.dy-53);
+    path.lineTo(o.dx+31,o.dy-111);
+    path.lineTo(o.dx+53,o.dy-46);
+    path.lineTo(o.dx+59,o.dy+72);
+    path.moveTo(o.dx+34,o.dy+72);
+    path.lineTo(o.dx+63,o.dy-7);
+    path.lineTo(o.dx+79,o.dy+72);
     c.drawPath(path,p);
     c.drawLine(Offset(o.dx-32,o.dy-91),Offset(o.dx-29,o.dy+45),h);
     c.drawLine(Offset(o.dx+31,o.dy-111),Offset(o.dx+19,o.dy+48),h);
