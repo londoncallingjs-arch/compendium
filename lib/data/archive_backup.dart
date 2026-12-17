@@ -59,6 +59,7 @@ Future<String> makeBackup() async {
     'format':'COMPENDIUM_BACKUP','version':7,
     'created':DateTime.now().toIso8601String(),
     'entries':rows,'links':await _db.query('entry_links'),
+    'app_settings':await _db.query('app_settings',orderBy:'setting_key ASC'),
     'diy_projects':diyProjectRows,'diy_project_photo_files':diyProjectPhotoFiles,
     'observations':observationsRows,'recipes':recipeRows,'recipe_image_files':recipeImageFiles,
     'sources':await _db.query('sources'),'source_links':await _db.query('source_links'),'material_usage':await _db.query('material_usage'),
@@ -471,6 +472,16 @@ Future<int> restoreBackup(String raw) async {
         final target=type=='entry'?entryIds[oldTarget]:type=='recipe'?recipeIds[oldTarget]:null;
         if(target==null)continue;
         await txn.insert('source_links',{'source_id':sourceIds[oldSource]!, 'target_type':type, 'target_id':target},conflictAlgorithm:ConflictAlgorithm.ignore);
+      }
+    }
+    if(decoded['app_settings'] is List){
+      for(final item in decoded['app_settings']){
+        if(item is! Map || item['setting_key'] is! String || item['setting_value'] is! String)continue;
+        final key=(item['setting_key'] as String).trim();
+        if(key.isEmpty)continue;
+        // Settings are merged by key; unrelated local settings remain untouched.
+        await txn.insert('app_settings',{'setting_key':key,'setting_value':item['setting_value']},
+          conflictAlgorithm:ConflictAlgorithm.replace);
       }
     }
   });
