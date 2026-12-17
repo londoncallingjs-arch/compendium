@@ -13,7 +13,7 @@ class _RecipePageState extends State<RecipePage>{
       const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Rezepte & Öle',subtitle:'Öle · Salze · Räucherwerk · Mischungen und Anwendungen'),
       Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:ArchiveSearchField(controller:search,hintText:tr('search_recipes'),onChanged:(_)=>reload())),
       SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,physics:const BouncingScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,5,16,5),children:[
-        Padding(padding:const EdgeInsets.only(right:6),child:ChoiceChip(label:Text(tr('all')),selected:selectedType==null,onSelected:(selected){setState(()=>selectedType=selected?null:null);reload();})),
+        Padding(padding:const EdgeInsets.only(right:6),child:ChoiceChip(label:Text(tr('all')),selected:selectedType==null,onSelected:(_){setState(()=>selectedType=null);reload();})),
         ...recipeTypes.map((t)=>Padding(padding:const EdgeInsets.only(right:6),child:ChoiceChip(label:Text(t),selected:selectedType==t,onSelected:(selected){setState(()=>selectedType=selected?t:null);reload();})))
       ])),
       Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());final rows=snapshot.data!;if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.receipt_long,color:C.gold,size:46),const SizedBox(height:12),Text(tr('empty_recipes'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),const SizedBox(height:7),Text(tr('create_mixes'),textAlign:TextAlign.center,style:TextStyle(color:C.blue)),const SizedBox(height:14),FilledButton.icon(onPressed:()=>open(),icon:Icon(Icons.add),label:Text(tr('first_recipe')))])));return ListView(padding:const EdgeInsets.fromLTRB(14,14,14,88),children:rows.map((r)=>Container(margin:const EdgeInsets.only(bottom:9),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),child:ListTile(leading:Icon(Icons.auto_awesome,color:C.paleGold),title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18)),subtitle:Text('${r['recipe_type']} · ${(r['purpose'] as String? ?? '').trim()}',maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11)),trailing:Icon(Icons.chevron_right,color:C.gold),onTap:()=>open(r)))).toList());}))
@@ -217,6 +217,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final savedPath=await FilePicker.platform.saveFile(
         dialogTitle:'COMPENDIUM-Backup speichern',
         fileName:fileName,
+        initialDirectory:'/storage/emulated/0/Download',
         type:FileType.custom,
         allowedExtensions:['json'],
         bytes:bytes,
@@ -228,7 +229,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final temp=await getTemporaryDirectory();
       final shareFile=File('${temp.path}/$fileName');
       await shareFile.writeAsBytes(bytes,flush:true);
-      if(mounted)setState(()=>message='Backup gespeichert: Downloads/$fileName (bzw. im ausgewählten Speicherort). Der Teilen-Dialog wird geöffnet.');
+      if(mounted)setState(()=>message='Backup gespeichert: $savedPath. Der Teilen-Dialog wird geöffnet.');
       await Share.shareXFiles([XFile(shareFile.path,mimeType:'application/json',name:fileName)],text:'COMPENDIUM Datensicherung');
     } catch(e) { if(mounted)setState(()=>message='Sicherung fehlgeschlagen: $e'); }
     finally { if(mounted)setState(()=>busy=false); }
