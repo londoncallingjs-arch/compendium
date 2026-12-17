@@ -4,6 +4,7 @@ import 'material_profile_categories/material_profiles_resins.dart';
 import 'material_profile_categories/material_profiles_spices_insects.dart';
 import 'material_profile_categories/material_profiles_minerals.dart';
 import 'material_profile_categories/material_profiles_herbs_additional.dart';
+import 'material_profile_categories/material_profiles_oils.dart';
 /// Folk traditions must be kept separate from botanical and safety facts.
 class MaterialProfiles {
   static final Map<String, Map<String, String>> entries = _complete({
@@ -858,7 +859,7 @@ class MaterialProfiles {
   };
 
   static Map<String, Map<String, String>> get allEntries =>
-      {...entries, ...spiceMaterialProfiles, ...resinMaterialProfiles, ...spiceAndInsectProfiles, ...mineralMaterialProfiles, ...herbMaterialProfiles, ...practiceGuides};
+      {...entries, ...spiceMaterialProfiles, ...resinMaterialProfiles, ...spiceAndInsectProfiles, ...mineralMaterialProfiles, ...herbMaterialProfiles, ...oilMaterialProfiles, ...practiceGuides};
 
 
 }
