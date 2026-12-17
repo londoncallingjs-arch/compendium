@@ -111,8 +111,8 @@ class CompendiumApp extends StatelessWidget {
       cardTheme:CardThemeData(
         color:C.panel,elevation:0,
         shape:RoundedRectangleBorder(
-          borderRadius:BorderRadius.circular(17),
-          side:BorderSide(color:C.gold.withValues(alpha:.58),width:.9))),
+          borderRadius:BorderRadius.circular(22),
+          side:BorderSide(color:C.gold.withValues(alpha:.58),width:.8))),
       dividerTheme:DividerThemeData(color:C.gold.withValues(alpha:.25)),
       textTheme:TextTheme(
         headlineMedium:TextStyle(color:C.paleGold,fontSize:28,
@@ -121,7 +121,7 @@ class CompendiumApp extends StatelessWidget {
           fontFamily:C.tileHeadingFont,fontWeight:FontWeight.w500),
         titleMedium:TextStyle(color:C.cream,fontSize:16,fontFamily:C.bodyFont),
         bodyLarge:TextStyle(color:C.cream,fontSize:15,fontFamily:C.bodyFont),
-        bodyMedium:TextStyle(color:C.muted,fontSize:13,fontFamily:'EB Garamond')),
+        bodyMedium:TextStyle(color:C.muted,fontSize:13,fontFamily:C.bodyFont)),
       inputDecorationTheme:InputDecorationTheme(
         filled:true,fillColor:C.navy,
         labelStyle:TextStyle(color:C.paleGold),
@@ -129,8 +129,8 @@ class CompendiumApp extends StatelessWidget {
         prefixIconColor:C.gold,
         contentPadding:EdgeInsets.symmetric(horizontal:15,vertical:14),
         enabledBorder:OutlineInputBorder(
-          borderRadius:BorderRadius.circular(13),
-          borderSide:BorderSide(color:C.gold.withValues(alpha:.35))),
+          borderRadius:BorderRadius.circular(16),
+          borderSide:BorderSide(color:C.gold.withValues(alpha:.35),width:.8)),
         focusedBorder:OutlineInputBorder(
           borderRadius:BorderRadius.circular(13),
           borderSide:BorderSide(color:C.gold,width:1.2)),
@@ -145,7 +145,7 @@ class CompendiumApp extends StatelessWidget {
       chipTheme:ChipThemeData(
         backgroundColor:C.navy,selectedColor:C.gold.withValues(alpha:.24),
         side:BorderSide(color:C.gold.withValues(alpha:.58),width:.8),
-        labelStyle:TextStyle(color:C.cream,fontFamily:'EB Garamond',fontSize:13,fontWeight:FontWeight.w600)),
+        labelStyle:TextStyle(color:C.cream,fontFamily:C.bodyFont,fontSize:13,fontWeight:FontWeight.w600)),
       snackBarTheme:SnackBarThemeData(
         backgroundColor:C.panel,contentTextStyle:TextStyle(color:C.cream)),
       filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
@@ -161,8 +161,8 @@ class CompendiumApp extends StatelessWidget {
         surfaceTintColor:Colors.transparent,
         titleTextStyle:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:25),
         contentTextStyle:TextStyle(color:C.cream,fontSize:14),
-        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19),
-          side:BorderSide(color:C.gold.withValues(alpha:.55)))),
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(22),
+          side:BorderSide(color:C.gold.withValues(alpha:.55),width:.8))),
       popupMenuTheme:PopupMenuThemeData(
         color:C.panel,
         surfaceTintColor:Colors.transparent,
