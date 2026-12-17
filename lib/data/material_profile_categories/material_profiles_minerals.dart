@@ -167,7 +167,7 @@ const mineralMaterialProfiles = <String, Map<String, String>>{
     'pairings':'Mit Almandin, Pyrop und Grossular als Gruppenvertreter vergleichen; Farbe allein bestimmt die Art nicht.',
     'care':'Mit lauwarmem Wasser und weichem Tuch reinigen; bei Einschlüssen oder geklebten Fassungen keine Ultraschallreinigung.',
     'safety':'Keine Trinkwasser- oder Einnahmeanwendung. Schleifstaub vermeiden; Mineralart und eventuelle Behandlung bei unbekannten Steinen prüfen.',
-    'sources':'Mindat – Garnet Group: https://www.mindat.org/min-ગ્ર.html ; GIA – Garnet: https://www.gia.edu/garnet'
+    'sources':'Mindat – Garnet Group: https://www.mindat.org/search.php?search=garnet ; GIA – Garnet: https://www.gia.edu/garnet'
   },
   'Jade': {
     'botanical_name':'Jade ist ein Handelsname für Jadeit oder Nephrit; beide sind mineralogisch verschieden',
