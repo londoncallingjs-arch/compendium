@@ -90,34 +90,54 @@ class _FestivalPageState extends State<FestivalPage> {
         ])),
         Expanded(child:loading?const Center(child:CircularProgressIndicator()):festivals.isEmpty
           ?Center(child:Text('Keine Feste für diesen Filter gefunden.',style:TextStyle(color:C.blue)))
-          :ListView.builder(padding:const EdgeInsets.fromLTRB(14,4,14,20),itemCount:festivals.length,itemBuilder:(context,index){
-            final festival=festivals[index];
-            final next=FestivalDateCalculator.nextOccurrence(
-              dateType:festival['date_type'] as String,
-              dateValue:festival['date_value'] as String,
-              dateRule:festival['date_rule'] as String,
-            );
-            final date=next==null?'': ' · ungefähr nächster Termin: ${next.day.toString().padLeft(2,'0')}.${next.month.toString().padLeft(2,'0')}.${next.year}';
-            return Card(
-              margin:const EdgeInsets.only(bottom:10),
-              child:InkWell(
-                borderRadius:BorderRadius.circular(15),
-                onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>FestivalDetailPage(festivalId:festival['id'] as int))).then((_)=>_load()),
-                child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                  Row(children:[
-                    Expanded(child:Text(festival['name'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20))),
-                    if((festival['is_custom'] as int? ?? 0)==1)const Chip(label:Text('Eigenes Fest')),
-                    Icon(Icons.chevron_right,color:C.gold),
-                  ]),
-                  Text(festival['tradition_name'] as String,style:TextStyle(color:C.blue,fontSize:11)),
-                  const SizedBox(height:5),
-                  Text('${festival['date_value']}$date',style:TextStyle(color:C.cream,fontSize:12)),
-                  if((festival['seasonal_background'] as String).isNotEmpty)
-                    Padding(padding:const EdgeInsets.only(top:6),child:Text(festival['seasonal_background'] as String,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.muted,fontSize:12))),
-                ])),
-              ),
-            );
+          :Builder(builder:(context){
+            final todayItems=festivals.where((f)=>f['occurrence_status']=='today').toList();
+            final upcomingItems=festivals.where((f)=>f['occurrence_status']=='upcoming').toList();
+            final pastItems=festivals.where((f)=>f['occurrence_status']=='past').toList();
+            final undatedItems=festivals.where((f)=>f['occurrence_status']=='undated').toList();
+            final rows=<Widget>[];
+            void heading(String label,int count) {
+              rows.add(Padding(
+                padding:const EdgeInsets.fromLTRB(4,12,4,8),
+                child:Row(children:[
+                  Expanded(child:Text(label,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:19))),
+                  Text('$count',style:TextStyle(color:C.blue,fontSize:11)),
+                ]),
+              ));
+            }
+            void addCards(List<Map<String,Object?>> items) {
+              for(final festival in items) {
+                final rawDate=(festival['occurrence_date']??'').toString();
+                final parsed=DateTime.tryParse(rawDate);
+                final date=parsed==null?'':' · ${parsed.day.toString().padLeft(2,'0')}.${parsed.month.toString().padLeft(2,'0')}.${parsed.year}';
+                rows.add(Card(
+                  margin:const EdgeInsets.only(bottom:10),
+                  child:InkWell(
+                    borderRadius:BorderRadius.circular(15),
+                    onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>FestivalDetailPage(festivalId:festival['id'] as int))).then((_)=>_load()),
+                    child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                      Row(children:[
+                        Expanded(child:Text(festival['name'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20))),
+                        if((festival['is_custom'] as int? ?? 0)==1)const Chip(label:Text('Eigenes Fest')),
+                        Icon(Icons.chevron_right,color:C.gold),
+                      ]),
+                      Text(festival['tradition_name'] as String,style:TextStyle(color:C.blue,fontSize:11)),
+                      const SizedBox(height:5),
+                      Text('${festival['date_value']}$date',style:TextStyle(color:C.cream,fontSize:12)),
+                      if((festival['seasonal_background'] as String).isNotEmpty)
+                        Padding(padding:const EdgeInsets.only(top:6),child:Text(festival['seasonal_background'] as String,maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.muted,fontSize:12))),
+                    ])),
+                  ),
+                ));
+              }
+            }
+            heading('Heute',todayItems.length); addCards(todayItems);
+            heading('Kommende Feste',upcomingItems.length); addCards(upcomingItems);
+            heading('Vergangene Feste',pastItems.length); addCards(pastItems);
+            if(undatedItems.isNotEmpty){heading('Ohne berechenbaren Termin',undatedItems.length);addCards(undatedItems);}
+            return ListView(padding:const EdgeInsets.fromLTRB(14,4,14,20),children:rows);
           })),
+
       ]),
     ),
     floatingActionButton:FloatingActionButton.extended(
