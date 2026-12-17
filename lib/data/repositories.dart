@@ -95,7 +95,7 @@ class ArchiveSettingsRepository {
       whereArgs: ['dark_mode'],
       limit: 1,
     );
-    return rows.isEmpty ? true : rows.first['setting_value'] == 'true';
+    return rows.isEmpty ? false : rows.first['setting_value'] == 'true';
   }
   Future<void> saveDarkMode(bool value) => setSetting('dark_mode', value ? 'true' : 'false');
 
