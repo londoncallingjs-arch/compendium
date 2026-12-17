@@ -237,7 +237,7 @@ jobs:
           opening, closing = android_block_bounds(text)
           block = text[opening + 1:closing]
           if is_kts:
-              sdk_pattern = r"(?m)^([ \\t]*)compileSdk\\s*=\\s*[^\\n]+"
+              sdk_pattern = r"(?m)^([ \t]*)compileSdk\s*=\s*[^\n]+"
               sdk_line = "    compileSdk = 37"
               compile_block = """    compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_11
@@ -248,7 +248,7 @@ jobs:
               }
           """
           else:
-              sdk_pattern = r"(?m)^([ \\t]*)compileSdkVersion[ \\t]+[^\\n]+|^([ \\t]*)compileSdk[ \\t]+[^\\n]+"
+              sdk_pattern = r"(?m)^([ \t]*)compileSdkVersion[ \t]+[^\n]+|^([ \t]*)compileSdk[ \t]+[^\n]+"
               sdk_line = "    compileSdkVersion 37"
               compile_block = """    compileOptions {
                   sourceCompatibility JavaVersion.VERSION_11
@@ -261,10 +261,10 @@ jobs:
           if re.search(sdk_pattern, block):
               block = re.sub(sdk_pattern, sdk_line, block, count=1)
           else:
-              block = "\\n" + sdk_line + "\\n" + block
+              block = "\n" + sdk_line + "\n" + block
           block = re.sub(r"(?ms)^\s*compileOptions\s*\{[^{}]*\}\s*", "", block)
           block = re.sub(r"(?ms)^\s*kotlinOptions\s*\{[^{}]*\}\s*", "", block)
-          block = block.rstrip() + "\\n" + compile_block
+          block = block.rstrip() + "\n" + compile_block
           text = text[:opening + 1] + block + text[closing:]
           path.write_text(text)
           updated = path.read_text()
