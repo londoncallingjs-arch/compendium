@@ -132,9 +132,9 @@ class CompendiumApp extends StatelessWidget {
           borderRadius:BorderRadius.circular(16),
           borderSide:BorderSide(color:C.gold.withValues(alpha:.35),width:.8)),
         focusedBorder:OutlineInputBorder(
-          borderRadius:BorderRadius.circular(13),
-          borderSide:BorderSide(color:C.gold,width:1.2)),
-        border:OutlineInputBorder(borderRadius:BorderRadius.circular(13))),
+          borderRadius:BorderRadius.circular(16),
+          borderSide:BorderSide(color:C.gold,width:.8)),
+        border:OutlineInputBorder(borderRadius:BorderRadius.circular(16))),
       navigationBarTheme:NavigationBarThemeData(
         backgroundColor:C.navy,
         indicatorColor:C.gold.withValues(alpha:.16),
