@@ -236,7 +236,7 @@ class _CollectionPageState extends State<CollectionPage>{
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(
       begin:Alignment.topCenter,end:Alignment.bottomCenter,
       colors:[C.pageTop,C.black])),
-      child:Column(children:[
+      child:ListView(padding:EdgeInsets.zero,children:[
         const IllustratedPageHeader(asset:'assets/illustrations/categories/collection.png',title:'Das Archiv',subtitle:'Alle gesammelten Einträge · Wissen · Materialien und Rituale'),
         Padding(padding:EdgeInsets.fromLTRB(14,4,14,12),child:Container(
           padding:EdgeInsets.all(12),
@@ -266,7 +266,7 @@ class _CollectionPageState extends State<CollectionPage>{
               ],
             ),
           ]))),
-        Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:entriesFuture,builder:(context,s){
+        FutureBuilder<List<Map<String,Object?>>>(future:entriesFuture,builder:(context,s){
           if(!s.hasData)return const Center(child:CircularProgressIndicator());
           final query=_normalize(q.text);
           final filtered=s.data!.where((r){
@@ -287,7 +287,7 @@ class _CollectionPageState extends State<CollectionPage>{
               SizedBox(height:6),Text(tr('adjust_filters'),
                 textAlign:TextAlign.center,style:TextStyle(color:C.blue)),
             ])));
-          return ListView(padding:EdgeInsets.fromLTRB(14,0,14,18),
+          return ListView(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),padding:EdgeInsets.fromLTRB(14,0,14,18),
             children:filtered.map((r)=>Container(
               margin:EdgeInsets.only(bottom:9),
               decoration:BoxDecoration(borderRadius:BorderRadius.circular(15),
@@ -307,7 +307,7 @@ class _CollectionPageState extends State<CollectionPage>{
                   if(mounted)_reloadEntries();
                 }),
               ))).toList());
-        })),
+        }),
       ])),
   );
   Future<void> _new()async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>const EntryPage()));_reloadEntries();CompendiumWidgetService.instance.refresh();}
