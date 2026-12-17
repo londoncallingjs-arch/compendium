@@ -115,7 +115,7 @@ class ResearchService {
 
     if ((uri.scheme != 'http' && uri.scheme != 'https') ||
         uri.host.isEmpty || uri.userInfo.isNotEmpty) return '';
-    return uri.replace(fragment: '').toString();
+    return uri.removeFragment().toString();
   }
 
   static String _resultUrl(String href) => resultUrlFromSearchLink(href);
