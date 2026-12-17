@@ -217,6 +217,29 @@ void main() {
     });
   });
 
+  group('research relevance filtering', () {
+    test('keeps results matching the requested subject', () {
+      expect(
+        ResearchService.relevanceScore('Rosa canina', 'Rosa canina – Pflanzenporträt', 'Botanische Beschreibung'),
+        greaterThan(0),
+      );
+    });
+
+    test('rejects results that only match broad unrelated profile terms', () {
+      expect(
+        ResearchService.relevanceScore('Rosa canina', 'Rosa – Symbolik', 'Allgemeiner Artikel über Pflanzen'),
+        0,
+      );
+    });
+
+    test('does not reject a clear single-word subject match', () {
+      expect(
+        ResearchService.relevanceScore('Amethyst', 'Amethyst: Mineralogische Eigenschaften', 'Quarzvarietät'),
+        greaterThan(0),
+      );
+    });
+  });
+
   group('intelligent research profiles', () {
     test('provides all seven distinct specialist profiles', () {
       expect(ResearchProfiles.all.map((profile) => profile.id).toSet(), {
