@@ -196,7 +196,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             _link('Einstellungen',Icons.settings,()=>open(const SettingsPage())),
           ]),
           const SizedBox(height:8),
-          const SizedBox(height:8),
           Center(child:Text(tr('home_footer'),textAlign:TextAlign.center,
             style:TextStyle(color:C.blue,fontSize:10,letterSpacing:.5))),
         ],
