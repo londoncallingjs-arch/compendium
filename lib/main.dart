@@ -102,12 +102,12 @@ class CompendiumApp extends StatelessWidget {
       brightness: brightness,
       useMaterial3:true,
       colorScheme:scheme,
-      scaffoldBackgroundColor:C.black,
+      scaffoldBackgroundColor:C.black,\n      canvasColor:C.black,\n      visualDensity:VisualDensity.standard,
       appBarTheme:AppBarTheme(
         backgroundColor:C.black,foregroundColor:C.cream,
         centerTitle:false,elevation:0,
         titleTextStyle:TextStyle(color:C.paleGold,fontSize:21,
-          fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontWeight:FontWeight.w500,letterSpacing:1.1)),
+          fontFamily:C.headingFont,shadows:C.headingGlow,fontWeight:FontWeight.w400,letterSpacing:.5)),
       cardTheme:CardThemeData(
         color:C.panel,elevation:0,
         shape:RoundedRectangleBorder(
@@ -116,11 +116,11 @@ class CompendiumApp extends StatelessWidget {
       dividerTheme:DividerThemeData(color:C.gold.withValues(alpha:.25)),
       textTheme:TextTheme(
         headlineMedium:TextStyle(color:C.paleGold,fontSize:28,
-          fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontWeight:FontWeight.w400,letterSpacing:1.2),
+          fontFamily:C.headingFont,shadows:C.headingGlow,fontWeight:FontWeight.w400,letterSpacing:.4),
         titleLarge:TextStyle(color:C.paleGold,fontSize:20,
-          fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontWeight:FontWeight.w500),
-        titleMedium:TextStyle(color:C.cream,fontSize:16,fontFamily:'EB Garamond'),
-        bodyLarge:TextStyle(color:C.cream,fontSize:15,fontFamily:'EB Garamond'),
+          fontFamily:C.tileHeadingFont,fontWeight:FontWeight.w500),
+        titleMedium:TextStyle(color:C.cream,fontSize:16,fontFamily:C.bodyFont),
+        bodyLarge:TextStyle(color:C.cream,fontSize:15,fontFamily:C.bodyFont),
         bodyMedium:TextStyle(color:C.muted,fontSize:13,fontFamily:'EB Garamond')),
       inputDecorationTheme:InputDecorationTheme(
         filled:true,fillColor:C.navy,
@@ -159,7 +159,7 @@ class CompendiumApp extends StatelessWidget {
       dialogTheme:DialogThemeData(
         backgroundColor:C.panel,
         surfaceTintColor:Colors.transparent,
-        titleTextStyle:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:23),
+        titleTextStyle:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontSize:25),
         contentTextStyle:TextStyle(color:C.cream,fontSize:14),
         shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(19),
           side:BorderSide(color:C.gold.withValues(alpha:.55)))),
