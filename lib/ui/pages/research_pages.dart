@@ -33,9 +33,9 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
       );
       if(!mounted)return;
       setState(()=>results=found);
-      if(found.isEmpty)setState(()=>error='Keine Treffer erhalten. Der Suchdienst kann die Anfrage begrenzen. Versuche einen anderen Suchbegriff.');
-    }catch(e){
-      if(mounted)setState(()=>error='Die Suche hat nicht funktioniert: $e');
+      if(found.isEmpty)setState(()=>error='Keine passenden Treffer in den verfügbaren Wissens- und Buchkatalogen. Du kannst die Suche im Browser fortsetzen.');
+    }catch(_){
+      if(mounted)setState(()=>error='Die Recherche ist gerade nicht verfügbar. Deine lokalen Inhalte bleiben unverändert. Du kannst im Browser weitersuchen.');
     }finally{if(mounted)setState(()=>searching=false);}
   }
 
@@ -55,6 +55,14 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
     await Navigator.push(context,MaterialPageRoute(builder:(_)=>WebResearchReader(title:result['title']??'Fundstück',url:url,topic:topic,snippet:result['snippet']??'')));
   }
   Future<void> quickSearch(String term)async{query.text=term;await searchOnline();}
+  Future<void> searchInBrowser()async{
+    final term=query.text.trim();
+    if(term.isEmpty)return;
+    final uri=Uri.https('www.google.com','/search',{'q':'$term $topic'});
+    try{await launchUrl(uri,mode:LaunchMode.externalApplication);}catch(_){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Der Browser konnte nicht geöffnet werden.')));
+    }
+  }
   Widget panel(String title,String subtitle,IconData icon,List<Widget> children)=>Container(
     margin:const EdgeInsets.only(bottom:13),padding:const EdgeInsets.all(15),
     decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.gold.withValues(alpha:.4))),
@@ -66,8 +74,8 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
     ]));
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(tr('online_research'))),
-    body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
-      child:ListView(padding:const EdgeInsets.fromLTRB(0,0,0,14),children:[
+    body:SafeArea(top:false,child:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),
+      child:ListView(padding:const EdgeInsets.fromLTRB(0,0,0,88),children:[
         IllustratedPageHeader(asset:C.dark?'assets/illustrations/header_dark.png':'assets/illustrations/header_light.png',title:'Online-Recherche',subtitle:'Quellen entdecken · Inhalte prüfen · Fundstücke archivieren'),
         Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Container(padding:const EdgeInsets.all(17),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.gradientStart,C.cardDeep]),borderRadius:BorderRadius.circular(18),border:Border.all(color:C.gold.withValues(alpha:.55))),
           child:Column(children:[
@@ -84,6 +92,11 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
             onPressed:searching?null:searchOnline,
             icon:searching?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search),
             label:Text(searching?tr('searching'):'Jetzt suchen'),
+          )),
+          SizedBox(width:double.infinity,child:TextButton.icon(
+            onPressed:searchInBrowser,
+            icon:const Icon(Icons.open_in_browser),
+            label:const Text('Im Browser weitersuchen'),
           )),
           ExpansionTile(
             tilePadding:EdgeInsets.zero,
@@ -131,8 +144,8 @@ class _OnlineResearchPageState extends State<OnlineResearchPage> {
           Wrap(spacing:7,runSpacing:7,children:['Schutzritual','Reinigungsritual','Liebeszauber','Bannspruch','Fluch Überlieferung','Schutz-Spelljar','Glücksritual','Mondritual','Räuchermischung'].map((v)=>ActionChip(label:Text(v),onPressed:searching?null:()=>quickSearch(v))).toList())
         ]),
         Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.navy,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.gold.withValues(alpha:.25))),
-          child:Text('Die Suche nutzt DuckDuckGo und bei Bedarf Startpage als zweite Suchquelle. Webseiten werden von ihren jeweiligen Betreibern bereitgestellt und können sich ändern. COMPENDIUM prüft Inhalte nicht automatisch auf Richtigkeit oder Herkunft. Gespeichert werden Titel, URL und der verfügbare Suchausschnitt; den vollständigen Webseiteninhalt kannst du in der Leseseite ansehen.',style:TextStyle(color:C.cream,fontSize:11,height:1.45)))
-      ])));
+          child:Text('Die Recherche fragt kostenlose öffentliche JSON-Schnittstellen von Wikipedia (Deutsch und Englisch), Open Library und DuckDuckGo Instant Answers ab. Ergebnisse können unvollständig sein; die Originalquelle lässt sich über den Browser öffnen. COMPENDIUM prüft Inhalte nicht automatisch auf Richtigkeit oder Herkunft.',style:TextStyle(color:C.cream,fontSize:11,height:1.45)))
+      ]))));
 }
 
 class WebResearchReader extends StatefulWidget {
