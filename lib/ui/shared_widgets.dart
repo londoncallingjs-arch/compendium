@@ -20,22 +20,22 @@ class _MoonPhaseCardState extends State<MoonPhaseCard> {
   @override void dispose(){timer?.cancel();super.dispose();}
   @override Widget build(BuildContext context){
     final percent=(phase.illumination*100).round();
-    return Container(margin:EdgeInsets.only(bottom:19),padding:const EdgeInsets.fromLTRB(16,14,16,14),
+    return Container(margin:const EdgeInsets.only(bottom:7),padding:const EdgeInsets.fromLTRB(11,8,11,8),
       decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[C.gradientStart,C.gradientEnd]),border:Border.all(color:C.gold.withValues(alpha:.68),width:1.1)),
       child:Row(children:[
-        SizedBox(width:76,height:76,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation))),
-        SizedBox(width:15),
+        SizedBox(width:58,height:58,child:CustomPaint(painter:MoonDiskPainter(elongation:phase.elongation))),
+        SizedBox(width:10),
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text('DER MOND HEUTE',style:TextStyle(color:C.blue,fontSize:10,letterSpacing:1.8,fontWeight:FontWeight.w600)),
-          SizedBox(height:3),
-          Text(phase.name,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:21)),
-          SizedBox(height:2),
-          Text('$percent % beleuchtet · ${phase.waxing?'zunehmend':'abnehmend'}',style:TextStyle(color:C.cream,fontSize:12)),
-          SizedBox(height:7),
-          ClipRRect(borderRadius:BorderRadius.circular(5),child:LinearProgressIndicator(value:phase.illumination,minHeight:5,backgroundColor:C.blue.withValues(alpha:.22),valueColor:AlwaysStoppedAnimation<Color>(C.paleGold))),
+          Text('DER MOND HEUTE',style:TextStyle(color:C.blue,fontSize:9,letterSpacing:1.5,fontWeight:FontWeight.w600)),
+          SizedBox(height:1),
+          Text(phase.name,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,shadows:C.headingGlow,fontSize:18)),
+          SizedBox(height:1),
+          Text('$percent % beleuchtet · ${phase.waxing?'zunehmend':'abnehmend'}',style:TextStyle(color:C.cream,fontSize:10)),
           SizedBox(height:4),
-          Text('Mondalter: ${phase.ageDays.toStringAsFixed(1)} Tage',style:TextStyle(color:C.blue,fontSize:10)),
-        ])),SizedBox(width:4),Text('✧',style:TextStyle(color:C.gold,fontSize:18)),
+          ClipRRect(borderRadius:BorderRadius.circular(5),child:LinearProgressIndicator(value:phase.illumination,minHeight:4,backgroundColor:C.blue.withValues(alpha:.22),valueColor:AlwaysStoppedAnimation<Color>(C.paleGold))),
+          SizedBox(height:2),
+          Text('Mondalter: ${phase.ageDays.toStringAsFixed(1)} Tage',style:TextStyle(color:C.blue,fontSize:9)),
+        ])),SizedBox(width:2),Text('✧',style:TextStyle(color:C.gold,fontSize:14)),
       ]));
   }
 }
@@ -130,7 +130,7 @@ class GrimoireTile extends StatelessWidget {
         decoration:BoxDecoration(
           gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
             colors:C.dark
-              ? const [Color(0xFF17243A),Color(0xFF0A111D)]
+              ? const [Color(0xFF3A2A20),Color(0xFF241A15),Color(0xFF1B1512)]
               : const [Color(0xFFFFF3DF),Color(0xFFE9D3AC),Color(0xFFFFF0D5)]),
           borderRadius:BorderRadius.circular(22),
           border:Border.all(color:C.gold.withValues(alpha:C.dark ? .92 : .98),width:1.25),
@@ -161,14 +161,11 @@ class GrimoireTile extends StatelessWidget {
                   style:TextStyle(color:C.dark ? C.cream : const Color(0xFF49321F),
                     fontFamily:C.headingFont,fontStyle:FontStyle.italic,
                     shadows:C.dark ? C.headingGlow : const [],
-                    fontSize:constraints.maxWidth<105?13:16,
-                    height:1.02,fontWeight:FontWeight.w700,letterSpacing:.15)),
+                    fontSize:constraints.maxWidth<105?12:15,
+                    height:1.08,fontWeight:FontWeight.w700,letterSpacing:.12)),
               ))),
             Positioned.fill(child:IgnorePointer(child:CustomPaint(painter:TileFiligreePainter()))),
-            Positioned(top:5,left:0,right:0,child:Center(
-              child:Text('❧  ✦  ❧',style:TextStyle(color:C.gold.withValues(alpha:.9),fontSize:9,letterSpacing:1.5)))),
-            Positioned(bottom:3,left:0,right:0,child:Center(
-              child:Container(width:30,height:1,color:C.gold.withValues(alpha:.65)))),
+
           ]);
         }),
       ),
@@ -178,32 +175,20 @@ class GrimoireTile extends StatelessWidget {
 
 class TileFiligreePainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size) {
-    final p=Paint()..color=C.gold.withValues(alpha:.62)..style=PaintingStyle.stroke..strokeWidth=1;
-    final path=Path()
-      ..moveTo(8,28)..cubicTo(8,10,20,8,28,8)
-      ..moveTo(size.width-8,28)..cubicTo(size.width-8,10,size.width-20,8,size.width-28,8)
-      ..moveTo(8,size.height-28)..cubicTo(8,size.height-10,20,size.height-8,28,size.height-8)
-      ..moveTo(size.width-8,size.height-28)..cubicTo(size.width-8,size.height-10,size.width-20,size.height-8,size.width-28,size.height-8);
-    canvas.drawPath(path,p);
-    final dot=Paint()..color=C.gold.withValues(alpha:.8);
-    canvas.drawCircle(Offset(10,10),1.6,dot);
-    canvas.drawCircle(Offset(size.width-10,10),1.6,dot);
-    canvas.drawCircle(Offset(10,size.height-10),1.6,dot);
-    canvas.drawCircle(Offset(size.width-10,size.height-10),1.6,dot);
-    final curl=Paint()..color=C.gold.withValues(alpha:.72)..style=PaintingStyle.stroke..strokeWidth=.8;
-    for(final corner in [
-      Offset(8,8),Offset(size.width-8,8),
-      Offset(8,size.height-8),Offset(size.width-8,size.height-8),
+    final line=Paint()..color=C.gold.withValues(alpha:.28)..style=PaintingStyle.stroke..strokeWidth:.65;
+    const inset=5.0, arm=12.0;
+    for(final corner in <Offset>[
+      const Offset(inset,inset),Offset(size.width-inset,inset),
+      Offset(inset,size.height-inset),Offset(size.width-inset,size.height-inset),
     ]){
       final sx=corner.dx<size.width/2?1.0:-1.0;
       final sy=corner.dy<size.height/2?1.0:-1.0;
-      final flourish=Path()
-        ..moveTo(corner.dx+sx*5,corner.dy+sy*18)
-        ..cubicTo(corner.dx+sx*4,corner.dy+sy*8,corner.dx+sx*17,corner.dy+sy*4,corner.dx+sx*18,corner.dy+sy*13)
-        ..cubicTo(corner.dx+sx*19,corner.dy+sy*21,corner.dx+sx*8,corner.dy+sy*22,corner.dx+sx*10,corner.dy+sy*14);
-      canvas.drawPath(flourish,curl);
-      canvas.drawOval(Rect.fromCenter(center:Offset(corner.dx+sx*23,corner.dy+sy*23),width:4,height:8),
-        Paint()..color=C.dark ? const Color(0xFF91A17A) : const Color(0xFF8C9A70));
+      final path=Path()
+        ..moveTo(corner.dx+sx*arm,corner.dy)
+        ..quadraticBezierTo(corner.dx+sx*3,corner.dy+sy*2,corner.dx,corner.dy+sy*arm);
+      canvas.drawPath(path,line);
+      canvas.drawCircle(Offset(corner.dx+sx*3.5,corner.dy+sy*3.5),.9,
+        Paint()..color=C.gold.withValues(alpha:.48));
     }
   }
   @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
