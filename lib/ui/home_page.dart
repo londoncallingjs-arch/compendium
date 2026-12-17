@@ -64,7 +64,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   String _tileAsset(String name)=>'assets/illustrations/home/tile_${name}_${C.dark?'dark':'light'}.jpg';
 
   @override Widget build(BuildContext context) {
-    final headerAsset=C.dark?'assets/illustrations/header_dark.png':'assets/illustrations/header_light.png';
+    final headerAsset='assets/illustrations/header_watercolor.png';
     final backgroundAsset=C.dark?'assets/illustrations/home/background_dark.jpg':'assets/illustrations/home/background_light.jpg';
     final footerAsset=C.dark?'assets/illustrations/home/footer_ornament_dark.jpg':'assets/illustrations/home/footer_ornament_light.jpg';
     return Stack(children:[
