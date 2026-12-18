@@ -55,7 +55,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     final fallback = Center(child:Icon(Icons.image_not_supported_outlined,color:C.muted,size:38));
     Widget image;
     if (path.isEmpty) {
-      image = Image.asset('assets/illustrations/categories/recipes.png',fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
+      image = fallback;
     } else if (path.startsWith('assets/')) {
       image = Image.asset(path,fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
     } else {
@@ -75,8 +75,8 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Row(children:[Icon(icon,color:C.paleGold,size:21),const SizedBox(width:9),Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.bodyFont,fontWeight:FontWeight.w700,fontSize:16)))]),
       if(subtitle!=null&&subtitle.isNotEmpty)Padding(padding:const EdgeInsets.only(top:3),child:Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))),
-      const SizedBox(height:8),
-      Text(content.trim().isEmpty?'Noch keine Angaben hinterlegt.':content,style:TextStyle(color:C.cream,fontSize:15,height:1.35)),
+      const SizedBox(height:12),
+      Text(content.trim().isEmpty?'Noch keine Angaben hinterlegt.':content,style:TextStyle(color:C.cream,fontSize:15,height:1.55)),
     ]),
   );
 
