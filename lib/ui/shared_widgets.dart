@@ -140,7 +140,7 @@ class GrimoireTile extends StatelessWidget {
           ],
         ),
         child:LayoutBuilder(builder:(context,constraints){
-          final imageHeight=constraints.maxHeight*.58;
+          final imageHeight=constraints.maxHeight*.70;
           Widget fallback()=>Container(
             color:C.tileStart,alignment:Alignment.center,
             child:Image.asset(fallbackImageAsset??imageAsset??'',fit:BoxFit.contain,
@@ -150,7 +150,7 @@ class GrimoireTile extends StatelessWidget {
             Positioned.fill(child:DecoratedBox(decoration:BoxDecoration(
               gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
                 colors:[C.tileStart,C.tileEnd,C.tileStart])))),
-            Positioned(left:7,right:7,top:8,height:imageHeight-7,
+            Positioned(left:5,right:5,top:5,height:imageHeight-3,
               child:imageAsset==null?fallback():Image.asset(imageAsset!,fit:BoxFit.contain,
                 errorBuilder:(context,error,stack)=>fallback())),
             Positioned(left:7,right:7,bottom:8,height:constraints.maxHeight-imageHeight,
