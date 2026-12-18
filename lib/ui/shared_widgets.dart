@@ -175,7 +175,7 @@ class GrimoireTile extends StatelessWidget {
 
 class TileFiligreePainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size) {
-    final line=Paint()..color=C.gold.withValues(alpha:.28)..style=PaintingStyle.stroke..strokeWidth:.65;
+    final line=Paint()..color=C.gold.withValues(alpha:.28)..style=PaintingStyle.stroke..strokeWidth=0.65;
     const inset=5.0, arm=12.0;
     for(final corner in <Offset>[
       const Offset(inset,inset),Offset(size.width-inset,inset),
