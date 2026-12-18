@@ -117,11 +117,11 @@ class BotanicalTeachingPlate extends StatelessWidget {
   }
 
   Widget _plateRow(String label,String value)=>Padding(
-    padding:const EdgeInsets.only(bottom:6),
+    padding:const EdgeInsets.only(bottom:14),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(label,style:TextStyle(color:C.gold,fontSize:9,letterSpacing:1.1,fontWeight:FontWeight.w700)),
-      const SizedBox(height:1),
-      Text(value,style:TextStyle(color:C.cream,fontSize:12,height:1.3)),
+      Text(label,style:TextStyle(color:C.gold,fontSize:10,letterSpacing:1.0,fontWeight:FontWeight.w700,height:1.3)),
+      const SizedBox(height:4),
+      Text(value,style:TextStyle(color:C.cream,fontSize:13,height:1.5)),
     ]),
   );
 
