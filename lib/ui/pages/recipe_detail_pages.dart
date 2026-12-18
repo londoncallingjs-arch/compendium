@@ -52,7 +52,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
 
   Widget _recipeImage() {
     final path = (recipe['image_asset'] as String? ?? '').trim();
-    final fallback = CustomPaint(painter: BotanicalRecipePainter(),child:Center(child:Icon(Icons.local_florist,color:C.paleGold,size:42)));
+    final fallback = Center(child:Icon(Icons.image_not_supported_outlined,color:C.muted,size:38));
     Widget image;
     if (path.isEmpty) {
       image = Image.asset('assets/illustrations/categories/recipes.png',fit:BoxFit.cover,errorBuilder:(c,e,s)=>fallback);
@@ -65,7 +65,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
   }
 
   Widget _section(String title,String content,IconData icon,{String? subtitle})=>Container(
-    margin:const EdgeInsets.only(bottom:12),padding:const EdgeInsets.all(14),
+    margin:const EdgeInsets.only(bottom:18),padding:const EdgeInsets.all(17),
     decoration:BoxDecoration(
       color:C.panel,
       borderRadius:BorderRadius.circular(17),
@@ -73,7 +73,7 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.06),blurRadius:12)],
     ),
     child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[Icon(icon,color:C.paleGold,size:21),const SizedBox(width:9),Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:21,shadows:C.headingGlow)))]),
+      Row(children:[Icon(icon,color:C.paleGold,size:21),const SizedBox(width:9),Expanded(child:Text(title,style:TextStyle(color:C.paleGold,fontFamily:C.bodyFont,fontWeight:FontWeight.w700,fontSize:16)))]),
       if(subtitle!=null&&subtitle.isNotEmpty)Padding(padding:const EdgeInsets.only(top:3),child:Text(subtitle,style:TextStyle(color:C.blue,fontSize:11))),
       const SizedBox(height:8),
       Text(content.trim().isEmpty?'Noch keine Angaben hinterlegt.':content,style:TextStyle(color:C.cream,fontSize:15,height:1.35)),
@@ -136,16 +136,16 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
           const SizedBox(width:13),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(recipe['recipe_type'] as String? ?? 'Ritual',style:TextStyle(color:C.blue,fontSize:12,letterSpacing:1.4)),
-            Text(recipe['title'] as String? ?? 'Unbenanntes Rezept',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:26,shadows:C.headingGlow,height:1.05)),
+            Text(recipe['title'] as String? ?? 'Unbenanntes Rezept',style:TextStyle(color:C.paleGold,fontFamily:C.bodyFont,fontWeight:FontWeight.w700,fontSize:22,height:1.2)),
             const SizedBox(height:8),
             Text((recipe['platform'] as String? ?? '').isEmpty?'':(recipe['platform'] as String)+' · '+(recipe['creator'] as String? ?? ''),style:TextStyle(color:C.muted,fontSize:11)),
             Row(children:[Icon(transferred?Icons.check_circle:Icons.bookmark_border,color:C.gold,size:16),const SizedBox(width:5),Expanded(child:Text(transferred?'Ins physische Grimoire übertragen':'Noch nicht übertragen',style:TextStyle(color:C.cream,fontSize:11)))]),
           ])),
         ])),
-        TabBar(isScrollable:true,tabAlignment:TabAlignment.center,indicatorColor:C.gold,labelColor:C.paleGold,unselectedLabelColor:C.blue,labelStyle:TextStyle(fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:16),tabs:const [Tab(text:'Überblick'),Tab(text:'Rezept'),Tab(text:'Verwendung'),Tab(text:'Quellen')]),
+        TabBar(isScrollable:true,tabAlignment:TabAlignment.center,indicatorColor:C.gold,labelColor:C.paleGold,unselectedLabelColor:C.blue,labelStyle:TextStyle(fontFamily:C.bodyFont,fontWeight:FontWeight.w600,fontSize:13),tabs:const [Tab(text:'Überblick'),Tab(text:'Rezept'),Tab(text:'Verwendung'),Tab(text:'Quellen')]),
         Expanded(child:TabBarView(children:[_overview(),_recipe(),_usage(),_sources()])),
         Container(margin:const EdgeInsets.fromLTRB(12,8,12,12),padding:const EdgeInsets.all(12),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(17),border:Border.all(color:C.gold,width:1.4),boxShadow:[BoxShadow(color:C.gold.withValues(alpha:.12),blurRadius:14)]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Row(children:[Icon(Icons.check_box_outlined,color:C.paleGold,size:22),const SizedBox(width:8),Expanded(child:Text('In mein physisches Grimoire übertragen',style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18,shadows:C.headingGlow))),IconButton(onPressed:_transfer,icon:Icon(Icons.edit_outlined,color:C.gold),tooltip:'Übertragungsdaten bearbeiten')]),
+          Row(children:[Icon(Icons.check_box_outlined,color:C.paleGold,size:22),const SizedBox(width:8),Expanded(child:Text('In mein physisches Grimoire übertragen',style:TextStyle(color:C.paleGold,fontFamily:C.bodyFont,fontWeight:FontWeight.w700,fontSize:15))),IconButton(onPressed:_transfer,icon:Icon(Icons.edit_outlined,color:C.gold),tooltip:'Übertragungsdaten bearbeiten')]),
           Text(transferred?'Am: ${_formattedTransferDate()}  ·  Buch: ${recipe['physical_book']??'—'}  ·  Seite: ${recipe['physical_page']??'—'}':'Noch nicht übertragen · Tippe auf das Häkchen, um den Eintrag zu dokumentieren.',style:TextStyle(color:C.cream,fontSize:11)),
           if((recipe['physical_note'] as String? ?? '').trim().isNotEmpty)Text(recipe['physical_note'] as String,style:TextStyle(color:C.blue,fontSize:11)),
           Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:_transfer,icon:Icon(transferred?Icons.edit:Icons.check,color:C.gold),label:Text(transferred?'Bearbeiten':'Übertragen'))),
@@ -153,23 +153,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       ])),
     ));
   }
-}
-
-class BotanicalRecipePainter extends CustomPainter {
-  @override void paint(Canvas canvas,Size size) {
-    final paint=Paint()..color=C.gold.withValues(alpha:.7)..style=PaintingStyle.stroke..strokeWidth=1.1;
-    final leaf=Paint()..color=(C.dark ? C.gold.withValues(alpha:.72) : C.warmGlow.withValues(alpha:.72));
-    for(var i=0;i<5;i++){
-      final x=size.width*(.18+i*.16);
-      final y=size.height*(.25+(i.isEven ? .08 : -.06));
-      canvas.drawOval(Rect.fromCenter(center:Offset(x,y),width:13,height:24),leaf);
-      canvas.drawLine(Offset(size.width*.12,size.height*.82),Offset(x,y),paint);
-    }
-    canvas.drawCircle(Offset(size.width*.5,size.height*.42),20,paint);
-    canvas.drawCircle(Offset(size.width*.5,size.height*.42),9,paint);
-    canvas.drawArc(Rect.fromLTWH(10,10,size.width-20,size.height-20),.2,2.1,false,paint);
-  }
-  @override bool shouldRepaint(covariant BotanicalRecipePainter oldDelegate)=>false;
 }
 
 
