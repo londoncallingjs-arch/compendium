@@ -252,7 +252,7 @@ class _CategoryTeachingPlateArtworkState extends State<CategoryTeachingPlateArtw
           const SizedBox(height:5),
           ...images.take(3).map((item)=>Padding(
             padding:const EdgeInsets.only(top:3),
-            child:Text('${item['title']} · ${item['artist'].isEmpty?'Urheberangabe nicht verfügbar':item['artist']} · ${item['license'].isEmpty?'Lizenzangabe prüfen':item['license']}',
+            child:Text('${item['title']} · ${(item['artist']??'').isEmpty?'Urheberangabe nicht verfügbar':item['artist']} · ${(item['license']??'').isEmpty?'Lizenzangabe prüfen':item['license']}',
               maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.muted,fontSize:9)),
           )),
         ]);
