@@ -6,16 +6,45 @@ class _RecipePageState extends State<RecipePage>{
   final search=TextEditingController();String? selectedType;
   late Future<List<Map<String,Object?>>> future=RecipeRepository.instance.recipes();
   void reload()=>setState(()=>future=RecipeRepository.instance.recipes(type:selectedType,query:search.text));
+  void selectRecipeType(String? value){
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState((){
+      selectedType=value;
+      future=RecipeRepository.instance.recipes(type:value,query:search.text);
+    });
+  }
   Future<void> open([Map<String,Object?>? row])async{await Navigator.push(context,MaterialPageRoute(builder:(_)=>row==null?const RecipeEditorPage():RecipeDetailPage(recipe:row)));reload();}
   @override void dispose(){search.dispose();super.dispose();}
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(tr('recipe_plural')),actions:[IconButton(onPressed:()=>open(),icon:const Icon(Icons.add))]),
     body:Container(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[C.pageTop,C.black])),child:Column(children:[
       const IllustratedPageHeader(asset:'assets/illustrations/categories/recipes.png',title:'Rezepte & Öle',subtitle:'Öle · Salze · Räucherwerk · Mischungen und Anwendungen'),
       Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:ArchiveSearchField(controller:search,hintText:tr('search_recipes'),onChanged:(_)=>reload())),
-      SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,physics:const BouncingScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,5,16,5),children:[
-        Padding(padding:const EdgeInsets.only(right:6),child:ChoiceChip(label:Text(tr('all')),selected:selectedType==null,onSelected:(_){setState(()=>selectedType=null);reload();})),
-        ...recipeTypes.map((t)=>Padding(padding:const EdgeInsets.only(right:6),child:ChoiceChip(label:Text(t),selected:selectedType==t,onSelected:(selected){setState(()=>selectedType=selected?t:null);reload();})))
-      ])),
+      SizedBox(
+        height:56,
+        child:SingleChildScrollView(
+          scrollDirection:Axis.horizontal,
+          physics:const BouncingScrollPhysics(),
+          padding:const EdgeInsets.symmetric(horizontal:14,vertical:5),
+          child:Row(children:[
+            Padding(padding:const EdgeInsets.only(right:8),child:ActionChip(
+              avatar:selectedType==null?Icon(Icons.check_circle,size:16,color:C.black):Icon(Icons.circle_outlined,size:16,color:C.gold),
+              label:Text(tr('all')),
+              backgroundColor:selectedType==null?C.gold:C.cardDeep,
+              side:BorderSide(color:C.gold,width:selectedType==null?1.4:0.8),
+              labelStyle:TextStyle(color:selectedType==null?C.black:C.paleGold,fontWeight:FontWeight.w600),
+              onPressed:()=>selectRecipeType(null),
+            )),
+            ...recipeTypes.map((t)=>Padding(padding:const EdgeInsets.only(right:8),child:ActionChip(
+              avatar:selectedType==t?Icon(Icons.check_circle,size:16,color:C.black):Icon(Icons.circle_outlined,size:16,color:C.gold),
+              label:Text(t),
+              backgroundColor:selectedType==t?C.gold:C.cardDeep,
+              side:BorderSide(color:C.gold,width:selectedType==t?1.4:0.8),
+              labelStyle:TextStyle(color:selectedType==t?C.black:C.paleGold,fontWeight:FontWeight.w600),
+              onPressed:()=>selectRecipeType(selectedType==t?null:t),
+            ))),
+          ]),
+        ),
+      ),
       Expanded(child:FutureBuilder<List<Map<String,Object?>>>(future:future,builder:(context,snapshot){if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());final rows=snapshot.data!;if(rows.isEmpty)return Center(child:Padding(padding:const EdgeInsets.all(25),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.receipt_long,color:C.gold,size:46),const SizedBox(height:12),Text(tr('empty_recipes'),style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:20)),const SizedBox(height:7),Text(tr('create_mixes'),textAlign:TextAlign.center,style:TextStyle(color:C.blue)),const SizedBox(height:14),FilledButton.icon(onPressed:()=>open(),icon:Icon(Icons.add),label:Text(tr('first_recipe')))])));return ListView(padding:const EdgeInsets.fromLTRB(14,14,14,88),children:rows.map((r)=>Container(margin:const EdgeInsets.only(bottom:9),decoration:BoxDecoration(gradient:LinearGradient(colors:[C.cardStart,C.cardEnd]),borderRadius:BorderRadius.circular(15),border:Border.all(color:C.gold.withValues(alpha:.4))),child:ListTile(leading:Icon(Icons.auto_awesome,color:C.paleGold),title:Text(r['title'] as String,style:TextStyle(color:C.paleGold,fontFamily:C.headingFont,fontStyle:FontStyle.italic,fontSize:18)),subtitle:Text('${r['recipe_type']} · ${(r['purpose'] as String? ?? '').trim()}',maxLines:2,overflow:TextOverflow.ellipsis,style:TextStyle(color:C.blue,fontSize:11)),trailing:Icon(Icons.chevron_right,color:C.gold),onTap:()=>open(r)))).toList());}))
     ])),floatingActionButton:FloatingActionButton.extended(onPressed:()=>open(),backgroundColor:C.gold,foregroundColor:C.black,icon:Icon(Icons.add),label:const Text('Rezept')));
 }
