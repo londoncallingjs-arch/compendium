@@ -35,7 +35,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
       margin:const EdgeInsets.only(bottom:14),
       padding:const EdgeInsets.all(14),
       decoration:BoxDecoration(
-        color:const Color(0xFF17191D),
+        color:C.panel,
         borderRadius:BorderRadius.circular(17),
         border:Border.all(color:C.gold.withValues(alpha:0.72)),
         boxShadow:[BoxShadow(color:C.gold.withValues(alpha:0.08),blurRadius:16)],
@@ -52,7 +52,7 @@ class BotanicalTeachingPlate extends StatelessWidget {
           width:double.infinity,
           padding:const EdgeInsets.fromLTRB(14,12,14,13),
           decoration:BoxDecoration(
-            color:const Color(0xFF29221D),
+            color:C.cardDeep,
             borderRadius:BorderRadius.circular(12),
             border:Border.all(color:C.gold,width:1.3),
             boxShadow:[BoxShadow(color:C.gold.withValues(alpha:0.13),blurRadius:10)],
@@ -62,9 +62,9 @@ class BotanicalTeachingPlate extends StatelessWidget {
               color:C.gold,fontSize:11,fontWeight:FontWeight.w800,letterSpacing:1.6)),
             const SizedBox(height:5),
             Text(displayTitle,softWrap:true,
-              style:TextStyle(color:Colors.white,fontFamily:C.headingFont,
+              style:TextStyle(color:C.cream,fontFamily:C.headingFont,
                 fontStyle:FontStyle.italic,fontWeight:FontWeight.w700,
-                fontSize:32,height:1.08,shadows:C.headingGlow)),
+                fontSize:27,height:1.12,shadows:C.headingGlow)),
             const SizedBox(height:5),
 
           ]),
@@ -165,7 +165,7 @@ class CategoryTeachingPlateArtwork extends StatelessWidget {
     width:double.infinity,
     padding:const EdgeInsets.all(10),
     decoration:BoxDecoration(
-      color:const Color(0xFF17191D),
+      color:C.panel,
       border:Border.all(color:C.gold.withValues(alpha:0.62),width:0.8),
       borderRadius:BorderRadius.circular(10),
     ),
